@@ -20,10 +20,12 @@ export interface CashFlowStripProps {
   spendingHref?: string;
   savingHref?: string;
   /**
-   * Leaves Net out: under a category selection, income and savings stay
-   * whole while spending is narrowed, so their difference would mislead.
+   * Spending that Net subtracts, when it differs from `spending`: under a
+   * category selection, Spending shows the selection while Net stays whole
+   * (income and savings are not narrowed). `null` (the whole figure still
+   * loading) leaves Net out rather than show a mixed one.
    */
-  hideNet?: boolean;
+  netSpending?: number | null;
 }
 
 export function CashFlowStrip({
@@ -36,10 +38,11 @@ export function CashFlowStrip({
   incomeHref,
   spendingHref,
   savingHref,
-  hideNet = false,
+  netSpending = spending,
 }: CashFlowStripProps) {
   const { t } = useTranslation();
-  const net = income - spending - saving + fromSavings;
+  const hideNet = netSpending === null;
+  const net = income - (netSpending ?? spending) - saving + fromSavings;
   const netPositive = net >= 0;
   // Net saving goes negative when more came back from savings than went in;
   // it shows with its sign rather than clamped, so the strip still adds up.
@@ -60,7 +63,7 @@ export function CashFlowStrip({
   }
 
   return (
-    <div className="flex items-end gap-6 sm:gap-8">
+    <div className="flex shrink-0 items-end gap-6 sm:gap-8">
       <KpiStat
         label={t("spending:cashFlow.income")}
         value={income}
@@ -126,8 +129,10 @@ function KpiStat({
           : "text-foreground";
   const content = (
     <>
-      <span className="text-muted-foreground text-2xs font-light tracking-wide">{label}</span>
-      <span className={cn("text-sm font-medium tabular-nums", toneClass)}>
+      <span className="text-muted-foreground text-2xs font-light tracking-wide whitespace-nowrap">
+        {label}
+      </span>
+      <span className={cn("text-sm font-medium whitespace-nowrap tabular-nums", toneClass)}>
         {sign}
         {isBalanceHidden ? "••••" : formatting.formatCompactAmount(value, currency)}
       </span>

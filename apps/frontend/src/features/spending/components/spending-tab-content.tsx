@@ -60,6 +60,7 @@ import {
   countsUncategorized,
   filterActivitiesForView,
   SPENDING_FILTERS_SETTINGS_PATH,
+  spendingFilterRequest,
 } from "../lib/spending-filter";
 import { comparisonBuckets, type ComparisonChartRow } from "../lib/chart-comparison";
 import { SAVINGS_ROW_COLOR, SAVINGS_ROW_ID, buildWhereItWentRows } from "../lib/category-rollup";
@@ -558,6 +559,20 @@ export default function SpendingTabContent({
     isError: priorReportErrored,
     refetch: refetchPriorReport,
   } = useSpendingReport(priorReportReq, /* enabled */ priorRangeForReport !== undefined);
+  // Net stays whole under a category selection: income and savings already are,
+  // so it needs the period's spending across every category (same accounts).
+  const hasCategorySelection = viewFilter.categoryIds !== null;
+  const wholeReportReq = useMemo(
+    () => ({
+      ...rangeToReportRequest(dateRange, appTimezone),
+      ...spendingFilterRequest({ accountIds: viewFilter.accountIds, categoryIds: null }),
+    }),
+    [dateRange, appTimezone, viewFilter.accountIds],
+  );
+  const { data: wholeReport } = useSpendingReport(wholeReportReq, hasCategorySelection);
+  const netSpending = hasCategorySelection
+    ? (wholeReport?.current.outflow ?? null)
+    : (report?.current.outflow ?? 0);
   const { data: periodActivities = [], isError: activitiesErrored } = useCashActivities({
     startDate: reportReq.startDate,
     endDate: reportReq.endDate,
@@ -1321,7 +1336,7 @@ export default function SpendingTabContent({
             incomeHref={dashboardInsightHref.cashflow}
             spendingHref={dashboardInsightHref.cashflow}
             savingHref={dashboardInsightHref.cashflow}
-            hideNet={viewFilter.categoryIds !== null}
+            netSpending={netSpending}
           />
         </div>
       </div>

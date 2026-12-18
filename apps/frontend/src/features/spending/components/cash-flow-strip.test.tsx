@@ -13,6 +13,7 @@ function renderStrip(props: {
   spending: number;
   saving?: number;
   fromSavings?: number;
+  netSpending?: number | null;
 }) {
   render(
     <FormattingProvider locale="en-US">
@@ -52,5 +53,18 @@ describe("CashFlowStrip", () => {
 
     expect(screen.queryByText("Net saved")).not.toBeInTheDocument();
     expect(kpi("Net")).toBe("+$600");
+  });
+
+  it("keeps Net whole when Spending shows a category selection", () => {
+    renderStrip({ income: 1000, spending: 100, netSpending: 700 });
+
+    expect(kpi("Spending")).toBe("$100");
+    expect(kpi("Net")).toBe("+$300");
+  });
+
+  it("leaves Net out while the whole spending is not known yet", () => {
+    renderStrip({ income: 1000, spending: 100, netSpending: null });
+
+    expect(screen.queryByText("Net")).not.toBeInTheDocument();
   });
 });
