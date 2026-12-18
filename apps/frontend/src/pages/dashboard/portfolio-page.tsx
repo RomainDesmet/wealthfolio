@@ -4,6 +4,8 @@ import { AlternativeAssetQuickAddModal } from "@/pages/asset/alternative-assets/
 import { useNavigationMode } from "@/pages/layouts/navigation/navigation-mode-context";
 import { AlternativeAssetKind } from "@/lib/types";
 import SpendingTabContent from "@/features/spending/components/spending-tab-content";
+import { SpendingFilterSelector } from "@/features/spending/components/spending-filter-selector";
+import { usePersistentState } from "@/hooks/use-persistent-state";
 import { useSpendingSettings } from "@/features/spending/hooks/use-spending-settings";
 import { Button, Icons, type Icon } from "@wealthfolio/ui";
 import { HandCoinsIcon } from "@phosphor-icons/react/dist/csr/HandCoins";
@@ -53,6 +55,13 @@ export default function PortfolioPage() {
   const toggleSpendingComparison = useCallback(() => {
     setSpendingCompareEnabled((enabled) => !enabled);
   }, []);
+  const [spendingColorByCategory, setSpendingColorByCategory] = usePersistentState(
+    "spending-chart-color-by-category",
+    true,
+  );
+  const toggleSpendingColorByCategory = useCallback(() => {
+    setSpendingColorByCategory((enabled) => !enabled);
+  }, [setSpendingColorByCategory]);
 
   // Alternative asset quick-add modal state
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
@@ -172,17 +181,23 @@ export default function PortfolioPage() {
         icon: SpendingTabIcon,
         content: (
           <Suspense fallback={<PageLoader />}>
-            <SpendingTabContent compareEnabled={spendingCompareEnabled} />
+            <SpendingTabContent
+              compareEnabled={spendingCompareEnabled}
+              colorByCategory={spendingColorByCategory}
+            />
           </Suspense>
         ),
         actions: (
           <>
             {commonActions}
+            <SpendingFilterSelector />
             <DashboardActions
               view="spending"
               spendingEnabled={spendingEnabled}
               compareEnabled={spendingCompareEnabled}
               onCompareToggle={toggleSpendingComparison}
+              colorByCategory={spendingColorByCategory}
+              onColorByCategoryToggle={toggleSpendingColorByCategory}
             />
           </>
         ),
@@ -199,6 +214,8 @@ export default function PortfolioPage() {
     spendingEnabled,
     spendingCompareEnabled,
     toggleSpendingComparison,
+    spendingColorByCategory,
+    toggleSpendingColorByCategory,
     dashboardPortfolio,
   ]);
 

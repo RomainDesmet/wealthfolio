@@ -470,7 +470,8 @@
       "ai_providers": "AI 服務供應商",
       "agent_access": "AI 代理程式存取",
       "addons": "擴充功能",
-      "about": "關於"
+      "about": "關於",
+      "spending_filters": "支出篩選"
     },
     "subtitles": {
       "general": "幣別、匯率與更新",
@@ -487,7 +488,8 @@
       "ai_providers": "為投資組合分析設定 AI",
       "agent_access": "MCP 伺服器與代理程式權杖",
       "addons": "擴充 Wealthfolio 功能",
-      "about": "應用程式資訊"
+      "about": "應用程式資訊",
+      "spending_filters": "依帳戶和類別儲存的檢視"
     }
   },
   "timezone_title": "時區",

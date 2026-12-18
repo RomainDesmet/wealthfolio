@@ -3,12 +3,27 @@ export interface SpendingSettings {
   enabled: boolean;
   accountIds: string[];
   excludedCategoryIds: string[];
+  /** Named account/category selections; absent from backends that predate them. */
+  savedFilters?: SpendingSavedFilter[];
 }
 
 export interface SpendingSettingsUpdate {
   enabled?: boolean;
   accountIds?: string[];
   excludedCategoryIds?: string[];
+  savedFilters?: SpendingSavedFilter[];
+}
+
+/**
+ * A saved spending view filter: which accounts and spending categories count.
+ * `null` keeps every account (or category), including ones added later.
+ */
+export interface SpendingSavedFilter {
+  id: string;
+  name: string;
+  accountIds: string[] | null;
+  /** Category ids (descendants included); `__uncategorized__` keeps uncategorized spend. */
+  categoryIds: string[] | null;
 }
 
 // SpendingSummary — multi-period rollup consumed by the spending overview UI

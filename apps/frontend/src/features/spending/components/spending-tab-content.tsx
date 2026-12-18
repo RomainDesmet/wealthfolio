@@ -41,6 +41,9 @@ import { useCashActivities, useUncategorizedCount } from "../hooks/use-cash-acti
 import { useCategorizationRules } from "../hooks/use-categorization-rules";
 import { useSpendingReport } from "../hooks/use-spending-report";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
+import { useSpendingViewFilter } from "../hooks/use-spending-view-filter";
+import { buildCategorySeries, stackCategoryAmounts } from "../lib/category-stack";
+import { buildCategoryTree, filterActivitiesForView } from "../lib/spending-filter";
 import { comparisonBuckets, type ComparisonChartRow } from "../lib/chart-comparison";
 import { SAVINGS_ROW_COLOR, SAVINGS_ROW_ID, buildWhereItWentRows } from "../lib/category-rollup";
 import {
@@ -77,7 +80,7 @@ import {
   INSIGHTS_PERIOD_STORAGE_KEY,
   SPENDING_INTERVAL_STORAGE_KEY,
 } from "../lib/period-preferences";
-import { SPENDING_THEME, themeBg, type Palette } from "../lib/theme";
+import { SPENDING_THEME, themeBg, tint, type Palette } from "../lib/theme";
 import {
   addCalendarDays,
   addCalendarMonths,
@@ -94,12 +97,66 @@ import { CashFlowStrip } from "./cash-flow-strip";
 import { EventsCard } from "./events-card";
 import { RecentActivityCard } from "./recent-activity-card";
 import { SpendingDeltaLine } from "./spending-delta-line";
+import {
+  SPENDING_FILTERS_SETTINGS_PATH,
+  useActiveSpendingFilterLabel,
+} from "./spending-filter-selector";
 import { SpendingPeriodSelector } from "./spending-period-toggle";
 import { PeriodNavigation } from "./period-navigation";
 import { parseCalendarYear, SPENDING_YEAR_PARAM, yearLabel, yearRange } from "../lib/year-period";
 
 const FUTURE_BAR = "var(--muted)";
 const SPENDING_TAXONOMY = "spending_categories";
+// Neutral greys for the two buckets with no category colour of their own.
+const UNCATEGORIZED_BAR = tint("var(--muted-foreground)", 0.75);
+const OTHER_CATEGORIES_BAR = tint("var(--muted-foreground)", 0.45);
+const CHART_MONTH_LABELS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/** The chart bar a `YYYY-MM-DD` day falls in, with its axis label and sort key. */
+function chartBucket(date: string, granularity: "day" | "week" | "month", currentYear: number) {
+  const [yStr, mStr, dStr] = date.split("-");
+  const year = parseInt(yStr, 10);
+  const month = parseInt(mStr, 10);
+  const day = parseInt(dStr, 10);
+  if (granularity === "day") {
+    return {
+      key: date,
+      label: day === 1 ? `${CHART_MONTH_LABELS[month - 1]} 1` : String(day),
+      sortKey: date,
+    };
+  }
+  if (granularity === "week") {
+    const monday = new Date(year, month - 1, day);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const key = formatDateISO(monday);
+    return {
+      key,
+      label: `${CHART_MONTH_LABELS[monday.getMonth()]} ${monday.getDate()}`,
+      sortKey: key,
+    };
+  }
+  return {
+    key: `${year}-${mStr}`,
+    label:
+      year !== currentYear
+        ? `${CHART_MONTH_LABELS[month - 1]} '${String(year).slice(2)}`
+        : CHART_MONTH_LABELS[month - 1],
+    sortKey: `${yStr}-${mStr}`,
+  };
+}
 type SpendingDashboardPeriod = "1W" | "MTD" | "LAST_MONTH" | "3M" | "6M" | "YTD" | "1Y";
 
 type SpendingSelection =
@@ -366,9 +423,14 @@ function barKeyToRange(
 
 interface SpendingTabContentProps {
   compareEnabled?: boolean;
+  /** Stack the spending bars by top-level category (not while comparing). */
+  colorByCategory?: boolean;
 }
 
-export default function SpendingTabContent({ compareEnabled = false }: SpendingTabContentProps) {
+export default function SpendingTabContent({
+  compareEnabled = false,
+  colorByCategory = false,
+}: SpendingTabContentProps) {
   const dateFormatting = useDateFormatting();
   const formatting = useAmountFormatting();
   const numberFormatting = useNumberFormatting();
@@ -383,6 +445,8 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
     excludedCategoryIds,
     isLoading: spendingSettingsLoading,
   } = useSpendingSettings();
+  const { filter: viewFilter, request: filterRequest } = useSpendingViewFilter();
+  const activeFilterLabel = useActiveSpendingFilterLabel();
 
   const [searchParams, setSearchParams] = useSearchParams();
   // A link such as `/dashboard?tab=spending&spendingInterval=3M` opens on that
@@ -445,8 +509,8 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
   );
 
   const reportReq = useMemo(
-    () => rangeToReportRequest(dateRange, appTimezone),
-    [dateRange, appTimezone],
+    () => ({ ...rangeToReportRequest(dateRange, appTimezone), ...filterRequest }),
+    [dateRange, appTimezone, filterRequest],
   );
   // `priorRange` returns undefined for invalid / zero-span ranges; in that
   // case feeding it back through `rangeToReportRequest` produces the
@@ -460,8 +524,10 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
   );
   const priorReportReq = useMemo(
     () =>
-      priorRangeForReport ? rangeToReportRequest(priorRangeForReport, appTimezone) : reportReq,
-    [priorRangeForReport, reportReq, appTimezone],
+      priorRangeForReport
+        ? { ...rangeToReportRequest(priorRangeForReport, appTimezone), ...filterRequest }
+        : reportReq,
+    [priorRangeForReport, reportReq, appTimezone, filterRequest],
   );
   const comparisonAvailable =
     !!dateRange?.from && !!dateRange.to && !!priorRangeForReport?.from && !!priorRangeForReport.to;
@@ -479,7 +545,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
     isError: priorReportErrored,
     refetch: refetchPriorReport,
   } = useSpendingReport(priorReportReq, /* enabled */ priorRangeForReport !== undefined);
-  const { data: activities = [], isError: activitiesErrored } = useCashActivities({
+  const { data: periodActivities = [], isError: activitiesErrored } = useCashActivities({
     startDate: reportReq.startDate,
     endDate: reportReq.endDate,
   });
@@ -525,6 +591,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
   const { data: uncategorizedCount = 0 } = useUncategorizedCount(
     reportReq.startDate,
     reportReq.endDate,
+    viewFilter.accountIds,
   );
   // Aggregated error state for the headline banner. Activities / budget
   // failures degrade more silently than report (their absence shows up as
@@ -543,8 +610,8 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
     return { from: localDateFromParts(start), to: localDateFromParts(end) };
   }, [budgetMonthKey, currentBudgetMonthKey, todayParts]);
   const monthReportReq = useMemo(
-    () => rangeToReportRequest(budgetMonthRange, appTimezone),
-    [budgetMonthRange, appTimezone],
+    () => ({ ...rangeToReportRequest(budgetMonthRange, appTimezone), ...filterRequest }),
+    [budgetMonthRange, appTimezone, filterRequest],
   );
   const { data: monthReport } = useSpendingReport(monthReportReq);
   const budgetMonthActivityRange = useMemo(
@@ -574,8 +641,9 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
     return {
       startDate: zonedCalendarDateBoundaryToDate(historyStart, "start", appTimezone).toISOString(),
       endDate: zonedCalendarDateBoundaryToDate(historyEnd, "end", appTimezone).toISOString(),
+      ...filterRequest,
     };
-  }, [budgetMonthKey, appTimezone, todayParts]);
+  }, [budgetMonthKey, appTimezone, todayParts, filterRequest]);
   const { data: historyReport } = useSpendingReport(historyReportReq);
 
   const historicalDailyAvg = useMemo(() => {
@@ -609,6 +677,17 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
   const accountTypeById = useMemo(
     () => new Map(accounts.map((account) => [account.id, account.accountType])),
     [accounts],
+  );
+  const activities = useMemo(
+    () =>
+      filterActivitiesForView(
+        periodActivities,
+        viewFilter,
+        buildCategoryTree(taxonomy.data?.categories ?? []),
+        accountTypeById,
+        SPENDING_TAXONOMY,
+      ),
+    [periodActivities, viewFilter, taxonomy.data?.categories, accountTypeById],
   );
 
   const totalSpending = report?.current.outflow ?? 0;
@@ -787,55 +866,13 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
     const sorted = buckets.slice().sort((a, b) => a.date.localeCompare(b.date));
     const todayParts = getZonedDateParts(new Date(), appTimezone);
     const todayKey = formatZonedDateKey(new Date(), appTimezone);
-    const monthLabels = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ];
 
     const groups = new Map<
       string,
       { key: string; label: string; sortKey: string; value: number; future: boolean }
     >();
     for (const b of sorted) {
-      const [yStr, mStr, dStr] = b.date.split("-");
-      const year = parseInt(yStr, 10);
-      const month = parseInt(mStr, 10);
-      const day = parseInt(dStr, 10);
-      const date = new Date(year, month - 1, day);
-
-      let key: string;
-      let label: string;
-      let sortKey: string;
-      if (granularity === "day") {
-        key = b.date;
-        label = day === 1 ? `${monthLabels[month - 1]} 1` : String(day);
-        sortKey = b.date;
-      } else if (granularity === "week") {
-        const weekday = (date.getDay() + 6) % 7;
-        const monday = new Date(date);
-        monday.setDate(date.getDate() - weekday);
-        key = formatDateISO(monday);
-        label = `${monthLabels[monday.getMonth()]} ${monday.getDate()}`;
-        sortKey = key;
-      } else {
-        key = `${year}-${mStr}`;
-        label =
-          year !== todayParts.year
-            ? `${monthLabels[month - 1]} '${String(year).slice(2)}`
-            : monthLabels[month - 1];
-        sortKey = `${yStr}-${mStr}`;
-      }
-
+      const { key, label, sortKey } = chartBucket(b.date, granularity, todayParts.year);
       const future = b.date > todayKey;
       const e =
         groups.get(key) ??
@@ -871,7 +908,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
           const month = cursor.getMonth();
           padded.set(key, {
             key,
-            label: day === 1 ? `${monthLabels[month]} 1` : String(day),
+            label: day === 1 ? `${CHART_MONTH_LABELS[month]} 1` : String(day),
             sortKey: key,
             value: 0,
             future: key > todayKey,
@@ -962,6 +999,58 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
     });
     return meta;
   }, [taxonomy.data?.categories, t]);
+
+  // Stacked bars: one series per top-level category (largest first, the rest
+  // as "Other"), each bar summing that bucket's category amounts.
+  const showCategoryStack = colorByCategory && !showComparison;
+  const { categorySeries, chartRows } = useMemo(() => {
+    if (!showCategoryStack) return { categorySeries: [], chartRows: chartData };
+    const rows = (report?.byDayByCategory ?? []).filter(
+      (row) => row.taxonomyId === SPENDING_TAXONOMY,
+    );
+    const series = buildCategorySeries(rows, categoriesMeta, {
+      uncategorized: t("spending:insightsPage.uncategorized"),
+      other: t("spending:tabContent.otherCategories"),
+      uncategorizedColor: UNCATEGORIZED_BAR,
+      otherColor: OTHER_CATEGORIES_BAR,
+    });
+    const currentYear = getZonedDateParts(new Date(), appTimezone).year;
+    const stacked = stackCategoryAmounts(
+      rows,
+      categoriesMeta,
+      series,
+      (date) => chartBucket(date, granularity, currentYear).key,
+    );
+    return {
+      categorySeries: series,
+      chartRows: chartData.map((row) =>
+        row.future ? row : { ...row, ...stacked.get(row.key) },
+      ) as (ComparisonChartRow & Record<string, unknown>)[],
+    };
+  }, [
+    showCategoryStack,
+    chartData,
+    report?.byDayByCategory,
+    categoriesMeta,
+    granularity,
+    appTimezone,
+    t,
+  ]);
+
+  const handleCurrentBarClick = (data: unknown) => {
+    const entry = ((data as { payload?: ComparisonChartRow })?.payload ??
+      data) as ComparisonChartRow;
+    if (!entry || entry.future || entry.value === null || entry.value <= 0) return;
+    const bucket =
+      entry.from && entry.to
+        ? { from: entry.from, to: entry.to }
+        : barKeyToRange(entry.key, granularity);
+    const rangeStart = dateRange?.from ? formatDateISO(dateRange.from) : bucket.from;
+    const rangeEnd = dateRange?.to ? formatDateISO(dateRange.to) : bucket.to;
+    const from = bucket.from < rangeStart ? rangeStart : bucket.from;
+    const to = bucket.to > rangeEnd ? rangeEnd : bucket.to;
+    navigate(`/activities?tab=spending&from=${from}&to=${to}`);
+  };
 
   const categoryRows = useMemo(() => {
     if (!report) return [];
@@ -1114,6 +1203,18 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
                     </Link>
                   </>
                 )}
+                {activeFilterLabel && (
+                  <>
+                    {" · "}
+                    <Link
+                      to={SPENDING_FILTERS_SETTINGS_PATH}
+                      className="text-foreground/80 hover:text-foreground hover:underline"
+                      data-testid="spending-active-filter"
+                    >
+                      {t("spending:viewFilters.activeHint", { name: activeFilterLabel })}
+                    </Link>
+                  </>
+                )}
               </div>
               <PeriodNavigation navigation={periodNavigation} />
             </div>
@@ -1188,6 +1289,23 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
             </div>
           </div>
         )}
+        {showCategoryStack && categorySeries.length > 0 && !isLoading && (
+          <div
+            className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-2 text-xs md:px-6 lg:px-8"
+            data-testid="spending-category-legend"
+          >
+            {categorySeries.map((series) => (
+              <span key={series.id} className="inline-flex min-w-0 items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="size-2 shrink-0 rounded-sm"
+                  style={{ backgroundColor: series.color }}
+                />
+                <span className="truncate">{series.label}</span>
+              </span>
+            ))}
+          </div>
+        )}
         <div className="h-70 [&_.recharts-layer]:outline-none [&_.recharts-rectangle]:outline-none [&_.recharts-surface]:outline-none">
           {isLoading || (showComparison && isPriorLoading) ? (
             <div className="flex h-full items-center justify-center">
@@ -1217,8 +1335,9 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={chartData}
+                data={chartRows}
                 barGap={showComparison ? 2 : undefined}
+                stackOffset={showCategoryStack ? "sign" : undefined}
                 margin={{ top: 8, right: 24, left: 16, bottom: 8 }}
               >
                 <defs>
@@ -1301,6 +1420,45 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
                               </div>
                             )}
                           </div>
+                        ) : showCategoryStack && !p.future && p.value !== null ? (
+                          <div className="min-w-44 space-y-1">
+                            <div className="text-muted-foreground">{p.key}</div>
+                            {categorySeries
+                              .map((series) => ({
+                                series,
+                                amount: Number(
+                                  (p as unknown as Record<string, unknown>)[series.dataKey] ?? 0,
+                                ),
+                              }))
+                              .filter(({ amount }) => amount !== 0)
+                              .sort((a, b) => b.amount - a.amount)
+                              .map(({ series, amount }) => (
+                                <div
+                                  key={series.id}
+                                  className="flex items-center justify-between gap-4"
+                                >
+                                  <span className="flex min-w-0 items-center gap-1.5">
+                                    <span
+                                      aria-hidden
+                                      className="size-2 shrink-0 rounded-sm"
+                                      style={{ backgroundColor: series.color }}
+                                    />
+                                    <span className="truncate">{series.label}</span>
+                                  </span>
+                                  <span className="shrink-0 tabular-nums">
+                                    <PrivacyAmount value={amount} currency={currency} />
+                                  </span>
+                                </div>
+                              ))}
+                            <div className="border-border flex items-center justify-between gap-4 border-t pt-1">
+                              <span className="text-muted-foreground">
+                                {t("spending:tabContent.chartTotal")}
+                              </span>
+                              <span className="text-foreground font-semibold tabular-nums">
+                                <PrivacyAmount value={p.value} currency={currency} />
+                              </span>
+                            </div>
+                          </div>
                         ) : (
                           <>
                             <div className="text-muted-foreground">{p.key}</div>
@@ -1339,43 +1497,45 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
                     strokeOpacity={0.4}
                   />
                 )}
-                <Bar
-                  dataKey="value"
-                  name={comparisonLabels.current}
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={showComparison ? 20 : 28}
-                  isAnimationActive={false}
-                  onClick={(data: unknown) => {
-                    const entry = ((data as { payload?: ComparisonChartRow })?.payload ??
-                      data) as ComparisonChartRow;
-                    if (!entry || entry.future || entry.value === null || entry.value <= 0) return;
-                    const bucket =
-                      entry.from && entry.to
-                        ? { from: entry.from, to: entry.to }
-                        : barKeyToRange(entry.key, granularity);
-                    const rangeStart = dateRange?.from
-                      ? formatDateISO(dateRange.from)
-                      : bucket.from;
-                    const rangeEnd = dateRange?.to ? formatDateISO(dateRange.to) : bucket.to;
-                    const from = bucket.from < rangeStart ? rangeStart : bucket.from;
-                    const to = bucket.to > rangeEnd ? rangeEnd : bucket.to;
-                    navigate(`/activities?tab=spending&from=${from}&to=${to}`);
-                  }}
-                >
-                  {chartData.map((entry, i) => (
-                    <Cell
-                      key={`cell-${i}`}
-                      fill={entry.future ? FUTURE_BAR : "url(#spending-bar)"}
-                      opacity={entry.future ? 0.7 : 1}
-                      style={{
-                        cursor:
-                          entry.future || entry.value === null || entry.value <= 0
-                            ? "default"
-                            : "pointer",
-                      }}
+                {showCategoryStack && categorySeries.length > 0 ? (
+                  categorySeries.map((series, index) => (
+                    <Bar
+                      key={series.id}
+                      dataKey={series.dataKey}
+                      name={series.label}
+                      stackId="categories"
+                      fill={series.color}
+                      radius={index === categorySeries.length - 1 ? [4, 4, 0, 0] : 0}
+                      maxBarSize={28}
+                      isAnimationActive={false}
+                      cursor="pointer"
+                      onClick={handleCurrentBarClick}
                     />
-                  ))}
-                </Bar>
+                  ))
+                ) : (
+                  <Bar
+                    dataKey="value"
+                    name={comparisonLabels.current}
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={showComparison ? 20 : 28}
+                    isAnimationActive={false}
+                    onClick={handleCurrentBarClick}
+                  >
+                    {chartData.map((entry, i) => (
+                      <Cell
+                        key={`cell-${i}`}
+                        fill={entry.future ? FUTURE_BAR : "url(#spending-bar)"}
+                        opacity={entry.future ? 0.7 : 1}
+                        style={{
+                          cursor:
+                            entry.future || entry.value === null || entry.value <= 0
+                              ? "default"
+                              : "pointer",
+                        }}
+                      />
+                    ))}
+                  </Bar>
+                )}
                 {showComparison && (
                   <Bar
                     dataKey="priorValue"

@@ -473,7 +473,8 @@
       "ai_providers": "Provedores de IA",
       "agent_access": "Acesso de agentes de IA",
       "addons": "Extensões",
-      "about": "Sobre"
+      "about": "Sobre",
+      "spending_filters": "Filtros de despesas"
     },
     "subtitles": {
       "general": "Moeda, taxas de câmbio e atualizações",
@@ -490,7 +491,8 @@
       "ai_providers": "Configurar a IA para análise da carteira",
       "agent_access": "Servidor MCP e tokens de agente",
       "addons": "Amplie o Wealthfolio com funções",
-      "about": "Informações do aplicativo"
+      "about": "Informações do aplicativo",
+      "spending_filters": "Visões salvas por contas e categorias"
     }
   },
   "timezone_title": "Fuso horário",

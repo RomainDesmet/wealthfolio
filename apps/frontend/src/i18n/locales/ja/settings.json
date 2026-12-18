@@ -470,7 +470,8 @@
       "ai_providers": "AIプロバイダー",
       "agent_access": "AIエージェントアクセス",
       "addons": "アドオン",
-      "about": "このアプリについて"
+      "about": "このアプリについて",
+      "spending_filters": "支出フィルター"
     },
     "subtitles": {
       "general": "通貨、為替レート、アップデート",
@@ -487,7 +488,8 @@
       "ai_providers": "ポートフォリオ分析向けAIの設定",
       "agent_access": "MCPサーバーとエージェントトークン",
       "addons": "Wealthfolioの機能を拡張",
-      "about": "アプリケーション情報"
+      "about": "アプリケーション情報",
+      "spending_filters": "口座とカテゴリの保存ビュー"
     }
   },
   "timezone_title": "タイムゾーン",

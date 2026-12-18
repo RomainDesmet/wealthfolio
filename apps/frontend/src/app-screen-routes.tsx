@@ -45,6 +45,7 @@ import SpendingSettingsCategoriesPage from "./pages/settings/spending/categories
 import SpendingSettingsEventsPage from "./pages/settings/spending/events/spending-events-page";
 import SpendingSettingsRulesPage from "./pages/settings/spending/rules/spending-rules-page";
 import SpendingSetupPage from "./pages/settings/spending/setup/spending-setup-page";
+import SpendingFiltersPage from "./pages/settings/spending-filters/spending-filters-page";
 import GoalsDashboardPage from "@/features/goals/pages/goals-dashboard-page";
 import GoalNewPage from "@/features/goals/pages/goal-new-page";
 import GoalDetailPage from "@/features/goals/pages/goal-detail-page";
@@ -140,6 +141,7 @@ export const AppScreenRoutes = memo(function AppScreenRoutes({ location }: AppSc
         <Route path="spending/events" element={<SpendingSettingsEventsPage />} />
         <Route path="spending/rules" element={<SpendingSettingsRulesPage />} />
         <Route path="spending/setup" element={<SpendingSetupPage />} />
+        <Route path="spending-filters" element={<SpendingFiltersPage />} />
         <Route path="market-data" element={<MarketDataSettingsPage />} />
         <Route path="market-data/import" element={<MarketDataImportPage />} />
         <Route path="securities" element={<AssetsPage />} />

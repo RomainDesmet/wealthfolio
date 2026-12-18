@@ -62,6 +62,12 @@ export default function SettingsLayout() {
             subtitle: t("settings:nav.subtitles.spending"),
             icon: <Icons.Wallet className="size-5" />,
           },
+          {
+            title: t("settings:nav.items.spending_filters"),
+            href: "spending-filters",
+            subtitle: t("settings:nav.subtitles.spending_filters"),
+            icon: <Icons.ListFilter className="size-5" />,
+          },
         ],
       },
       {

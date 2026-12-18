@@ -9,6 +9,8 @@ export interface SpendingInsightRequest {
   compareStartDate?: string; // RFC3339, inclusive
   compareEndDate?: string; // RFC3339, inclusive
   accountIds?: string[];
+  /** Spending categories to count (descendants included); defaults to all. */
+  categoryIds?: string[];
   compare?: CompareMode;
 }
 

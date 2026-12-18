@@ -434,7 +434,8 @@
       "ai_providers": "KI-Anbieter",
       "agent_access": "KI-Agentenzugriff",
       "addons": "Erweiterungen",
-      "about": "Info"
+      "about": "Info",
+      "spending_filters": "Ausgabenfilter"
     },
     "subtitles": {
       "general": "Währung, Wechselkurse und Updates",
@@ -451,7 +452,8 @@
       "ai_providers": "KI für Portfolio-Einblicke konfigurieren",
       "agent_access": "MCP-Server und Agent-Tokens",
       "addons": "Wealthfolio um Funktionen erweitern",
-      "about": "Anwendungsinformationen"
+      "about": "Anwendungsinformationen",
+      "spending_filters": "Gespeicherte Konto- und Kategorieansichten"
     }
   },
   "timezone_title": "Zeitzone",

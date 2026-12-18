@@ -27,6 +27,7 @@ import {
 
 import { useCashActivitySearch } from "../../hooks/use-cash-activity-search";
 import { useSpendingSettings } from "../../hooks/use-spending-settings";
+import { useSpendingViewFilter } from "../../hooks/use-spending-view-filter";
 import {
   computeCategoryDrilldown,
   DIRECT_ROW_ID,
@@ -34,6 +35,7 @@ import {
 } from "../../lib/category-drilldown";
 import { descendantCategoryIds } from "../../lib/category-rollup";
 import { getActivitySpendingAmount } from "../../lib/constants";
+import { buildCategoryTree, expandCategorySelection } from "../../lib/spending-filter";
 import { CategoryIcon } from "../category-chips";
 
 interface CategoryTransactionsSheetProps {
@@ -104,6 +106,7 @@ export function CategoryTransactionsSheet({
   const { isBalanceHidden } = useBalancePrivacy();
   const isTopLevel = !!category && !category.parentId;
   const { excludedCategoryIds } = useSpendingSettings();
+  const { filter: viewFilter } = useSpendingViewFilter();
 
   const categoryMeta = useMemo(
     () => new Map(taxonomyCategories.map((c) => [c.id, c] as const)),
@@ -118,8 +121,14 @@ export function CategoryTransactionsSheet({
     const excluded = new Set(
       excludedCategoryIds.flatMap((id) => descendantCategoryIds(id, taxonomyCategories)),
     );
-    return descendantCategoryIds(category.id, taxonomyCategories).filter((id) => !excluded.has(id));
-  }, [category, excludedCategoryIds, taxonomyCategories]);
+    // The view filter's category selection narrows the subtree the same way.
+    const selected = viewFilter.categoryIds
+      ? expandCategorySelection(viewFilter.categoryIds, buildCategoryTree(taxonomyCategories))
+      : null;
+    return descendantCategoryIds(category.id, taxonomyCategories).filter(
+      (id) => !excluded.has(id) && (!selected || selected.has(id)),
+    );
+  }, [category, excludedCategoryIds, taxonomyCategories, viewFilter.categoryIds]);
 
   // Both bounds are already resolved against the configured app timezone —
   // `rangeEnd` is that day's inclusive end-of-day instant. Re-flooring it to
@@ -131,12 +140,13 @@ export function CategoryTransactionsSheet({
   const searchRequest = useMemo(
     () => ({
       categoryIds: ids,
+      ...(viewFilter.accountIds ? { accountIds: viewFilter.accountIds } : {}),
       startDate: startIso,
       endDate: endIso,
       sortBy: "date" as const,
       sortDir: "desc" as const,
     }),
-    [ids, startIso, endIso],
+    [ids, viewFilter.accountIds, startIso, endIso],
   );
 
   const {

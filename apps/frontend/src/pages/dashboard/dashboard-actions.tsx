@@ -27,6 +27,8 @@ interface DashboardActionsProps {
   onAddLiability?: () => void;
   compareEnabled?: boolean;
   onCompareToggle?: () => void;
+  colorByCategory?: boolean;
+  onColorByCategoryToggle?: () => void;
 }
 
 export function DashboardActions({
@@ -36,6 +38,8 @@ export function DashboardActions({
   spendingEnabled = false,
   compareEnabled = false,
   onCompareToggle,
+  colorByCategory = false,
+  onColorByCategoryToggle,
 }: DashboardActionsProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -96,6 +100,16 @@ export function DashboardActions({
                   label: t("spending:tabContent.comparePriorPeriod"),
                   checked: compareEnabled,
                   onClick: onCompareToggle,
+                },
+              ]
+            : []),
+          ...(view === "spending" && onColorByCategoryToggle
+            ? [
+                {
+                  icon: Icons.Palette,
+                  label: t("spending:tabContent.colorByCategory"),
+                  checked: colorByCategory,
+                  onClick: onColorByCategoryToggle,
                 },
               ]
             : []),
@@ -191,6 +205,8 @@ export function DashboardActions({
     onAddLiability,
     compareEnabled,
     onCompareToggle,
+    colorByCategory,
+    onColorByCategoryToggle,
     showSyncAction,
     showDeviceSyncAction,
     syncBrokerData,

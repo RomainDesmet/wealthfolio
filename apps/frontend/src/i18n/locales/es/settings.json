@@ -473,7 +473,8 @@
       "ai_providers": "Proveedores de IA",
       "agent_access": "Acceso de agentes de IA",
       "addons": "Complementos",
-      "about": "Acerca de"
+      "about": "Acerca de",
+      "spending_filters": "Filtros de gastos"
     },
     "subtitles": {
       "general": "Divisa, tipos de cambio y actualizaciones",
@@ -490,7 +491,8 @@
       "ai_providers": "Configurar la IA para análisis de la cartera",
       "agent_access": "Servidor MCP y tokens de agente",
       "addons": "Amplía Wealthfolio con funciones",
-      "about": "Información de la aplicación"
+      "about": "Información de la aplicación",
+      "spending_filters": "Vistas guardadas por cuentas y categorías"
     }
   },
   "timezone_title": "Zona horaria",

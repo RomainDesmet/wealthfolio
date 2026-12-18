@@ -60,4 +60,6 @@ export interface ReportRequest {
   startDate: string;
   endDate: string;
   accountIds?: string[];
+  /** Spending categories to count (descendants included); defaults to all. */
+  categoryIds?: string[];
 }

@@ -39,14 +39,25 @@ export function useCashActivities(filter?: CashActivityFilter) {
   });
 }
 
-export function useUncategorizedCount(startDate?: string, endDate?: string) {
+export function useUncategorizedCount(
+  startDate?: string,
+  endDate?: string,
+  accountIds?: string[] | null,
+) {
   return useQuery<number, Error>({
-    queryKey: [QueryKeys.SPENDING_TRANSACTIONS, "uncategorized-count", startDate, endDate],
+    queryKey: [
+      QueryKeys.SPENDING_TRANSACTIONS,
+      "uncategorized-count",
+      startDate,
+      endDate,
+      accountIds ?? null,
+    ],
     queryFn: async () => {
       const res = await searchCashActivities({
         status: "uncategorized",
         startDate,
         endDate,
+        ...(accountIds ? { accountIds } : {}),
         limit: 1,
         offset: 0,
       });

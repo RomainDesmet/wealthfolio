@@ -470,7 +470,8 @@
       "ai_providers": "AI 提供商",
       "agent_access": "AI 代理访问",
       "addons": "插件",
-      "about": "关于"
+      "about": "关于",
+      "spending_filters": "支出筛选"
     },
     "subtitles": {
       "general": "货币、汇率和更新",
@@ -487,7 +488,8 @@
       "ai_providers": "为投资组合洞察配置 AI",
       "agent_access": "MCP 服务器和代理令牌",
       "addons": "为 Wealthfolio 扩展功能",
-      "about": "应用信息"
+      "about": "应用信息",
+      "spending_filters": "按账户和类别保存的视图"
     }
   },
   "timezone_title": "时区",

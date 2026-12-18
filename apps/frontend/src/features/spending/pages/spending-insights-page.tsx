@@ -26,6 +26,12 @@ import { useCashActivities } from "../hooks/use-cash-activities";
 import { useEventSpendingSummaries } from "../hooks/use-spending-events";
 import { useSpendingInsight } from "../hooks/use-spending-insight";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
+import { useSpendingViewFilter } from "../hooks/use-spending-view-filter";
+import { buildCategoryTree, filterActivitiesForView } from "../lib/spending-filter";
+import {
+  SpendingFilterSelector,
+  useActiveSpendingFilterLabel,
+} from "../components/spending-filter-selector";
 import {
   parseCalendarYear,
   SPENDING_YEAR_PARAM,
@@ -166,6 +172,8 @@ export default function SpendingInsightsPage({
   const baseCurrency = settings?.baseCurrency ?? "USD";
   const appTimezone = settings?.timezone ?? undefined;
   const { isEnabled, isLoading: settingsLoading } = useSpendingSettings();
+  const { filter: viewFilter, request: filterRequest } = useSpendingViewFilter();
+  const activeFilterLabel = useActiveSpendingFilterLabel();
 
   const [persistedPeriod, setPersistedPeriod] = usePersistentState<string>(
     INSIGHTS_PERIOD_STORAGE_KEY,
@@ -405,8 +413,9 @@ export default function SpendingInsightsPage({
             compareEndDate: customPriorRange.end.toISOString(),
           }
         : {}),
+      ...filterRequest,
     }),
-    [range, customPriorRange],
+    [range, customPriorRange, filterRequest],
   );
   const {
     data: insight,
@@ -422,8 +431,9 @@ export default function SpendingInsightsPage({
       compareStartDate: whatChangedWindow.prior.start.toISOString(),
       compareEndDate: whatChangedWindow.prior.end.toISOString(),
       compare: "prior" as const,
+      ...filterRequest,
     };
-  }, [whatChangedWindow]);
+  }, [whatChangedWindow, filterRequest]);
   const {
     data: mtdComparisonInsight,
     isLoading: isMtdComparisonLoading,
@@ -493,12 +503,16 @@ export default function SpendingInsightsPage({
       endDate: zonedCalendarDateBoundaryToDate(end, "end", appTimezone).toISOString(),
     };
   }, [appTimezone, customRange, customYear, range]);
-  const { data: heatmapActivities = [] } = useCashActivities(heatmapRequest);
+  const { data: heatmapPeriodActivities = [] } = useCashActivities(heatmapRequest);
+  const heatmapInsightRequest = useMemo(
+    () => ({ ...heatmapRequest, ...filterRequest }),
+    [heatmapRequest, filterRequest],
+  );
   const {
     data: heatmapInsight,
     isError: heatmapInsightErrored,
     refetch: refetchHeatmapInsight,
-  } = useSpendingInsight(heatmapRequest, stage === "when");
+  } = useSpendingInsight(heatmapInsightRequest, stage === "when");
   const heatmapDailySpendByDate = useMemo(
     () =>
       heatmapInsight
@@ -558,6 +572,17 @@ export default function SpendingInsightsPage({
   const accountTypeById = useMemo(
     () => new Map(accounts.map((account) => [account.id, account.accountType])),
     [accounts],
+  );
+  const heatmapActivities = useMemo(
+    () =>
+      filterActivitiesForView(
+        heatmapPeriodActivities,
+        viewFilter,
+        buildCategoryTree(taxonomy.data?.categories ?? []),
+        accountTypeById,
+        SPENDING_TAXONOMY,
+      ),
+    [heatmapPeriodActivities, viewFilter, taxonomy.data?.categories, accountTypeById],
   );
   const heatmapCellActivities = useMemo(() => {
     if (!heatmapCell) return [];
@@ -693,10 +718,20 @@ export default function SpendingInsightsPage({
     ],
   );
 
+  const toolbarActions = useMemo(
+    () => (
+      <>
+        <SpendingFilterSelector />
+        {periodToggle}
+      </>
+    ),
+    [periodToggle],
+  );
+
   useEffect(() => {
-    onToolbarActionsChange?.(isMobile ? null : periodToggle);
+    onToolbarActionsChange?.(isMobile ? null : toolbarActions);
     return () => onToolbarActionsChange?.(null);
-  }, [isMobile, onToolbarActionsChange, periodToggle]);
+  }, [isMobile, onToolbarActionsChange, toolbarActions]);
 
   // Gate the entire page when tracking is disabled — mirrors spending-budget-page.
   // Without this, disabling tracking from ModuleCard leaves Insights live and
@@ -709,7 +744,7 @@ export default function SpendingInsightsPage({
     <>
       <div className="space-y-5">
         {(isMobile || !onToolbarActionsChange) && (
-          <div className="flex justify-end">{periodToggle}</div>
+          <div className="flex items-center justify-end gap-2">{toolbarActions}</div>
         )}
         <StageNav
           stage={stage}
@@ -730,6 +765,11 @@ export default function SpendingInsightsPage({
               >
                 {periodDescription}
               </p>
+              {activeFilterLabel && (
+                <span className="shrink-0" data-testid="spending-active-filter">
+                  · {t("spending:viewFilters.activeHint", { name: activeFilterLabel })}
+                </span>
+              )}
               <PeriodNavigation navigation={periodNavigation} />
             </div>
           }

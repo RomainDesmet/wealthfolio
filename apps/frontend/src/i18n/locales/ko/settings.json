@@ -470,7 +470,8 @@
       "ai_providers": "AI 제공자",
       "agent_access": "AI 에이전트 접근",
       "addons": "애드온",
-      "about": "정보"
+      "about": "정보",
+      "spending_filters": "지출 필터"
     },
     "subtitles": {
       "general": "통화, 환율, 업데이트",
@@ -487,7 +488,8 @@
       "ai_providers": "포트폴리오 인사이트를 위한 AI 구성",
       "agent_access": "MCP 서버 및 에이전트 토큰",
       "addons": "Wealthfolio에 기능 추가",
-      "about": "애플리케이션 정보"
+      "about": "애플리케이션 정보",
+      "spending_filters": "저장된 계좌 및 카테고리 보기"
     }
   },
   "timezone_title": "시간대",

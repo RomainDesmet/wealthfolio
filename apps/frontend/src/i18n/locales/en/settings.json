@@ -429,7 +429,8 @@
       "ai_providers": "AI providers",
       "agent_access": "AI agent access",
       "addons": "Add-ons",
-      "about": "About"
+      "about": "About",
+      "spending_filters": "Spending filters"
     },
     "subtitles": {
       "general": "Currency, exchange rates, and updates",
@@ -446,7 +447,8 @@
       "ai_providers": "Configure AI for portfolio insights",
       "agent_access": "MCP server and agent tokens",
       "addons": "Extend Wealthfolio with features",
-      "about": "Application information"
+      "about": "Application information",
+      "spending_filters": "Saved account and category views"
     }
   },
   "timezone_title": "Timezone",
