@@ -11,6 +11,11 @@ pub struct ReportRequest {
     pub end_date: String,
     /// Optional account filter (defaults to all spending accounts).
     pub account_ids: Option<Vec<String>>,
+    /// Optional spending category selection: only spend allocated to these
+    /// categories (and their descendants) is counted; `__uncategorized__`
+    /// keeps uncategorized spend. Defaults to every category.
+    #[serde(default)]
+    pub category_ids: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

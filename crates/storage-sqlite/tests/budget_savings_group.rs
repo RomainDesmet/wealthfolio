@@ -131,6 +131,7 @@ impl Fixture {
                 enabled: Some(true),
                 account_ids: Some(vec!["checking".into(), "cash-savings".into()]),
                 excluded_category_ids: None,
+                saved_filters: None,
             })
             .await
             .unwrap();
@@ -227,6 +228,7 @@ impl Fixture {
                     compare_start_date: None,
                     compare_end_date: None,
                     account_ids: None,
+                    category_ids: None,
                     compare: None,
                 },
                 currency,
@@ -256,6 +258,7 @@ impl Fixture {
                     start_date: start.into(),
                     end_date: end.into(),
                     account_ids: None,
+                    category_ids: None,
                 },
                 timezone,
                 currency,
@@ -474,6 +477,7 @@ async fn budget_transfer_context_preserves_local_windows_fx_and_allocations() {
                 enabled: None,
                 account_ids: None,
                 excluded_category_ids: Some(vec!["cat_groceries".into()]),
+                saved_filters: None,
             })
             .await
             .unwrap();

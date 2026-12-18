@@ -88,6 +88,7 @@ impl Fixture {
                 enabled: Some(true),
                 account_ids: Some(vec!["cash".into()]),
                 excluded_category_ids: None,
+                saved_filters: None,
             })
             .await
             .unwrap();
@@ -197,6 +198,7 @@ async fn optional_defaults_stay_deleted_across_reads_reviewed_writes_and_restart
                 compare_start_date: None,
                 compare_end_date: None,
                 account_ids: None,
+                category_ids: None,
                 compare: None,
             },
             "USD",

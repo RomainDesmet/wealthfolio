@@ -16,9 +16,27 @@ use crate::activity_allocations::{
     allocations_for_taxonomy, ActivityAllocation, AssignmentsByActivity, SplitsByActivity,
 };
 
+/// Selection id that keeps uncategorized spend in a per-request category
+/// selection. Same value as the uncategorized bucket id in analytics/insight
+/// and `UNCATEGORIZED_CATEGORY_ID` in `insight-projection.ts`.
+pub(crate) const UNCATEGORIZED_SELECTION_ID: &str = "__uncategorized__";
+
+/// Guard against a corrupted taxonomy with a cyclic parent_id chain, matching
+/// budget::service::top_category_id: bound the walk so a parent_id loop can't
+/// hang the request thread.
+const MAX_DEPTH: usize = 32;
+
 #[derive(Debug, Default)]
 pub(crate) struct ExclusionIndex {
     excluded: HashSet<String>,
+    /// Per-request category selection (`category_ids` on report and insight
+    /// requests). When present, only spend allocated to a selected category or
+    /// one of its descendants stays in; uncategorized spend stays only when
+    /// `UNCATEGORIZED_SELECTION_ID` is selected.
+    selected: Option<HashSet<String>>,
+    /// Ancestors of the selected categories, so a parent whose children are
+    /// only partly selected still carries their spend.
+    selected_ancestors: HashSet<String>,
 }
 
 impl ExclusionIndex {
@@ -27,11 +45,7 @@ impl ExclusionIndex {
     }
 
     pub(crate) fn new(raw: &[String], meta: &HashMap<String, Category>) -> Self {
-        let parents: HashMap<&str, Option<&str>> = meta
-            .values()
-            .map(|c| (c.id.as_str(), c.parent_id.as_deref()))
-            .collect();
-        Self::from_parent_map(raw, &parents)
+        Self::from_parent_map(raw, &parent_map(meta))
     }
 
     pub(crate) fn from_parent_pairs<'a>(
@@ -45,47 +59,106 @@ impl ExclusionIndex {
     fn from_parent_map(raw: &[String], parents: &HashMap<&str, Option<&str>>) -> Self {
         // Raw ids are kept even when the category no longer exists so stale
         // assignments to a deleted-but-excluded category still filter out.
-        let mut excluded: HashSet<String> = raw.iter().cloned().collect();
-        if excluded.is_empty() {
-            return Self { excluded };
+        Self {
+            excluded: with_descendants(raw, parents),
+            ..Self::default()
         }
-        let roots: HashSet<&str> = raw.iter().map(String::as_str).collect();
+    }
 
-        // Guard against a corrupted taxonomy with a cyclic parent_id chain,
-        // matching budget::service::top_category_id: bound the walk so a
-        // parent_id loop can't hang the request thread.
-        const MAX_DEPTH: usize = 32;
-        for &id in parents.keys() {
-            if roots.contains(id) {
-                continue;
-            }
+    /// Narrows the index to a per-request category selection. `None` keeps
+    /// every category the settings do not exclude.
+    pub(crate) fn with_selection(
+        self,
+        selection: Option<&[String]>,
+        meta: &HashMap<String, Category>,
+    ) -> Self {
+        match selection {
+            Some(ids) => self.select(ids, &parent_map(meta)),
+            None => self,
+        }
+    }
+
+    fn select(mut self, ids: &[String], parents: &HashMap<&str, Option<&str>>) -> Self {
+        let mut ancestors = HashSet::new();
+        for id in ids {
             let mut seen: HashSet<&str> = HashSet::new();
-            seen.insert(id);
-            let mut current = id;
+            let mut current = id.as_str();
             for _ in 0..MAX_DEPTH {
                 match parents.get(current).copied().flatten() {
-                    Some(parent) if !seen.contains(parent) => {
-                        if roots.contains(parent) {
-                            excluded.insert(id.to_string());
-                            break;
-                        }
-                        seen.insert(parent);
+                    Some(parent) if seen.insert(parent) => {
+                        ancestors.insert(parent.to_string());
                         current = parent;
                     }
                     _ => break,
                 }
             }
         }
-        Self { excluded }
+        self.selected = Some(with_descendants(ids, parents));
+        self.selected_ancestors = ancestors;
+        self
     }
 
     pub(crate) fn is_empty(&self) -> bool {
-        self.excluded.is_empty()
+        self.excluded.is_empty() && self.selected.is_none()
     }
 
     pub(crate) fn is_excluded(&self, category_id: &str) -> bool {
         self.excluded.contains(category_id)
+            || self
+                .selected
+                .as_ref()
+                .is_some_and(|selected| !selected.contains(category_id))
     }
+
+    /// Whether some spend allocated to this category or below it can stay in:
+    /// a parent keeps its row when only some of its children are selected.
+    pub(crate) fn has_included_subtree(&self, category_id: &str) -> bool {
+        !self.excluded.contains(category_id)
+            && (!self.is_excluded(category_id) || self.selected_ancestors.contains(category_id))
+    }
+
+    fn excludes_uncategorized(&self) -> bool {
+        self.selected
+            .as_ref()
+            .is_some_and(|selected| !selected.contains(UNCATEGORIZED_SELECTION_ID))
+    }
+}
+
+fn parent_map(meta: &HashMap<String, Category>) -> HashMap<&str, Option<&str>> {
+    meta.values()
+        .map(|c| (c.id.as_str(), c.parent_id.as_deref()))
+        .collect()
+}
+
+/// The given ids plus every category below them.
+fn with_descendants(raw: &[String], parents: &HashMap<&str, Option<&str>>) -> HashSet<String> {
+    let mut ids: HashSet<String> = raw.iter().cloned().collect();
+    if ids.is_empty() {
+        return ids;
+    }
+    let roots: HashSet<&str> = raw.iter().map(String::as_str).collect();
+    for &id in parents.keys() {
+        if roots.contains(id) {
+            continue;
+        }
+        let mut seen: HashSet<&str> = HashSet::new();
+        seen.insert(id);
+        let mut current = id;
+        for _ in 0..MAX_DEPTH {
+            match parents.get(current).copied().flatten() {
+                Some(parent) if !seen.contains(parent) => {
+                    if roots.contains(parent) {
+                        ids.insert(id.to_string());
+                        break;
+                    }
+                    seen.insert(parent);
+                    current = parent;
+                }
+                _ => break,
+            }
+        }
+    }
+    ids
 }
 
 /// Splits an activity's spending-bucket allocations into included lines and
@@ -95,7 +168,9 @@ impl ExclusionIndex {
 /// unchanged, so refund lines stay negative.
 ///
 /// An activity with no allocations at all (uncategorized) returns
-/// `(vec![], ZERO)` — uncategorized spend is never excluded.
+/// `(vec![], ZERO)` — the settings never exclude uncategorized spend. Only a
+/// category selection without `UNCATEGORIZED_SELECTION_ID` does, and then the
+/// whole bucket comes back as excluded, like a fully-excluded activity.
 pub(crate) fn split_spending_allocations(
     activity_id: &str,
     taxonomy_id: &str,
@@ -113,6 +188,14 @@ pub(crate) fn split_spending_allocations(
     );
     if exclusions.is_empty() {
         return (allocations, Decimal::ZERO);
+    }
+    if allocations.is_empty() {
+        let excluded_native = if exclusions.excludes_uncategorized() {
+            bucket_amount
+        } else {
+            Decimal::ZERO
+        };
+        return (allocations, excluded_native);
     }
     let mut excluded_native = Decimal::ZERO;
     let included = allocations
@@ -340,5 +423,111 @@ mod tests {
 
         assert!(included.is_empty());
         assert_eq!(excluded_native, Decimal::new(9000, 2));
+    }
+
+    fn selection(ids: &[&str], pairs: &[(&'static str, Option<&'static str>)]) -> ExclusionIndex {
+        let ids: Vec<String> = ids.iter().map(|s| s.to_string()).collect();
+        let parents: HashMap<&str, Option<&str>> = pairs.iter().copied().collect();
+        ExclusionIndex::empty().select(&ids, &parents)
+    }
+
+    const TREE: &[(&str, Option<&str>)] = &[
+        ("travel", None),
+        ("flights", Some("travel")),
+        ("hotels", Some("travel")),
+        ("taxes", None),
+        ("groceries", None),
+    ];
+
+    #[test]
+    fn selection_keeps_selected_subtrees_only() {
+        let idx = selection(&["travel", "groceries"], TREE);
+        assert!(!idx.is_excluded("travel"));
+        assert!(!idx.is_excluded("flights"));
+        assert!(!idx.is_excluded("groceries"));
+        assert!(idx.is_excluded("taxes"));
+        assert!(!idx.has_included_subtree("taxes"));
+    }
+
+    #[test]
+    fn partly_selected_parent_keeps_its_row_but_not_its_direct_spend() {
+        let idx = selection(&["flights"], TREE);
+        assert!(!idx.is_excluded("flights"));
+        assert!(idx.is_excluded("hotels"));
+        assert!(idx.is_excluded("travel"));
+        assert!(idx.has_included_subtree("travel"));
+        assert!(!idx.has_included_subtree("hotels"));
+    }
+
+    #[test]
+    fn settings_exclusion_still_applies_inside_a_selection() {
+        let parents: HashMap<&str, Option<&str>> = TREE.iter().copied().collect();
+        let idx = ExclusionIndex::from_parent_map(&["flights".to_string()], &parents)
+            .select(&["travel".to_string()], &parents);
+        assert!(idx.is_excluded("flights"));
+        assert!(!idx.is_excluded("hotels"));
+        assert!(!idx.has_included_subtree("flights"));
+        assert!(idx.has_included_subtree("travel"));
+    }
+
+    #[test]
+    fn selection_without_uncategorized_excludes_uncategorized_spend() {
+        let assignments = AssignmentsByActivity::new();
+        let splits = SplitsByActivity::new();
+        let idx = selection(&["groceries"], TREE);
+
+        let (included, excluded_native) = split_spending_allocations(
+            "activity-1",
+            "spending_categories",
+            Decimal::new(5000, 2),
+            &assignments,
+            &splits,
+            &idx,
+        );
+
+        assert!(included.is_empty());
+        assert_eq!(excluded_native, Decimal::new(5000, 2));
+    }
+
+    #[test]
+    fn selection_with_uncategorized_keeps_uncategorized_spend() {
+        let assignments = AssignmentsByActivity::new();
+        let splits = SplitsByActivity::new();
+        let idx = selection(&["groceries", UNCATEGORIZED_SELECTION_ID], TREE);
+
+        let (included, excluded_native) = split_spending_allocations(
+            "activity-1",
+            "spending_categories",
+            Decimal::new(5000, 2),
+            &assignments,
+            &splits,
+            &idx,
+        );
+
+        assert!(included.is_empty());
+        assert_eq!(excluded_native, Decimal::ZERO);
+    }
+
+    #[test]
+    fn selection_removes_unselected_split_lines() {
+        let assignments = group_assignments(vec![assignment("groceries")]);
+        let splits = group_splits(vec![
+            split("groceries", Decimal::new(8000, 2)),
+            split("taxes", Decimal::new(4000, 2)),
+        ]);
+        let idx = selection(&["groceries"], TREE);
+
+        let (included, excluded_native) = split_spending_allocations(
+            "activity-1",
+            "spending_categories",
+            Decimal::new(12000, 2),
+            &assignments,
+            &splits,
+            &idx,
+        );
+
+        assert_eq!(included.len(), 1);
+        assert_eq!(included[0].category_id, "groceries");
+        assert_eq!(excluded_native, Decimal::new(4000, 2));
     }
 }

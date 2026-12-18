@@ -16,6 +16,11 @@ pub struct SpendingInsightRequest {
     pub compare_end_date: Option<String>,
     /// Defaults to the user's opted-in spending accounts.
     pub account_ids: Option<Vec<String>>,
+    /// Optional spending category selection, as on the monthly report:
+    /// only spend in these categories (and their descendants) is counted;
+    /// `__uncategorized__` keeps uncategorized spend.
+    #[serde(default)]
+    pub category_ids: Option<Vec<String>>,
     /// Defaults to `Prior` (matched-size window immediately preceding).
     pub compare: Option<CompareMode>,
 }

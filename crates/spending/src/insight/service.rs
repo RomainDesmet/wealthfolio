@@ -155,10 +155,12 @@ impl InsightService {
         // dropping them from `top_categories` removes their rows and budget
         // fanout, and `exclusions` filters their spend out of the aggregates
         // below so the reconciliation invariants keep holding.
-        let exclusions = ExclusionIndex::new(&settings.excluded_category_ids, &spending_meta);
+        // A request's category selection narrows them the same way.
+        let exclusions = ExclusionIndex::new(&settings.excluded_category_ids, &spending_meta)
+            .with_selection(req.category_ids.as_deref(), &spending_meta);
         let top_categories: Vec<_> = top_level_categories(&spending_categories)
             .into_iter()
-            .filter(|c| !exclusions.is_excluded(&c.id))
+            .filter(|c| exclusions.has_included_subtree(&c.id))
             .collect();
 
         // "Other" is the catch-all bucket for categories that aren't assigned
@@ -1971,6 +1973,7 @@ mod tests {
             compare_start_date: Some(dt(2026, 5, 1).to_rfc3339()),
             compare_end_date: Some(dt(2026, 5, 4).to_rfc3339()),
             account_ids: None,
+            category_ids: None,
             compare: Some(CompareMode::Prior),
         };
 
@@ -1988,6 +1991,7 @@ mod tests {
             compare_start_date: Some(dt(2026, 5, 1).to_rfc3339()),
             compare_end_date: None,
             account_ids: None,
+            category_ids: None,
             compare: Some(CompareMode::Prior),
         };
 
