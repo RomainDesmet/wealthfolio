@@ -6,6 +6,7 @@ import {
   activityMarkerLabel,
   activityMarkerTone,
   activityMarkerVariant,
+  buildChartActivityData,
   isAssetMarkerActivity,
 } from "./asset-history-markers";
 
@@ -90,5 +91,49 @@ describe("asset history marker helpers", () => {
         "BTC-USD",
       ),
     ).toBe(false);
+  });
+});
+
+describe("buildChartActivityData", () => {
+  const quote = (day: string) => ({
+    timestamp: `${day}T00:00:00Z`,
+    totalValue: 100,
+    currency: "EUR",
+  });
+  // Friday 3, Monday 6 and Tuesday 7 July 2026: no quote on the weekend.
+  const points = [quote("2026-07-03"), quote("2026-07-06"), quote("2026-07-07")];
+
+  it("places an activity on its day in the app time zone", () => {
+    // Stored as Sunday 5 July 22:00 UTC: Monday 6 July in Paris.
+    const buy = createActivity(ActivityType.BUY, {
+      id: "buy",
+      date: "2026-07-05T22:00:00+00:00" as unknown as Date,
+    });
+    const { activityMarkers } = buildChartActivityData(points, [buy], "Europe/Paris");
+    expect(activityMarkers.map((m) => [m.id, m.point.timestamp])).toEqual([
+      ["buy", "2026-07-06T00:00:00Z"],
+    ]);
+  });
+
+  it("moves an activity on a day without quote to the next quote, or the last one", () => {
+    const weekend = createActivity(ActivityType.BUY, {
+      id: "weekend",
+      date: "2026-07-04T10:00:00Z" as unknown as Date,
+    });
+    const after = createActivity(ActivityType.SELL, {
+      id: "after",
+      date: "2026-07-20T10:00:00Z" as unknown as Date,
+    });
+    const { chartData, activityMarkers } = buildChartActivityData(
+      points,
+      [weekend, after],
+      "Europe/Paris",
+    );
+    expect(activityMarkers.map((m) => [m.id, m.point.timestamp])).toEqual([
+      ["weekend", "2026-07-06T00:00:00Z"],
+      ["after", "2026-07-07T00:00:00Z"],
+    ]);
+    expect(chartData).toHaveLength(3);
+    expect(chartData[1].activities?.map((a) => a.id)).toEqual(["weekend"]);
   });
 });

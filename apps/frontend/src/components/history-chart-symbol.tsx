@@ -32,6 +32,11 @@ export interface HistoryChartActivity {
   date?: string | Date;
   quantity: string | null;
   unitPrice: string | null;
+  /** What the activity cost or brought in, fees included as the activity records it. */
+  amount?: string | null;
+  fee?: string | null;
+  /** The activity's currency, which can differ from the quote's. */
+  currency?: string;
   id: string;
 }
 
@@ -218,23 +223,50 @@ function SymbolToolTip({ active, payload }: SymbolTooltipProps) {
                   ? t("common:component.activity_sold")
                   : formatActivityType(act.activityType, t);
             const hasPriceDetails = Boolean(act.quantity && act.unitPrice);
+            const paid = activityTotal(act);
+            const fee = Number(act.fee ?? 0);
+            const activityCurrency = act.currency || data.currency;
             return (
-              <div key={act.id} className="flex items-center justify-between space-x-2">
-                <div className="flex items-center space-x-1.5">
-                  <span className={`block h-2.5 w-2.5 rounded-full ${dotClass}`} />
-                  <span className={`text-sm font-medium ${markerClass}`}>{label}</span>
+              <div key={act.id} className="space-y-0.5">
+                <div className="flex items-center justify-between space-x-2">
+                  <div className="flex items-center space-x-1.5">
+                    <span className={`block h-2.5 w-2.5 rounded-full ${dotClass}`} />
+                    <span className={`text-sm font-medium ${markerClass}`}>{label}</span>
+                  </div>
+                  {hasPriceDetails && (
+                    <span className="text-muted-foreground text-sm tabular-nums">
+                      {t("common:component.activity_quantity_at_price", {
+                        quantity: numberFormatting.formatQuantity(parseFloat(act.quantity || "0")),
+                        price: amountFormatting.formatPrice(
+                          parseFloat(act.unitPrice || "0"),
+                          data.currency,
+                          false,
+                        ),
+                      })}
+                    </span>
+                  )}
                 </div>
-                {hasPriceDetails && (
-                  <span className="text-muted-foreground text-sm tabular-nums">
-                    {t("common:component.activity_quantity_at_price", {
-                      quantity: numberFormatting.formatQuantity(parseFloat(act.quantity || "0")),
-                      price: amountFormatting.formatPrice(
-                        parseFloat(act.unitPrice || "0"),
-                        data.currency,
-                        false,
-                      ),
-                    })}
-                  </span>
+                {paid !== null && (
+                  <div className="text-muted-foreground flex items-center justify-between space-x-4 ps-4 text-xs tabular-nums">
+                    <span>
+                      {act.variant === "sell"
+                        ? t("common:component.activity_received")
+                        : t("common:component.activity_paid")}
+                    </span>
+                    <span>
+                      <span className="text-foreground font-medium">
+                        {amountFormatting.formatAmount(paid, activityCurrency)}
+                      </span>
+                      {Number.isFinite(fee) && fee > 0 && (
+                        <>
+                          {" · "}
+                          {t("common:component.activity_fee_included", {
+                            fee: amountFormatting.formatAmount(fee, activityCurrency),
+                          })}
+                        </>
+                      )}
+                    </span>
+                  </div>
                 )}
               </div>
             );
@@ -243,6 +275,25 @@ function SymbolToolTip({ active, payload }: SymbolTooltipProps) {
       )}
     </div>
   );
+}
+
+/**
+ * What a buy cost or a sale brought in: the recorded amount, or quantity times
+ * price plus fees when no amount was recorded. Null without either.
+ */
+function activityTotal(act: HistoryChartActivity): number | null {
+  if (act.variant !== "buy" && act.variant !== "sell") return null;
+  const amount = Number(act.amount);
+  if (act.amount != null && act.amount !== "" && Number.isFinite(amount) && amount !== 0) {
+    return Math.abs(amount);
+  }
+  const quantity = Number(act.quantity);
+  const price = Number(act.unitPrice);
+  if (!Number.isFinite(quantity) || !Number.isFinite(price) || quantity === 0) return null;
+  const fee = Number(act.fee ?? 0);
+  const gross = Math.abs(quantity * price);
+  const fees = Number.isFinite(fee) ? fee : 0;
+  return act.variant === "buy" ? gross + fees : gross - fees;
 }
 
 function markerToneForVariant(variant: SymbolActivityMarkerVariant): HistoryChartMarkerTone {

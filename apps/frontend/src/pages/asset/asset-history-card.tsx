@@ -1,10 +1,7 @@
 import { usePersistentState } from "@/hooks/use-persistent-state";
+import { useSettingsContext } from "@/lib/settings-provider";
 import { searchActivities } from "@/adapters";
-import HistoryChart, {
-  type HistoryChartActivity,
-  type HistoryChartActivityMarker,
-  type HistoryChartData,
-} from "@/components/history-chart-symbol";
+import HistoryChart from "@/components/history-chart-symbol";
 import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
 import { useSyncMarketDataMutation } from "@/hooks/use-sync-market-data";
 import { QueryKeys } from "@/lib/query-keys";
@@ -39,9 +36,8 @@ import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ASSET_MARKER_ACTIVITY_TYPES,
-  activityMarkerLabel,
-  activityMarkerTone,
-  activityMarkerVariant,
+  activityDayKey,
+  buildChartActivityData,
   isAssetMarkerActivity,
 } from "./asset-history-markers";
 import { RefreshQuotesConfirmDialog } from "./refresh-quotes-confirm-dialog";
@@ -80,7 +76,8 @@ const AssetHistoryCard: React.FC<AssetHistoryProps> = ({
     SHOW_ACTIVITY_MARKERS_STORAGE_KEY,
     false,
   );
-  const [selectedActivityDate, setSelectedActivityDate] = useState<string | null>(null);
+  // The activities of the clicked marker's point, which may span more than one day.
+  const [selectedActivityIds, setSelectedActivityIds] = useState<string[]>([]);
   const [isActivitySheetOpen, setIsActivitySheetOpen] = useState(false);
 
   const handleRefreshQuotes = useCallback(() => {
@@ -133,14 +130,26 @@ const AssetHistoryCard: React.FC<AssetHistoryProps> = ({
       dateTo: activityDateTo,
       enabled: showActivityMarkers,
     });
+  const { settings } = useSettingsContext();
+  const appTimezone = settings?.timezone?.trim() || undefined;
   const { chartData, activityMarkers } = useMemo(
-    () => buildChartActivityData(filteredData, showActivityMarkers ? markerActivities : []),
-    [filteredData, showActivityMarkers, markerActivities],
+    () =>
+      buildChartActivityData(
+        filteredData,
+        showActivityMarkers ? markerActivities : [],
+        appTimezone,
+      ),
+    [filteredData, showActivityMarkers, markerActivities, appTimezone],
   );
   const selectedDateActivities = useMemo(() => {
-    if (!selectedActivityDate) return [];
-    return markerActivities.filter((activity) => dateKey(activity) === selectedActivityDate);
-  }, [selectedActivityDate, markerActivities]);
+    if (selectedActivityIds.length === 0) return [];
+    const ids = new Set(selectedActivityIds);
+    return markerActivities.filter((activity) => ids.has(activity.id));
+  }, [selectedActivityIds, markerActivities]);
+  const selectedActivityDate =
+    selectedDateActivities.length > 0
+      ? activityDayKey(selectedDateActivities[0], appTimezone)
+      : null;
 
   const { ganAmount, percentage, calculatedAt } = useMemo(() => {
     const lastFilteredDate = filteredData.at(-1)?.timestamp;
@@ -284,7 +293,7 @@ const AssetHistoryCard: React.FC<AssetHistoryProps> = ({
             activityMarkers={activityMarkers}
             averageCost={showActivityMarkers && !isBalanceHidden ? averageCost : undefined}
             onActivityMarkerClick={(marker) => {
-              setSelectedActivityDate(dateKey(marker.point));
+              setSelectedActivityIds((marker.point.activities ?? []).map((a) => a.id));
               setIsActivitySheetOpen(true);
             }}
           />
@@ -369,72 +378,6 @@ async function fetchAssetMarkerActivities({
   } while (page * pageSize < totalRowCount);
 
   return activities;
-}
-
-function buildChartActivityData(
-  data: FilteredData[],
-  activities: ActivityDetails[],
-): {
-  chartData: HistoryChartData[];
-  activityMarkers: HistoryChartActivityMarker[];
-} {
-  if (activities.length === 0) {
-    return { chartData: data, activityMarkers: [] };
-  }
-
-  const activitiesByDate = new Map<string, HistoryChartActivity[]>();
-  for (const activity of activities) {
-    const key = dateKey(activity);
-    const chartActivity = {
-      id: activity.id,
-      variant: activityMarkerVariant(activity.activityType),
-      markerLabel: activityMarkerLabel(activity.activityType),
-      markerTone: activityMarkerTone(activity.activityType),
-      activityType: activity.activityType,
-      date: activity.date,
-      quantity: activity.quantity,
-      unitPrice: activity.unitPrice,
-    };
-    const existing = activitiesByDate.get(key);
-    if (existing) {
-      existing.push(chartActivity);
-    } else {
-      activitiesByDate.set(key, [chartActivity]);
-    }
-  }
-
-  const chartData: HistoryChartData[] = [];
-  const activityMarkers: HistoryChartActivityMarker[] = [];
-
-  data.forEach((point) => {
-    const activitiesForPoint = activitiesByDate.get(dateKey(point));
-
-    if (!activitiesForPoint) {
-      chartData.push(point);
-      return;
-    }
-
-    const chartPoint = { ...point, activities: activitiesForPoint };
-    chartData.push(chartPoint);
-    for (const activity of activitiesForPoint) {
-      activityMarkers.push({
-        id: activity.id,
-        point: chartPoint,
-        variant: activity.variant,
-        markerLabel: activity.markerLabel,
-        markerTone: activity.markerTone,
-      });
-    }
-  });
-
-  return { chartData, activityMarkers };
-}
-
-function dateKey(value: { timestamp: string } | { date?: string | Date }) {
-  const date = "timestamp" in value ? value.timestamp : value.date;
-  if (!date) return "";
-  if (typeof date === "string") return date.slice(0, 10);
-  return format(date, "yyyy-MM-dd");
 }
 
 export default AssetHistoryCard;
