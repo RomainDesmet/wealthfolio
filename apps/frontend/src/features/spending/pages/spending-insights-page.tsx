@@ -30,7 +30,7 @@ import { useSpendingViewFilter } from "../hooks/use-spending-view-filter";
 import { buildCategoryTree, filterActivitiesForView } from "../lib/spending-filter";
 import {
   SpendingFilterSelector,
-  useActiveSpendingFilterLabel,
+  useActiveSpendingFilterCaption,
 } from "../components/spending-filter-selector";
 import {
   parseCalendarYear,
@@ -173,7 +173,7 @@ export default function SpendingInsightsPage({
   const appTimezone = settings?.timezone ?? undefined;
   const { isEnabled, isLoading: settingsLoading } = useSpendingSettings();
   const { filter: viewFilter, request: filterRequest } = useSpendingViewFilter();
-  const activeFilterLabel = useActiveSpendingFilterLabel();
+  const activeFilterCaption = useActiveSpendingFilterCaption();
 
   const [persistedPeriod, setPersistedPeriod] = usePersistentState<string>(
     INSIGHTS_PERIOD_STORAGE_KEY,
@@ -765,9 +765,9 @@ export default function SpendingInsightsPage({
               >
                 {periodDescription}
               </p>
-              {activeFilterLabel && (
+              {activeFilterCaption && (
                 <span className="shrink-0" data-testid="spending-active-filter">
-                  · {t("spending:viewFilters.activeHint", { name: activeFilterLabel })}
+                  · {activeFilterCaption}
                 </span>
               )}
               <PeriodNavigation navigation={periodNavigation} />

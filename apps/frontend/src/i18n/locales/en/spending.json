@@ -1153,6 +1153,7 @@
     "accountCount_one": "{{count}} account",
     "accountCount_other": "{{count}} accounts",
     "allCategories": "All categories",
+    "allExcept": "All except {{names}}",
     "noCategory": "No category",
     "newTitle": "New filter",
     "editTitle": "Edit filter",

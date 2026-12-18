@@ -1141,6 +1141,7 @@
     "accountCount_one": "계좌 {{count}}개",
     "accountCount_other": "계좌 {{count}}개",
     "allCategories": "모든 카테고리",
+    "allExcept": "{{names}} 제외 전체",
     "noCategory": "카테고리 없음",
     "newTitle": "새 필터",
     "editTitle": "필터 편집",

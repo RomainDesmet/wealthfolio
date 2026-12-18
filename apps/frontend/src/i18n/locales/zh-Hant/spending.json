@@ -1153,6 +1153,7 @@
     "accountCount_one": "{{count}} 個帳戶",
     "accountCount_other": "{{count}} 個帳戶",
     "allCategories": "全部類別",
+    "allExcept": "除 {{names}} 外全部",
     "noCategory": "無類別",
     "newTitle": "新增篩選",
     "editTitle": "編輯篩選",

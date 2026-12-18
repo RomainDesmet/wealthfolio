@@ -6,7 +6,6 @@ import { useIsMobileViewport } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { Button, Icons, Separator } from "@wealthfolio/ui";
 import { Popover, PopoverContent, PopoverTrigger } from "@wealthfolio/ui/components/ui/popover";
-import { ScrollArea } from "@wealthfolio/ui/components/ui/scroll-area";
 import {
   Sheet,
   SheetContent,
@@ -36,6 +35,18 @@ export function useActiveSpendingFilterLabel(): string | null {
   if (!isSpendingFilterActive(filter)) return null;
   const saved = settings?.savedFilters?.find((f) => sameSpendingFilter(f, filter));
   return saved?.name ?? t("spending:viewFilters.customFilter");
+}
+
+/** Caption for an active filter: "Filter: <saved name>", or "Custom filter". */
+export function useActiveSpendingFilterCaption(): string | null {
+  const { t } = useTranslation();
+  const { filter } = useSpendingViewFilter();
+  const { settings } = useSpendingSettings();
+  if (!isSpendingFilterActive(filter)) return null;
+  const saved = settings?.savedFilters?.find((f) => sameSpendingFilter(f, filter));
+  return saved
+    ? t("spending:viewFilters.activeHint", { name: saved.name })
+    : t("spending:viewFilters.customFilter");
 }
 
 /**
@@ -80,18 +91,23 @@ export function SpendingFilterSelector() {
         ))}
       </div>
       <Separator />
-      <ScrollArea className={cn("min-h-0", isMobile ? "max-h-[50dvh]" : "max-h-[min(26rem,55vh)]")}>
-        <div className="p-2">
-          <SpendingFilterFields
-            value={filter}
-            onChange={apply}
-            accounts={options.accounts}
-            categories={options.categories}
-            tree={options.tree}
-            compact
-          />
-        </div>
-      </ScrollArea>
+      {/* A plain scroller: ScrollArea's content grows to its widest row,
+          which would stop long account names from truncating. */}
+      <div
+        className={cn(
+          "min-h-0 overflow-y-auto overscroll-contain p-2",
+          isMobile ? "max-h-[50dvh]" : "max-h-[min(26rem,55vh)]",
+        )}
+      >
+        <SpendingFilterFields
+          value={filter}
+          onChange={apply}
+          accounts={options.accounts}
+          categories={options.categories}
+          tree={options.tree}
+          compact
+        />
+      </div>
       <Separator />
       <div className="p-1">
         <Button

@@ -1213,6 +1213,7 @@
     "accountCount_many": "{{count}} conti",
     "accountCount_other": "{{count}} conti",
     "allCategories": "Tutte le categorie",
+    "allExcept": "Tutto tranne {{names}}",
     "noCategory": "Nessuna categoria",
     "newTitle": "Nuovo filtro",
     "editTitle": "Modifica filtro",

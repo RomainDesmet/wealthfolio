@@ -99,7 +99,7 @@ import { RecentActivityCard } from "./recent-activity-card";
 import { SpendingDeltaLine } from "./spending-delta-line";
 import {
   SPENDING_FILTERS_SETTINGS_PATH,
-  useActiveSpendingFilterLabel,
+  useActiveSpendingFilterCaption,
 } from "./spending-filter-selector";
 import { SpendingPeriodSelector } from "./spending-period-toggle";
 import { PeriodNavigation } from "./period-navigation";
@@ -446,7 +446,7 @@ export default function SpendingTabContent({
     isLoading: spendingSettingsLoading,
   } = useSpendingSettings();
   const { filter: viewFilter, request: filterRequest } = useSpendingViewFilter();
-  const activeFilterLabel = useActiveSpendingFilterLabel();
+  const activeFilterCaption = useActiveSpendingFilterCaption();
 
   const [searchParams, setSearchParams] = useSearchParams();
   // A link such as `/dashboard?tab=spending&spendingInterval=3M` opens on that
@@ -1203,7 +1203,7 @@ export default function SpendingTabContent({
                     </Link>
                   </>
                 )}
-                {activeFilterLabel && (
+                {activeFilterCaption && (
                   <>
                     {" · "}
                     <Link
@@ -1211,7 +1211,7 @@ export default function SpendingTabContent({
                       className="text-foreground/80 hover:text-foreground hover:underline"
                       data-testid="spending-active-filter"
                     >
-                      {t("spending:viewFilters.activeHint", { name: activeFilterLabel })}
+                      {activeFilterCaption}
                     </Link>
                   </>
                 )}

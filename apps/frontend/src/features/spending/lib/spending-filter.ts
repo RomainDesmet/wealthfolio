@@ -161,6 +161,20 @@ export function categoryCheckState(
   return descendants(id, tree).some((child) => checked.has(child)) ? "indeterminate" : "unchecked";
 }
 
+/** The top-most categories a selection leaves out (a left-out parent hides its children). */
+export function uncheckedCategoryTops(selection: string[] | null, tree: CategoryTree): string[] {
+  if (selection === null) return [];
+  const checked = checkedCategories(selection, tree);
+  const out: string[] = [];
+  const visit = (id: string) => {
+    const state = categoryCheckState(id, checked, tree);
+    if (state === "unchecked") out.push(id);
+    else if (state === "indeterminate") (tree.children.get(id) ?? []).forEach(visit);
+  };
+  tree.roots.forEach(visit);
+  return out;
+}
+
 /** The shortest selection for a set of checked nodes; `null` when all are checked. */
 export function compactCategorySelection(
   checked: Set<string>,

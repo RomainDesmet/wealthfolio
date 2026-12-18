@@ -1393,6 +1393,7 @@
     "accountCount_many": "{{count}} حسابًا",
     "accountCount_other": "{{count}} حساب",
     "allCategories": "كل الفئات",
+    "allExcept": "الكل باستثناء {{names}}",
     "noCategory": "لا فئة",
     "newTitle": "مرشّح جديد",
     "editTitle": "تعديل المرشّح",

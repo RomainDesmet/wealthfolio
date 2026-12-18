@@ -13,6 +13,7 @@ import {
   spendingFilterRequest,
   toggleAccountSelection,
   toggleCategorySelection,
+  uncheckedCategoryTops,
 } from "./spending-filter";
 
 const tree = buildCategoryTree([
@@ -172,5 +173,14 @@ describe("filterActivitiesForView", () => {
       "salary",
       "card-meal",
     ]);
+  });
+});
+
+describe("uncheckedCategoryTops", () => {
+  it("names a left-out parent once and partly kept parents by their left-out children", () => {
+    expect(uncheckedCategoryTops(null, tree)).toEqual([]);
+    expect(
+      uncheckedCategoryTops(["restaurants", "travel", UNCATEGORIZED_CATEGORY_ID], tree),
+    ).toEqual(["groceries", "taxes"]);
   });
 });

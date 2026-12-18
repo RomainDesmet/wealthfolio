@@ -33,7 +33,6 @@ import {
 } from "@wealthfolio/ui/components/ui/dropdown-menu";
 import { Input } from "@wealthfolio/ui/components/ui/input";
 import { Label } from "@wealthfolio/ui/components/ui/label";
-import { ScrollArea } from "@wealthfolio/ui/components/ui/scroll-area";
 import {
   Button,
   Empty,
@@ -60,6 +59,7 @@ import {
 import { useSpendingViewFilter } from "@/features/spending/hooks/use-spending-view-filter";
 import {
   NO_SPENDING_FILTER,
+  uncheckedCategoryTops,
   type CategoryTree,
   type SpendingViewFilter,
 } from "@/features/spending/lib/spending-filter";
@@ -301,16 +301,19 @@ function FilterSummary({
       : t("spending:viewFilters.accountCount", {
           count: filter.accountIds.filter((id) => accounts.some((a) => a.id === id)).length,
         });
-  const names = (filter.categoryIds ?? [])
-    .filter((id) => tree.parent.has(id))
-    .map((id) => categories.get(id)?.name)
-    .filter((name): name is string => !!name);
+  // Name whichever side is shorter: what the filter keeps, or what it leaves out.
+  const nameOf = (ids: string[]) =>
+    ids.map((id) => categories.get(id)?.name).filter((name): name is string => !!name);
+  const kept = nameOf((filter.categoryIds ?? []).filter((id) => tree.parent.has(id)));
+  const left = nameOf(uncheckedCategoryTops(filter.categoryIds, tree));
   const categoryText =
-    filter.categoryIds === null
+    filter.categoryIds === null || left.length === 0
       ? t("spending:viewFilters.allCategories")
-      : names.length === 0
+      : kept.length === 0
         ? t("spending:viewFilters.noCategory")
-        : names.join(", ");
+        : left.length < kept.length
+          ? t("spending:viewFilters.allExcept", { names: left.join(", ") })
+          : kept.join(", ");
   return (
     <div className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-sm">
       <span className="shrink-0">{accountText}</span>
@@ -377,17 +380,15 @@ function FilterDialog({
             />
           </div>
 
-          <ScrollArea className="max-h-[50vh] rounded-md border">
-            <div className="p-2">
-              <SpendingFilterFields
-                value={selection}
-                onChange={setSelection}
-                accounts={accounts}
-                categories={categories}
-                tree={tree}
-              />
-            </div>
-          </ScrollArea>
+          <div className="max-h-[50vh] overflow-y-auto overscroll-contain rounded-md border p-2">
+            <SpendingFilterFields
+              value={selection}
+              onChange={setSelection}
+              accounts={accounts}
+              categories={categories}
+              tree={tree}
+            />
+          </div>
           {(emptyAccounts || emptyCategories) && (
             <p className="text-destructive text-xs">
               {emptyAccounts

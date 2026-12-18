@@ -1141,6 +1141,7 @@
     "accountCount_one": "{{count}} 个账户",
     "accountCount_other": "{{count}} 个账户",
     "allCategories": "全部类别",
+    "allExcept": "除 {{names}} 外全部",
     "noCategory": "无类别",
     "newTitle": "新建筛选",
     "editTitle": "编辑筛选",

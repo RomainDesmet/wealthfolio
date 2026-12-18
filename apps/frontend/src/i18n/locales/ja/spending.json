@@ -1141,6 +1141,7 @@
     "accountCount_one": "{{count}} 口座",
     "accountCount_other": "{{count}} 口座",
     "allCategories": "すべてのカテゴリ",
+    "allExcept": "{{names}} 以外すべて",
     "noCategory": "カテゴリなし",
     "newTitle": "新しいフィルター",
     "editTitle": "フィルターを編集",
