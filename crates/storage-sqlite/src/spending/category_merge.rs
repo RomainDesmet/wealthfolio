@@ -12,7 +12,7 @@ use wealthfolio_spending::{
         CategoryMergeRepositoryTrait, CategoryMergeRequest, CategoryMergeReview,
         CategoryMergeState, MergeDestination,
     },
-    settings::SETTING_KEY_EXCLUDED_CATEGORY_IDS,
+    settings::{SpendingSavedFilter, SETTING_KEY_EXCLUDED_CATEGORY_IDS, SETTING_KEY_SAVED_FILTERS},
 };
 
 use super::{
@@ -671,6 +671,7 @@ fn retarget_source(
                 // not a new exclusion choice that can overwrite a later edit.
             }
         }
+        redirect_saved_filters(conn, source, destination)?;
     }
     diesel::delete(
         categories::table
@@ -679,6 +680,49 @@ fn retarget_source(
     )
     .execute(conn)
     .map_err(StorageError::from)?;
+    Ok(())
+}
+
+/// Saved spending filters whitelist categories: a merged category's money now
+/// lives in the destination, so a filter that showed the source shows the
+/// destination instead. Unreadable filters are left for the settings reader.
+fn redirect_saved_filters(
+    conn: &mut SqliteConnection,
+    source: &str,
+    destination: &str,
+) -> Result<()> {
+    let Some(raw) = app_settings::table
+        .find(SETTING_KEY_SAVED_FILTERS)
+        .select(app_settings::setting_value)
+        .first::<String>(conn)
+        .optional()
+        .map_err(StorageError::from)?
+    else {
+        return Ok(());
+    };
+    let Ok(mut filters) = serde_json::from_str::<Vec<SpendingSavedFilter>>(&raw) else {
+        return Ok(());
+    };
+    let mut changed = false;
+    for ids in filters.iter_mut().filter_map(|f| f.category_ids.as_mut()) {
+        if ids.iter().any(|id| id == source) {
+            for id in ids.iter_mut().filter(|id| *id == source) {
+                *id = destination.to_string();
+            }
+            ids.sort();
+            ids.dedup();
+            changed = true;
+        }
+    }
+    if changed {
+        diesel::update(app_settings::table.find(SETTING_KEY_SAVED_FILTERS))
+            .set(
+                app_settings::setting_value
+                    .eq(serde_json::to_string(&filters).map_err(|e| invalid(e.to_string()))?),
+            )
+            .execute(conn)
+            .map_err(StorageError::from)?;
+    }
     Ok(())
 }
 

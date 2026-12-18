@@ -5,7 +5,7 @@ use crate::sync::app_sync::AppSyncRepository;
 use diesel::Connection as _;
 use wealthfolio_core::accounts::AccountRepositoryTrait;
 use wealthfolio_core::sync::{SyncEntity, SyncOperation};
-use wealthfolio_spending::settings::SETTING_KEY_ACCOUNT_IDS;
+use wealthfolio_spending::settings::{SETTING_KEY_ACCOUNT_IDS, SETTING_KEY_SAVED_FILTERS};
 
 const REPAIR: &str =
     include_str!("../../migrations/2026-09-15-000001_account_delete_cleanup/up.sql");
@@ -184,6 +184,38 @@ async fn local_delete_cleans_references_atomically_and_is_idempotent() {
     assert_clean(&conn);
     assert_eq!(repo.delete("delete").await.unwrap(), 0);
     assert_clean(&conn);
+}
+
+#[tokio::test]
+async fn deleting_an_account_drops_it_from_saved_spending_filters() {
+    let (_dir, access, conn) = fixture();
+    conn.execute(
+        "INSERT INTO app_settings(setting_key,setting_value) VALUES(?1,?2)",
+        [
+            SETTING_KEY_SAVED_FILTERS,
+            r#"[{"id":"both","name":"Both","accountIds":["delete","keep"],"categoryIds":["cat_food"]},{"id":"only","name":"Only","accountIds":["delete"],"categoryIds":null},{"id":"all","name":"All","accountIds":null,"categoryIds":null}]"#,
+        ],
+    )
+    .unwrap();
+    let pool = access.create_pool().unwrap();
+    let writer = spawn_writer((*pool).clone()).unwrap();
+    AccountRepository::new(pool, writer)
+        .delete("delete")
+        .await
+        .unwrap();
+    let raw: String = conn
+        .query_row(
+            "SELECT setting_value FROM app_settings WHERE setting_key=?1",
+            [SETTING_KEY_SAVED_FILTERS],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let filters: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    assert_eq!(filters[0]["accountIds"], serde_json::json!(["keep"]));
+    assert_eq!(filters[0]["categoryIds"], serde_json::json!(["cat_food"]));
+    // A filter left without accounts falls back to every account.
+    assert_eq!(filters[1]["accountIds"], serde_json::Value::Null);
+    assert_eq!(filters[2]["name"], "All");
 }
 
 #[tokio::test]

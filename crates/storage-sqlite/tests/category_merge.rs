@@ -837,6 +837,36 @@ async fn injected_failure_rolls_back_rows_settings_redirects_and_outbox() {
 }
 
 #[tokio::test]
+async fn merge_moves_saved_spending_filters_to_the_destination() {
+    let f = Fixture::new().await;
+    f.seed(r#"INSERT INTO app_settings(setting_key,setting_value) VALUES('spending.saved_filters','[{"id":"a","name":"A","accountIds":null,"categoryIds":["merge-source","cat_food"]},{"id":"b","name":"B","accountIds":["cash"],"categoryIds":["merge-destination","merge-source"]},{"id":"c","name":"C","accountIds":null,"categoryIds":null}]')"#);
+    f.merge(SOURCE, DESTINATION).await;
+    let raw: String = diesel::sql_query(
+        "SELECT setting_value FROM app_settings WHERE setting_key='spending.saved_filters'",
+    )
+    .get_result::<SettingValue>(&mut db::get_connection(&f.pool).unwrap())
+    .unwrap()
+    .setting_value;
+    let filters: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    assert_eq!(
+        filters[0]["categoryIds"],
+        serde_json::json!(["cat_food", "merge-destination"])
+    );
+    assert_eq!(
+        filters[1]["categoryIds"],
+        serde_json::json!(["merge-destination"])
+    );
+    assert_eq!(filters[1]["accountIds"], serde_json::json!(["cash"]));
+    assert_eq!(filters[2]["categoryIds"], serde_json::Value::Null);
+}
+
+#[derive(diesel::QueryableByName)]
+struct SettingValue {
+    #[diesel(sql_type = diesel::sql_types::Text)]
+    setting_value: String,
+}
+
+#[tokio::test]
 async fn inherited_exclusions_are_compared_and_obsolete_raw_source_is_removed() {
     let f = Fixture::new().await;
     f.seed("UPDATE taxonomy_categories SET parent_id='cat_food' WHERE id='merge-source';

@@ -1,6 +1,8 @@
 use diesel::prelude::*;
 use wealthfolio_core::Result;
-use wealthfolio_spending::settings::SETTING_KEY_ACCOUNT_IDS;
+use wealthfolio_spending::settings::{
+    SpendingSavedFilter, SETTING_KEY_ACCOUNT_IDS, SETTING_KEY_SAVED_FILTERS,
+};
 
 use crate::errors::StorageError;
 use crate::schema::{
@@ -80,6 +82,37 @@ pub(crate) fn delete_account_references(
         if ids.len() != previous_len {
             diesel::update(app_settings::table.find(SETTING_KEY_ACCOUNT_IDS))
                 .set(app_settings::setting_value.eq(serde_json::to_string(&ids)?))
+                .execute(conn)
+                .map_err(StorageError::from)?;
+        }
+    }
+
+    // Saved spending filters drop the account too. A filter left with no
+    // account would show nothing, so it falls back to every account.
+    let value = app_settings::table
+        .find(SETTING_KEY_SAVED_FILTERS)
+        .select(app_settings::setting_value)
+        .first::<String>(conn)
+        .optional()
+        .map_err(StorageError::from)?;
+    if let Some(mut filters) =
+        value.and_then(|value| serde_json::from_str::<Vec<SpendingSavedFilter>>(&value).ok())
+    {
+        let mut changed = false;
+        for filter in &mut filters {
+            if let Some(ids) = filter.account_ids.as_mut() {
+                if ids.iter().any(|id| id == account_id) {
+                    ids.retain(|id| id != account_id);
+                    if ids.is_empty() {
+                        filter.account_ids = None;
+                    }
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            diesel::update(app_settings::table.find(SETTING_KEY_SAVED_FILTERS))
+                .set(app_settings::setting_value.eq(serde_json::to_string(&filters)?))
                 .execute(conn)
                 .map_err(StorageError::from)?;
         }
