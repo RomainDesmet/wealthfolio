@@ -804,7 +804,8 @@
       "toSavings": "轉入儲蓄",
       "surplus": "剩餘",
       "uncategorizedIncome": "未歸類收入",
-      "netSpending": "淨支出"
+      "netSpending": "淨支出",
+      "outsideFilter": "篩選之外"
     },
     "hint": {
       "total": "流入加上淨退款和任何缺口，始終等於流出。",
@@ -816,7 +817,8 @@
       "surplus": "已流入但未支出或預留的資金。",
       "uncategorized": "尚未歸類的支出。",
       "net": "扣除退款後該類別的花費。",
-      "direct": "直接歸入該類別本身，而非子類別。"
+      "direct": "直接歸入該類別本身，而非子類別。",
+      "outsideFilter": "篩選排除的類別中的支出。收入、儲蓄和結餘仍將其計算在內。"
     },
     "groupRefunds": "未扣除 {{amount}} 淨退款。",
     "categoryRefunds": "未扣除 {{refunds}} 淨退款。淨支出：{{net}}。"

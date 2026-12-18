@@ -354,3 +354,109 @@ describe("Net cashflow with money brought back from savings", () => {
     expect(saved).toHaveTextContent(/\$700/);
   });
 });
+
+describe("Where I am under a category selection", () => {
+  const category = (id: string, name: string) => ({
+    id,
+    taxonomyId: "spending_categories",
+    parentId: null,
+    name,
+    key: id,
+    color: "#A35742",
+    sortOrder: 0,
+    createdAt: "",
+    updatedAt: "",
+  });
+  const spendingRow = (categoryId: string, amount: number) => ({
+    taxonomyId: "spending_categories",
+    categoryId,
+    amount,
+    count: 1,
+  });
+  // Housing is selected; Shopping is left out.
+  const budget = {
+    computed: {
+      totals: { spendingPlanned: 0 },
+      groupRows: [
+        {
+          group: { id: "needs", name: "Needs", key: "needs", color: "#4F6B92" },
+          plannedTotal: 0,
+          actual: 300,
+          categories: [
+            {
+              taxonomyId: "spending_categories",
+              categoryId: "cat_housing",
+              groupId: "needs",
+              parentId: null,
+              name: "Housing",
+              color: "#A35742",
+              icon: null,
+              target: 0,
+              actual: 300,
+            },
+          ],
+        },
+      ],
+    },
+  } as unknown as BudgetSnapshot;
+  const selected: MonthlyReport = {
+    ...report(300),
+    spendingBreakdown: [spendingRow("cat_housing", 300)],
+  };
+  const whole: MonthlyReport = {
+    ...report(800),
+    current: { income: 2000, outflow: 800, saved: 0, net: 1200, count: 3 },
+    spendingBreakdown: [spendingRow("cat_housing", 300), spendingRow("cat_shopping", 500)],
+    incomeBreakdown: [
+      { taxonomyId: "income_sources", categoryId: "salary", amount: 2000, count: 1 },
+    ],
+  };
+
+  function renderSelection() {
+    render(
+      <MemoryRouter>
+        <FormattingProvider locale="en-US" timezone={timezone}>
+          <WhereIAmStage
+            range={range}
+            currentReport={selected}
+            priorReport={report(150)}
+            // The selected spending alone: not what the net cash flow reads.
+            months={[{ iso: "2025-03-01", label: "Mar", report: selected, isLoading: false }]}
+            taxonomyCategories={[
+              category("cat_housing", "Housing"),
+              category("cat_shopping", "Shopping"),
+            ]}
+            incomeCategories={[]}
+            savingsCategories={[]}
+            budget={budget}
+            currency="USD"
+            isLoading={false}
+            unselected={{
+              report: whole,
+              months: [{ iso: "2025-03-01", label: "Mar", report: whole, isLoading: false }],
+              isLoading: false,
+            }}
+          />
+        </FormattingProvider>
+      </MemoryRouter>,
+    );
+  }
+
+  it("keeps the net cash flow of the accounts, whatever the categories", () => {
+    renderSelection();
+    const card = screen.getByText("NET CASHFLOW").parentElement!.parentElement!;
+
+    expect(card).toHaveTextContent(/\+\$1,200/);
+  });
+
+  it("keeps the whole flow and folds the categories left out into one node", () => {
+    renderSelection();
+
+    expect(screen.getByRole("img", { name: "Total, $2,000" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Needs, $300. Show every category" })).toBeVisible();
+    expect(screen.getByRole("img", { name: "Outside filter, $500" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Left over, $1,200" })).toBeInTheDocument();
+    // What the selection sets aside is never listed as its own category.
+    expect(screen.queryByRole("button", { name: /^Shopping/ })).not.toBeInTheDocument();
+  });
+});

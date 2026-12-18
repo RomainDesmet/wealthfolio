@@ -53,6 +53,7 @@ const HINT_KEYS: Partial<Record<MoneyFlowNodeKind, string>> = {
   saved: "spending:moneyFlow.hint.saved",
   surplus: "spending:moneyFlow.hint.surplus",
   uncategorized: "spending:moneyFlow.hint.uncategorized",
+  "outside-filter": "spending:moneyFlow.hint.outsideFilter",
   net: "spending:moneyFlow.hint.net",
   direct: "spending:moneyFlow.hint.direct",
 };
@@ -305,7 +306,7 @@ export function MoneyFlowChart({
           height={hitHeight}
           style={{ fill: "transparent" }}
         />
-        {node.kind === "more" ? (
+        {isHatched(node) ? (
           <rect
             x={props.x}
             y={props.y}
@@ -424,9 +425,7 @@ export function MoneyFlowChart({
   };
 
   const moreColors = useMemo(
-    () => [
-      ...new Set(graph.nodes.filter((node) => node.kind === "more").map((node) => node.color)),
-    ],
+    () => [...new Set(graph.nodes.filter(isHatched).map((node) => node.color))],
     [graph.nodes],
   );
 
@@ -732,6 +731,11 @@ function fitText(text: string, maxWidth: number, width: (text: string) => number
 }
 
 /** Pattern ids must be valid fragment identifiers; colours may be `#hex` or `var(--x)`. */
+/** Folded nodes are hatched: a "+N more" remainder, and what a category selection sets aside. */
+function isHatched(node: MoneyFlowNode): boolean {
+  return node.kind === "more" || node.kind === "outside-filter";
+}
+
 function patternKey(color: string): string {
   return color.replace(/[^a-zA-Z0-9]/g, "");
 }

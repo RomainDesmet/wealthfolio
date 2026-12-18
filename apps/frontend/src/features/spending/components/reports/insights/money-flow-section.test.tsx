@@ -776,3 +776,66 @@ it("refreshes raw category and budget-group names inside an already-open Sankey"
   expect(onCategoryClick).toHaveBeenCalledWith("cat_housing");
   expect(snapshot).toEqual(original);
 });
+
+describe("MoneyFlowSection under a category selection", () => {
+  const spendingRow = (categoryId: string, amount: number): CategoryBreakdownRow => ({
+    taxonomyId: "spending_categories",
+    categoryId,
+    amount,
+    count: 1,
+  });
+  // Housing and Bills are selected; uncategorized spending is left out.
+  const selected: MonthlyReport = {
+    ...report(2500, housingDetail),
+    spendingBreakdown: [spendingRow("cat_housing", 1498), spendingRow("cat_bills", 120)],
+  };
+  const whole: MonthlyReport = {
+    ...report(2500, []),
+    spendingBreakdown: [...selected.spendingBreakdown, spendingRow("__uncategorized__", 400)],
+  };
+
+  function renderSelection(unselected: { report: MonthlyReport | undefined; isLoading: boolean }) {
+    render(
+      <FormattingProvider locale="en-US">
+        <MoneyFlowSection
+          periodLabel="April"
+          currentReport={selected}
+          budget={budget}
+          spendingCategories={spendingCategories}
+          incomeCategories={salaryOnly}
+          savingsCategories={[]}
+          currency="USD"
+          isLoading={false}
+          isMobile={false}
+          unselected={unselected}
+        />
+      </FormattingProvider>,
+    );
+  }
+
+  it("leaves over what is left without the filter, beside one Outside filter node", () => {
+    renderSelection({ report: whole, isLoading: false });
+
+    expect(screen.getByRole("img", { name: "Total, $2,500" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Housing, $1,498. Show subcategories" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Left over, $482" })).toBeInTheDocument();
+
+    const outside = screen.getByRole("img", { name: "Outside filter, $400" });
+    fireEvent.mouseEnter(outside);
+    const tooltip = screen.getByRole("tooltip");
+    expect(tooltip).toHaveTextContent("Spending in the categories the filter leaves out.");
+    expect(tooltip).toHaveTextContent("Uncategorized");
+    // Clicking it opens nothing: the selection set it aside.
+    fireEvent.click(outside);
+    expect(screen.getByRole("heading", { name: "Money flow" })).toBeInTheDocument();
+  });
+
+  it("waits for the whole period before drawing", () => {
+    renderSelection({ report: undefined, isLoading: true });
+
+    expect(screen.queryByRole("group", { name: /Money flow chart/ })).not.toBeInTheDocument();
+    expect(screen.queryByText("Outside filter")).not.toBeInTheDocument();
+  });
+});

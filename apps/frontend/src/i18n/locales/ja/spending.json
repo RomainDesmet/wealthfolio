@@ -796,7 +796,8 @@
       "toSavings": "貯蓄へ",
       "surplus": "残り",
       "uncategorizedIncome": "未分類の収入",
-      "netSpending": "純支出"
+      "netSpending": "純支出",
+      "outsideFilter": "フィルター対象外"
     },
     "hint": {
       "total": "入金に純返金と不足分を加えた合計。常に出金と一致します。",
@@ -808,7 +809,8 @@
       "surplus": "入金のうち、支出も積立もしていない分。",
       "uncategorized": "まだカテゴリがない支出。",
       "net": "返金後にこのカテゴリにかかった金額。",
-      "direct": "サブカテゴリではなく、カテゴリ自体に割り当てられた金額。"
+      "direct": "サブカテゴリではなく、カテゴリ自体に割り当てられた金額。",
+      "outsideFilter": "フィルターで除外したカテゴリの支出。収入・貯蓄・残りには引き続き含まれます。"
     },
     "groupRefunds": "純返金{{amount}}を差し引く前の金額です。",
     "categoryRefunds": "純返金{{refunds}}を差し引く前の金額です。純支出：{{net}}。"

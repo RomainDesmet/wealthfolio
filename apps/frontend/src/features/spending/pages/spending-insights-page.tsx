@@ -30,7 +30,11 @@ import {
   useActiveSpendingFilterCaption,
   useSpendingViewFilter,
 } from "../hooks/use-spending-view-filter";
-import { cashActivityFilterFields, filterActivitiesForView } from "../lib/spending-filter";
+import {
+  cashActivityFilterFields,
+  filterActivitiesForView,
+  spendingFilterRequest,
+} from "../lib/spending-filter";
 import { SpendingFilterSelector } from "../components/spending-filter-selector";
 import {
   parseCalendarYear,
@@ -402,7 +406,7 @@ export default function SpendingInsightsPage({
     // A DST transition can make seven calendar days differ in elapsed seconds.
     return period === "1W" ? comparisonRange(range, "prior", appTimezone) : null;
   }, [customRange, presetWindow, todayISO, customYear, customMonth, period, range, appTimezone]);
-  const insightRequest = useMemo(
+  const insightWindow = useMemo(
     () => ({
       startDate: range.start.toISOString(),
       endDate: range.end.toISOString(),
@@ -413,9 +417,12 @@ export default function SpendingInsightsPage({
             compareEndDate: customPriorRange.end.toISOString(),
           }
         : {}),
-      ...filterRequest,
     }),
-    [range, customPriorRange, filterRequest],
+    [range, customPriorRange],
+  );
+  const insightRequest = useMemo(
+    () => ({ ...insightWindow, ...filterRequest }),
+    [insightWindow, filterRequest],
   );
   const {
     data: insight,
@@ -423,6 +430,22 @@ export default function SpendingInsightsPage({
     isError: insightErrored,
     refetch: refetchInsight,
   } = useSpendingInsight(insightRequest);
+  // A category selection narrows spending alone: the money flow and the net
+  // cash flow also read the period without it, same accounts.
+  const hasCategorySelection = viewFilter.categoryIds !== null;
+  const unselectedInsightRequest = useMemo(
+    () => ({
+      ...insightWindow,
+      ...spendingFilterRequest({ accountIds: viewFilter.accountIds, categoryIds: null }),
+    }),
+    [insightWindow, viewFilter.accountIds],
+  );
+  const {
+    data: unselectedInsight,
+    isLoading: isUnselectedLoading,
+    isError: unselectedErrored,
+    refetch: refetchUnselected,
+  } = useSpendingInsight(unselectedInsightRequest, hasCategorySelection && stage === "where");
   const whatChangedRequest = useMemo(() => {
     if (!whatChangedWindow) return null;
     return {
@@ -449,6 +472,24 @@ export default function SpendingInsightsPage({
   const insightProjection = useMemo(
     () => (insight ? insightToReportProjection(insight, dateFormatting) : null),
     [insight, dateFormatting],
+  );
+  const unselectedProjection = useMemo(
+    () =>
+      hasCategorySelection && unselectedInsight
+        ? insightToReportProjection(unselectedInsight, dateFormatting)
+        : null,
+    [hasCategorySelection, unselectedInsight, dateFormatting],
+  );
+  const unselectedPeriod = useMemo(
+    () =>
+      hasCategorySelection
+        ? {
+            report: unselectedProjection?.currentReport,
+            months: unselectedProjection?.months ?? [],
+            isLoading: isUnselectedLoading,
+          }
+        : undefined,
+    [hasCategorySelection, unselectedProjection, isUnselectedLoading],
   );
   const whatChangedInsight = whatChangedRequest ? mtdComparisonInsight : insight;
   const whatChangedProjection = useMemo(
@@ -782,6 +823,7 @@ export default function SpendingInsightsPage({
         )}
 
         {(insightErrored ||
+          (stage === "where" && hasCategorySelection && unselectedErrored) ||
           (stage === "changed" && mtdComparisonErrored) ||
           (stage === "when" && heatmapInsightErrored)) && (
           <div className="border-warning-subtle-border bg-warning-subtle text-warning-subtle-foreground flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-xs">
@@ -793,6 +835,7 @@ export default function SpendingInsightsPage({
               type="button"
               onClick={() => {
                 if (insightErrored) void refetchInsight();
+                if (unselectedErrored) void refetchUnselected();
                 if (mtdComparisonErrored) void refetchMtdComparison();
                 if (heatmapInsightErrored) void refetchHeatmapInsight();
               }}
@@ -819,7 +862,7 @@ export default function SpendingInsightsPage({
             reconciledPace={insight?.headline.pace}
             onJumpToBreakdown={onJumpToBreakdown}
             onCategoryClick={handleCategoryClick}
-            spendingOnly={viewFilter.categoryIds !== null}
+            unselected={unselectedPeriod}
           />
         )}
 

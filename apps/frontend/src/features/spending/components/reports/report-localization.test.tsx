@@ -283,6 +283,7 @@ it("localizes all Sankey flows, folded members and refund zooms without changing
       more: (n) => `${n} more`,
       direct: "Direct",
       netSpending: "Net",
+      outsideFilter: "Outside filter",
     },
   };
   const raw = structuredClone({ ...input, labels: undefined });

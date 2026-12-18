@@ -10,7 +10,6 @@ import {
   buildMoneyFlowGraph,
   focusMoneyFlowGraph,
   moneyFlowInputFromReport,
-  spendingOnlyMoneyFlowInput,
 } from "../../../lib/money-flow";
 import type { BudgetSnapshot } from "../../../types/budget";
 import type { MonthlyReport } from "../../../types/report";
@@ -31,8 +30,11 @@ interface MoneyFlowSectionProps {
   isLoading: boolean;
   isMobile: boolean;
   onCategoryClick?: (categoryId: string) => void;
-  /** Shows spending alone, without income, savings or what is left over. */
-  spendingOnly?: boolean;
+  /**
+   * Set only under a category selection: the period without it. The flow
+   * stays whole and folds the spending left out into "Outside filter".
+   */
+  unselected?: { report: MonthlyReport | undefined; isLoading: boolean };
 }
 
 /**
@@ -49,10 +51,10 @@ export function MoneyFlowSection({
   incomeCategories,
   savingsCategories,
   currency,
-  isLoading,
+  isLoading: isReportLoading,
   isMobile,
   onCategoryClick,
-  spendingOnly = false,
+  unselected,
 }: MoneyFlowSectionProps) {
   const { t } = useTranslation();
   // Nodes zoomed into, outermost first: a group, then one of its categories.
@@ -67,9 +69,14 @@ export function MoneyFlowSection({
     setPath(path.slice(0, depth));
   };
 
+  const isLoading = isReportLoading || !!unselected?.isLoading;
+  const unselectedReport = unselected?.report;
+  // Under a selection the flow needs the whole period: without it, nothing to draw.
+  const missesUnselected = !!unselected && !unselectedReport;
+
   const input = useMemo(() => {
-    if (!currentReport) return null;
-    const full = moneyFlowInputFromReport(
+    if (!currentReport || missesUnselected) return null;
+    return moneyFlowInputFromReport(
       currentReport,
       budget,
       { spending: spendingCategories, income: incomeCategories, savings: savingsCategories },
@@ -87,16 +94,18 @@ export function MoneyFlowSection({
         netSpending: t("spending:moneyFlow.node.netSpending"),
         category: (taxonomyId, id, name) => getCategoryLabel(t, taxonomyId, id, name),
         group: (id, name) => getBudgetGroupLabel(t, id, name),
+        outsideFilter: t("spending:moneyFlow.node.outsideFilter"),
       },
+      unselectedReport,
     );
-    return spendingOnly ? spendingOnlyMoneyFlowInput(full) : full;
   }, [
     currentReport,
+    missesUnselected,
     budget,
     spendingCategories,
     incomeCategories,
     savingsCategories,
-    spendingOnly,
+    unselectedReport,
     t,
   ]);
 

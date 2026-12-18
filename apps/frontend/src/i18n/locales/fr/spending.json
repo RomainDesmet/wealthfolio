@@ -847,7 +847,8 @@
       "toSavings": "Vers l'épargne",
       "surplus": "Reste",
       "uncategorizedIncome": "Revenus non catégorisés",
-      "netSpending": "Dépenses nettes"
+      "netSpending": "Dépenses nettes",
+      "outsideFilter": "Hors filtre"
     },
     "hint": {
       "total": "Les entrées, plus les remboursements nets et un éventuel déficit. Toujours égal aux sorties.",
@@ -859,7 +860,8 @@
       "surplus": "Entré, mais ni dépensé ni mis de côté.",
       "uncategorized": "Dépenses qui n'ont pas encore de catégorie.",
       "net": "Ce que cette catégorie a coûté après remboursements.",
-      "direct": "Attribué à la catégorie elle-même, pas à une sous-catégorie."
+      "direct": "Attribué à la catégorie elle-même, pas à une sous-catégorie.",
+      "outsideFilter": "Dépenses des catégories que le filtre met de côté. Elles restent dans le flux, pour que le reste soit juste."
     },
     "groupRefunds": "Avant déduction de {{amount}} de remboursements nets.",
     "categoryRefunds": "Avant déduction de {{refunds}} de remboursements nets. Dépenses nettes : {{net}}."

@@ -25,6 +25,11 @@
  *
  * Subcategories stay out of the overview. A category with subcategory activity
  * carries its composition instead, and `focusMoneyFlowGraph` zooms into it.
+ *
+ * A category selection narrows spending only: the flow stays the period's
+ * whole flow (income, savings, left over), the selected categories keep their
+ * groups, and the spending they leave out folds into one "Outside filter"
+ * destination, so the total and what is left over read as without a filter.
  */
 import type { TaxonomyCategory } from "@/lib/types";
 
@@ -49,6 +54,8 @@ const TOTAL_COLOR = "var(--muted-foreground)";
 const REFUNDS_COLOR = "var(--chart-2)";
 const SURPLUS_COLOR = "var(--success)";
 const SHORTFALL_COLOR = "var(--destructive)";
+/** Hatched like a folded remainder: spending set aside rather than shown. */
+export const OUTSIDE_FILTER_COLOR = "#A8A29E";
 
 export type MoneyFlowNodeKind =
   | "income"
@@ -58,6 +65,7 @@ export type MoneyFlowNodeKind =
   | "total"
   | "group"
   | "uncategorized"
+  | "outside-filter"
   | "saved"
   | "surplus"
   | "category"
@@ -145,6 +153,8 @@ export interface MoneyFlowLabels {
   surplus: string;
   uncategorized: string;
   uncategorizedIncome: string;
+  /** Spending a category selection leaves out, folded into one node. */
+  outsideFilter: string;
   more: (count: number) => string;
   direct: string;
   netSpending: string;
@@ -164,6 +174,11 @@ export interface MoneyFlowInput {
   uncategorizedSpent: number;
   /** Spending by day and assigned category: where subcategory detail comes from. */
   spendingBuckets: DrilldownBucket[];
+  /**
+   * Set only under a category selection: the spending it leaves out, by
+   * top-level category (signed, refunds net), for the "Outside filter" node.
+   */
+  outsideSelection?: CategoryBreakdownRow[];
   spendingCategories: TaxonomyCategory[];
   incomeCategories: TaxonomyCategory[];
   savingsCategories: TaxonomyCategory[];
@@ -186,7 +201,14 @@ interface Entry {
   subcategories?: MoneyFlowSubcategory[];
 }
 
-/** The builder's input, read from the page's insight projection. */
+/**
+ * The builder's input, read from the page's insight projection.
+ *
+ * Under a category selection, pass the same period's report without it
+ * (`unselected`, same accounts): money in, savings and the spending the
+ * selection leaves out come from there, while the selected spending keeps the
+ * figures of the rest of the page (`report` and its budget rows).
+ */
 export function moneyFlowInputFromReport(
   report: MonthlyReport,
   budget: BudgetSnapshot | undefined,
@@ -196,16 +218,21 @@ export function moneyFlowInputFromReport(
     savings: TaxonomyCategory[];
   },
   labels: MoneyFlowLabels,
+  unselected?: MonthlyReport,
 ): MoneyFlowInput {
+  const whole = unselected ?? report;
   return {
-    incomeBreakdown: report.incomeBreakdown,
-    savingsBreakdown: report.savingsBreakdown,
-    fromSavings: report.current.fromSavings ?? 0,
+    incomeBreakdown: whole.incomeBreakdown,
+    savingsBreakdown: whole.savingsBreakdown,
+    fromSavings: whole.current.fromSavings ?? 0,
     groupRows: budget?.computed.groupRows ?? [],
     uncategorizedSpent:
       report.spendingBreakdown.find((row) => row.categoryId === UNCATEGORIZED_CATEGORY_ID)
         ?.amount ?? 0,
     spendingBuckets: report.byDayByCategory,
+    outsideSelection: unselected
+      ? outsideSelection(unselected.spendingBreakdown, report.spendingBreakdown)
+      : undefined,
     spendingCategories: categories.spending,
     incomeCategories: categories.income,
     savingsCategories: categories.savings,
@@ -214,12 +241,26 @@ export function moneyFlowInputFromReport(
 }
 
 /**
- * The flow of spending alone: income and savings leave, so the chart shows
- * where the spending went with no "Left over" or "Shortfall". Used under a
- * category selection, which narrows spending but never income or savings.
+ * What a selection leaves out of each top-level category: its whole spending
+ * when unselected, the unselected subcategories' share when partly selected.
+ * Both reports come from the server, which applies the selection, so nothing
+ * here re-reads which categories it holds.
  */
-export function spendingOnlyMoneyFlowInput(input: MoneyFlowInput): MoneyFlowInput {
-  return { ...input, incomeBreakdown: [], savingsBreakdown: [], fromSavings: 0 };
+function outsideSelection(
+  whole: CategoryBreakdownRow[],
+  selected: CategoryBreakdownRow[],
+): CategoryBreakdownRow[] {
+  const kept = new Map<string, number>();
+  for (const row of selected) {
+    kept.set(row.categoryId, (kept.get(row.categoryId) ?? 0) + row.amount);
+  }
+  const out = new Map<string, CategoryBreakdownRow>();
+  for (const row of whole) {
+    const entry = out.get(row.categoryId) ?? { ...row, amount: -(kept.get(row.categoryId) ?? 0) };
+    entry.amount += row.amount;
+    out.set(row.categoryId, entry);
+  }
+  return Array.from(out.values()).filter((row) => Math.abs(row.amount) > EPSILON);
 }
 
 export function buildMoneyFlowGraph(
@@ -288,6 +329,26 @@ export function buildMoneyFlowGraph(
   if (input.uncategorizedSpent < -EPSILON) {
     refundMembers.push({ name: labels.uncategorized, value: -input.uncategorizedSpent });
   }
+
+  // Left out by the selection: spending folds into one node, and refunds that
+  // outweigh a category's left-out spending stay net refunds, as unfiltered.
+  const outsideMembers: (MoneyFlowMember & { categoryId: string })[] = [];
+  let outsideRefunds = 0;
+  for (const { categoryId, amount } of input.outsideSelection ?? []) {
+    if (amount > EPSILON) {
+      const name =
+        categoryId === UNCATEGORIZED_CATEGORY_ID
+          ? labels.uncategorized
+          : (spendingMeta.get(categoryId)?.name ?? categoryId);
+      outsideMembers.push({ categoryId, name, value: amount });
+    } else if (amount < -EPSILON) {
+      outsideRefunds -= amount;
+    }
+  }
+  outsideMembers.sort(byValueDesc);
+  if (outsideRefunds > EPSILON) {
+    refundMembers.push({ name: labels.outsideFilter, value: outsideRefunds });
+  }
   refundMembers.sort(byValueDesc);
 
   // These entries are newly built presentation data, never query/cache records.
@@ -308,7 +369,14 @@ export function buildMoneyFlowGraph(
     group.name = labels.group?.(group.id, group.name) ?? group.name;
     localizeEntries(SPENDING_TAXONOMY, group.categories);
   }
+  for (const member of outsideMembers) {
+    if (member.categoryId !== UNCATEGORIZED_CATEGORY_ID) {
+      member.name =
+        labels.category?.(SPENDING_TAXONOMY, member.categoryId, member.name) ?? member.name;
+    }
+  }
   const uncategorized = input.uncategorizedSpent > EPSILON ? input.uncategorizedSpent : 0;
+  const outside = sum(outsideMembers);
 
   const incomeTotal = sum(income);
   const { fromSavings: broughtBack = 0 } = input;
@@ -316,7 +384,7 @@ export function buildMoneyFlowGraph(
   const hasSources = incomeTotal + fromSavings > EPSILON;
   const refunds = hasSources ? sum(refundMembers) : 0;
   const saved = sum(savings);
-  const outflow = sum(groups) + uncategorized + saved;
+  const outflow = sum(groups) + uncategorized + outside + saved;
   const inflow = incomeTotal + fromSavings + refunds;
   if (inflow <= EPSILON && outflow <= EPSILON) {
     return { nodes: [], links: [], totals: { income: 0, fromSavings: 0, total: 0 } };
@@ -414,6 +482,19 @@ export function buildMoneyFlowGraph(
       value: uncategorized,
       color: UNCATEGORIZED_COLOR,
       column: destinationColumn,
+    });
+  }
+  // Spending's last destination, before the money kept: never zoomed into, as
+  // the selection set it aside; its tooltip lists what it holds.
+  if (outside > 0) {
+    destinations.push({
+      id: "outside-filter",
+      kind: "outside-filter",
+      name: labels.outsideFilter,
+      value: outside,
+      color: OUTSIDE_FILTER_COLOR,
+      column: destinationColumn,
+      members: outsideMembers.map(({ name, value }) => ({ name, value })),
     });
   }
   if (saved > EPSILON) {

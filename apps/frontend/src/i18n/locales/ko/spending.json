@@ -796,7 +796,8 @@
       "toSavings": "저축으로",
       "surplus": "남은 금액",
       "uncategorizedIncome": "미분류 수입",
-      "netSpending": "순 지출"
+      "netSpending": "순 지출",
+      "outsideFilter": "필터 제외"
     },
     "hint": {
       "total": "들어온 돈에 순 환불과 부족분을 더한 합계입니다. 항상 나간 돈과 같습니다.",
@@ -808,7 +809,8 @@
       "surplus": "들어왔지만 쓰거나 따로 모으지 않은 금액입니다.",
       "uncategorized": "아직 카테고리가 없는 지출입니다.",
       "net": "환불 후 이 카테고리에 든 금액입니다.",
-      "direct": "하위 카테고리가 아닌 카테고리 자체에 지정된 금액입니다."
+      "direct": "하위 카테고리가 아닌 카테고리 자체에 지정된 금액입니다.",
+      "outsideFilter": "필터에서 제외한 카테고리의 지출입니다. 수입, 저축, 남은 금액에는 계속 반영됩니다."
     },
     "groupRefunds": "순 환불 {{amount}} 차감 전 금액입니다.",
     "categoryRefunds": "순 환불 {{refunds}} 차감 전 금액입니다. 순 지출: {{net}}."
