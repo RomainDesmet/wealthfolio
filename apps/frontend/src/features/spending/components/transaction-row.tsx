@@ -20,6 +20,7 @@ import { getTransactionDisplay, type TransactionRowVM } from "../lib/transaction
 import { CategoryIconTile } from "./category-chips";
 import { QuickCategorizePopover } from "./quick-categorize-popover";
 import { QuickEventPopover } from "./quick-event-popover";
+import { RefundLinkChip } from "./refund-link-chip";
 import { TransactionRowActions } from "./transaction-row-actions";
 import {
   NEEDS_REVIEW_ROW_CLASS,
@@ -51,6 +52,12 @@ interface TransactionRowProps {
   onUnlinkTransfer?: (row: TransactionRowVM) => void;
   /** Count a withdrawal as a loan payment, or stop counting it. */
   onLoanPayment?: (row: TransactionRowVM) => void;
+  /** Link a refund to the purchase(s) it pays back, or choose them again. */
+  onLinkRefund?: (row: TransactionRowVM) => void;
+  /** Unlink a linked refund. */
+  onUnlinkRefund?: (row: TransactionRowVM) => void;
+  /** Account names for the lines a refund link shows. */
+  accountNameOf?: (accountId: string) => string | undefined;
   /**
    * Virtualizer wiring: it measures the rendered row through the ref and
    * identifies it by `data-index`. Both are unset when the list renders
@@ -84,6 +91,9 @@ function TransactionRowImpl({
   onLinkTransfer,
   onUnlinkTransfer,
   onLoanPayment,
+  onLinkRefund,
+  onUnlinkRefund,
+  accountNameOf,
 }: TransactionRowProps) {
   const { formatTime } = useDateFormatting();
 
@@ -94,6 +104,9 @@ function TransactionRowImpl({
     account?.accountType,
   );
   const accountName = account?.name ?? a.accountId;
+  // A linked refund takes its category and event from its purchases.
+  const isLinkedRefund = row.refundLink?.kind === "refund";
+  const shownAmount = row.amountAfterRefunds ?? safeAmount;
   const rowAriaLabel = isSelected
     ? t("spending:transactions.deselect")
     : t("spending:transactions.select");
@@ -141,44 +154,97 @@ function TransactionRowImpl({
               {accountName}
             </span>
           )}
-          <QuickEventPopover
-            selectedEventId={event?.id ?? null}
-            onSelect={(eventId) => onSetEvent(a.id, eventId)}
-            onClear={() => onSetEvent(a.id, null)}
-            activityId={a.id}
-            defaultDate={a.activityDate ? new Date(a.activityDate) : undefined}
-            trigger={
-              <button
-                type="button"
-                aria-label={
-                  event
-                    ? t("spending:transactions.changeEvent", { name: event.name })
-                    : t("spending:transactions.tagEvent")
-                }
-                className={cn(
-                  "hover:bg-muted/60 inline-flex shrink-0 items-center gap-1.5 rounded-full transition-colors",
-                  event ? "bg-muted/60 max-w-[10rem] px-2 py-0.5" : cn("px-1", HOVER_SLOT),
-                )}
+          {row.refundLink && (
+            <RefundLinkChip
+              link={row.refundLink}
+              accountName={accountNameOf ?? (() => undefined)}
+              appTimezone={appTimezone}
+              onEdit={isLinkedRefund && onLinkRefund ? () => onLinkRefund(row) : undefined}
+              onUnlink={isLinkedRefund && onUnlinkRefund ? () => onUnlinkRefund(row) : undefined}
+            />
+          )}
+          {isLinkedRefund ? (
+            event && (
+              <span
+                className="bg-muted/60 inline-flex max-w-[10rem] shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5"
+                title={t("spending:refundLinks.inherited")}
               >
-                {event ? (
-                  <>
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: eventTypeColor ?? "var(--muted-foreground)" }}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate text-xs">{event.name}</span>
-                  </>
-                ) : (
-                  <Icons.Tag className="text-muted-foreground h-3.5 w-3.5" aria-hidden="true" />
-                )}
-              </button>
-            }
-          />
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: eventTypeColor ?? "var(--muted-foreground)" }}
+                  aria-hidden="true"
+                />
+                <span className="truncate text-xs">{event.name}</span>
+              </span>
+            )
+          ) : (
+            <QuickEventPopover
+              selectedEventId={event?.id ?? null}
+              onSelect={(eventId) => onSetEvent(a.id, eventId)}
+              onClear={() => onSetEvent(a.id, null)}
+              activityId={a.id}
+              defaultDate={a.activityDate ? new Date(a.activityDate) : undefined}
+              trigger={
+                <button
+                  type="button"
+                  aria-label={
+                    event
+                      ? t("spending:transactions.changeEvent", { name: event.name })
+                      : t("spending:transactions.tagEvent")
+                  }
+                  className={cn(
+                    "hover:bg-muted/60 inline-flex shrink-0 items-center gap-1.5 rounded-full transition-colors",
+                    event ? "bg-muted/60 max-w-[10rem] px-2 py-0.5" : cn("px-1", HOVER_SLOT),
+                  )}
+                >
+                  {event ? (
+                    <>
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: eventTypeColor ?? "var(--muted-foreground)" }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate text-xs">{event.name}</span>
+                    </>
+                  ) : (
+                    <Icons.Tag className="text-muted-foreground h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              }
+            />
+          )}
         </div>
       </TableCell>
       <TableCell className="hidden w-44 px-3 py-2 sm:table-cell">
-        {isNeutral && row.splitCount === 0 ? (
+        {isLinkedRefund ? (
+          <span
+            className="text-muted-foreground inline-flex max-w-full items-center gap-1.5 px-0.5 py-0.5"
+            title={t("spending:refundLinks.inherited")}
+          >
+            {row.splitCount > 0 ? (
+              <>
+                <Icons.SplitHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate text-sm">
+                  {t("spending:transactions.splitLines", { count: row.splitCount })}
+                </span>
+              </>
+            ) : row.category ? (
+              <>
+                <CategoryIconTile
+                  icon={row.category.icon}
+                  color={row.category.color}
+                  className="h-5 w-5"
+                  iconClassName="h-3 w-3"
+                />
+                <span className="text-foreground truncate text-sm">
+                  {getCategoryLabel(t, row.category.taxonomyId, row.category.id, row.category.name)}
+                </span>
+              </>
+            ) : (
+              <span className="text-xs italic">{t("spending:refundLinks.noCategory")}</span>
+            )}
+          </span>
+        ) : isNeutral && row.splitCount === 0 ? (
           <span className="text-muted-foreground text-xs">
             {t("spending:transactions.neutral")}
           </span>
@@ -258,7 +324,12 @@ function TransactionRowImpl({
         )}
       >
         {sign}
-        <PrivacyAmount value={Math.abs(safeAmount)} currency={a.currency} />
+        <PrivacyAmount value={Math.abs(shownAmount)} currency={a.currency} />
+        {row.amountAfterRefunds != null && (
+          <span className="text-muted-foreground block text-[11px] font-normal">
+            {t("spending:refundLinks.netHint")}
+          </span>
+        )}
       </TableCell>
       {showBalance && (
         <TableCell className="text-muted-foreground hidden w-28 px-3 py-2 text-end text-sm whitespace-nowrap tabular-nums sm:table-cell">
@@ -279,6 +350,8 @@ function TransactionRowImpl({
           onLinkTransfer={onLinkTransfer}
           onUnlinkTransfer={onUnlinkTransfer}
           onLoanPayment={onLoanPayment}
+          onLinkRefund={onLinkRefund}
+          onUnlinkRefund={onUnlinkRefund}
         />
       </TableCell>
     </TableRow>

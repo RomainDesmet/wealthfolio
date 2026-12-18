@@ -46,6 +46,12 @@ pub const ACTIVITY_TYPE_SPLIT: &str = "SPLIT";
 /// Default: does NOT affect net_contribution unless metadata.flow.is_external=true.
 pub const ACTIVITY_TYPE_CREDIT: &str = "CREDIT";
 
+/// Metadata key on a spending refund (a CREDIT) listing the ids of the
+/// purchases it pays back. Only the spending refund-link action writes it: an
+/// edit's metadata patch never changes it, and a new or duplicated activity
+/// never starts with it.
+pub const REFUND_OF_METADATA_KEY: &str = "refund_of";
+
 /// Non-trade correction / transformation (usually no cash).
 /// Examples: option expire worthless, RoC basis adjustment, merger/spinoff compiler input.
 pub const ACTIVITY_TYPE_ADJUSTMENT: &str = "ADJUSTMENT";

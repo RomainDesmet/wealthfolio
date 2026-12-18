@@ -21,6 +21,8 @@ import { CategoryIcon } from "./category-chips";
 import { QuickCategorizePopover } from "./quick-categorize-popover";
 import { SelectionCheckbox } from "./selection-checkbox";
 import { QuickEventPopover } from "./quick-event-popover";
+import { RefundLinkChip } from "./refund-link-chip";
+import { canLinkRefund } from "../lib/refund-links";
 import {
   NEEDS_REVIEW_CARD_CLASS,
   NeedsReviewMark,
@@ -51,6 +53,12 @@ interface TransactionCardProps {
   onUnlinkTransfer?: (row: TransactionRowVM) => void;
   /** Count a withdrawal as a loan payment, or stop counting it. */
   onLoanPayment?: (row: TransactionRowVM) => void;
+  /** Link a refund to the purchase(s) it pays back, or choose them again. */
+  onLinkRefund?: (row: TransactionRowVM) => void;
+  /** Unlink a linked refund. */
+  onUnlinkRefund?: (row: TransactionRowVM) => void;
+  /** Account names for the lines a refund link shows. */
+  accountNameOf?: (accountId: string) => string | undefined;
 }
 
 /**
@@ -82,6 +90,9 @@ function TransactionCardImpl({
   onLinkTransfer,
   onUnlinkTransfer,
   onLoanPayment,
+  onLinkRefund,
+  onUnlinkRefund,
+  accountNameOf,
 }: TransactionCardProps) {
   const { formatTime } = useDateFormatting();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -101,6 +112,9 @@ function TransactionCardImpl({
   // Loans take payments only as withdrawals from a cash account.
   const canPayLoan =
     !!onLoanPayment && activityType === "WITHDRAWAL" && account?.accountType === AccountType.CASH;
+  // A linked refund takes its category and event from its purchases.
+  const isLinkedRefund = row.refundLink?.kind === "refund";
+  const shownAmount = row.amountAfterRefunds ?? safeAmount;
   // Minutes only, matching the desktop row — the seconds-bearing formatDateTime
   // is too verbose for a line that now carries just the time and the account.
   const time = formatTime(a.activityDate, {
@@ -154,7 +168,7 @@ function TransactionCardImpl({
               )}
             >
               {sign}
-              <PrivacyAmount value={Math.abs(safeAmount)} currency={a.currency} />
+              <PrivacyAmount value={Math.abs(shownAmount)} currency={a.currency} />
             </span>
           </div>
 
@@ -164,7 +178,38 @@ function TransactionCardImpl({
           <div className="text-muted-foreground text-2xs mt-0.5 flex items-center gap-1.5">
             <span className="shrink-0">{time}</span>
             <span aria-hidden="true">·</span>
-            {isNeutral && row.splitCount === 0 ? (
+            {isLinkedRefund ? (
+              <span className="inline-flex max-w-[55%] min-w-0 items-center gap-1">
+                {row.splitCount > 0 ? (
+                  <>
+                    <Icons.SplitHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">
+                      {t("spending:transactions.splitLines", { count: row.splitCount })}
+                    </span>
+                  </>
+                ) : row.category ? (
+                  <>
+                    <span
+                      className="shrink-0"
+                      style={{ color: row.category.color ?? undefined }}
+                      aria-hidden="true"
+                    >
+                      <CategoryIcon icon={row.category.icon} className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="truncate">
+                      {getCategoryLabel(
+                        t,
+                        row.category.taxonomyId,
+                        row.category.id,
+                        row.category.name,
+                      )}
+                    </span>
+                  </>
+                ) : (
+                  <span className="truncate italic">{t("spending:refundLinks.noCategory")}</span>
+                )}
+              </span>
+            ) : isNeutral && row.splitCount === 0 ? (
               <span className="shrink-0">{t("spending:transactions.neutral")}</span>
             ) : row.splitCount > 0 ? (
               <button type="button" className={INLINE} onClick={() => onEditSplits(row)}>
@@ -238,39 +283,62 @@ function TransactionCardImpl({
             {/* Keeps the event slot pinned right when the account is absent. */}
             {!showAccount && <span className="flex-1" />}
 
-            <QuickEventPopover
-              selectedEventId={event?.id ?? null}
-              onSelect={(eventId) => onSetEvent(a.id, eventId)}
-              onClear={() => onSetEvent(a.id, null)}
-              activityId={a.id}
-              defaultDate={a.activityDate ? new Date(a.activityDate) : undefined}
-              trigger={
-                <button
-                  type="button"
-                  aria-label={
-                    event
-                      ? t("spending:transactions.changeEvent", { name: event.name })
-                      : t("spending:transactions.tagEvent")
-                  }
-                  className={cn(INLINE, event && "bg-muted/60 max-w-[45%] rounded-full px-1.5")}
-                >
-                  {event ? (
-                    <>
-                      <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: eventTypeColor ?? "var(--muted-foreground)" }}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{event.name}</span>
-                    </>
-                  ) : (
-                    // Untagged: an icon rather than a chip, so a rarely-used
-                    // slot costs a few pixels of width and no height.
-                    <Icons.Tag className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  )}
-                </button>
-              }
-            />
+            {row.refundLink && (
+              <RefundLinkChip
+                link={row.refundLink}
+                accountName={accountNameOf ?? (() => undefined)}
+                appTimezone={appTimezone}
+                className="text-2xs max-w-[40%] px-1.5 py-0"
+                onEdit={isLinkedRefund && onLinkRefund ? () => onLinkRefund(row) : undefined}
+                onUnlink={isLinkedRefund && onUnlinkRefund ? () => onUnlinkRefund(row) : undefined}
+              />
+            )}
+            {isLinkedRefund ? (
+              event && (
+                <span className="bg-muted/60 inline-flex max-w-[45%] min-w-0 items-center gap-1 rounded-full px-1.5">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: eventTypeColor ?? "var(--muted-foreground)" }}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{event.name}</span>
+                </span>
+              )
+            ) : (
+              <QuickEventPopover
+                selectedEventId={event?.id ?? null}
+                onSelect={(eventId) => onSetEvent(a.id, eventId)}
+                onClear={() => onSetEvent(a.id, null)}
+                activityId={a.id}
+                defaultDate={a.activityDate ? new Date(a.activityDate) : undefined}
+                trigger={
+                  <button
+                    type="button"
+                    aria-label={
+                      event
+                        ? t("spending:transactions.changeEvent", { name: event.name })
+                        : t("spending:transactions.tagEvent")
+                    }
+                    className={cn(INLINE, event && "bg-muted/60 max-w-[45%] rounded-full px-1.5")}
+                  >
+                    {event ? (
+                      <>
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: eventTypeColor ?? "var(--muted-foreground)" }}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{event.name}</span>
+                      </>
+                    ) : (
+                      // Untagged: an icon rather than a chip, so a rarely-used
+                      // slot costs a few pixels of width and no height.
+                      <Icons.Tag className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    )}
+                  </button>
+                }
+              />
+            )}
             {a.cashBalance != null && a.cashBalanceCurrency && (
               <span className="shrink-0 tabular-nums">
                 {t("activity:table_balance")}{" "}
@@ -299,7 +367,27 @@ function TransactionCardImpl({
                       },
                     ]
                   : []),
-                ...(!isNeutral
+                ...(onLinkRefund && canLinkRefund(a)
+                  ? [
+                      {
+                        icon: Icons.Link,
+                        label: isLinkedRefund
+                          ? t("spending:refundLinks.changeAction")
+                          : t("spending:refundLinks.linkAction"),
+                        onClick: () => onLinkRefund(row),
+                      },
+                    ]
+                  : []),
+                ...(onUnlinkRefund && isLinkedRefund
+                  ? [
+                      {
+                        icon: Icons.Unlink,
+                        label: t("spending:refundLinks.unlinkAction"),
+                        onClick: () => onUnlinkRefund(row),
+                      },
+                    ]
+                  : []),
+                ...(!isNeutral && !isLinkedRefund
                   ? [
                       {
                         icon: Icons.SplitHorizontal,

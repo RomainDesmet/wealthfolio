@@ -127,7 +127,11 @@ export default function SpendingFiltersPage() {
   };
 
   const applyFilter = (saved: SpendingSavedFilter) => {
-    setFilter({ accountIds: saved.accountIds, categoryIds: saved.categoryIds });
+    setFilter({
+      accountIds: saved.accountIds,
+      categoryIds: saved.categoryIds,
+      hideLinkedRefunds: saved.hideLinkedRefunds,
+    });
     navigate("/dashboard?tab=spending");
   };
 
@@ -322,6 +326,12 @@ function FilterSummary({
       <span className="truncate" title={categoryText}>
         {categoryText}
       </span>
+      {filter.hideLinkedRefunds && (
+        <>
+          <span>·</span>
+          <span className="shrink-0">{t("spending:viewFilters.linkedRefundsHidden")}</span>
+        </>
+      )}
     </div>
   );
 }
@@ -351,7 +361,11 @@ function FilterDialog({
   const [name, setName] = useState(filter?.name ?? "");
   const [selection, setSelection] = useState<SpendingViewFilter>(
     filter
-      ? { accountIds: filter.accountIds, categoryIds: filter.categoryIds }
+      ? {
+          accountIds: filter.accountIds,
+          categoryIds: filter.categoryIds,
+          hideLinkedRefunds: filter.hideLinkedRefunds,
+        }
       : NO_SPENDING_FILTER,
   );
   const trimmed = name.trim();

@@ -109,8 +109,13 @@ import {
 } from "../hooks/use-cash-activities";
 import { useEventTypes, useSpendingEvents } from "../hooks/use-spending-events";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
+import { useRefundLinks, useUnlinkRefund } from "../hooks/use-refund-links";
+import { useSpendingViewFilter } from "../hooks/use-spending-view-filter";
+import { attachRefundLinks } from "../lib/refund-links";
+import { RefundLinkSheet } from "./refund-link-sheet";
 import { invalidateSpendingCaches } from "../lib/invalidation";
 import type {
+  CashActivity,
   CashActivitySearchRequest,
   CashActivityStatusFilter,
   ActivitySplit,
@@ -235,6 +240,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       row: TransactionRowVM | null;
     }>({ open: false, mode: "link", row: null });
     const [loanPaymentRow, setLoanPaymentRow] = useState<TransactionRowVM | null>(null);
+    const [linkingRefund, setLinkingRefund] = useState<CashActivity | null>(null);
     const [deletingIds, setDeletingIds] = useState<string[] | null>(null);
     const [deletePreview, setDeletePreview] = useState<DeletePreview | undefined>();
 
@@ -461,6 +467,13 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       return [...out].sort();
     }, [selectedCategories, allCategories]);
 
+    // The spending filter's "hide linked refunds" holds here too: the list
+    // then shows each purchase net of what its refunds paid back.
+    const { filter: viewFilter, setFilter: setViewFilter } = useSpendingViewFilter();
+    const hideLinked = viewFilter.hideLinkedRefunds;
+    const refundLinks = useRefundLinks();
+    const unlinkRefundMutation = useUnlinkRefund();
+
     const searchRequest: Omit<CashActivitySearchRequest, "offset" | "limit"> = useMemo(() => {
       return {
         search: debouncedSearch || undefined,
@@ -484,8 +497,10 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
         sortDir: "desc",
         // Filled only when the search covers exactly one account.
         includeCashBalances: true,
+        ...(hideLinked ? { hideLinkedRefunds: true } : {}),
       };
     }, [
+      hideLinked,
       debouncedSearch,
       selectedAccounts,
       selectedTypes,
@@ -546,8 +561,17 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
     const eventTypeById = useMemo(() => new Map(eventTypes.map((t) => [t.id, t])), [eventTypes]);
 
     const rows: TransactionRowVM[] = useMemo(
-      () => items.map((it) => toRowVM(it, allCategories)),
-      [items, allCategories],
+      () =>
+        attachRefundLinks(
+          items.map((it) => toRowVM(it, allCategories)),
+          refundLinks,
+          hideLinked,
+        ),
+      [items, allCategories, refundLinks, hideLinked],
+    );
+    const accountNameOf = useCallback(
+      (accountId: string) => accounts.find((account: Account) => account.id === accountId)?.name,
+      [accounts],
     );
 
     /** Account is only worth a slot in the row when the results span several. */
@@ -878,6 +902,14 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
     const handleUnlinkTransfer = useCallback((row: TransactionRowVM) => {
       setTransferMatchDialog({ open: true, mode: "unlink", row });
     }, []);
+    const handleLinkRefund = useCallback((row: TransactionRowVM) => {
+      setLinkingRefund(row.activity);
+    }, []);
+    const { mutate: unlinkRefund } = unlinkRefundMutation;
+    const handleUnlinkRefund = useCallback(
+      (row: TransactionRowVM) => unlinkRefund({ refundId: row.activity.id }),
+      [unlinkRefund],
+    );
 
     const handleToggleRow = useCallback((id: string) => {
       setSelectedRowIds((prev) => {
@@ -1081,6 +1113,9 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
         onLinkTransfer: handleLinkTransfer,
         onUnlinkTransfer: handleUnlinkTransfer,
         onLoanPayment: setLoanPaymentRow,
+        onLinkRefund: handleLinkRefund,
+        onUnlinkRefund: handleUnlinkRefund,
+        accountNameOf,
       };
     };
 
@@ -1245,6 +1280,21 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
           }
         />
 
+        {hideLinked && (
+          <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs">
+            <Icons.EyeOff className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{t("spending:refundLinks.hiddenNotice")}</span>
+            <Button
+              variant="link"
+              size="xs"
+              className="h-auto p-0 text-xs"
+              onClick={() => setViewFilter({ ...viewFilter, hideLinkedRefunds: false })}
+            >
+              {t("spending:refundLinks.showThem")}
+            </Button>
+          </div>
+        )}
+
         {!showGrid && selectedRowIds.size > 0 && (
           <TransactionsBulkBar
             selectedCount={selectedRowIds.size}
@@ -1304,6 +1354,9 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
             onLinkTransfer={handleLinkTransfer}
             onUnlinkTransfer={handleUnlinkTransfer}
             onLoanPayment={setLoanPaymentRow}
+            refundLinks={refundLinks}
+            onLinkRefund={handleLinkRefund}
+            onUnlinkRefund={handleUnlinkRefund}
           />
         ) : rows.length === 0 ? (
           <Empty>
@@ -1423,6 +1476,13 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
           onConvertToTransfer={() => editingActivity && handleLinkTransfer(editingActivity)}
         />
 
+        <RefundLinkSheet
+          refund={linkingRefund}
+          onClose={() => setLinkingRefund(null)}
+          accountName={accountNameOf}
+          categories={allCategories}
+          appTimezone={appTimezone}
+        />
         <SplitTransactionSheet
           open={!!splittingActivity}
           row={splittingActivity}

@@ -35,6 +35,8 @@ import {
 } from "../../lib/category-drilldown";
 import { descendantCategoryIds } from "../../lib/category-rollup";
 import { getActivitySpendingAmount } from "../../lib/constants";
+import { useRefundLinks } from "../../hooks/use-refund-links";
+import { netOfRefunds } from "../../lib/refund-links";
 import { buildCategoryTree, expandCategorySelection } from "../../lib/spending-filter";
 import { CategoryIcon } from "../category-chips";
 
@@ -107,6 +109,8 @@ export function CategoryTransactionsSheet({
   const isTopLevel = !!category && !category.parentId;
   const { excludedCategoryIds } = useSpendingSettings();
   const { filter: viewFilter } = useSpendingViewFilter();
+  const refundLinks = useRefundLinks();
+  const hideLinked = viewFilter.hideLinkedRefunds;
 
   const categoryMeta = useMemo(
     () => new Map(taxonomyCategories.map((c) => [c.id, c] as const)),
@@ -145,8 +149,9 @@ export function CategoryTransactionsSheet({
       endDate: endIso,
       sortBy: "date" as const,
       sortDir: "desc" as const,
+      ...(hideLinked ? { hideLinkedRefunds: true } : {}),
     }),
-    [ids, viewFilter.accountIds, startIso, endIso],
+    [ids, viewFilter.accountIds, startIso, endIso, hideLinked],
   );
 
   const {
@@ -405,10 +410,15 @@ export function CategoryTransactionsSheet({
                   const account = accountById.get(it.accountId);
                   const amt = parseFloat(it.amount ?? "0");
                   const safeAmt = Number.isFinite(amt) ? amt : 0;
-                  const spendingAmount = getActivitySpendingAmount(it, account?.accountType);
-                  const isOutflow = spendingAmount > 0;
+                  const grossSpending = getActivitySpendingAmount(it, account?.accountType);
+                  // A purchase whose refunds are hidden shows what was left to pay.
+                  const refunds = hideLinked ? refundLinks.byPurchase.get(it.id) : undefined;
+                  const spendingAmount = refunds
+                    ? netOfRefunds(grossSpending, refunds)
+                    : grossSpending;
+                  const isOutflow = refunds ? grossSpending > 0 : spendingAmount > 0;
                   const displayAmount =
-                    spendingAmount !== 0 ? Math.abs(spendingAmount) : Math.abs(safeAmt);
+                    spendingAmount !== 0 || refunds ? Math.abs(spendingAmount) : Math.abs(safeAmt);
                   return (
                     <li
                       key={it.id}

@@ -868,6 +868,11 @@ async fn initialize_profile_state(
             events_service.clone(),
             fx_service.clone(),
             taxonomy_service.clone(),
+            Arc::new(
+                wealthfolio_storage_sqlite::spending::refund_links::RefundLinkRepository::new(
+                    writer.clone(),
+                ),
+            ),
         ),
     );
 

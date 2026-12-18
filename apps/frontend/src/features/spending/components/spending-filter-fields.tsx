@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
-import { Button, Checkbox, Icons } from "@wealthfolio/ui";
+import { Button, Checkbox, Icons, Switch } from "@wealthfolio/ui";
 
 import type {
   SpendingFilterAccountOption,
@@ -28,8 +28,9 @@ interface SpendingFilterFieldsProps {
 }
 
 /**
- * The two whitelists of a spending filter: tracked accounts, and the spending
- * category tree where a parent checks or clears its whole subtree.
+ * The two whitelists of a spending filter — tracked accounts, and the spending
+ * category tree where a parent checks or clears its whole subtree — and
+ * whether linked refunds are listed.
  */
 export function SpendingFilterFields({
   value,
@@ -175,6 +176,29 @@ export function SpendingFilterFields({
           onClear={() => onChange({ ...value, categoryIds: [] })}
         />
         <ul>{tree.roots.map((id) => renderCategory(id, 0))}</ul>
+      </section>
+
+      <section>
+        <label
+          className={cn(
+            "hover:bg-muted/40 flex cursor-pointer items-start gap-3 rounded-sm",
+            compact ? "px-2 py-1.5" : "px-3 py-2",
+          )}
+        >
+          <span className="grid min-w-0 flex-1 gap-0.5">
+            <span className="text-sm font-medium">
+              {t("spending:viewFilters.hideLinkedRefunds")}
+            </span>
+            <span className="text-muted-foreground text-xs">
+              {t("spending:viewFilters.hideLinkedRefundsHint")}
+            </span>
+          </span>
+          <Switch
+            className="mt-0.5 shrink-0"
+            checked={value.hideLinkedRefunds}
+            onCheckedChange={(checked) => onChange({ ...value, hideLinkedRefunds: checked })}
+          />
+        </label>
       </section>
     </div>
   );

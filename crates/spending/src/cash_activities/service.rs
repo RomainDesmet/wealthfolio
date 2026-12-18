@@ -40,7 +40,11 @@ use crate::activity_splits::{ActivitySplit, ActivitySplitRepositoryTrait, NewAct
 use crate::category_exclusions::{excluded_spending_native, ExclusionIndex};
 use crate::error::SpendingError;
 use crate::events::EventsService;
+use crate::refund_links::RefundLinkRepositoryTrait;
 use crate::settings::SpendingSettingsService;
+
+#[path = "refund_links.rs"]
+mod refund_links;
 
 const SPENDING_TAXONOMY: &str = "spending_categories";
 const INCOME_TAXONOMY: &str = "income_sources";
@@ -60,6 +64,7 @@ pub struct CashActivityService {
     events: Arc<EventsService>,
     fx: Arc<dyn wealthfolio_core::fx::FxServiceTrait>,
     taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
+    refund_link_repo: Arc<dyn RefundLinkRepositoryTrait>,
 }
 
 /// Accounts in scope for a spending query, with the two lookups callers need.
@@ -98,6 +103,7 @@ impl CashActivityService {
         events: Arc<EventsService>,
         fx: Arc<dyn wealthfolio_core::fx::FxServiceTrait>,
         taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
+        refund_link_repo: Arc<dyn RefundLinkRepositoryTrait>,
     ) -> Self {
         Self {
             activity_repo,
@@ -109,6 +115,7 @@ impl CashActivityService {
             events,
             fx,
             taxonomy_service,
+            refund_link_repo,
         }
     }
 
@@ -467,6 +474,14 @@ impl CashActivityService {
             self.activity_repo.as_ref(),
             self.account_repo.as_ref(),
         )?;
+        // Refunds tied to a purchase, read before any filter: the purchase can
+        // sit outside the requested accounts or dates.
+        let linked_refunds = if req.hide_linked_refunds {
+            refund_links::RefundScope::new(&activities, &account_types, &transfer_groups)
+                .linked_refund_ids()
+        } else {
+            HashSet::new()
+        };
         activities.retain(|a| target_accounts.contains(&a.account_id));
         // A row's balance counts every earlier row of the account, so it is
         // taken here, before the filters below narrow the list.
@@ -660,13 +675,12 @@ impl CashActivityService {
             }
         }
 
-        let total_count = activities.len();
-
         // Net the FULL filtered set before paginating, so the figure covers every
         // matching row rather than the page about to be sliced out. Only the
         // first page carries it — clients refetch page one whenever the filter
         // changes, so recomputing it for later pages would answer the same
-        // question twice.
+        // question twice. Hidden linked refunds still count: their purchase
+        // then shows what is left to pay.
         let net = (req.offset == 0).then(|| {
             self.net_summary(
                 &activities,
@@ -676,6 +690,11 @@ impl CashActivityService {
                 timezone,
             )
         });
+        if !linked_refunds.is_empty() {
+            activities.retain(|a| !linked_refunds.contains(&a.id));
+        }
+
+        let total_count = activities.len();
 
         // Paginate
         let offset = req.offset.min(total_count);
@@ -887,8 +906,10 @@ impl CashActivityService {
     }
 
     pub async fn unassign_category(&self, activity_id: &str, taxonomy_id: &str) -> Result<()> {
-        self.ensure_activity_assignment_allowed(activity_id, taxonomy_id)
+        let activity = self
+            .ensure_activity_assignment_allowed(activity_id, taxonomy_id)
             .await?;
+        self.ensure_not_linked_refund(&activity)?;
         self.assignments.unassign(activity_id, taxonomy_id).await
     }
 
@@ -898,6 +919,9 @@ impl CashActivityService {
     ) -> Result<Vec<ActivityTaxonomyAssignment>> {
         let mut activity_ids = HashSet::new();
         let mut categories_by_taxonomy: HashMap<String, Vec<String>> = HashMap::new();
+        // A linked refund keeps its purchase's category: a batch passes over
+        // it, a lone assignment says why it cannot.
+        let mut linked_refunds = HashSet::new();
         // Read at most once for the whole batch, when the first row gets this
         // far: it loads every activity on the Spending accounts, which costs
         // too much to repeat for each row.
@@ -912,6 +936,13 @@ impl CashActivityService {
             let activity = self
                 .ensure_activity_assignment_allowed(&item.activity_id, &item.taxonomy_id)
                 .await?;
+            if self.is_linked_refund(&activity) {
+                if items.len() == 1 {
+                    self.ensure_not_linked_refund(&activity)?;
+                }
+                linked_refunds.insert(item.activity_id.clone());
+                continue;
+            }
             let context = match &bucket_context {
                 Some(context) => context,
                 None => bucket_context.insert(self.bucket_context().await?),
@@ -937,8 +968,22 @@ impl CashActivityService {
                 .into());
             }
         }
+        if linked_refunds.is_empty() {
+            return self
+                .assignments
+                .assign_many_single_select_clearing_splits(items)
+                .await;
+        }
+        let items: Vec<BulkCategoryAssignment> = items
+            .iter()
+            .filter(|item| !linked_refunds.contains(&item.activity_id))
+            .cloned()
+            .collect();
+        if items.is_empty() {
+            return Ok(Vec::new());
+        }
         self.assignments
-            .assign_many_single_select_clearing_splits(items)
+            .assign_many_single_select_clearing_splits(&items)
             .await
     }
 
@@ -974,8 +1019,10 @@ impl CashActivityService {
         expected: crate::activity_splits::SplitReviewState,
         taxonomy_id: &str,
     ) -> Result<()> {
-        self.ensure_activity_assignment_allowed(&expected.activity.id, taxonomy_id)
+        let activity = self
+            .ensure_activity_assignment_allowed(&expected.activity.id, taxonomy_id)
             .await?;
+        self.ensure_not_linked_refund(&activity)?;
         self.splits
             .replace_reviewed(expected, taxonomy_id, Vec::new())
             .await?;
@@ -988,6 +1035,7 @@ impl CashActivityService {
         splits: &[NewActivitySplit],
     ) -> Result<&'static str> {
         let (activity, expected_taxonomy) = self.ensure_activity_split_allowed(activity_id).await?;
+        self.ensure_not_linked_refund(&activity)?;
         if splits.is_empty() {
             return Err(SpendingError::InvalidInput {
                 message: "Split transactions require at least one line".to_string(),
@@ -1042,7 +1090,8 @@ impl CashActivityService {
     }
 
     pub async fn clear_splits(&self, activity_id: &str) -> Result<()> {
-        self.ensure_activity_in_spending_scope(activity_id).await?;
+        let activity = self.ensure_activity_in_spending_scope(activity_id).await?;
+        self.ensure_not_linked_refund(&activity)?;
         self.splits.clear_for_activity(activity_id).await
     }
 
@@ -1060,6 +1109,7 @@ impl CashActivityService {
     /// via the spending caches, which is the intended pattern.
     pub async fn set_event(&self, activity_id: &str, event_id: Option<String>) -> Result<Activity> {
         let activity = self.ensure_activity_in_spending_scope(activity_id).await?;
+        self.ensure_not_linked_refund(&activity)?;
         if let Some(ref event_id) = event_id {
             self.events
                 .get_event(event_id)
@@ -1081,7 +1131,8 @@ impl CashActivityService {
         expected: Option<String>,
         event_id: Option<String>,
     ) -> Result<()> {
-        self.ensure_activity_in_spending_scope(activity_id).await?;
+        let activity = self.ensure_activity_in_spending_scope(activity_id).await?;
+        self.ensure_not_linked_refund(&activity)?;
         if let Some(id) = &event_id {
             if self.events.get_event(id).await?.is_none() {
                 return Err(SpendingError::InvalidInput {
@@ -1537,6 +1588,7 @@ mod tests {
     use super::*;
     use crate::activity_assignments::NewActivityTaxonomyAssignment;
     use crate::events::{Event, EventType, NewEvent, NewEventType, UpdateEvent};
+    use crate::refund_links::{RefundLinkCandidatesRequest, MAX_REFUND_ORIGINALS};
     use crate::settings::{
         SpendingSettingsRepositoryTrait, SETTING_KEY_ACCOUNT_IDS, SETTING_KEY_ENABLED,
         SETTING_KEY_EXCLUDED_CATEGORY_IDS,
@@ -2616,6 +2668,26 @@ mod tests {
         Arc<MockAssignmentRepo>,
         Arc<MockSplitRepo>,
     ) {
+        make_service_with_refund_repo(
+            activity_repo,
+            fx,
+            excluded_category_ids,
+            categories,
+            Arc::new(MockRefundLinkRepo::default()),
+        )
+    }
+
+    fn make_service_with_refund_repo(
+        activity_repo: Arc<MockActivityRepo>,
+        fx: Arc<dyn wealthfolio_core::fx::FxServiceTrait>,
+        excluded_category_ids: Vec<String>,
+        categories: Vec<Category>,
+        refund_link_repo: Arc<MockRefundLinkRepo>,
+    ) -> (
+        CashActivityService,
+        Arc<MockAssignmentRepo>,
+        Arc<MockSplitRepo>,
+    ) {
         let account_repo = Arc::new(MockAccountRepo {
             accounts: vec![account(account_types::CASH)],
         });
@@ -2647,8 +2719,30 @@ mod tests {
             events,
             fx,
             Arc::new(MockTaxonomyService { categories }),
+            refund_link_repo,
         );
         (service, assignment_repo, split_repo)
+    }
+
+    /// Records what the service asked the refund-link storage to write.
+    #[derive(Default)]
+    struct MockRefundLinkRepo {
+        calls: Mutex<Vec<(String, Vec<String>)>>,
+    }
+
+    #[async_trait]
+    impl crate::refund_links::RefundLinkRepositoryTrait for MockRefundLinkRepo {
+        async fn set_refund_originals(
+            &self,
+            refund_id: &str,
+            original_ids: Vec<String>,
+        ) -> Result<()> {
+            self.calls
+                .lock()
+                .unwrap()
+                .push((refund_id.to_string(), original_ids));
+            Ok(())
+        }
     }
 
     fn spending_category(id: &str, parent_id: Option<&str>) -> Category {
@@ -4284,5 +4378,231 @@ mod tests {
             .contains("Neutral activities cannot be split"));
         assert!(assignment_repo.cleared.lock().unwrap().is_empty());
         assert!(split_repo.replaced.lock().unwrap().is_empty());
+    }
+
+    // --- Refund links ------------------------------------------------------
+
+    /// A refund on the cash account: a credit with the REFUND subtype.
+    fn refund_row(id: &str, amount: i64, currency: &str, originals: &[&str]) -> Activity {
+        Activity {
+            subtype: Some("REFUND".to_string()),
+            metadata: (!originals.is_empty())
+                .then(|| serde_json::json!({ "refund_of": originals })),
+            ..cash_row(id, "CREDIT", amount, currency)
+        }
+    }
+
+    fn refund_service(
+        activities: Vec<Activity>,
+    ) -> (
+        CashActivityService,
+        Arc<MockRefundLinkRepo>,
+        Arc<MockAssignmentRepo>,
+        Arc<MockSplitRepo>,
+    ) {
+        let refund_repo = Arc::new(MockRefundLinkRepo::default());
+        let (service, assignments, splits) = make_service_with_refund_repo(
+            Arc::new(MockActivityRepo {
+                activities,
+                account_loads: AtomicUsize::new(0),
+            }),
+            MockFx::none(),
+            Vec::new(),
+            vec![
+                spending_category("cat_food", None),
+                spending_category("cat_groceries", None),
+            ],
+            refund_repo.clone(),
+        );
+        (service, refund_repo, assignments, splits)
+    }
+
+    #[tokio::test]
+    async fn linking_a_refund_writes_its_purchases() {
+        let (service, refund_repo, _, _) = refund_service(vec![
+            cash_row("purchase", "WITHDRAWAL", 80, "USD"),
+            refund_row("refund", 56, "USD", &[]),
+        ]);
+
+        service
+            .link_refund("refund", vec!["purchase".into(), " purchase ".into()])
+            .await
+            .unwrap();
+        service.unlink_refund("refund").await.unwrap();
+
+        assert_eq!(
+            *refund_repo.calls.lock().unwrap(),
+            vec![
+                ("refund".to_string(), vec!["purchase".to_string()]),
+                ("refund".to_string(), Vec::new()),
+            ]
+        );
+    }
+
+    #[tokio::test]
+    async fn linking_refuses_what_is_not_a_refund_and_its_purchases() {
+        let (service, refund_repo, _, _) = refund_service(vec![
+            cash_row("purchase", "WITHDRAWAL", 80, "USD"),
+            cash_row("euro-purchase", "WITHDRAWAL", 80, "EUR"),
+            cash_row("salary", "DEPOSIT", 1000, "USD"),
+            refund_row("refund", 56, "USD", &[]),
+        ]);
+
+        // Not a refund: an ordinary purchase or income.
+        assert!(service
+            .link_refund("purchase", vec!["salary".into()])
+            .await
+            .is_err());
+        // Not purchases: itself, income, another currency, a missing line, nothing.
+        for originals in [
+            vec!["refund".to_string()],
+            vec!["salary".to_string()],
+            vec!["euro-purchase".to_string()],
+            vec!["missing".to_string()],
+            Vec::new(),
+        ] {
+            assert!(
+                service
+                    .link_refund("refund", originals.clone())
+                    .await
+                    .is_err(),
+                "{originals:?} should be refused"
+            );
+        }
+        let too_many = (0..=MAX_REFUND_ORIGINALS)
+            .map(|i| format!("p{i}"))
+            .collect::<Vec<_>>();
+        assert!(service.link_refund("refund", too_many).await.is_err());
+        assert!(refund_repo.calls.lock().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn refund_links_share_the_refund_across_its_purchases() {
+        let (service, _, _, _) = refund_service(vec![
+            cash_row("big", "WITHDRAWAL", 60, "USD"),
+            cash_row("small", "WITHDRAWAL", 30, "USD"),
+            refund_row("refund", 30, "USD", &["big", "small", "deleted"]),
+            refund_row("orphan", 10, "USD", &["deleted"]),
+        ]);
+
+        let links = service.refund_links().await.unwrap();
+
+        // A refund whose purchases are all gone is not linked any more.
+        assert_eq!(links.len(), 1);
+        let link = &links[0];
+        assert_eq!(link.refund.id, "refund");
+        let shares: Vec<(&str, f64)> = link
+            .originals
+            .iter()
+            .map(|o| (o.line.id.as_str(), o.refunded))
+            .collect();
+        assert_eq!(shares, vec![("big", 20.0), ("small", 10.0)]);
+    }
+
+    #[tokio::test]
+    async fn search_can_hide_linked_refunds_without_changing_the_net() {
+        let rows = vec![
+            cash_row("purchase", "WITHDRAWAL", 80, "USD"),
+            refund_row("refund", 56, "USD", &["purchase"]),
+            refund_row("unlinked", 5, "USD", &[]),
+        ];
+        let request = |hide: bool| CashActivitySearchRequest {
+            limit: 50,
+            hide_linked_refunds: hide,
+            ..Default::default()
+        };
+
+        let (service, _, _, _) = refund_service(rows.clone());
+        let shown = service.search(request(false), None, "UTC").await.unwrap();
+        let hidden = service.search(request(true), None, "UTC").await.unwrap();
+
+        let ids = |r: &CashActivitySearchResponse| {
+            r.items
+                .iter()
+                .map(|i| i.activity.id.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(shown.total_count, 3);
+        assert_eq!(hidden.total_count, 2);
+        assert!(!ids(&hidden).contains(&"refund".to_string()));
+        assert!(ids(&hidden).contains(&"unlinked".to_string()));
+        assert_eq!(shown.net, hidden.net);
+    }
+
+    #[tokio::test]
+    async fn a_linked_refund_keeps_the_category_and_event_of_its_purchase() {
+        let (service, _, assignments, _) = refund_service(vec![
+            cash_row("purchase", "WITHDRAWAL", 80, "USD"),
+            refund_row("refund", 56, "USD", &["purchase"]),
+            refund_row("unlinked", 5, "USD", &[]),
+        ]);
+
+        assert!(service.set_event("refund", None).await.is_err());
+        assert!(service
+            .replace_splits(
+                "refund",
+                vec![
+                    split("cat_food", 30, SPENDING_TAXONOMY),
+                    split("cat_groceries", 26, SPENDING_TAXONOMY)
+                ],
+            )
+            .await
+            .is_err());
+        assert!(service
+            .unassign_category("refund", SPENDING_TAXONOMY)
+            .await
+            .is_err());
+        // An unlinked refund stays the user's to categorise.
+        assert!(service.set_event("unlinked", None).await.is_ok());
+        assert!(assignments.assignments.lock().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn candidates_put_the_linked_purchase_then_the_closest_match_first() {
+        let (service, _, _, _) = refund_service(vec![
+            Activity {
+                notes: Some("Hardware store order".into()),
+                ..cash_row("hardware", "WITHDRAWAL", 60, "USD")
+            },
+            Activity {
+                notes: Some("Bakery".into()),
+                ..cash_row("bakery", "WITHDRAWAL", 4, "USD")
+            },
+            Activity {
+                notes: Some("Hardware store".into()),
+                ..cash_row("euro", "WITHDRAWAL", 60, "EUR")
+            },
+            Activity {
+                notes: Some("Grocer".into()),
+                ..cash_row("linked", "WITHDRAWAL", 20, "USD")
+            },
+            Activity {
+                notes: Some("Hardware store refund".into()),
+                ..refund_row("refund", 56, "USD", &["linked"])
+            },
+        ]);
+
+        let candidates = service
+            .refund_link_candidates(RefundLinkCandidatesRequest {
+                refund_id: "refund".into(),
+                search: None,
+                limit: None,
+            })
+            .await
+            .unwrap();
+        let ids: Vec<&str> = candidates.iter().map(|c| c.line.id.as_str()).collect();
+        assert_eq!(ids, vec!["linked", "hardware", "bakery"]);
+        assert!(candidates[0].linked);
+
+        let searched = service
+            .refund_link_candidates(RefundLinkCandidatesRequest {
+                refund_id: "refund".into(),
+                search: Some("bakery".into()),
+                limit: None,
+            })
+            .await
+            .unwrap();
+        let ids: Vec<&str> = searched.iter().map(|c| c.line.id.as_str()).collect();
+        assert_eq!(ids, vec!["linked", "bakery"]);
     }
 }

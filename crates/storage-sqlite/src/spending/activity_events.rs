@@ -12,7 +12,7 @@ use async_trait::async_trait;
 use diesel::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use crate::db::{get_connection, DbPool, WriteHandle};
+use crate::db::{get_connection, write_actor::DbWriteTx, DbPool, WriteHandle};
 use crate::errors::StorageError;
 use crate::schema::spending_activity_events;
 use crate::spending::activity_sync::should_sync_activity_local_id_outbox;
@@ -55,6 +55,61 @@ impl From<ActivityEventDB> for ActivityEvent {
     }
 }
 
+/// Tags (or with `None` untags) an activity with a spending event in the
+/// caller's transaction, with its sync outbox entry.
+pub(crate) fn set_activity_event_tx(
+    tx: &mut DbWriteTx<'_>,
+    activity_id: &str,
+    event_id: Option<&str>,
+) -> wealthfolio_core::Result<()> {
+    let now = chrono::Utc::now().to_rfc3339();
+    let should_sync = should_sync_activity_local_id_outbox(tx.conn(), activity_id)?;
+    match event_id {
+        Some(eid) => {
+            diesel::insert_into(spending_activity_events::table)
+                .values((
+                    spending_activity_events::activity_id.eq(activity_id),
+                    spending_activity_events::event_id.eq(eid),
+                    spending_activity_events::created_at.eq(&now),
+                    spending_activity_events::updated_at.eq(&now),
+                ))
+                .on_conflict(spending_activity_events::activity_id)
+                .do_update()
+                .set((
+                    spending_activity_events::event_id.eq(eid),
+                    spending_activity_events::updated_at.eq(&now),
+                ))
+                .execute(tx.conn())
+                .map_err(StorageError::from)?;
+            if should_sync {
+                tx.update(&ActivityEventDB {
+                    activity_id: activity_id.to_string(),
+                    event_id: eid.to_string(),
+                    created_at: now.clone(),
+                    updated_at: now,
+                })?;
+            }
+        }
+        None => {
+            // Only emit the sync tombstone when an actual row was removed.
+            // Calling tx.delete unconditionally on a no-op DELETE writes
+            // `last_op = Delete` in the sync metadata for an entity the
+            // network never saw — and a subsequent Create from another device
+            // would then get rejected by LWW as resurrection.
+            let removed = diesel::delete(
+                spending_activity_events::table
+                    .filter(spending_activity_events::activity_id.eq(activity_id)),
+            )
+            .execute(tx.conn())
+            .map_err(StorageError::from)?;
+            if removed > 0 && should_sync {
+                tx.delete::<ActivityEventDB>(activity_id.to_string());
+            }
+        }
+    }
+    Ok(())
+}
+
 pub struct ActivityEventsRepository {
     pool: Arc<DbPool>,
     writer: WriteHandle,
@@ -87,53 +142,11 @@ impl ActivityEventsRepository {
                         .into());
                     }
                 }
-                let now = chrono::Utc::now().to_rfc3339();
-                let should_sync = should_sync_activity_local_id_outbox(tx.conn(), &activity_id)?;
-                match &event_id {
-                    Some(eid) => {
-                        diesel::insert_into(spending_activity_events::table)
-                            .values((
-                                spending_activity_events::activity_id.eq(&activity_id),
-                                spending_activity_events::event_id.eq(eid),
-                                spending_activity_events::created_at.eq(&now),
-                                spending_activity_events::updated_at.eq(&now),
-                            ))
-                            .on_conflict(spending_activity_events::activity_id)
-                            .do_update()
-                            .set((
-                                spending_activity_events::event_id.eq(eid),
-                                spending_activity_events::updated_at.eq(&now),
-                            ))
-                            .execute(tx.conn())
-                            .map_err(StorageError::from)?;
-                        if should_sync {
-                            tx.update(&ActivityEventDB {
-                                activity_id: activity_id.clone(),
-                                event_id: eid.clone(),
-                                created_at: now.clone(),
-                                updated_at: now.clone(),
-                            })?;
-                        }
-                    }
-                    None => {
-                        // Only emit the sync tombstone when an actual row
-                        // was removed. Calling tx.delete unconditionally on
-                        // a no-op DELETE writes `last_op = Delete` in the
-                        // sync metadata for an entity the network never saw
-                        // — and a subsequent Create from another device
-                        // would then get rejected by LWW as resurrection.
-                        let removed = diesel::delete(
-                            spending_activity_events::table
-                                .filter(spending_activity_events::activity_id.eq(&activity_id)),
-                        )
-                        .execute(tx.conn())
-                        .map_err(StorageError::from)?;
-                        if removed > 0 && should_sync {
-                            tx.delete::<ActivityEventDB>(activity_id.clone());
-                        }
-                    }
-                }
-
+                set_activity_event_tx(tx, &activity_id, event_id.as_deref())?;
+                crate::spending::refund_links::refresh_refund_links_tx(
+                    tx,
+                    Some(std::slice::from_ref(&activity_id)),
+                )?;
                 Ok(())
             })
             .await
@@ -227,11 +240,12 @@ impl ActivityEventsRepositoryTrait for ActivityEventsRepository {
                 )
                 .execute(tx.conn())
                 .map_err(StorageError::from)?;
-                for id in affected_ids {
-                    if should_sync_activity_local_id_outbox(tx.conn(), &id)? {
-                        tx.delete::<ActivityEventDB>(id);
+                for id in &affected_ids {
+                    if should_sync_activity_local_id_outbox(tx.conn(), id)? {
+                        tx.delete::<ActivityEventDB>(id.clone());
                     }
                 }
+                crate::spending::refund_links::refresh_refund_links_tx(tx, Some(&affected_ids))?;
                 Ok(removed)
             })
             .await

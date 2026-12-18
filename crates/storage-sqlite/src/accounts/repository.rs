@@ -193,6 +193,8 @@ impl AccountRepositoryTrait for AccountRepository {
 
                 if affected_rows > 0 {
                     tx.delete::<AccountDB>(event_subject_id.clone());
+                    // Refunds elsewhere lose the purchases this account took along.
+                    crate::spending::refund_links::refresh_refund_links_tx(tx, None)?;
                 }
                 Ok(affected_rows)
             })

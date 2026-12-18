@@ -156,6 +156,7 @@ fn normalize_saved_filters(filters: Vec<SpendingSavedFilter>) -> Result<Vec<Spen
                 name,
                 account_ids: filter.account_ids.map(dedup_ids),
                 category_ids: filter.category_ids.map(dedup_ids),
+                hide_linked_refunds: filter.hide_linked_refunds,
             })
         })
         .collect()
@@ -177,6 +178,7 @@ mod tests {
             name: name.to_string(),
             account_ids: Some(vec!["b".to_string(), "a".to_string(), "b".to_string()]),
             category_ids: None,
+            hide_linked_refunds: true,
         }
     }
 
@@ -190,6 +192,14 @@ mod tests {
             Some(vec!["a".to_string(), "b".to_string()])
         );
         assert_eq!(filters[0].category_ids, None);
+        assert!(filters[0].hide_linked_refunds);
+    }
+
+    #[test]
+    fn saved_filters_without_the_refund_flag_list_linked_refunds() {
+        let filters: Vec<SpendingSavedFilter> =
+            serde_json::from_str(r#"[{"id":"f1","name":"Courses","accountIds":null}]"#).unwrap();
+        assert!(!filters[0].hide_linked_refunds);
     }
 
     #[test]

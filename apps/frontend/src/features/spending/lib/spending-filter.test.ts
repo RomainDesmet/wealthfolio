@@ -9,6 +9,8 @@ import {
   categoryCheckState,
   checkedCategories,
   filterActivitiesForView,
+  isSpendingFilterActive,
+  normalizeSpendingViewFilter,
   sanitizeSpendingFilter,
   NO_SPENDING_FILTER,
   sameSpendingFilter,
@@ -30,7 +32,9 @@ const tree = buildCategoryTree([
 describe("spending filter requests", () => {
   it("leaves out what keeps everything", () => {
     expect(spendingFilterRequest(NO_SPENDING_FILTER)).toEqual({});
-    expect(spendingFilterRequest({ accountIds: ["a"], categoryIds: null })).toEqual({
+    expect(
+      spendingFilterRequest({ accountIds: ["a"], categoryIds: null, hideLinkedRefunds: false }),
+    ).toEqual({
       accountIds: ["a"],
     });
   });
@@ -38,16 +42,42 @@ describe("spending filter requests", () => {
   it("compares selections regardless of order", () => {
     expect(
       sameSpendingFilter(
-        { accountIds: ["a", "b"], categoryIds: null },
-        { accountIds: ["b", "a"], categoryIds: null },
+        { accountIds: ["a", "b"], categoryIds: null, hideLinkedRefunds: false },
+        { accountIds: ["b", "a"], categoryIds: null, hideLinkedRefunds: false },
       ),
     ).toBe(true);
     expect(
       sameSpendingFilter(
-        { accountIds: ["a"], categoryIds: null },
-        { accountIds: null, categoryIds: null },
+        { accountIds: ["a"], categoryIds: null, hideLinkedRefunds: false },
+        { accountIds: null, categoryIds: null, hideLinkedRefunds: false },
       ),
     ).toBe(false);
+  });
+});
+
+describe("hiding linked refunds", () => {
+  const hiding = { ...NO_SPENDING_FILTER, hideLinkedRefunds: true };
+
+  it("is off by default and read from a stored filter", () => {
+    expect(NO_SPENDING_FILTER.hideLinkedRefunds).toBe(false);
+    expect(normalizeSpendingViewFilter({ accountIds: null, categoryIds: null })).toEqual(
+      NO_SPENDING_FILTER,
+    );
+    expect(normalizeSpendingViewFilter({ hideLinkedRefunds: true })).toEqual(hiding);
+    expect(normalizeSpendingViewFilter({ hideLinkedRefunds: "yes" }).hideLinkedRefunds).toBe(false);
+  });
+
+  it("makes the filter active and tells saved filters apart", () => {
+    expect(isSpendingFilterActive(NO_SPENDING_FILTER)).toBe(false);
+    expect(isSpendingFilterActive(hiding)).toBe(true);
+    expect(sameSpendingFilter(hiding, NO_SPENDING_FILTER)).toBe(false);
+    expect(sameSpendingFilter(hiding, { ...hiding })).toBe(true);
+  });
+
+  it("asks nothing of the report requests and survives sanitizing", () => {
+    expect(spendingFilterRequest(hiding)).toEqual({});
+    const stale = { accountIds: ["closed"], categoryIds: null, hideLinkedRefunds: true };
+    expect(sanitizeSpendingFilter(stale, new Set(["card"]), tree)).toEqual(hiding);
   });
 });
 
@@ -126,11 +156,13 @@ describe("filterActivitiesForView", () => {
   });
 
   it("drops other accounts' rows", () => {
-    expect(ids({ accountIds: ["card"], categoryIds: null })).toEqual(["card-meal"]);
+    expect(ids({ accountIds: ["card"], categoryIds: null, hideLinkedRefunds: false })).toEqual([
+      "card-meal",
+    ]);
   });
 
   it("drops spending with nothing left in the categories but keeps income", () => {
-    expect(ids({ accountIds: null, categoryIds: ["food"] })).toEqual([
+    expect(ids({ accountIds: null, categoryIds: ["food"], hideLinkedRefunds: false })).toEqual([
       "meal",
       "basket",
       "salary",
@@ -139,7 +171,9 @@ describe("filterActivitiesForView", () => {
   });
 
   it("keeps no spending once every category is cleared", () => {
-    expect(ids({ accountIds: null, categoryIds: [] })).toEqual(["salary"]);
+    expect(ids({ accountIds: null, categoryIds: [], hideLinkedRefunds: false })).toEqual([
+      "salary",
+    ]);
   });
 });
 
@@ -149,21 +183,33 @@ describe("sanitizeSpendingFilter", () => {
   it("drops deleted accounts and merged or deleted categories", () => {
     expect(
       sanitizeSpendingFilter(
-        { accountIds: ["checking", "closed"], categoryIds: ["food", "merged-away"] },
+        {
+          accountIds: ["checking", "closed"],
+          categoryIds: ["food", "merged-away"],
+          hideLinkedRefunds: false,
+        },
         accounts,
         tree,
       ),
-    ).toEqual({ accountIds: ["checking"], categoryIds: ["food"] });
+    ).toEqual({ accountIds: ["checking"], categoryIds: ["food"], hideLinkedRefunds: false });
   });
 
   it("counts everything again when nothing known is left", () => {
     expect(
-      sanitizeSpendingFilter({ accountIds: ["closed"], categoryIds: ["gone"] }, accounts, tree),
+      sanitizeSpendingFilter(
+        { accountIds: ["closed"], categoryIds: ["gone"], hideLinkedRefunds: false },
+        accounts,
+        tree,
+      ),
     ).toEqual(NO_SPENDING_FILTER);
   });
 
   it("returns the same filter when every id still exists", () => {
-    const filter = { accountIds: ["card"], categoryIds: [UNCATEGORIZED_CATEGORY_ID] };
+    const filter = {
+      accountIds: ["card"],
+      categoryIds: [UNCATEGORIZED_CATEGORY_ID],
+      hideLinkedRefunds: false,
+    };
     expect(sanitizeSpendingFilter(filter, accounts, tree)).toBe(filter);
     expect(sanitizeSpendingFilter(NO_SPENDING_FILTER, accounts, tree)).toBe(NO_SPENDING_FILTER);
   });
@@ -172,9 +218,15 @@ describe("sanitizeSpendingFilter", () => {
 describe("countsUncategorized", () => {
   it("is true without a category selection or when uncategorized is selected", () => {
     expect(countsUncategorized(NO_SPENDING_FILTER)).toBe(true);
-    expect(countsUncategorized({ accountIds: null, categoryIds: ["food"] })).toBe(false);
     expect(
-      countsUncategorized({ accountIds: null, categoryIds: [UNCATEGORIZED_CATEGORY_ID] }),
+      countsUncategorized({ accountIds: null, categoryIds: ["food"], hideLinkedRefunds: false }),
+    ).toBe(false);
+    expect(
+      countsUncategorized({
+        accountIds: null,
+        categoryIds: [UNCATEGORIZED_CATEGORY_ID],
+        hideLinkedRefunds: false,
+      }),
     ).toBe(true);
   });
 });

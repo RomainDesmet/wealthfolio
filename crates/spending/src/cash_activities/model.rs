@@ -101,6 +101,10 @@ pub struct CashActivitySearchRequest {
     /// (`__uncategorized__` keeps uncategorized spend). Rows are not dropped.
     #[serde(default)]
     pub spending_category_ids: Option<Vec<String>>,
+    /// Leave out refunds linked to the purchase they pay back. The purchase
+    /// stays; `net` still counts the refunds.
+    #[serde(default)]
+    pub hide_linked_refunds: bool,
 }
 
 fn default_limit() -> usize {

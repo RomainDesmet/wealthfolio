@@ -24,6 +24,9 @@ use wealthfolio_spending::categorization_rules::{
 };
 use wealthfolio_spending::events::{Event, EventType, NewEvent, NewEventType, UpdateEvent};
 use wealthfolio_spending::insight::{SpendingInsight, SpendingInsightRequest};
+use wealthfolio_spending::refund_links::{
+    RefundLink, RefundLinkCandidate, RefundLinkCandidatesRequest,
+};
 use wealthfolio_spending::settings::{SpendingSettings, SpendingSettingsUpdate};
 
 const MAX_BULK_CATEGORY_ASSIGNMENTS: usize = 1_000;
@@ -255,6 +258,53 @@ pub async fn unassign_activity_category(
         .unassign_category(&activity_id, &taxonomy_id)
         .await
         .map_err(|e| format!("Failed to clear activity category: {}", e))
+}
+
+#[tauri::command]
+pub async fn get_refund_links(state: ProfileAccess) -> Result<Vec<RefundLink>, String> {
+    let context = state.context()?;
+    context
+        .cash_activity_service()
+        .refund_links()
+        .await
+        .map_err(|e| format!("Failed to load refund links: {}", e))
+}
+
+#[tauri::command]
+pub async fn get_refund_link_candidates(
+    request: RefundLinkCandidatesRequest,
+    state: ProfileAccess,
+) -> Result<Vec<RefundLinkCandidate>, String> {
+    let context = state.context()?;
+    context
+        .cash_activity_service()
+        .refund_link_candidates(request)
+        .await
+        .map_err(|e| format!("Failed to find purchases for this refund: {}", e))
+}
+
+#[tauri::command]
+pub async fn link_refund(
+    refund_id: String,
+    original_ids: Vec<String>,
+    state: ProfileAccess,
+) -> Result<(), String> {
+    let context = state.context()?;
+    context
+        .cash_activity_service()
+        .link_refund(&refund_id, original_ids)
+        .await
+        .map_err(|e| format!("Failed to link the refund: {}", e))
+}
+
+#[tauri::command]
+pub async fn unlink_refund(refund_id: String, state: ProfileAccess) -> Result<(), String> {
+    let context = state.context()?;
+    context
+        .cash_activity_service()
+        .unlink_refund(&refund_id)
+        .await
+        .map_err(|e| format!("Failed to unlink the refund: {}", e))
 }
 
 #[tauri::command]

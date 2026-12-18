@@ -12,14 +12,20 @@ export const SPENDING_VIEW_FILTER_STORAGE_KEY = "spending-view-filter";
  * Which accounts and spending categories the spending views count. `null`
  * keeps every account (or category), including ones added later. Category ids
  * include their descendants; `UNCATEGORIZED_CATEGORY_ID` keeps uncategorized
- * spend.
+ * spend. `hideLinkedRefunds` leaves refunds linked to their purchase out of the
+ * lists, the purchase then showing what is left to pay; totals stay the same.
  */
 export interface SpendingViewFilter {
   accountIds: string[] | null;
   categoryIds: string[] | null;
+  hideLinkedRefunds: boolean;
 }
 
-export const NO_SPENDING_FILTER: SpendingViewFilter = { accountIds: null, categoryIds: null };
+export const NO_SPENDING_FILTER: SpendingViewFilter = {
+  accountIds: null,
+  categoryIds: null,
+  hideLinkedRefunds: false,
+};
 
 const idList = (value: unknown): string[] | null =>
   Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : null;
@@ -28,11 +34,15 @@ const idList = (value: unknown): string[] | null =>
 export function normalizeSpendingViewFilter(value: unknown): SpendingViewFilter {
   if (!value || typeof value !== "object") return NO_SPENDING_FILTER;
   const stored = value as Record<string, unknown>;
-  return { accountIds: idList(stored.accountIds), categoryIds: idList(stored.categoryIds) };
+  return {
+    accountIds: idList(stored.accountIds),
+    categoryIds: idList(stored.categoryIds),
+    hideLinkedRefunds: stored.hideLinkedRefunds === true,
+  };
 }
 
 export function isSpendingFilterActive(filter: SpendingViewFilter): boolean {
-  return filter.accountIds !== null || filter.categoryIds !== null;
+  return filter.accountIds !== null || filter.categoryIds !== null || filter.hideLinkedRefunds;
 }
 
 /** Report/insight request fields for a filter, left out when everything counts. */
@@ -69,7 +79,11 @@ function sameIds(a: string[] | null, b: string[] | null): boolean {
 }
 
 export function sameSpendingFilter(a: SpendingViewFilter, b: SpendingViewFilter): boolean {
-  return sameIds(a.accountIds, b.accountIds) && sameIds(a.categoryIds, b.categoryIds);
+  return (
+    sameIds(a.accountIds, b.accountIds) &&
+    sameIds(a.categoryIds, b.categoryIds) &&
+    a.hideLinkedRefunds === b.hideLinkedRefunds
+  );
 }
 
 /** Toggles one account; selecting every account again means "all" (`null`). */
@@ -278,7 +292,7 @@ export function sanitizeSpendingFilter(
   const categoryIds = keep(filter.categoryIds, (id) => tree.parent.has(id));
   return accountIds === filter.accountIds && categoryIds === filter.categoryIds
     ? filter
-    : { accountIds, categoryIds };
+    : { ...filter, accountIds, categoryIds };
 }
 
 /** Whether a filter counts uncategorized spend. */

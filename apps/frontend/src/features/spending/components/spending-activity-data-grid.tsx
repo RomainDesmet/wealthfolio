@@ -68,6 +68,7 @@ import { toRowVM, type TransactionRowVM } from "../lib/transactions-helpers";
 import type { CashActivity } from "../types/cash-activity";
 import { flattenTaxonomy } from "./quick-categorize-popover";
 import { TransactionRowActions } from "./transaction-row-actions";
+import { EMPTY_REFUND_LINK_INDEX, rowRefundLink, type RefundLinkIndex } from "../lib/refund-links";
 
 const COLUMN_VISIBILITY_KEY = "spending-datagrid-column-visibility";
 const DEFAULT_COLUMN_VISIBILITY: VisibilityState = { fxRate: false };
@@ -95,6 +96,10 @@ export interface SpendingGridRowActions {
   onLinkTransfer: (row: TransactionRowVM) => void;
   onUnlinkTransfer: (row: TransactionRowVM) => void;
   onLoanPayment: (row: TransactionRowVM) => void;
+  /** Link a refund to the purchase(s) it pays back, or choose them again. */
+  onLinkRefund?: (row: TransactionRowVM) => void;
+  /** Unlink a linked refund. */
+  onUnlinkRefund?: (row: TransactionRowVM) => void;
 }
 
 interface SpendingActivityDataGridProps extends SpendingGridRowActions {
@@ -102,6 +107,8 @@ interface SpendingActivityDataGridProps extends SpendingGridRowActions {
   /** Spending accounts, including inactive ones that rows may still use. */
   accounts: Account[];
   categories: Map<string, TaxonomyCategory>;
+  /** Refund links; a linked refund's category comes from its purchases. */
+  refundLinks?: RefundLinkIndex;
   sorting: SortingState;
   onSortingChange: (updater: Updater<SortingState>) => void;
   pageIndex: number;
@@ -123,6 +130,7 @@ export function SpendingActivityDataGrid({
   items,
   accounts,
   categories,
+  refundLinks = EMPTY_REFUND_LINK_INDEX,
   sorting,
   onSortingChange,
   pageIndex,
@@ -140,6 +148,8 @@ export function SpendingActivityDataGrid({
   onLinkTransfer,
   onUnlinkTransfer,
   onLoanPayment,
+  onLinkRefund,
+  onUnlinkRefund,
 }: SpendingActivityDataGridProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -300,6 +310,8 @@ export function SpendingActivityDataGrid({
       onLinkTransfer: requireSaved(onLinkTransfer),
       onUnlinkTransfer: requireSaved(onUnlinkTransfer),
       onLoanPayment: requireSaved(onLoanPayment),
+      onLinkRefund: onLinkRefund && requireSaved(onLinkRefund),
+      onUnlinkRefund: onUnlinkRefund && requireSaved(onUnlinkRefund),
       onDuplicate: handleDuplicate,
       onDelete: handleDelete,
     }),
@@ -309,8 +321,10 @@ export function SpendingActivityDataGrid({
       onEdit,
       onEditSplits,
       onLinkTransfer,
+      onLinkRefund,
       onLoanPayment,
       onMarkReimbursement,
+      onUnlinkRefund,
       onUnlinkTransfer,
       requireSaved,
     ],
@@ -424,7 +438,10 @@ export function SpendingActivityDataGrid({
             emptyLabel: t("spending:filters.statusUncategorized"),
             isDisabled: (rowData: unknown) => {
               const row = rowData as SpendingGridRow;
-              return getCategoryLock(row, originals.get(row.id)) !== null;
+              return (
+                getCategoryLock(row, originals.get(row.id)) !== null ||
+                refundLinks.byRefund.has(row.id)
+              );
             },
             valueRenderer: (value: string, option) =>
               value === SPLIT_VALUE ? (
@@ -508,7 +525,10 @@ export function SpendingActivityDataGrid({
           return (
             <div className="flex size-full items-center justify-center">
               <TransactionRowActions
-                row={toRowVM(item, categories)}
+                row={{
+                  ...toRowVM(item, categories),
+                  refundLink: rowRefundLink(refundLinks, item.id),
+                }}
                 account={accountById.get(item.accountId)}
                 triggerClassName="h-8 w-8 border"
                 {...rowActions}
@@ -528,6 +548,7 @@ export function SpendingActivityDataGrid({
       markForDeletion,
       optionsVersion,
       originals,
+      refundLinks,
       rowActions,
       t,
     ],

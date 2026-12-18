@@ -14,7 +14,7 @@ pub struct SpendingSettings {
 }
 
 /// A saved spending view filter: a whitelist of accounts and spending
-/// categories. `None` keeps every account (or category), including ones added
+/// categories, and whether linked refunds are listed. `None` keeps every account (or category), including ones added
 /// later.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -27,6 +27,10 @@ pub struct SpendingSavedFilter {
     /// keeps uncategorized spend.
     #[serde(default)]
     pub category_ids: Option<Vec<String>>,
+    /// Leave refunds linked to their purchase out of the spending lists; the
+    /// purchase then shows what is left to pay. Totals are the same either way.
+    #[serde(default)]
+    pub hide_linked_refunds: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
