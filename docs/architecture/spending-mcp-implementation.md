@@ -10,7 +10,7 @@ or #1288.
 | Scope            | Label             | Allows                                                                                                           |
 | ---------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `spending:read`  | View spending     | Opted-in cash transactions, effective allocations, configuration, reports, insights, events and budget snapshots |
-| `spending:write` | Organize spending | Categories, assignments, splits, rules, presets, event definitions and tags                                      |
+| `spending:write` | Organize spending | Categories, assignments, splits, rules, presets, event definitions, tags and saved filters                       |
 | `budget:write`   | Manage budgets    | Default/monthly targets, buffers, groups, category-group mappings, copying, rollovers and group reset            |
 
 Both write scopes depend on `spending:read`; they are independent of each other.
@@ -73,6 +73,13 @@ require `spending:write` as well, except budget commits, which require
   overwrite choice, create/edit/reorder/delete groups with reassignment,
   category-group assignment, set/remove rollover, and reset group defaults.
   Snapshot configuration is checked again in the existing writer transaction.
+- Saved view filters: `list_spending_filters`, `prepare_spending_filter_change`,
+  `commit_spending_filter_change`. The list returns each saved filter with
+  account and category names, plus the choices the Settings dialog offers
+  (tracked accounts, non-excluded spending categories, uncategorized). One
+  create, edit or deletion per review; `null` keeps every account or category,
+  lists are never empty, names are unique. The commit compares the stored
+  filter with the reviewed one inside the settings service lock.
 - Import metadata: `prepare_spending_import_metadata` resolves
   taxonomy-qualified category/subcategory keys and event names/IDs against saved
   financial rows. Unknown/ambiguous inputs require review; no implicit

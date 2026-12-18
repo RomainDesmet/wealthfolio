@@ -98,6 +98,12 @@ pub trait AgentEnvironment: Send + Sync {
         &self,
     ) -> Arc<dyn wealthfolio_spending::insight::InsightServiceTrait>;
 
+    /// Get the spending settings service: the tracked accounts, excluded
+    /// categories and saved spending view filters.
+    fn spending_settings_service(
+        &self,
+    ) -> Arc<wealthfolio_spending::settings::SpendingSettingsService>;
+
     /// The user's custom price providers. Their sources hold URLs and
     /// headers that can carry API keys, so tools must never output them.
     /// The default lists none.

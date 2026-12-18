@@ -1470,7 +1470,7 @@
       },
       "spending_write": {
         "label": "整理支出",
-        "description": "管理支出類別、分配、拆分、規則和事件。需要查看支出權限。"
+        "description": "管理支出類別、分配、拆分、規則、事件和已儲存的篩選器。需要查看支出權限。"
       },
       "budget_write": {
         "label": "管理預算",

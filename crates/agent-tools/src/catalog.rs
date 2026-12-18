@@ -426,6 +426,11 @@ mod tests {
         ) -> Arc<dyn wealthfolio_spending::insight::InsightServiceTrait> {
             unimplemented!("MCP-only service")
         }
+        fn spending_settings_service(
+            &self,
+        ) -> Arc<wealthfolio_spending::settings::SpendingSettingsService> {
+            unimplemented!("MCP-only service")
+        }
         fn base_currency(&self) -> String {
             "USD".to_string()
         }
@@ -1427,6 +1432,8 @@ mod tests {
             "prepare_categorization_preset",
             "commit_categorization_preset",
             "prepare_spending_import_metadata",
+            "prepare_spending_filter_change",
+            "commit_spending_filter_change",
         ] {
             let input = serde_json::json!({"confidential_unknown":"private amount and notes"});
             let tool = catalog.get(name).expect("registered workflow");
@@ -1464,6 +1471,14 @@ mod tests {
             (
                 "commit_spending_event_tag",
                 serde_json::json!({"activityId":"a","eventId":null}),
+            ),
+            (
+                "prepare_spending_filter_change",
+                serde_json::json!({"filterId":"f"}),
+            ),
+            (
+                "commit_spending_filter_change",
+                serde_json::json!({"expected":{"id":"f","name":"n","accountIds":null,"categoryIds":null}}),
             ),
         ] {
             let error = catalog

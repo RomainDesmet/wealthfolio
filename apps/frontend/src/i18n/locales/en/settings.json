@@ -1429,7 +1429,7 @@
       },
       "spending_write": {
         "label": "Organize spending",
-        "description": "Manage spending categories, assignments, splits, rules, and events. Requires View spending."
+        "description": "Manage spending categories, assignments, splits, rules, events, and saved filters. Requires View spending."
       },
       "budget_write": {
         "label": "Manage budgets",

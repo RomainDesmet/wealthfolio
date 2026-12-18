@@ -30,6 +30,7 @@ macro_rules! unreachable_services {
             spending_events_service: dyn wealthfolio_spending::events::EventsServiceTrait,
             spending_analytics_service: dyn wealthfolio_spending::analytics::AnalyticsServiceTrait,
             spending_insight_service: dyn wealthfolio_spending::insight::InsightServiceTrait,
+            spending_settings_service: wealthfolio_spending::settings::SpendingSettingsService,
         );
     };
     (@each $($name:ident: $ty:ty),* $(,)?) => {

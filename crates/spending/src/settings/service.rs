@@ -116,6 +116,49 @@ impl SpendingSettingsService {
         Ok((before, after))
     }
 
+    /// Applies one reviewed saved filter change: a creation (`expected` is
+    /// `None`), a replacement, or a deletion (`proposed` is `None`). The stored
+    /// filter must still equal `expected` (or be absent for a creation) when the
+    /// change is written, so a concurrent edit is rejected instead of being
+    /// overwritten. Other filters keep their order; a new one goes last.
+    pub async fn apply_saved_filter_change(
+        &self,
+        expected: Option<SpendingSavedFilter>,
+        proposed: Option<SpendingSavedFilter>,
+    ) -> Result<SpendingSettings> {
+        let id = match (&expected, &proposed) {
+            (Some(expected), Some(proposed)) => {
+                anyhow::ensure!(
+                    expected.id == proposed.id,
+                    "A saved filter change keeps the filter id"
+                );
+                expected.id.clone()
+            }
+            (Some(filter), None) | (None, Some(filter)) => filter.id.clone(),
+            (None, None) => anyhow::bail!("A saved filter change needs a filter"),
+        };
+        let _guard = self.op_lock.lock().await;
+        let mut filters = self.read_settings().await?.saved_filters;
+        let position = filters.iter().position(|filter| filter.id == id);
+        anyhow::ensure!(
+            position.map(|index| &filters[index]) == expected.as_ref(),
+            "The saved filter changed since it was reviewed"
+        );
+        match (position, proposed) {
+            (Some(index), Some(filter)) => filters[index] = filter,
+            (Some(index), None) => {
+                filters.remove(index);
+            }
+            (None, Some(filter)) => filters.push(filter),
+            (None, None) => unreachable!("checked above"),
+        }
+        let json = serde_json::to_string(&normalize_saved_filters(filters)?)?;
+        self.repo
+            .set_setting(SETTING_KEY_SAVED_FILTERS, &json)
+            .await?;
+        self.read_settings().await
+    }
+
     /// Auto-include a new CASH account in the spending-tracked set when spending
     /// is enabled. No-op when disabled.
     pub async fn auto_include_account(&self, account_id: &str) -> Result<()> {
@@ -190,6 +233,105 @@ mod tests {
             Some(vec!["a".to_string(), "b".to_string()])
         );
         assert_eq!(filters[0].category_ids, None);
+    }
+
+    #[derive(Default)]
+    struct MemoryRepo(std::sync::Mutex<std::collections::HashMap<String, String>>);
+
+    #[async_trait::async_trait]
+    impl SpendingSettingsRepositoryTrait for MemoryRepo {
+        async fn get_setting(&self, key: &str) -> Result<Option<String>> {
+            Ok(self.0.lock().unwrap().get(key).cloned())
+        }
+        async fn set_setting(&self, key: &str, value: &str) -> Result<()> {
+            self.0
+                .lock()
+                .unwrap()
+                .insert(key.to_string(), value.to_string());
+            Ok(())
+        }
+        async fn set_settings(&self, values: Vec<(String, String)>) -> Result<()> {
+            self.0.lock().unwrap().extend(values);
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn reviewed_saved_filter_changes_create_replace_and_delete() {
+        let service = SpendingSettingsService::new(Arc::new(MemoryRepo::default()));
+        let first = filter("f1", "Courses");
+        let saved = service
+            .apply_saved_filter_change(None, Some(first.clone()))
+            .await
+            .unwrap();
+        let stored = saved.saved_filters[0].clone();
+        assert_eq!(stored.account_ids, Some(vec!["a".into(), "b".into()]));
+        service
+            .apply_saved_filter_change(None, Some(filter("f2", "Impôts")))
+            .await
+            .unwrap();
+
+        let renamed = SpendingSavedFilter {
+            name: "Quotidien".into(),
+            ..stored.clone()
+        };
+        let saved = service
+            .apply_saved_filter_change(Some(stored.clone()), Some(renamed.clone()))
+            .await
+            .unwrap();
+        let names: Vec<_> = saved
+            .saved_filters
+            .iter()
+            .map(|f| f.name.as_str())
+            .collect();
+        assert_eq!(names, ["Quotidien", "Impôts"], "order is kept");
+
+        let saved = service
+            .apply_saved_filter_change(Some(renamed), None)
+            .await
+            .unwrap();
+        assert_eq!(saved.saved_filters.len(), 1);
+        assert_eq!(saved.saved_filters[0].id, "f2");
+    }
+
+    #[tokio::test]
+    async fn reviewed_saved_filter_changes_reject_stale_reviews() {
+        let service = SpendingSettingsService::new(Arc::new(MemoryRepo::default()));
+        let saved = service
+            .apply_saved_filter_change(None, Some(filter("f1", "Courses")))
+            .await
+            .unwrap();
+        let stored = saved.saved_filters[0].clone();
+        // A creation must not replace an existing filter with the same id.
+        assert!(service
+            .apply_saved_filter_change(None, Some(filter("f1", "Other")))
+            .await
+            .is_err());
+        // An edit reviewed against an older state is rejected.
+        let stale = SpendingSavedFilter {
+            name: "Old name".into(),
+            ..stored.clone()
+        };
+        assert!(service
+            .apply_saved_filter_change(Some(stale.clone()), Some(stored.clone()))
+            .await
+            .is_err());
+        assert!(service
+            .apply_saved_filter_change(Some(stale), None)
+            .await
+            .is_err());
+        // A filter id cannot change, and a change needs a filter.
+        assert!(service
+            .apply_saved_filter_change(Some(stored.clone()), Some(filter("f9", "Courses")))
+            .await
+            .is_err());
+        assert!(service.apply_saved_filter_change(None, None).await.is_err());
+        // Blank names are rejected by the shared normalization.
+        assert!(service
+            .apply_saved_filter_change(None, Some(filter("f2", "  ")))
+            .await
+            .is_err());
+        assert_eq!(service.get().await.unwrap().saved_filters, vec![stored]);
     }
 
     #[test]

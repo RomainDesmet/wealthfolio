@@ -62,6 +62,11 @@ impl AgentEnvironment for StubEnv {
     ) -> Arc<dyn wealthfolio_spending::insight::InsightServiceTrait> {
         unimplemented!("MCP-only service")
     }
+    fn spending_settings_service(
+        &self,
+    ) -> Arc<wealthfolio_spending::settings::SpendingSettingsService> {
+        unimplemented!("MCP-only service")
+    }
     fn base_currency(&self) -> String {
         "USD".to_string()
     }

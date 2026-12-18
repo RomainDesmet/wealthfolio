@@ -22,6 +22,11 @@ impl AgentEnvironment for TaxonomyEnv {
     ) -> Arc<dyn wealthfolio_spending::insight::InsightServiceTrait> {
         unimplemented!("TaxonomyEnv")
     }
+    fn spending_settings_service(
+        &self,
+    ) -> Arc<wealthfolio_spending::settings::SpendingSettingsService> {
+        unimplemented!("TaxonomyEnv")
+    }
 
     fn base_currency(&self) -> String {
         "USD".to_string()
