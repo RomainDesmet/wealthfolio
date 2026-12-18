@@ -242,6 +242,10 @@ export const COMMANDS: CommandMap = {
   replace_activity_splits: { method: "PUT", path: "/spending/activities" },
   clear_activity_splits: { method: "DELETE", path: "/spending/activities" },
   bulk_assign_categories: { method: "POST", path: "/spending/assignments/bulk" },
+  get_refund_links: { method: "GET", path: "/spending/refund-links" },
+  get_refund_link_candidates: { method: "POST", path: "/spending/refund-links/candidates" },
+  link_refund: { method: "PUT", path: "/spending/refund-links" },
+  unlink_refund: { method: "DELETE", path: "/spending/refund-links" },
   // Spending categorization rules
   list_categorization_rules: { method: "GET", path: "/spending/rules" },
   create_categorization_rule: { method: "POST", path: "/spending/rules" },
@@ -1533,6 +1537,24 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
     case "bulk_assign_categories": {
       const { items } = payload as { items: unknown[] };
       body = JSON.stringify(items);
+      break;
+    }
+    case "get_refund_links":
+      break;
+    case "get_refund_link_candidates": {
+      const { request } = payload as { request: unknown };
+      body = JSON.stringify(request);
+      break;
+    }
+    case "link_refund": {
+      const { refundId, originalIds } = payload as { refundId: string; originalIds: string[] };
+      url += `/${encodeURIComponent(refundId)}`;
+      body = JSON.stringify({ originalIds });
+      break;
+    }
+    case "unlink_refund": {
+      const { refundId } = payload as { refundId: string };
+      url += `/${encodeURIComponent(refundId)}`;
       break;
     }
     // Spending categorization rules

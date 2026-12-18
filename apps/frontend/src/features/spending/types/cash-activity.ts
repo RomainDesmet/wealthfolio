@@ -77,6 +77,11 @@ export interface CashActivitySearchRequest {
    * the reports' `categoryIds`. Rows themselves are not dropped.
    */
   spendingCategoryIds?: string[];
+  /**
+   * Leaves refunds linked to their purchase out of the rows and the count; the
+   * net still counts them.
+   */
+  hideLinkedRefunds?: boolean;
 }
 
 /**

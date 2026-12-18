@@ -17,6 +17,7 @@ import {
   getVisibleSpendingAmount,
   isCashActivityIncome,
 } from "../lib/constants";
+import { netOfRefunds, type RefundLinkIndex } from "../lib/refund-links";
 import { CategoryBadge, ReviewPill, type CategoryMetaMap } from "./category-chips";
 
 const SPENDING_TAXONOMY = "spending_categories";
@@ -27,6 +28,8 @@ export function RecentActivityCard({
   categoriesMeta,
   uncategorizedCount = 0,
   showCountedAmounts = false,
+  refundLinks,
+  hideLinkedRefunds = false,
 }: {
   activities: (Activity & { visibleSpendingAmount?: number })[];
   accountTypeById?: Map<string, string>;
@@ -34,13 +37,19 @@ export function RecentActivityCard({
   uncategorizedCount?: number;
   /** Show only the counted part of split rows (under a category selection). */
   showCountedAmounts?: boolean;
+  /** Refund links, for hiding linked refunds. */
+  refundLinks?: RefundLinkIndex;
+  /** Leave linked refunds out; their purchases then show what was left to pay. */
+  hideLinkedRefunds?: boolean;
 }) {
+  const hiding = hideLinkedRefunds && !!refundLinks && refundLinks.byRefund.size > 0;
   const formatting = useDateFormatting();
   const { t } = useTranslation();
   const recent = useMemo(() => {
     return activities
       .slice()
       .filter((activity) => {
+        if (hiding && refundLinks!.byRefund.has(activity.id)) return false;
         const accountType = accountTypeById?.get(activity.accountId);
         const activityType = getEffectiveCashActivityType(activity);
         return (
@@ -50,7 +59,7 @@ export function RecentActivityCard({
       })
       .sort((a, b) => b.activityDate.localeCompare(a.activityDate))
       .slice(0, 10);
-  }, [activities, accountTypeById]);
+  }, [activities, accountTypeById, hiding, refundLinks]);
 
   const assignmentQueries = useQueries({
     queries: recent.map((a) => ({
@@ -150,12 +159,17 @@ export function RecentActivityCard({
             {items.map((a) => {
               const payee = (a.notes ?? "").trim();
               const accountType = accountTypeById?.get(a.accountId);
-              const spendingAmount = showCountedAmounts
+              const countedAmount = showCountedAmounts
                 ? getVisibleSpendingAmount(a, accountType)
                 : getActivitySpendingAmount(a, accountType);
-              const isOutflow = spendingAmount > 0;
+              // A purchase whose refunds are hidden shows what was left to pay.
+              const refunds = hiding ? refundLinks!.byPurchase.get(a.id) : undefined;
+              const spendingAmount = refunds ? netOfRefunds(countedAmount, refunds) : countedAmount;
+              const isOutflow = refunds ? countedAmount > 0 : spendingAmount > 0;
               const amount =
-                spendingAmount === 0 ? parseFloat(a.amount ?? "0") || 0 : Math.abs(spendingAmount);
+                spendingAmount === 0 && !refunds
+                  ? parseFloat(a.amount ?? "0") || 0
+                  : Math.abs(spendingAmount);
               const badge = badgeByActivityId.get(a.id);
               const needsReview = a.needsReview || (isOutflow && !badge);
 

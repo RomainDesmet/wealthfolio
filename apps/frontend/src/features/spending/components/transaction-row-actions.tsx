@@ -20,6 +20,7 @@ import {
   isTransferCashActivity,
   type TransactionRowVM,
 } from "../lib/transactions-helpers";
+import { canLinkRefund } from "../lib/refund-links";
 import { canConvertToTransfer } from "@/pages/activity/components/transfer-link-utils";
 
 export interface TransactionRowActionsProps {
@@ -34,6 +35,10 @@ export interface TransactionRowActionsProps {
   onUnlinkTransfer?: (row: TransactionRowVM) => void;
   /** Count a withdrawal as a loan payment, or stop counting it. */
   onLoanPayment?: (row: TransactionRowVM) => void;
+  /** Link a refund to the purchase(s) it pays back, or choose them again. */
+  onLinkRefund?: (row: TransactionRowVM) => void;
+  /** Unlink a linked refund. */
+  onUnlinkRefund?: (row: TransactionRowVM) => void;
   /** Classes for the menu button; the list shows it on row hover. */
   triggerClassName?: string;
 }
@@ -50,6 +55,8 @@ export function TransactionRowActions({
   onLinkTransfer,
   onUnlinkTransfer,
   onLoanPayment,
+  onLinkRefund,
+  onUnlinkRefund,
   triggerClassName = cn("data-popup-open:opacity-100 h-7 w-7", HOVER_SLOT),
 }: TransactionRowActionsProps) {
   const { t } = useTranslation();
@@ -63,6 +70,8 @@ export function TransactionRowActions({
   // Loans take payments only as withdrawals from a cash account.
   const canPayLoan =
     !!onLoanPayment && activityType === "WITHDRAWAL" && account?.accountType === AccountType.CASH;
+  // A linked refund takes its category from its purchases, so it has no split of its own.
+  const isLinkedRefund = row.refundLink?.kind === "refund";
 
   return (
     <DropdownMenu>
@@ -89,7 +98,21 @@ export function TransactionRowActions({
             {t("spending:transactions.markReimbursement")}
           </DropdownMenuItem>
         )}
-        {!isNeutral && (
+        {onLinkRefund && canLinkRefund(a) && (
+          <DropdownMenuItem onClick={() => onLinkRefund(row)}>
+            <Icons.Link className="me-2 h-4 w-4" aria-hidden="true" />
+            {isLinkedRefund
+              ? t("spending:refundLinks.changeAction")
+              : t("spending:refundLinks.linkAction")}
+          </DropdownMenuItem>
+        )}
+        {onUnlinkRefund && isLinkedRefund && (
+          <DropdownMenuItem onClick={() => onUnlinkRefund(row)}>
+            <Icons.Unlink className="me-2 h-4 w-4" aria-hidden="true" />
+            {t("spending:refundLinks.unlinkAction")}
+          </DropdownMenuItem>
+        )}
+        {!isNeutral && !isLinkedRefund && (
           <DropdownMenuItem onClick={() => onEditSplits(row)}>
             <Icons.SplitHorizontal className="me-2 h-4 w-4" aria-hidden="true" />
             {t("spending:transactions.splitTransaction")}

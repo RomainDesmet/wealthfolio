@@ -169,9 +169,11 @@ fn rule_decision(
         .filter(activity_taxonomy_assignments::taxonomy_id.eq(&item.taxonomy_id))
         .load::<ActivityTaxonomyAssignmentDB>(conn)
         .map_err(StorageError::from)?;
+    // A linked refund takes its purchase's category, like a manual choice.
     if existing
         .iter()
         .any(|a| a.source.eq_ignore_ascii_case("manual"))
+        || crate::spending::refund_links::is_linked_refund(conn, &item.activity_id)?
     {
         return Ok(RuleDecision::Manual);
     }
@@ -284,6 +286,10 @@ impl ActivityTaxonomyAssignmentRepositoryTrait for ActivityTaxonomyAssignmentRep
                 if should_sync_activity_local_id_outbox(tx.conn(), &result.activity_id)? {
                     tx.update(&result)?;
                 }
+                crate::spending::refund_links::refresh_refund_links_tx(
+                    tx,
+                    Some(std::slice::from_ref(&result.activity_id)),
+                )?;
                 Ok(result)
             })
             .await
@@ -360,6 +366,8 @@ impl ActivityTaxonomyAssignmentRepositoryTrait for ActivityTaxonomyAssignmentRep
                     }
                     out.push(inserted);
                 }
+                let touched: Vec<String> = out.iter().map(|row| row.activity_id.clone()).collect();
+                crate::spending::refund_links::refresh_refund_links_tx(tx, Some(&touched))?;
                 Ok(out)
             })
             .await
@@ -487,6 +495,7 @@ impl ActivityTaxonomyAssignmentRepositoryTrait for ActivityTaxonomyAssignmentRep
                     }
                     out.push(inserted);
                 }
+                crate::spending::refund_links::refresh_refund_links_tx(tx, Some(&activity_ids))?;
                 Ok(Ok(out))
             })
             .await
@@ -594,6 +603,12 @@ impl ActivityTaxonomyAssignmentRepositoryTrait for ActivityTaxonomyAssignmentRep
                         .push(ActivityTaxonomyAssignment::from(inserted));
                     result.changed += 1;
                 }
+                let touched: Vec<String> = result
+                    .assignments
+                    .iter()
+                    .map(|row| row.activity_id.clone())
+                    .collect();
+                crate::spending::refund_links::refresh_refund_links_tx(tx, Some(&touched))?;
                 Ok(result)
             })
             .await
@@ -620,6 +635,12 @@ impl ActivityTaxonomyAssignmentRepositoryTrait for ActivityTaxonomyAssignmentRep
                     .map_err(StorageError::from)?;
                 if affected > 0 && should_sync {
                     tx.delete::<ActivityTaxonomyAssignmentDB>(id.clone());
+                }
+                if let Some(row) = existing.filter(|_| affected > 0) {
+                    crate::spending::refund_links::refresh_refund_links_tx(
+                        tx,
+                        Some(std::slice::from_ref(&row.activity_id)),
+                    )?;
                 }
                 Ok(())
             })
@@ -653,6 +674,10 @@ impl ActivityTaxonomyAssignmentRepositoryTrait for ActivityTaxonomyAssignmentRep
                         tx.delete::<ActivityTaxonomyAssignmentDB>(assignment_id);
                     }
                 }
+                crate::spending::refund_links::refresh_refund_links_tx(
+                    tx,
+                    Some(std::slice::from_ref(&activity_id)),
+                )?;
                 Ok(())
             })
             .await

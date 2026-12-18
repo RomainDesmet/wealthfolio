@@ -92,7 +92,7 @@ impl ActivitySplitRepository {
     }
 }
 
-fn replace_splits_for_activity_tx(
+pub(crate) fn replace_splits_for_activity_tx(
     tx: &mut DbWriteTx<'_>,
     activity_id: &str,
     splits: Vec<NewActivitySplit>,
@@ -150,7 +150,7 @@ fn replace_splits_for_activity_tx(
     Ok(inserted)
 }
 
-fn clear_assignment_for_taxonomy_tx(
+pub(crate) fn clear_assignment_for_taxonomy_tx(
     tx: &mut DbWriteTx<'_>,
     activity_id: &str,
     taxonomy_id: &str,
@@ -259,7 +259,14 @@ impl ActivitySplitRepositoryTrait for ActivitySplitRepository {
         let activity_id = activity_id.to_string();
         let now = chrono::Utc::now().to_rfc3339();
         self.writer
-            .exec_tx(move |tx| replace_splits_for_activity_tx(tx, &activity_id, splits, &now))
+            .exec_tx(move |tx| {
+                let rows = replace_splits_for_activity_tx(tx, &activity_id, splits, &now)?;
+                crate::spending::refund_links::refresh_refund_links_tx(
+                    tx,
+                    Some(std::slice::from_ref(&activity_id)),
+                )?;
+                Ok(rows)
+            })
             .await
             .map(|rows| rows.into_iter().map(ActivitySplit::from).collect())
             .map_err(|e| anyhow::anyhow!(e))
@@ -277,7 +284,12 @@ impl ActivitySplitRepositoryTrait for ActivitySplitRepository {
         self.writer
             .exec_tx(move |tx| {
                 clear_assignment_for_taxonomy_tx(tx, &activity_id, &taxonomy_id)?;
-                replace_splits_for_activity_tx(tx, &activity_id, splits, &now)
+                let rows = replace_splits_for_activity_tx(tx, &activity_id, splits, &now)?;
+                crate::spending::refund_links::refresh_refund_links_tx(
+                    tx,
+                    Some(std::slice::from_ref(&activity_id)),
+                )?;
+                Ok(rows)
             })
             .await
             .map(|rows| rows.into_iter().map(ActivitySplit::from).collect())
@@ -322,7 +334,9 @@ impl ActivitySplitRepositoryTrait for ActivitySplitRepository {
                 return Err(wealthfolio_core::errors::ValidationError::InvalidInput("Split categories changed since review".into()).into());
             }
             clear_assignment_for_taxonomy_tx(tx, activity_id, &taxonomy_id)?;
-            replace_splits_for_activity_tx(tx, activity_id, splits, &now)
+            let rows = replace_splits_for_activity_tx(tx, activity_id, splits, &now)?;
+            crate::spending::refund_links::refresh_refund_links_tx(tx, Some(std::slice::from_ref(activity_id)))?;
+            Ok(rows)
         }).await.map(|rows| rows.into_iter().map(ActivitySplit::from).collect()).map_err(|e|anyhow::anyhow!(e))
     }
 
@@ -349,6 +363,10 @@ impl ActivitySplitRepositoryTrait for ActivitySplitRepository {
                         tx.delete::<ActivitySplitDB>(id);
                     }
                 }
+                crate::spending::refund_links::refresh_refund_links_tx(
+                    tx,
+                    Some(std::slice::from_ref(&activity_id)),
+                )?;
                 Ok(())
             })
             .await

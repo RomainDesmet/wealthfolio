@@ -28,6 +28,9 @@ use wealthfolio_spending::categorization_rules::{
 };
 use wealthfolio_spending::events::{Event, EventType, NewEvent, NewEventType, UpdateEvent};
 use wealthfolio_spending::insight::{SpendingInsight, SpendingInsightRequest};
+use wealthfolio_spending::refund_links::{
+    RefundLink, RefundLinkCandidate, RefundLinkCandidatesRequest,
+};
 use wealthfolio_spending::settings::{SpendingSettings, SpendingSettingsUpdate};
 
 const MAX_BULK_CATEGORY_ASSIGNMENTS: usize = 1_000;
@@ -228,6 +231,53 @@ async fn set_activity_event(
         .set_event(&activity_id, body.event_id)
         .await?;
     Ok(Json(activity))
+}
+
+async fn get_refund_links(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+) -> ApiResult<Json<Vec<RefundLink>>> {
+    Ok(Json(state.cash_activity_service.refund_links().await?))
+}
+
+async fn get_refund_link_candidates(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Json(request): Json<RefundLinkCandidatesRequest>,
+) -> ApiResult<Json<Vec<RefundLinkCandidate>>> {
+    Ok(Json(
+        state
+            .cash_activity_service
+            .refund_link_candidates(request)
+            .await?,
+    ))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LinkRefundBody {
+    original_ids: Vec<String>,
+}
+
+async fn link_refund(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Path(refund_id): Path<String>,
+    Json(body): Json<LinkRefundBody>,
+) -> ApiResult<()> {
+    state
+        .cash_activity_service
+        .link_refund(&refund_id, body.original_ids)
+        .await?;
+    Ok(())
+}
+
+async fn unlink_refund(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Path(refund_id): Path<String>,
+) -> ApiResult<()> {
+    state
+        .cash_activity_service
+        .unlink_refund(&refund_id)
+        .await?;
+    Ok(())
 }
 
 async fn get_activity_assignments(
@@ -847,6 +897,15 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
                 .delete(clear_activity_splits),
         )
         .route("/spending/assignments/bulk", post(bulk_assign_categories))
+        .route("/spending/refund-links", get(get_refund_links))
+        .route(
+            "/spending/refund-links/candidates",
+            post(get_refund_link_candidates),
+        )
+        .route(
+            "/spending/refund-links/{refund_id}",
+            put(link_refund).delete(unlink_refund),
+        )
         .route(
             "/spending/rules",
             get(list_categorization_rules).post(create_categorization_rule),
@@ -969,7 +1028,10 @@ mod tests {
         .unwrap();
         assert_eq!(
             filter.spending_category_ids,
-            Some(vec!["cat_food".to_string(), "__uncategorized__".to_string()])
+            Some(vec![
+                "cat_food".to_string(),
+                "__uncategorized__".to_string()
+            ])
         );
         assert_eq!(
             parse_cash_activity_filter(Some("startDate=2026-01-01".to_string()))

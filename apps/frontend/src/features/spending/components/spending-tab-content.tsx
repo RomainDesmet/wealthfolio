@@ -39,6 +39,7 @@ import { usePersistentState } from "@/hooks/use-persistent-state";
 
 import { useBudget } from "../hooks/use-budget";
 import { useCashActivities, useUncategorizedCount } from "../hooks/use-cash-activities";
+import { useRefundLinks } from "../hooks/use-refund-links";
 import { useCategorizationRules } from "../hooks/use-categorization-rules";
 import { useSpendingReport } from "../hooks/use-spending-report";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
@@ -460,6 +461,7 @@ export default function SpendingTabContent({
     isLoading: spendingSettingsLoading,
   } = useSpendingSettings();
   const { filter: viewFilter, request: filterRequest } = useSpendingViewFilter();
+  const refundLinks = useRefundLinks();
   const activeFilterCaption = useActiveSpendingFilterCaption();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1815,6 +1817,8 @@ export default function SpendingTabContent({
                   categoriesMeta={categoriesMeta}
                   uncategorizedCount={uncategorizedCount}
                   showCountedAmounts={viewFilter.categoryIds !== null}
+                  refundLinks={refundLinks}
+                  hideLinkedRefunds={viewFilter.hideLinkedRefunds}
                 />
               </div>
 

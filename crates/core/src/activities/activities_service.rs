@@ -53,6 +53,7 @@ use crate::activities::activities_constants::{
     ACTIVITY_TYPE_CREDIT, ACTIVITY_TYPE_DEPOSIT, ACTIVITY_TYPE_FEE, ACTIVITY_TYPE_INTEREST,
     ACTIVITY_TYPE_SELL, ACTIVITY_TYPE_SPLIT, ACTIVITY_TYPE_TAX, ACTIVITY_TYPE_TRANSFER_IN,
     ACTIVITY_TYPE_TRANSFER_OUT, ACTIVITY_TYPE_WITHDRAWAL, PRICE_BEARING_ACTIVITY_TYPES,
+    REFUND_OF_METADATA_KEY,
 };
 use crate::activities::activities_errors::ActivityError;
 use crate::activities::activities_model::*;
@@ -4294,6 +4295,8 @@ impl ActivityService {
         // Only the loan payment actions write a withdrawal's loan tag; an edit
         // carrying a stale or new copy of it never changes the stored one.
         patch_map.remove(LOAN_PAYMENT_TAG_KEY);
+        // Likewise only the spending refund-link action writes a refund's purchases.
+        patch_map.remove(REFUND_OF_METADATA_KEY);
         let mut merged = match existing {
             Some(serde_json::Value::Object(existing_map)) => existing_map.clone(),
             _ => serde_json::Map::new(),
@@ -4358,12 +4361,17 @@ impl ActivityService {
         Ok(())
     }
 
-    /// New activities never start as loan payments; linking tags them afterwards.
+    /// New activities never start as loan payments or linked refunds; linking
+    /// tags them afterwards (a duplicated refund is not linked to its purchase).
     fn without_loan_payment_tag(metadata: Option<String>) -> Option<String> {
         let text = metadata?;
         match serde_json::from_str::<serde_json::Value>(&text) {
-            Ok(serde_json::Value::Object(mut map)) if map.contains_key(LOAN_PAYMENT_TAG_KEY) => {
+            Ok(serde_json::Value::Object(mut map))
+                if map.contains_key(LOAN_PAYMENT_TAG_KEY)
+                    || map.contains_key(REFUND_OF_METADATA_KEY) =>
+            {
                 map.remove(LOAN_PAYMENT_TAG_KEY);
+                map.remove(REFUND_OF_METADATA_KEY);
                 Some(serde_json::Value::Object(map).to_string())
             }
             _ => Some(text),

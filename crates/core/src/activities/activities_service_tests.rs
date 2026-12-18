@@ -2920,9 +2920,10 @@ pub(crate) mod tests {
     }
 
     #[tokio::test]
-    async fn test_update_never_changes_a_loan_payment_tag() {
+    async fn test_update_never_changes_a_loan_payment_tag_or_refund_link() {
         // An edit form sends back the metadata it loaded; a stale copy of the
-        // loan tag must not undo a link made in the meantime.
+        // loan tag or of a refund's purchases must not undo a link made in the
+        // meantime.
         let account_service = Arc::new(MockAccountService::new());
         let asset_service = Arc::new(MockAssetService::new());
         let activity_repository = Arc::new(MockActivityRepository::new());
@@ -2935,7 +2936,10 @@ pub(crate) mod tests {
             "USD",
         ));
         let mut existing = create_stored_activity("activity-tag", "acc-usd", Some("asset-opt"));
-        existing.metadata = Some(serde_json::json!({ "loan_payment": { "loan_id": "current" } }));
+        existing.metadata = Some(serde_json::json!({
+            "loan_payment": { "loan_id": "current" },
+            "refund_of": ["purchase-current"],
+        }));
         activity_repository.add_activity(existing);
         let activity_service = ActivityService::new(
             activity_repository,
@@ -2969,7 +2973,7 @@ pub(crate) mod tests {
                 notes: None,
                 fx_rate: None,
                 metadata: Some(
-                    r#"{"loan_payment": {"loan_id": "stale"}, "contract_multiplier": 10}"#
+                    r#"{"loan_payment": {"loan_id": "stale"}, "refund_of": ["purchase-stale"], "contract_multiplier": 10}"#
                         .to_string(),
                 ),
             })
@@ -2978,6 +2982,10 @@ pub(crate) mod tests {
 
         let metadata = updated.metadata.expect("metadata should be stored");
         assert_eq!(metadata["loan_payment"]["loan_id"], "current");
+        assert_eq!(
+            metadata["refund_of"],
+            serde_json::json!(["purchase-current"])
+        );
         assert_eq!(metadata["contract_multiplier"], 10);
     }
 

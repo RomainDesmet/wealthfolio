@@ -153,6 +153,9 @@ fn delete_activity_rows_tx(
         deleted.push(Activity::from(activity_db));
         already_deleted.insert(delete_id.clone());
     }
+    // Refunds lose the purchases deleted here.
+    let deleted_ids: Vec<String> = already_deleted.into_iter().collect();
+    crate::spending::refund_links::refresh_refund_links_tx(tx, Some(&deleted_ids))?;
     Ok(deleted)
 }
 
@@ -1297,6 +1300,9 @@ fn bulk_mutate_activities_tx(
         }
         outcome.updated.push(Activity::from(updated_activity));
     }
+    // A purchase's or refund's new amount changes what a linked refund inherits.
+    let updated_ids: Vec<String> = outcome.updated.iter().map(|a| a.id.clone()).collect();
+    crate::spending::refund_links::refresh_refund_links_tx(tx, Some(&updated_ids))?;
 
     for (before_in, before_out) in unlink_pairs {
         let current_in = activities::table
@@ -1608,6 +1614,11 @@ impl ActivityRepositoryTrait for ActivityRepository {
                     &updated_activity,
                     provider_account_id.as_deref(),
                 )?;
+                // A new amount or type changes what a linked refund inherits.
+                crate::spending::refund_links::refresh_refund_links_tx(
+                    tx,
+                    Some(std::slice::from_ref(&updated_activity.id)),
+                )?;
                 let activity = Activity::from(updated_activity);
                 Ok(activity)
             })
@@ -1649,6 +1660,8 @@ impl ActivityRepositoryTrait for ActivityRepository {
                 if should_sync_raw_activity_outbox(&activity) {
                     tx.delete::<ActivityDB>(activity_id.clone());
                 }
+                // Refunds lose a deleted purchase (or its transfer counterpart).
+                crate::spending::refund_links::refresh_refund_links_tx(tx, None)?;
                 Ok(activity.into())
             })
             .await

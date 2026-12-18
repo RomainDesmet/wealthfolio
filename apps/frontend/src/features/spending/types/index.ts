@@ -15,8 +15,9 @@ export interface SpendingSettingsUpdate {
 }
 
 /**
- * A saved spending view filter: which accounts and spending categories count.
- * `null` keeps every account (or category), including ones added later.
+ * A saved spending view filter: which accounts and spending categories count,
+ * and whether linked refunds are listed. `null` keeps every account (or
+ * category), including ones added later.
  */
 export interface SpendingSavedFilter {
   id: string;
@@ -24,6 +25,8 @@ export interface SpendingSavedFilter {
   accountIds: string[] | null;
   /** Category ids (descendants included); `__uncategorized__` keeps uncategorized spend. */
   categoryIds: string[] | null;
+  /** Leave refunds linked to their purchase out of the spending lists. */
+  hideLinkedRefunds: boolean;
 }
 
 // SpendingSummary — multi-period rollup consumed by the spending overview UI

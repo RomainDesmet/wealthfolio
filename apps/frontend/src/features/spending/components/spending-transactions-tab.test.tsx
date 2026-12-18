@@ -214,6 +214,18 @@ vi.mock("../hooks/use-spending-settings", () => ({
   useSpendingSettings: () => ({ accountIds: [USD_ACCOUNT, EUR_ACCOUNT] }),
 }));
 
+vi.mock("../hooks/use-refund-links", () => ({
+  useRefundLinks: () => ({ byRefund: new Map(), byPurchase: new Map() }),
+  useUnlinkRefund: () => ({ mutate: vi.fn() }),
+}));
+vi.mock("../hooks/use-spending-view-filter", () => ({
+  useSpendingViewFilter: () => ({
+    filter: { accountIds: null, categoryIds: null, hideLinkedRefunds: false },
+    setFilter: vi.fn(),
+    request: {},
+  }),
+}));
+vi.mock("./refund-link-sheet", () => ({ RefundLinkSheet: () => null }));
 vi.mock("./cash-activity-form", () => ({ CashActivityForm: () => null }));
 vi.mock("@/pages/activity/components/mobile-forms/mobile-activity-form", () => ({
   MobileActivityForm: () => null,

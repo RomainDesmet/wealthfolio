@@ -1,4 +1,5 @@
 import type { TaxonomyCategory } from "@/lib/types";
+import type { RowRefundLink } from "./refund-links";
 
 import {
   getActivitySpendingAmount,
@@ -51,6 +52,13 @@ export interface TransactionRowVM {
   } | null;
   splitCount: number;
   needsReview: boolean;
+  /** The row's refund link: a linked refund, or a purchase a refund pays back. */
+  refundLink?: RowRefundLink | null;
+  /**
+   * Set on a purchase while its linked refunds are hidden: the amount it shows,
+   * what was left to pay (`activity.netAmount` is already reduced to match).
+   */
+  amountAfterRefunds?: number | null;
 }
 
 /**

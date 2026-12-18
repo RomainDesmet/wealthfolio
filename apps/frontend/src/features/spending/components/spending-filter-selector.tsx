@@ -45,7 +45,11 @@ export function SpendingFilterSelector() {
   const label = useActiveSpendingFilterLabel() ?? t("spending:viewFilters.allSpending");
 
   const apply = (next: SpendingViewFilter) =>
-    setFilter({ accountIds: next.accountIds, categoryIds: next.categoryIds });
+    setFilter({
+      accountIds: next.accountIds,
+      categoryIds: next.categoryIds,
+      hideLinkedRefunds: next.hideLinkedRefunds,
+    });
 
   const content = (
     <div className="flex min-h-0 flex-col">
