@@ -154,7 +154,7 @@ async fn load_options(env: &dyn AgentEnvironment) -> Result<Options, AgentToolEr
         .into_iter()
         .filter(|account| tracked.contains(account.id.as_str()))
         .collect();
-    accounts.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    accounts.sort_by_key(|account| account.name.to_lowercase());
 
     let all = env
         .taxonomy_service()
