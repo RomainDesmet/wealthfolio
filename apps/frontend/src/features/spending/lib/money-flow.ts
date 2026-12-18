@@ -213,6 +213,15 @@ export function moneyFlowInputFromReport(
   };
 }
 
+/**
+ * The flow of spending alone: income and savings leave, so the chart shows
+ * where the spending went with no "Left over" or "Shortfall". Used under a
+ * category selection, which narrows spending but never income or savings.
+ */
+export function spendingOnlyMoneyFlowInput(input: MoneyFlowInput): MoneyFlowInput {
+  return { ...input, incomeBreakdown: [], savingsBreakdown: [], fromSavings: 0 };
+}
+
 export function buildMoneyFlowGraph(
   input: MoneyFlowInput,
   options: MoneyFlowOptions = {},

@@ -20,6 +20,7 @@ import {
   type MoneyFlowGraph,
   type MoneyFlowInput,
   type MoneyFlowLabels,
+  spendingOnlyMoneyFlowInput,
 } from "./money-flow";
 
 const labels: MoneyFlowLabels = {
@@ -187,6 +188,19 @@ describe("buildMoneyFlowGraph", () => {
       parentId: "group:housing",
     });
     expect(node(graph, "savings-category:stocks")?.categoryId).toBeUndefined();
+  });
+
+  it("shows spending alone without income, savings or what is left over", () => {
+    const graph = buildMoneyFlowGraph(
+      spendingOnlyMoneyFlowInput(finaryInput({ incomeBreakdown: [row("salary", 3000)] })),
+    );
+
+    expect(graph.totals.income).toBe(0);
+    for (const id of ["surplus", "shortfall", "saved", "income:salary"]) {
+      expect(node(graph, id)).toBeUndefined();
+    }
+    expect(node(graph, "total")?.column).toBe(0);
+    expect(node(graph, "group:housing")).toBeDefined();
   });
 
   it("routes money that was not spent or saved to a left over node equal to net cashflow", () => {

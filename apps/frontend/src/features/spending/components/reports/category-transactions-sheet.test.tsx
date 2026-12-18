@@ -37,6 +37,11 @@ vi.mock("../../hooks/use-cash-activity-search", () => ({
   },
 }));
 
+// The spending view filter reads the category tree to drop stale ids.
+vi.mock("@/hooks/use-taxonomies", () => ({
+  useTaxonomy: () => ({ data: { categories: [] }, isLoading: false }),
+}));
+
 const spendingSettings = vi.hoisted(() => ({ excludedCategoryIds: [] as string[] }));
 
 vi.mock("../../hooks/use-spending-settings", () => ({

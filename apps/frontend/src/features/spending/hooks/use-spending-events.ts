@@ -1,10 +1,12 @@
 import i18n from "i18next";
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { QueryKeys } from "@/lib/query-keys";
 
 import { invalidateSpendingCaches } from "../lib/invalidation";
+import { useSpendingViewFilter } from "./use-spending-view-filter";
 import {
   createEvent,
   createEventType,
@@ -45,7 +47,10 @@ export function useSpendingEvents() {
   });
 }
 
-export function useEventSpendingSummaries(request: { startDate: string; endDate: string }) {
+/** Event totals of the spending views, narrowed by their account/category filter. */
+export function useEventSpendingSummaries(window: { startDate: string; endDate: string }) {
+  const { request: filterRequest } = useSpendingViewFilter();
+  const request = useMemo(() => ({ ...window, ...filterRequest }), [window, filterRequest]);
   return useQuery<EventSpendingSummary[], Error>({
     queryKey: [QueryKeys.SPENDING_EVENTS, "summaries", request],
     queryFn: () => getEventSpendingSummaries(request),

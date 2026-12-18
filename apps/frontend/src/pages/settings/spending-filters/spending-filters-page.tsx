@@ -56,7 +56,10 @@ import {
   useSpendingSettings,
   useSpendingSettingsMutation,
 } from "@/features/spending/hooks/use-spending-settings";
-import { useSpendingViewFilter } from "@/features/spending/hooks/use-spending-view-filter";
+import {
+  useSavedSpendingFilters,
+  useSpendingViewFilter,
+} from "@/features/spending/hooks/use-spending-view-filter";
 import {
   NO_SPENDING_FILTER,
   uncheckedCategoryTops,
@@ -75,13 +78,20 @@ const NAME_MAX_LENGTH = 80;
 export default function SpendingFiltersPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { settings, isEnabled, isLoading } = useSpendingSettings();
+  const { isEnabled, isLoading } = useSpendingSettings();
   const mutation = useSpendingSettingsMutation({ silent: true });
   const options = useSpendingFilterOptions();
   const { setFilter } = useSpendingViewFilter();
-  const filters = settings?.savedFilters ?? [];
+  const filters = useSavedSpendingFilters();
 
   const [open, setOpen] = useState(false);
+  // A fresh form on every open, even for the same filter or a new one again.
+  const [dialogSession, setDialogSession] = useState(0);
+  const openDialog = (filter: SpendingSavedFilter | null) => {
+    setEditing(filter);
+    setDialogSession((n) => n + 1);
+    setOpen(true);
+  };
   const [editing, setEditing] = useState<SpendingSavedFilter | null>(null);
   const [deleting, setDeleting] = useState<SpendingSavedFilter | null>(null);
 
@@ -121,10 +131,7 @@ export default function SpendingFiltersPage() {
     navigate("/dashboard?tab=spending");
   };
 
-  const openCreate = () => {
-    setEditing(null);
-    setOpen(true);
-  };
+  const openCreate = () => openDialog(null);
 
   if (isLoading || options.isLoading) {
     return (
@@ -220,12 +227,7 @@ export default function SpendingFiltersPage() {
                     <DropdownMenuItem onClick={() => applyFilter(saved)}>
                       {t("spending:viewFilters.apply")}
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => {
-                        setEditing(saved);
-                        setOpen(true);
-                      }}
-                    >
+                    <DropdownMenuItem onClick={() => openDialog(saved)}>
                       {t("common:edit")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
@@ -243,9 +245,8 @@ export default function SpendingFiltersPage() {
         )}
       </div>
 
-      {/* key resets the form when switching between filters or opening fresh */}
       <FilterDialog
-        key={editing?.id ?? "new"}
+        key={dialogSession}
         open={open}
         filter={editing}
         accounts={options.accounts}
@@ -354,8 +355,8 @@ function FilterDialog({
       : NO_SPENDING_FILTER,
   );
   const trimmed = name.trim();
-  const emptyAccounts = selection.accountIds !== null && selection.accountIds.length === 0;
-  const emptyCategories = selection.categoryIds !== null && selection.categoryIds.length === 0;
+  const emptyAccounts = selection.accountIds?.length === 0;
+  const emptyCategories = selection.categoryIds?.length === 0;
   const canSave = trimmed.length > 0 && !emptyAccounts && !emptyCategories;
 
   return (

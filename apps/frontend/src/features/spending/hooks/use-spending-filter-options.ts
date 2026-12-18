@@ -7,7 +7,12 @@ import { useTaxonomy } from "@/hooks/use-taxonomies";
 import { getCategoryLabel } from "@/lib/taxonomy-labels";
 
 import { UNCATEGORIZED_CATEGORY_ID } from "../lib/insight-projection";
-import { buildCategoryTree, expandCategorySelection } from "../lib/spending-filter";
+import {
+  buildCategoryTree,
+  expandCategorySelection,
+  sanitizeSpendingFilter,
+  type SpendingViewFilter,
+} from "../lib/spending-filter";
 import { useSpendingSettings } from "./use-spending-settings";
 
 const SPENDING_TAXONOMY = "spending_categories";
@@ -72,10 +77,23 @@ export function useSpendingFilterOptions() {
     return { categoryOptions: options, tree: buildCategoryTree(visible) };
   }, [taxonomy.data?.categories, excludedCategoryIds, t]);
 
+  const isLoading = settingsLoading || accountsLoading || taxonomy.isLoading;
+  // Ids of deleted accounts and merged or deleted categories leave a filter;
+  // only once everything loaded, so nothing is dropped while it arrives.
+  const sanitize = useMemo(() => {
+    if (isLoading) return <T extends SpendingViewFilter>(filter: T) => filter;
+    const known = new Set(accountOptions.map((account) => account.id));
+    return <T extends SpendingViewFilter>(filter: T): T => {
+      const clean = sanitizeSpendingFilter(filter, known, tree);
+      return clean === filter ? filter : { ...filter, ...clean };
+    };
+  }, [isLoading, accountOptions, tree]);
+
   return {
     accounts: accountOptions,
     categories: categoryOptions,
     tree,
-    isLoading: settingsLoading || accountsLoading || taxonomy.isLoading,
+    isLoading,
+    sanitize,
   };
 }

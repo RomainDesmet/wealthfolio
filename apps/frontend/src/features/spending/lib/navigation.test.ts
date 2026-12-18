@@ -26,6 +26,20 @@ describe("buildCashflowUrl", () => {
       buildCashflowUrl({ status: "uncategorized", startDate: "2026-01-01", endDate: "2026-08-28" }),
     ).toBe("/activities?tab=spending&status=uncategorized&from=2026-01-01&to=2026-08-28");
   });
+
+  it("carries the spending views' account filter", () => {
+    expect(
+      buildCashflowUrl({
+        startDate: "2026-01-01",
+        endDate: "2026-01-31",
+        accountIds: ["a1", "a2"],
+      }),
+    ).toBe("/activities?tab=spending&from=2026-01-01&to=2026-01-31&accounts=a1%2Ca2");
+    expect(buildCashflowUrl({ accountIds: null })).toBe("/activities?tab=spending");
+    expect(spendingActivityHref("cat_food", { accountIds: ["a1"] })).toBe(
+      "/activities?tab=spending&category=cat_food&accounts=a1",
+    );
+  });
 });
 
 describe("spendingActivityHref", () => {

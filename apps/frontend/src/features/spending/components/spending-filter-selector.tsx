@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useIsMobileViewport } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { Button, Icons, Separator } from "@wealthfolio/ui";
+import { Button, Icons, Separator, Skeleton } from "@wealthfolio/ui";
 import { Popover, PopoverContent, PopoverTrigger } from "@wealthfolio/ui/components/ui/popover";
 import {
   Sheet,
@@ -15,39 +15,19 @@ import {
 } from "@wealthfolio/ui/components/ui/sheet";
 
 import { useSpendingFilterOptions } from "../hooks/use-spending-filter-options";
-import { useSpendingSettings } from "../hooks/use-spending-settings";
-import { useSpendingViewFilter } from "../hooks/use-spending-view-filter";
+import {
+  useActiveSpendingFilterLabel,
+  useSavedSpendingFilters,
+  useSpendingViewFilter,
+} from "../hooks/use-spending-view-filter";
 import {
   isSpendingFilterActive,
   NO_SPENDING_FILTER,
+  SPENDING_FILTERS_SETTINGS_PATH,
   sameSpendingFilter,
   type SpendingViewFilter,
 } from "../lib/spending-filter";
 import { SpendingFilterFields } from "./spending-filter-fields";
-
-export const SPENDING_FILTERS_SETTINGS_PATH = "/settings/spending-filters";
-
-/** Name of the active filter: a saved filter it matches, else "Custom filter". */
-export function useActiveSpendingFilterLabel(): string | null {
-  const { t } = useTranslation();
-  const { filter } = useSpendingViewFilter();
-  const { settings } = useSpendingSettings();
-  if (!isSpendingFilterActive(filter)) return null;
-  const saved = settings?.savedFilters?.find((f) => sameSpendingFilter(f, filter));
-  return saved?.name ?? t("spending:viewFilters.customFilter");
-}
-
-/** Caption for an active filter: "Filter: <saved name>", or "Custom filter". */
-export function useActiveSpendingFilterCaption(): string | null {
-  const { t } = useTranslation();
-  const { filter } = useSpendingViewFilter();
-  const { settings } = useSpendingSettings();
-  if (!isSpendingFilterActive(filter)) return null;
-  const saved = settings?.savedFilters?.find((f) => sameSpendingFilter(f, filter));
-  return saved
-    ? t("spending:viewFilters.activeHint", { name: saved.name })
-    : t("spending:viewFilters.customFilter");
-}
 
 /**
  * Toolbar control of the spending views: applies a saved filter in one click,
@@ -59,9 +39,8 @@ export function SpendingFilterSelector() {
   const isMobile = useIsMobileViewport();
   const [open, setOpen] = useState(false);
   const { filter, setFilter } = useSpendingViewFilter();
-  const { settings } = useSpendingSettings();
   const options = useSpendingFilterOptions();
-  const savedFilters = settings?.savedFilters ?? [];
+  const savedFilters = useSavedSpendingFilters();
   const active = isSpendingFilterActive(filter);
   const label = useActiveSpendingFilterLabel() ?? t("spending:viewFilters.allSpending");
 
@@ -99,14 +78,23 @@ export function SpendingFilterSelector() {
           isMobile ? "max-h-[50dvh]" : "max-h-[min(26rem,55vh)]",
         )}
       >
-        <SpendingFilterFields
-          value={filter}
-          onChange={apply}
-          accounts={options.accounts}
-          categories={options.categories}
-          tree={options.tree}
-          compact
-        />
+        {/* Until accounts and categories load, a click would act on a partial tree. */}
+        {options.isLoading ? (
+          <div className="space-y-2 p-1">
+            <Skeleton className="h-6" />
+            <Skeleton className="h-6" />
+            <Skeleton className="h-6" />
+          </div>
+        ) : (
+          <SpendingFilterFields
+            value={filter}
+            onChange={apply}
+            accounts={options.accounts}
+            categories={options.categories}
+            tree={options.tree}
+            compact
+          />
+        )}
       </div>
       <Separator />
       <div className="p-1">

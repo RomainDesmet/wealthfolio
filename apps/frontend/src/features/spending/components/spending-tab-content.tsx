@@ -41,9 +41,19 @@ import { useCashActivities, useUncategorizedCount } from "../hooks/use-cash-acti
 import { useCategorizationRules } from "../hooks/use-categorization-rules";
 import { useSpendingReport } from "../hooks/use-spending-report";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
-import { useSpendingViewFilter } from "../hooks/use-spending-view-filter";
-import { buildCategorySeries, stackCategoryAmounts } from "../lib/category-stack";
-import { buildCategoryTree, filterActivitiesForView } from "../lib/spending-filter";
+import {
+  useActiveSpendingFilterCaption,
+  useSpendingViewFilter,
+} from "../hooks/use-spending-view-filter";
+import { barSlices, buildCategorySeries, stackCategoryAmounts } from "../lib/category-stack";
+import {
+  budgetForSelection,
+  buildCategoryTree,
+  cashActivityFilterFields,
+  countsUncategorized,
+  filterActivitiesForView,
+  SPENDING_FILTERS_SETTINGS_PATH,
+} from "../lib/spending-filter";
 import { comparisonBuckets, type ComparisonChartRow } from "../lib/chart-comparison";
 import { SAVINGS_ROW_COLOR, SAVINGS_ROW_ID, buildWhereItWentRows } from "../lib/category-rollup";
 import {
@@ -75,7 +85,7 @@ import {
   monthRange,
   parseMonthKey,
 } from "../lib/month-period";
-import { spendingActivityHref } from "../lib/navigation";
+import { buildCashflowUrl, spendingActivityHref } from "../lib/navigation";
 import {
   INSIGHTS_PERIOD_STORAGE_KEY,
   SPENDING_INTERVAL_STORAGE_KEY,
@@ -97,10 +107,6 @@ import { CashFlowStrip } from "./cash-flow-strip";
 import { EventsCard } from "./events-card";
 import { RecentActivityCard } from "./recent-activity-card";
 import { SpendingDeltaLine } from "./spending-delta-line";
-import {
-  SPENDING_FILTERS_SETTINGS_PATH,
-  useActiveSpendingFilterCaption,
-} from "./spending-filter-selector";
 import { SpendingPeriodSelector } from "./spending-period-toggle";
 import { PeriodNavigation } from "./period-navigation";
 import { parseCalendarYear, SPENDING_YEAR_PARAM, yearLabel, yearRange } from "../lib/year-period";
@@ -548,6 +554,7 @@ export default function SpendingTabContent({
   const { data: periodActivities = [], isError: activitiesErrored } = useCashActivities({
     startDate: reportReq.startDate,
     endDate: reportReq.endDate,
+    ...cashActivityFilterFields(viewFilter),
   });
   const taxonomy = useTaxonomy(SPENDING_TAXONOMY);
   // Hint count: only excluded ids that still exist in the taxonomy (stale ids
@@ -588,9 +595,11 @@ export default function SpendingTabContent({
   const { accounts = [] } = useAccounts({ filterActive: false });
   const { data: categorizationRules = [], isLoading: categorizationRulesLoading } =
     useCategorizationRules();
+  // Uncategorized spend left out of the category selection has nothing to review here.
+  const reviewUncategorized = countsUncategorized(viewFilter);
   const { data: uncategorizedCount = 0 } = useUncategorizedCount(
-    reportReq.startDate,
-    reportReq.endDate,
+    reviewUncategorized ? reportReq.startDate : undefined,
+    reviewUncategorized ? reportReq.endDate : undefined,
     viewFilter.accountIds,
   );
   // Aggregated error state for the headline banner. Activities / budget
@@ -614,6 +623,19 @@ export default function SpendingTabContent({
     [budgetMonthRange, appTimezone, filterRequest],
   );
   const { data: monthReport } = useSpendingReport(monthReportReq);
+  // The month budget follows the category selection like the spending it is
+  // measured against.
+  const budgetCard = useMemo(
+    () =>
+      budgetForSelection(
+        budgetCardBudget?.computed.groupRows ?? [],
+        budgetCardBudget?.computed.totals.spendingPlanned ?? 0,
+        viewFilter.categoryIds,
+        buildCategoryTree(taxonomy.data?.categories ?? []),
+        SPENDING_TAXONOMY,
+      ),
+    [budgetCardBudget, viewFilter.categoryIds, taxonomy.data?.categories],
+  );
   const budgetMonthActivityRange = useMemo(
     () => ({
       from: formatDateISO(budgetMonthRange.from),
@@ -671,23 +693,17 @@ export default function SpendingTabContent({
         savingsHref: dashboardInsightHref.cashflow,
         startDate: dateRange?.from ? formatDateISO(dateRange.from) : undefined,
         endDate: dateRange?.to ? formatDateISO(dateRange.to) : undefined,
+        accountIds: viewFilter.accountIds,
       }),
-    [dateRange],
+    [dateRange, viewFilter.accountIds],
   );
   const accountTypeById = useMemo(
     () => new Map(accounts.map((account) => [account.id, account.accountType])),
     [accounts],
   );
   const activities = useMemo(
-    () =>
-      filterActivitiesForView(
-        periodActivities,
-        viewFilter,
-        buildCategoryTree(taxonomy.data?.categories ?? []),
-        accountTypeById,
-        SPENDING_TAXONOMY,
-      ),
-    [periodActivities, viewFilter, taxonomy.data?.categories, accountTypeById],
+    () => filterActivitiesForView(periodActivities, viewFilter, accountTypeById),
+    [periodActivities, viewFilter, accountTypeById],
   );
 
   const totalSpending = report?.current.outflow ?? 0;
@@ -1049,7 +1065,7 @@ export default function SpendingTabContent({
     const rangeEnd = dateRange?.to ? formatDateISO(dateRange.to) : bucket.to;
     const from = bucket.from < rangeStart ? rangeStart : bucket.from;
     const to = bucket.to > rangeEnd ? rangeEnd : bucket.to;
-    navigate(`/activities?tab=spending&from=${from}&to=${to}`);
+    navigate(buildCashflowUrl({ startDate: from, endDate: to, accountIds: viewFilter.accountIds }));
   };
 
   const categoryRows = useMemo(() => {
@@ -1253,6 +1269,7 @@ export default function SpendingTabContent({
             incomeHref={dashboardInsightHref.cashflow}
             spendingHref={dashboardInsightHref.cashflow}
             savingHref={dashboardInsightHref.cashflow}
+            hideNet={viewFilter.categoryIds !== null}
           />
         </div>
       </div>
@@ -1421,44 +1438,43 @@ export default function SpendingTabContent({
                             )}
                           </div>
                         ) : showCategoryStack && !p.future && p.value !== null ? (
-                          <div className="min-w-44 space-y-1">
-                            <div className="text-muted-foreground">{p.key}</div>
-                            {categorySeries
-                              .map((series) => ({
-                                series,
-                                amount: Number(
-                                  (p as unknown as Record<string, unknown>)[series.dataKey] ?? 0,
-                                ),
-                              }))
-                              .filter(({ amount }) => amount !== 0)
-                              .sort((a, b) => b.amount - a.amount)
-                              .map(({ series, amount }) => (
-                                <div
-                                  key={series.id}
-                                  className="flex items-center justify-between gap-4"
-                                >
-                                  <span className="flex min-w-0 items-center gap-1.5">
-                                    <span
-                                      aria-hidden
-                                      className="size-2 shrink-0 rounded-sm"
-                                      style={{ backgroundColor: series.color }}
-                                    />
-                                    <span className="truncate">{series.label}</span>
+                          (() => {
+                            const { slices, total } = barSlices(
+                              p as unknown as Record<string, unknown>,
+                              categorySeries,
+                            );
+                            return (
+                              <div className="min-w-44 space-y-1">
+                                <div className="text-muted-foreground">{p.key}</div>
+                                {slices.map(({ series, amount }) => (
+                                  <div
+                                    key={series.id}
+                                    className="flex items-center justify-between gap-4"
+                                  >
+                                    <span className="flex min-w-0 items-center gap-1.5">
+                                      <span
+                                        aria-hidden
+                                        className="size-2 shrink-0 rounded-sm"
+                                        style={{ backgroundColor: series.color }}
+                                      />
+                                      <span className="truncate">{series.label}</span>
+                                    </span>
+                                    <span className="shrink-0 tabular-nums">
+                                      <PrivacyAmount value={amount} currency={currency} />
+                                    </span>
+                                  </div>
+                                ))}
+                                <div className="border-border flex items-center justify-between gap-4 border-t pt-1">
+                                  <span className="text-muted-foreground">
+                                    {t("spending:tabContent.chartTotal")}
                                   </span>
-                                  <span className="shrink-0 tabular-nums">
-                                    <PrivacyAmount value={amount} currency={currency} />
+                                  <span className="text-foreground font-semibold tabular-nums">
+                                    <PrivacyAmount value={total} currency={currency} />
                                   </span>
                                 </div>
-                              ))}
-                            <div className="border-border flex items-center justify-between gap-4 border-t pt-1">
-                              <span className="text-muted-foreground">
-                                {t("spending:tabContent.chartTotal")}
-                              </span>
-                              <span className="text-foreground font-semibold tabular-nums">
-                                <PrivacyAmount value={p.value} currency={currency} />
-                              </span>
-                            </div>
-                          </div>
+                              </div>
+                            );
+                          })()
                         ) : (
                           <>
                             <div className="text-muted-foreground">{p.key}</div>
@@ -1656,6 +1672,7 @@ export default function SpendingTabContent({
                   accountTypeById={accountTypeById}
                   categoriesMeta={categoriesMeta}
                   uncategorizedCount={uncategorizedCount}
+                  showCountedAmounts={viewFilter.categoryIds !== null}
                 />
               </div>
 
@@ -1696,13 +1713,11 @@ export default function SpendingTabContent({
                   onNextMonth={() => shiftBudgetMonth(1)}
                   canGoNextMonth={budgetMonthKey < currentBudgetMonthKey}
                   activityRange={budgetMonthActivityRange}
-                  target={budgetCardBudget?.computed.totals.spendingPlanned ?? 0}
+                  target={budgetCard.target}
                   spent={monthReport?.current.outflow ?? 0}
                   currency={budgetCardBudget?.computed.currency ?? currency}
                   historicalDailyAvg={historicalDailyAvg}
-                  allocations={
-                    budgetCardBudget?.computed.groupRows.flatMap((row) => row.categories) ?? []
-                  }
+                  allocations={budgetCard.allocations}
                   spendingBreakdown={monthReport?.spendingBreakdown ?? []}
                   categoriesMeta={categoriesMeta}
                   monthByDay={monthReport?.byDay ?? []}

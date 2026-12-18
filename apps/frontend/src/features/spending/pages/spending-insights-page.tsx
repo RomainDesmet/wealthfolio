@@ -26,12 +26,12 @@ import { useCashActivities } from "../hooks/use-cash-activities";
 import { useEventSpendingSummaries } from "../hooks/use-spending-events";
 import { useSpendingInsight } from "../hooks/use-spending-insight";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
-import { useSpendingViewFilter } from "../hooks/use-spending-view-filter";
-import { buildCategoryTree, filterActivitiesForView } from "../lib/spending-filter";
 import {
-  SpendingFilterSelector,
   useActiveSpendingFilterCaption,
-} from "../components/spending-filter-selector";
+  useSpendingViewFilter,
+} from "../hooks/use-spending-view-filter";
+import { cashActivityFilterFields, filterActivitiesForView } from "../lib/spending-filter";
+import { SpendingFilterSelector } from "../components/spending-filter-selector";
 import {
   parseCalendarYear,
   SPENDING_YEAR_PARAM,
@@ -503,7 +503,11 @@ export default function SpendingInsightsPage({
       endDate: zonedCalendarDateBoundaryToDate(end, "end", appTimezone).toISOString(),
     };
   }, [appTimezone, customRange, customYear, range]);
-  const { data: heatmapPeriodActivities = [] } = useCashActivities(heatmapRequest);
+  const heatmapListRequest = useMemo(
+    () => ({ ...heatmapRequest, ...cashActivityFilterFields(viewFilter) }),
+    [heatmapRequest, viewFilter],
+  );
+  const { data: heatmapPeriodActivities = [] } = useCashActivities(heatmapListRequest);
   const heatmapInsightRequest = useMemo(
     () => ({ ...heatmapRequest, ...filterRequest }),
     [heatmapRequest, filterRequest],
@@ -574,15 +578,8 @@ export default function SpendingInsightsPage({
     [accounts],
   );
   const heatmapActivities = useMemo(
-    () =>
-      filterActivitiesForView(
-        heatmapPeriodActivities,
-        viewFilter,
-        buildCategoryTree(taxonomy.data?.categories ?? []),
-        accountTypeById,
-        SPENDING_TAXONOMY,
-      ),
-    [heatmapPeriodActivities, viewFilter, taxonomy.data?.categories, accountTypeById],
+    () => filterActivitiesForView(heatmapPeriodActivities, viewFilter, accountTypeById),
+    [heatmapPeriodActivities, viewFilter, accountTypeById],
   );
   const heatmapCellActivities = useMemo(() => {
     if (!heatmapCell) return [];
@@ -822,6 +819,7 @@ export default function SpendingInsightsPage({
             reconciledPace={insight?.headline.pace}
             onJumpToBreakdown={onJumpToBreakdown}
             onCategoryClick={handleCategoryClick}
+            spendingOnly={viewFilter.categoryIds !== null}
           />
         )}
 

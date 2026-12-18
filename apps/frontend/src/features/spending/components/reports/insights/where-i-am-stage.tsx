@@ -75,6 +75,11 @@ export interface WhereIAmStageProps {
   /** Reserved for callers that want to scroll to the breakdown — currently unused. */
   onJumpToBreakdown?: () => void;
   onCategoryClick?: (categoryId: string) => void;
+  /**
+   * A category selection narrows spending but never income or savings: the
+   * net cash flow and the flow's "Left over" would mislead, so they leave.
+   */
+  spendingOnly?: boolean;
 }
 
 export function WhereIAmStage({
@@ -91,6 +96,7 @@ export function WhereIAmStage({
   isLoading,
   reconciledPace,
   onCategoryClick,
+  spendingOnly = false,
 }: WhereIAmStageProps) {
   const dateFormatting = useDateFormatting();
   const isMobile = useIsMobile();
@@ -101,7 +107,7 @@ export function WhereIAmStage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className={cn("grid gap-4", spendingOnly ? "md:grid-cols-2" : "md:grid-cols-3")}>
         <PaceCard
           range={range}
           spent={currentReport?.current.outflow ?? 0}
@@ -120,7 +126,9 @@ export function WhereIAmStage({
           currency={currency}
           isLoading={isLoading}
         />
-        <NetCashflowCard months={months} currency={currency} isLoading={isLoading} />
+        {!spendingOnly && (
+          <NetCashflowCard months={months} currency={currency} isLoading={isLoading} />
+        )}
       </div>
       <MoneyFlowSection
         // A new date range starts the flow fresh (no zoom carried over).
@@ -135,6 +143,7 @@ export function WhereIAmStage({
         isLoading={isLoading}
         isMobile={!!isMobile}
         onCategoryClick={onCategoryClick}
+        spendingOnly={spendingOnly}
       />
       <BreakdownCanvas
         currentReport={currentReport}

@@ -1,12 +1,17 @@
 import { SAVINGS_ROW_ID } from "./category-rollup";
 
-/** Build a spending-transactions URL with category/subcategory + date filters as query params. */
+/**
+ * Build a spending-transactions URL with category/subcategory, account and
+ * date filters as query params.
+ */
 export function buildCashflowUrl(opts: {
   categoryId?: string | null;
   subcategoryId?: string | null;
   status?: string;
   startDate?: string;
   endDate?: string;
+  /** The spending views' account filter; `null` keeps every account. */
+  accountIds?: string[] | null;
 }): string {
   const params = new URLSearchParams();
   params.set("tab", "spending");
@@ -15,6 +20,9 @@ export function buildCashflowUrl(opts: {
   if (opts.status) params.set("status", opts.status);
   if (opts.startDate) params.set("from", opts.startDate);
   if (opts.endDate) params.set("to", opts.endDate);
+  if (opts.accountIds && opts.accountIds.length > 0) {
+    params.set("accounts", opts.accountIds.join(","));
+  }
   return `/activities?${params.toString()}`;
 }
 
@@ -27,11 +35,16 @@ export function buildCashflowUrl(opts: {
  */
 export function spendingActivityHref(
   id: string,
-  opts: { savingsHref?: string; startDate?: string; endDate?: string } = {},
+  opts: {
+    savingsHref?: string;
+    startDate?: string;
+    endDate?: string;
+    accountIds?: string[] | null;
+  } = {},
 ): string {
-  const { savingsHref, startDate, endDate } = opts;
+  const { savingsHref, startDate, endDate, accountIds } = opts;
   if (id === SAVINGS_ROW_ID) return savingsHref ?? buildCashflowUrl({});
   return id === "__uncategorized__"
-    ? buildCashflowUrl({ status: "uncategorized", startDate, endDate })
-    : buildCashflowUrl({ categoryId: id, startDate, endDate });
+    ? buildCashflowUrl({ status: "uncategorized", startDate, endDate, accountIds })
+    : buildCashflowUrl({ categoryId: id, startDate, endDate, accountIds });
 }

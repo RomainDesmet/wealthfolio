@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import type { BudgetCategoryRow, BudgetGroupRow } from "../types/budget";
 import { UNCATEGORIZED_CATEGORY_ID } from "./insight-projection";
 import {
-  activityInCategorySelection,
+  countsUncategorized,
+  budgetForSelection,
   buildCategoryTree,
   categoryCheckState,
   checkedCategories,
-  expandCategorySelection,
   filterActivitiesForView,
+  sanitizeSpendingFilter,
   NO_SPENDING_FILTER,
   sameSpendingFilter,
   spendingFilterRequest,
@@ -95,84 +97,85 @@ describe("category tree selection", () => {
   });
 });
 
-describe("activityInCategorySelection", () => {
-  const counted = expandCategorySelection(["food"], tree);
-  const assignment = (categoryId: string) => ({ taxonomyId: "spending_categories", categoryId });
-
-  it("matches a subcategory through its selected parent", () => {
-    expect(
-      activityInCategorySelection(
-        { assignments: [assignment("restaurants")] },
-        counted,
-        "spending_categories",
-      ),
-    ).toBe(true);
-    expect(
-      activityInCategorySelection(
-        { assignments: [assignment("income-tax")] },
-        counted,
-        "spending_categories",
-      ),
-    ).toBe(false);
-  });
-
-  it("reads split lines before the assignment", () => {
-    expect(
-      activityInCategorySelection(
-        { assignments: [assignment("taxes")], splits: [assignment("groceries")] },
-        counted,
-        "spending_categories",
-      ),
-    ).toBe(true);
-  });
-
-  it("keeps uncategorized rows only when uncategorized is selected", () => {
-    expect(activityInCategorySelection({}, counted, "spending_categories")).toBe(false);
-    expect(
-      activityInCategorySelection(
-        {},
-        expandCategorySelection([UNCATEGORIZED_CATEGORY_ID], tree),
-        "spending_categories",
-      ),
-    ).toBe(true);
-  });
-});
-
 describe("filterActivitiesForView", () => {
-  const row = (id: string, accountId: string, activityType: string, categoryId?: string) => ({
+  // `visibleSpendingAmount` as a list narrowed to Food returns it: the meal is
+  // food, the tax is not, and the mixed basket keeps only its food split line.
+  const row = (id: string, accountId: string, activityType: string, visible: number) => ({
     id,
     accountId,
     activityType,
     amount: "10",
-    assignments: categoryId ? [{ taxonomyId: "spending_categories", categoryId }] : [],
+    visibleSpendingAmount: visible,
   });
   const rows = [
-    row("meal", "checking", "WITHDRAWAL", "restaurants"),
-    row("tax", "checking", "WITHDRAWAL", "income-tax"),
-    row("salary", "checking", "DEPOSIT"),
-    row("card-meal", "card", "WITHDRAWAL", "groceries"),
+    row("meal", "checking", "WITHDRAWAL", 10),
+    row("tax", "checking", "WITHDRAWAL", 0),
+    row("basket", "checking", "WITHDRAWAL", 4),
+    row("salary", "checking", "DEPOSIT", 0),
+    row("card-meal", "card", "WITHDRAWAL", 10),
   ];
   const types = new Map([
     ["checking", "CASH"],
     ["card", "CREDIT_CARD"],
   ]);
   const ids = (filter: Parameters<typeof filterActivitiesForView>[1]) =>
-    filterActivitiesForView(rows, filter, tree, types, "spending_categories").map((r) => r.id);
+    filterActivitiesForView(rows, filter, types).map((r) => r.id);
 
   it("keeps every row without a filter", () => {
-    expect(ids(NO_SPENDING_FILTER)).toEqual(["meal", "tax", "salary", "card-meal"]);
+    expect(ids(NO_SPENDING_FILTER)).toEqual(["meal", "tax", "basket", "salary", "card-meal"]);
   });
 
   it("drops other accounts' rows", () => {
     expect(ids({ accountIds: ["card"], categoryIds: null })).toEqual(["card-meal"]);
   });
 
-  it("drops spending outside the categories but keeps income", () => {
+  it("drops spending with nothing left in the categories but keeps income", () => {
     expect(ids({ accountIds: null, categoryIds: ["food"] })).toEqual([
       "meal",
+      "basket",
       "salary",
       "card-meal",
     ]);
+  });
+
+  it("keeps no spending once every category is cleared", () => {
+    expect(ids({ accountIds: null, categoryIds: [] })).toEqual(["salary"]);
+  });
+});
+
+describe("sanitizeSpendingFilter", () => {
+  const accounts = new Set(["checking", "card"]);
+
+  it("drops deleted accounts and merged or deleted categories", () => {
+    expect(
+      sanitizeSpendingFilter(
+        { accountIds: ["checking", "closed"], categoryIds: ["food", "merged-away"] },
+        accounts,
+        tree,
+      ),
+    ).toEqual({ accountIds: ["checking"], categoryIds: ["food"] });
+  });
+
+  it("counts everything again when nothing known is left", () => {
+    expect(
+      sanitizeSpendingFilter({ accountIds: ["closed"], categoryIds: ["gone"] }, accounts, tree),
+    ).toEqual(NO_SPENDING_FILTER);
+  });
+
+  it("returns the same filter when every id still exists", () => {
+    const filter = { accountIds: ["card"], categoryIds: [UNCATEGORIZED_CATEGORY_ID] };
+    expect(sanitizeSpendingFilter(filter, accounts, tree)).toBe(filter);
+    expect(sanitizeSpendingFilter(NO_SPENDING_FILTER, accounts, tree)).toBe(NO_SPENDING_FILTER);
+  });
+});
+
+describe("countsUncategorized", () => {
+  it("is true without a category selection or when uncategorized is selected", () => {
+    expect(countsUncategorized(NO_SPENDING_FILTER)).toBe(true);
+    expect(countsUncategorized({ accountIds: null, categoryIds: ["food"] })).toBe(false);
+    expect(
+      countsUncategorized({ accountIds: null, categoryIds: [UNCATEGORIZED_CATEGORY_ID] }),
+    ).toBe(true);
   });
 });
 
@@ -182,5 +185,43 @@ describe("uncheckedCategoryTops", () => {
     expect(
       uncheckedCategoryTops(["restaurants", "travel", UNCATEGORIZED_CATEGORY_ID], tree),
     ).toEqual(["groceries", "taxes"]);
+  });
+});
+
+describe("budgetForSelection", () => {
+  const category = (categoryId: string, target: number, taxonomyId = "spending_categories") =>
+    ({ taxonomyId, categoryId, target }) as BudgetCategoryRow;
+  const group = (buffer: number, categories: BudgetCategoryRow[]) =>
+    ({ buffer, categories }) as BudgetGroupRow;
+  const rows = [
+    group(50, [category("food", 300), category("taxes", 200)]),
+    group(20, [category("travel", 400)]),
+    group(10, [category("savings", 100, "savings_categories")]),
+  ];
+
+  it("keeps the plan's total without a selection", () => {
+    const budget = budgetForSelection(rows, 980, null, tree, "spending_categories");
+    expect(budget.target).toBe(980);
+    expect(budget.allocations).toHaveLength(4);
+  });
+
+  it("counts whole selected categories and the buffers of groups that keep one", () => {
+    // Food is whole; Taxes only through Income tax: its target leaves but its
+    // group's buffer stays. Travel's group and the savings goal leave.
+    const budget = budgetForSelection(
+      rows,
+      980,
+      ["food", "income-tax"],
+      tree,
+      "spending_categories",
+    );
+    expect(budget.target).toBe(300 + 50);
+    expect(budget.allocations.map((a) => a.categoryId)).toEqual(["food"]);
+  });
+
+  it("keeps a buffer for a partly selected category, without its target", () => {
+    const budget = budgetForSelection(rows, 980, ["restaurants"], tree, "spending_categories");
+    expect(budget.target).toBe(50);
+    expect(budget.allocations).toEqual([]);
   });
 });

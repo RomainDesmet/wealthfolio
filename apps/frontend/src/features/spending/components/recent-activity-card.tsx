@@ -14,6 +14,7 @@ import { getActivityAssignments } from "../adapters/cash-activities";
 import {
   getActivitySpendingAmount,
   getEffectiveCashActivityType,
+  getVisibleSpendingAmount,
   isCashActivityIncome,
 } from "../lib/constants";
 import { CategoryBadge, ReviewPill, type CategoryMetaMap } from "./category-chips";
@@ -25,11 +26,14 @@ export function RecentActivityCard({
   accountTypeById,
   categoriesMeta,
   uncategorizedCount = 0,
+  showCountedAmounts = false,
 }: {
-  activities: Activity[];
+  activities: (Activity & { visibleSpendingAmount?: number })[];
   accountTypeById?: Map<string, string>;
   categoriesMeta: CategoryMetaMap;
   uncategorizedCount?: number;
+  /** Show only the counted part of split rows (under a category selection). */
+  showCountedAmounts?: boolean;
 }) {
   const formatting = useDateFormatting();
   const { t } = useTranslation();
@@ -145,10 +149,10 @@ export function RecentActivityCard({
             </div>
             {items.map((a) => {
               const payee = (a.notes ?? "").trim();
-              const spendingAmount = getActivitySpendingAmount(
-                a,
-                accountTypeById?.get(a.accountId),
-              );
+              const accountType = accountTypeById?.get(a.accountId);
+              const spendingAmount = showCountedAmounts
+                ? getVisibleSpendingAmount(a, accountType)
+                : getActivitySpendingAmount(a, accountType);
               const isOutflow = spendingAmount > 0;
               const amount =
                 spendingAmount === 0 ? parseFloat(a.amount ?? "0") || 0 : Math.abs(spendingAmount);

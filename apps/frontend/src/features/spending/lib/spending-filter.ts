@@ -1,5 +1,9 @@
-import { getActivitySpendingAmount } from "./constants";
+import type { BudgetCategoryRow, BudgetGroupRow } from "../types/budget";
+import { getActivitySpendingAmount, getVisibleSpendingAmount } from "./constants";
 import { UNCATEGORIZED_CATEGORY_ID } from "./insight-projection";
+
+/** Settings page where the saved spending filters are managed. */
+export const SPENDING_FILTERS_SETTINGS_PATH = "/settings/spending-filters";
 
 /** Where the active account/category filter of the spending views is kept. */
 export const SPENDING_VIEW_FILTER_STORAGE_KEY = "spending-view-filter";
@@ -39,6 +43,21 @@ export function spendingFilterRequest(filter: SpendingViewFilter): {
   return {
     ...(filter.accountIds ? { accountIds: filter.accountIds } : {}),
     ...(filter.categoryIds ? { categoryIds: filter.categoryIds } : {}),
+  };
+}
+
+/**
+ * Cash-activity list/search fields for a filter: its accounts, and its
+ * categories as `spendingCategoryIds` so each row's visible spending holds
+ * only the selected split lines.
+ */
+export function cashActivityFilterFields(filter: SpendingViewFilter): {
+  accountIds?: string[];
+  spendingCategoryIds?: string[];
+} {
+  return {
+    ...(filter.accountIds ? { accountIds: filter.accountIds } : {}),
+    ...(filter.categoryIds ? { spendingCategoryIds: filter.categoryIds } : {}),
   };
 }
 
@@ -214,55 +233,94 @@ export function toggleCategorySelection(
   return compactCategorySelection(checked, tree);
 }
 
-/**
- * Whether a row's spending falls in the category selection: one of its
- * spending categories (split lines first, else its assignment) is counted, or
- * it has none and uncategorized spend is.
- */
-export function activityInCategorySelection(
-  activity: {
-    assignments?: { taxonomyId: string; categoryId: string }[];
-    splits?: { taxonomyId: string; categoryId: string }[];
-  },
-  counted: Set<string>,
-  spendingTaxonomyId: string,
-): boolean {
-  const splitIds = (activity.splits ?? [])
-    .filter((split) => split.taxonomyId === spendingTaxonomyId)
-    .map((split) => split.categoryId);
-  const ids =
-    splitIds.length > 0
-      ? splitIds
-      : (activity.assignments ?? [])
-          .filter((assignment) => assignment.taxonomyId === spendingTaxonomyId)
-          .map((assignment) => assignment.categoryId);
-  if (ids.length === 0) return counted.has(UNCATEGORIZED_CATEGORY_ID);
-  return ids.some((id) => counted.has(id));
-}
-
-type FilterableActivity = Parameters<typeof getActivitySpendingAmount>[0] &
-  Parameters<typeof activityInCategorySelection>[0] & { accountId: string };
+type FilterableActivity = Parameters<typeof getVisibleSpendingAmount>[0] & { accountId: string };
 
 /**
  * Scopes listed rows like the reports: rows of other accounts leave, and so
- * do spending rows outside the categories. Income and transfers stay, as the
- * category selection only narrows spending.
+ * do spending rows with nothing left in the categories. Rows must come from a
+ * list or search narrowed by the same categories (`spendingCategoryIds`) so
+ * their `visibleSpendingAmount` holds only the selected split lines. Income and
+ * transfers stay, as the category selection only narrows spending.
  */
 export function filterActivitiesForView<T extends FilterableActivity>(
   activities: T[],
   filter: SpendingViewFilter,
-  tree: CategoryTree,
   accountTypeById: Map<string, string>,
-  spendingTaxonomyId: string,
 ): T[] {
   const accountIds = filter.accountIds ? new Set(filter.accountIds) : null;
-  const counted = filter.categoryIds ? expandCategorySelection(filter.categoryIds, tree) : null;
-  if (!accountIds && !counted) return activities;
-  return activities.filter(
-    (activity) =>
-      (!accountIds || accountIds.has(activity.accountId)) &&
-      (!counted ||
-        getActivitySpendingAmount(activity, accountTypeById.get(activity.accountId)) === 0 ||
-        activityInCategorySelection(activity, counted, spendingTaxonomyId)),
-  );
+  if (!accountIds && filter.categoryIds === null) return activities;
+  return activities.filter((activity) => {
+    if (accountIds && !accountIds.has(activity.accountId)) return false;
+    if (filter.categoryIds === null) return true;
+    const accountType = accountTypeById.get(activity.accountId);
+    if (getActivitySpendingAmount(activity, accountType) === 0) return true;
+    // An emptied selection counts no spending at all, like the reports.
+    return filter.categoryIds.length > 0 && getVisibleSpendingAmount(activity, accountType) !== 0;
+  });
+}
+
+/**
+ * Drops ids that no longer exist (a deleted account, a merged or deleted
+ * category) from a filter. A list left empty that way counts everything
+ * again rather than showing nothing. Only call it once the options loaded.
+ */
+export function sanitizeSpendingFilter(
+  filter: SpendingViewFilter,
+  knownAccountIds: Set<string>,
+  tree: CategoryTree,
+): SpendingViewFilter {
+  const keep = (ids: string[] | null, known: (id: string) => boolean) => {
+    if (ids === null || ids.every(known)) return ids;
+    const kept = ids.filter(known);
+    return kept.length === 0 ? null : kept;
+  };
+  const accountIds = keep(filter.accountIds, (id) => knownAccountIds.has(id));
+  const categoryIds = keep(filter.categoryIds, (id) => tree.parent.has(id));
+  return accountIds === filter.accountIds && categoryIds === filter.categoryIds
+    ? filter
+    : { accountIds, categoryIds };
+}
+
+/** Whether a filter counts uncategorized spend. */
+export function countsUncategorized(filter: SpendingViewFilter): boolean {
+  return filter.categoryIds === null || filter.categoryIds.includes(UNCATEGORIZED_CATEGORY_ID);
+}
+
+/**
+ * The month budget seen through a category selection, like the server's
+ * insight: a category's target counts only when the whole category is
+ * selected (a partly selected one's target also covers what is left out), and
+ * a group keeps its buffer only while it lists a selected category. Without a
+ * selection, the plan's spending total and every category.
+ */
+export function budgetForSelection(
+  groupRows: BudgetGroupRow[],
+  spendingPlanned: number,
+  categoryIds: string[] | null,
+  tree: CategoryTree,
+  spendingTaxonomyId: string,
+): { target: number; allocations: BudgetCategoryRow[] } {
+  if (categoryIds === null) {
+    return { target: spendingPlanned, allocations: groupRows.flatMap((row) => row.categories) };
+  }
+  // The same reading as the server: a category is whole when it is selected
+  // itself (or through a parent), touched when any of its subtree is.
+  const counted = expandCategorySelection(categoryIds, tree);
+  const touches = (id: string) =>
+    counted.has(id) || descendants(id, tree).some((child) => counted.has(child));
+  let target = 0;
+  const allocations: BudgetCategoryRow[] = [];
+  for (const row of groupRows) {
+    const touched = row.categories.filter(
+      (c) => c.taxonomyId === spendingTaxonomyId && touches(c.categoryId),
+    );
+    if (touched.length === 0) continue;
+    target += row.buffer;
+    for (const category of touched) {
+      if (!counted.has(category.categoryId)) continue;
+      target += category.target;
+      allocations.push(category);
+    }
+  }
+  return { target, allocations };
 }

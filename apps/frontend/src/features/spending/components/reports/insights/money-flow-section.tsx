@@ -10,6 +10,7 @@ import {
   buildMoneyFlowGraph,
   focusMoneyFlowGraph,
   moneyFlowInputFromReport,
+  spendingOnlyMoneyFlowInput,
 } from "../../../lib/money-flow";
 import type { BudgetSnapshot } from "../../../types/budget";
 import type { MonthlyReport } from "../../../types/report";
@@ -30,6 +31,8 @@ interface MoneyFlowSectionProps {
   isLoading: boolean;
   isMobile: boolean;
   onCategoryClick?: (categoryId: string) => void;
+  /** Shows spending alone, without income, savings or what is left over. */
+  spendingOnly?: boolean;
 }
 
 /**
@@ -49,6 +52,7 @@ export function MoneyFlowSection({
   isLoading,
   isMobile,
   onCategoryClick,
+  spendingOnly = false,
 }: MoneyFlowSectionProps) {
   const { t } = useTranslation();
   // Nodes zoomed into, outermost first: a group, then one of its categories.
@@ -65,7 +69,7 @@ export function MoneyFlowSection({
 
   const input = useMemo(() => {
     if (!currentReport) return null;
-    return moneyFlowInputFromReport(
+    const full = moneyFlowInputFromReport(
       currentReport,
       budget,
       { spending: spendingCategories, income: incomeCategories, savings: savingsCategories },
@@ -85,7 +89,16 @@ export function MoneyFlowSection({
         group: (id, name) => getBudgetGroupLabel(t, id, name),
       },
     );
-  }, [currentReport, budget, spendingCategories, incomeCategories, savingsCategories, t]);
+    return spendingOnly ? spendingOnlyMoneyFlowInput(full) : full;
+  }, [
+    currentReport,
+    budget,
+    spendingCategories,
+    incomeCategories,
+    savingsCategories,
+    spendingOnly,
+    t,
+  ]);
 
   const graph = useMemo(
     () => (input ? buildMoneyFlowGraph(input, { includeCategories: !isMobile }) : null),

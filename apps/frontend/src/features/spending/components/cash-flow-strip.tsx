@@ -19,6 +19,11 @@ export interface CashFlowStripProps {
   incomeHref?: string;
   spendingHref?: string;
   savingHref?: string;
+  /**
+   * Leaves Net out: under a category selection, income and savings stay
+   * whole while spending is narrowed, so their difference would mislead.
+   */
+  hideNet?: boolean;
 }
 
 export function CashFlowStrip({
@@ -31,6 +36,7 @@ export function CashFlowStrip({
   incomeHref,
   spendingHref,
   savingHref,
+  hideNet = false,
 }: CashFlowStripProps) {
   const { t } = useTranslation();
   const net = income - spending - saving + fromSavings;
@@ -80,13 +86,15 @@ export function CashFlowStrip({
           href={savingHref}
         />
       )}
-      <KpiStat
-        label={t("spending:cashFlow.net")}
-        value={Math.abs(net)}
-        sign={netPositive ? "+" : "−"}
-        currency={currency}
-        tone={netPositive ? "success" : "destructive"}
-      />
+      {!hideNet && (
+        <KpiStat
+          label={t("spending:cashFlow.net")}
+          value={Math.abs(net)}
+          sign={netPositive ? "+" : "−"}
+          currency={currency}
+          tone={netPositive ? "success" : "destructive"}
+        />
+      )}
     </div>
   );
 }

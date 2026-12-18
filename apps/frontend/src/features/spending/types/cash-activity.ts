@@ -5,6 +5,12 @@ export interface CashActivityFilter {
   startDate?: string;
   endDate?: string;
   activityTypes?: string[];
+  /**
+   * Narrows each row's `visibleSpendingAmount` to these spending categories
+   * (descendants included, `__uncategorized__` for uncategorized spend), like
+   * the reports' `categoryIds`. Rows themselves are not dropped.
+   */
+  spendingCategoryIds?: string[];
 }
 
 export interface ActivityTaxonomyAssignment {
@@ -65,6 +71,12 @@ export interface CashActivitySearchRequest {
   limit?: number;
   /** Ask for the cash balance after each row (filled for exactly one account). */
   includeCashBalances?: boolean;
+  /**
+   * Narrows each row's `visibleSpendingAmount` to these spending categories
+   * (descendants included, `__uncategorized__` for uncategorized spend), like
+   * the reports' `categoryIds`. Rows themselves are not dropped.
+   */
+  spendingCategoryIds?: string[];
 }
 
 /**

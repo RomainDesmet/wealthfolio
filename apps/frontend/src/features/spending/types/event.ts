@@ -75,4 +75,8 @@ export interface EventSummariesRequest {
   startDate?: string | null;
   endDate?: string | null;
   currency?: string | null;
+  /** Narrow to these spending accounts, like the reports. */
+  accountIds?: string[];
+  /** Narrow to these spending categories (descendants included), like the reports. */
+  categoryIds?: string[];
 }
