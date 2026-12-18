@@ -1159,7 +1159,6 @@
     "alreadyRefunded": "已退款：",
     "change": "更改",
     "changeAction": "更改原始购买…",
-    "chipFullyRefunded": "已全额退款",
     "chipPurchase": "已退款",
     "chipRefund_one": "退还一笔购买",
     "chipRefund_other": "退还 {{count}} 笔购买",

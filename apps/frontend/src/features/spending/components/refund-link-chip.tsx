@@ -38,9 +38,7 @@ export function RefundLinkChip({
   const isRefund = link.kind === "refund";
   const label = isRefund
     ? t("spending:refundLinks.chipRefund", { count: link.originals.length })
-    : link.net <= 0
-      ? t("spending:refundLinks.chipFullyRefunded")
-      : t("spending:refundLinks.chipPurchase");
+    : t("spending:refundLinks.chipPurchase");
   const ariaLabel = isRefund
     ? t("spending:refundLinks.showPurchases")
     : t("spending:refundLinks.showRefunds");
@@ -52,9 +50,10 @@ export function RefundLinkChip({
           <button
             type="button"
             aria-label={ariaLabel}
+            title={label}
             data-row-click-ignore
             className={cn(
-              "bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground inline-flex max-w-[11rem] shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs transition-colors",
+              "bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground inline-flex max-w-[11rem] shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs whitespace-nowrap transition-colors",
               className,
             )}
           />

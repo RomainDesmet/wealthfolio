@@ -20,6 +20,7 @@ import { getTransactionDisplay, type TransactionRowVM } from "../lib/transaction
 import { CategoryIconTile } from "./category-chips";
 import { QuickCategorizePopover } from "./quick-categorize-popover";
 import { QuickEventPopover } from "./quick-event-popover";
+import { netAfterRefundsTone } from "../lib/refund-links";
 import { RefundLinkChip } from "./refund-link-chip";
 import { TransactionRowActions } from "./transaction-row-actions";
 import {
@@ -107,6 +108,10 @@ function TransactionRowImpl({
   // A linked refund takes its category and event from its purchases.
   const isLinkedRefund = row.refundLink?.kind === "refund";
   const shownAmount = row.amountAfterRefunds ?? safeAmount;
+  // Shown net of its refunds, a purchase may be settled or even over-refunded.
+  const netTone =
+    row.amountAfterRefunds != null ? netAfterRefundsTone(row.amountAfterRefunds) : null;
+  const shownSign = netTone === "settled" ? "" : netTone === "inflow" ? "+" : sign;
   const rowAriaLabel = isSelected
     ? t("spending:transactions.deselect")
     : t("spending:transactions.select");
@@ -145,12 +150,22 @@ function TransactionRowImpl({
         <div className="flex items-center gap-2">
           {row.needsReview && <NeedsReviewIcon label={t("spending:transactions.review")} />}
           {a.notes?.trim() ? (
-            <TruncatedText text={a.notes} className="text-sm" />
+            <TruncatedText
+              text={a.notes}
+              // Beside a refund-link chip, the label keeps a readable start.
+              className={cn("text-sm", row.refundLink && "min-w-[5rem]")}
+            />
           ) : (
             <span className="text-muted-foreground text-sm italic">—</span>
           )}
           {showAccount && (
-            <span className="text-muted-foreground max-w-[8rem] shrink-0 truncate text-xs">
+            <span
+              className={cn(
+                "text-muted-foreground max-w-[8rem] truncate text-xs",
+                // The account name gives way first so the link chip stays whole.
+                row.refundLink ? "min-w-[3rem] shrink" : "shrink-0",
+              )}
+            >
               {accountName}
             </span>
           )}
@@ -314,16 +329,20 @@ function TransactionRowImpl({
       <TableCell
         className={cn(
           "w-28 whitespace-nowrap px-3 py-2 text-end text-sm font-medium tabular-nums",
-          isSaving
-            ? "text-[#6B8E54]"
-            : isOutflow
-              ? "text-destructive"
-              : isNeutral
-                ? "text-muted-foreground"
-                : "text-success",
+          netTone === "settled"
+            ? "text-muted-foreground"
+            : netTone === "inflow"
+              ? "text-success"
+              : isSaving
+                ? "text-[#6B8E54]"
+                : isOutflow
+                  ? "text-destructive"
+                  : isNeutral
+                    ? "text-muted-foreground"
+                    : "text-success",
         )}
       >
-        {sign}
+        {shownSign}
         <PrivacyAmount value={Math.abs(shownAmount)} currency={a.currency} />
         {row.amountAfterRefunds != null && (
           <span className="text-muted-foreground block text-[11px] font-normal">

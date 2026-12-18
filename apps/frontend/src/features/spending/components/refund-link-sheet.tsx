@@ -48,8 +48,21 @@ interface RefundLinkSheetProps {
 export function RefundLinkSheet(props: RefundLinkSheetProps) {
   const isMobile = useIsMobileViewport();
   const { refund, onClose } = props;
+  // The last refund stays rendered while the sheet slides out, and each
+  // opening starts a fresh picker.
+  const [shown, setShown] = useState(refund);
+  const [session, setSession] = useState(0);
+  const [wasOpen, setWasOpen] = useState(false);
+  const open = refund !== null;
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setShown(refund);
+      setSession((n) => n + 1);
+    }
+  }
   return (
-    <Sheet open={refund !== null} onOpenChange={(open) => !open && onClose()}>
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       <SheetContent
         side={isMobile ? "bottom" : "inline-end"}
         className={cn(
@@ -58,7 +71,7 @@ export function RefundLinkSheet(props: RefundLinkSheetProps) {
         )}
       >
         {/* Remounted per refund, so a new one starts from its own links. */}
-        {refund && <RefundLinkPicker key={refund.id} {...props} refund={refund} />}
+        {shown && <RefundLinkPicker key={session} {...props} refund={shown} />}
       </SheetContent>
     </Sheet>
   );

@@ -1171,7 +1171,6 @@
     "alreadyRefunded": "Bereits erstattet:",
     "change": "Ändern",
     "changeAction": "Ursprünglichen Kauf ändern…",
-    "chipFullyRefunded": "Vollständig erstattet",
     "chipPurchase": "Erstattet",
     "chipRefund_one": "Erstattet einen Kauf",
     "chipRefund_other": "Erstattet {{count}} Käufe",

@@ -150,3 +150,12 @@ export function attachRefundLinks<
 export function canLinkRefund(activity: { cashFlowBucket?: string; netAmount?: number }): boolean {
   return activity.cashFlowBucket === "spending" && (activity.netAmount ?? 0) > 0;
 }
+
+/**
+ * How a purchase shown net of its refunds reads: nothing left is neutral, an
+ * over-refunded purchase reads as money in.
+ */
+export function netAfterRefundsTone(net: number): "outflow" | "settled" | "inflow" {
+  if (Math.abs(net) < 0.005) return "settled";
+  return net > 0 ? "outflow" : "inflow";
+}

@@ -1159,7 +1159,6 @@
     "alreadyRefunded": "返金済み：",
     "change": "変更",
     "changeAction": "元の購入を変更…",
-    "chipFullyRefunded": "全額返金済み",
     "chipPurchase": "返金済み",
     "chipRefund_one": "購入を返金",
     "chipRefund_other": "{{count}}件の購入を返金",

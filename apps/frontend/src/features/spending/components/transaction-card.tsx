@@ -22,7 +22,7 @@ import { QuickCategorizePopover } from "./quick-categorize-popover";
 import { SelectionCheckbox } from "./selection-checkbox";
 import { QuickEventPopover } from "./quick-event-popover";
 import { RefundLinkChip } from "./refund-link-chip";
-import { canLinkRefund } from "../lib/refund-links";
+import { canLinkRefund, netAfterRefundsTone } from "../lib/refund-links";
 import {
   NEEDS_REVIEW_CARD_CLASS,
   NeedsReviewMark,
@@ -115,6 +115,10 @@ function TransactionCardImpl({
   // A linked refund takes its category and event from its purchases.
   const isLinkedRefund = row.refundLink?.kind === "refund";
   const shownAmount = row.amountAfterRefunds ?? safeAmount;
+  // Shown net of its refunds, a purchase may be settled or even over-refunded.
+  const netTone =
+    row.amountAfterRefunds != null ? netAfterRefundsTone(row.amountAfterRefunds) : null;
+  const shownSign = netTone === "settled" ? "" : netTone === "inflow" ? "+" : sign;
   // Minutes only, matching the desktop row — the seconds-bearing formatDateTime
   // is too verbose for a line that now carries just the time and the account.
   const time = formatTime(a.activityDate, {
@@ -156,18 +160,24 @@ function TransactionCardImpl({
               {a.notes?.trim() ? a.notes : <span className="text-muted-foreground italic">—</span>}
             </span>
             <span
+              // The chip beside says what was refunded; the amount is what is left.
+              title={row.amountAfterRefunds != null ? t("spending:refundLinks.netHint") : undefined}
               className={cn(
                 "shrink-0 text-sm font-medium tabular-nums",
-                isSaving
-                  ? "text-[#6B8E54]"
-                  : isOutflow
-                    ? "text-destructive"
-                    : isNeutral
-                      ? "text-muted-foreground"
-                      : "text-success",
+                netTone === "settled"
+                  ? "text-muted-foreground"
+                  : netTone === "inflow"
+                    ? "text-success"
+                    : isSaving
+                      ? "text-[#6B8E54]"
+                      : isOutflow
+                        ? "text-destructive"
+                        : isNeutral
+                          ? "text-muted-foreground"
+                          : "text-success",
               )}
             >
-              {sign}
+              {shownSign}
               <PrivacyAmount value={Math.abs(shownAmount)} currency={a.currency} />
             </span>
           </div>

@@ -7,6 +7,7 @@ import {
   canLinkRefund,
   EMPTY_REFUND_LINK_INDEX,
   hideLinkedRefunds,
+  netAfterRefundsTone,
   netOfRefunds,
   rowRefundLink,
   type RowRefundLink,
@@ -138,5 +139,18 @@ describe("canLinkRefund", () => {
     expect(canLinkRefund({ cashFlowBucket: "spending", netAmount: 12 })).toBe(true);
     expect(canLinkRefund({ cashFlowBucket: "spending", netAmount: -12 })).toBe(false);
     expect(canLinkRefund({ cashFlowBucket: "income", netAmount: 12 })).toBe(false);
+  });
+});
+
+describe("netAfterRefundsTone", () => {
+  it("reads a purchase left to pay as an outflow", () => {
+    expect(netAfterRefundsTone(24)).toBe("outflow");
+  });
+  it("reads a fully refunded purchase as settled, even with a rounding crumb", () => {
+    expect(netAfterRefundsTone(0)).toBe("settled");
+    expect(netAfterRefundsTone(0.004)).toBe("settled");
+  });
+  it("reads an over-refunded purchase as money in", () => {
+    expect(netAfterRefundsTone(-5)).toBe("inflow");
   });
 });

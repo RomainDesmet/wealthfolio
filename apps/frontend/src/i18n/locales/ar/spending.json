@@ -1411,7 +1411,6 @@
     "alreadyRefunded": "مُسترد مسبقًا:",
     "change": "تغيير",
     "changeAction": "تغيير عملية الشراء الأصلية…",
-    "chipFullyRefunded": "مُسترد بالكامل",
     "chipPurchase": "مُسترد",
     "chipRefund_few": "يسترد {{count}} عمليات شراء",
     "chipRefund_many": "يسترد {{count}} عملية شراء",

@@ -1159,7 +1159,6 @@
     "alreadyRefunded": "이미 환불됨:",
     "change": "변경",
     "changeAction": "원래 구매 변경…",
-    "chipFullyRefunded": "전액 환불됨",
     "chipPurchase": "환불됨",
     "chipRefund_one": "구매 환불",
     "chipRefund_other": "구매 {{count}}건 환불",

@@ -1231,7 +1231,6 @@
     "alreadyRefunded": "Ya reembolsado:",
     "change": "Cambiar",
     "changeAction": "Cambiar la compra original…",
-    "chipFullyRefunded": "Reembolsado por completo",
     "chipPurchase": "Reembolsado",
     "chipRefund_many": "Reembolsa {{count}} compras",
     "chipRefund_one": "Reembolsa una compra",

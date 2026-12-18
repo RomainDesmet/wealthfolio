@@ -1231,7 +1231,6 @@
     "alreadyRefunded": "Già rimborsato:",
     "change": "Cambia",
     "changeAction": "Cambia l'acquisto originale…",
-    "chipFullyRefunded": "Rimborsato per intero",
     "chipPurchase": "Rimborsato",
     "chipRefund_many": "Rimborsa {{count}} acquisti",
     "chipRefund_one": "Rimborsa un acquisto",

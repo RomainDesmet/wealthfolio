@@ -1171,7 +1171,6 @@
     "alreadyRefunded": "Already refunded:",
     "change": "Change",
     "changeAction": "Change original purchase…",
-    "chipFullyRefunded": "Fully refunded",
     "chipPurchase": "Refunded",
     "chipRefund_one": "Refunds a purchase",
     "chipRefund_other": "Refunds {{count}} purchases",
