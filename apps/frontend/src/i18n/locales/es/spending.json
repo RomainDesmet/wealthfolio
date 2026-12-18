@@ -847,7 +847,8 @@
       "toSavings": "A ahorros",
       "surplus": "Sobrante",
       "uncategorizedIncome": "Ingresos sin categorizar",
-      "netSpending": "Gasto neto"
+      "netSpending": "Gasto neto",
+      "outsideFilter": "Fuera del filtro"
     },
     "hint": {
       "total": "Dinero entrante más reembolsos netos y cualquier déficit. Siempre igual al dinero saliente.",
@@ -859,7 +860,8 @@
       "surplus": "Entró, pero no se gastó ni se reservó.",
       "uncategorized": "Gastos que aún no tienen categoría.",
       "net": "Lo que costó esta categoría después de los reembolsos.",
-      "direct": "Asignado a la propia categoría, no a una subcategoría."
+      "direct": "Asignado a la propia categoría, no a una subcategoría.",
+      "outsideFilter": "Gasto de las categorías que el filtro deja fuera. Los ingresos, el ahorro y lo que sobra lo siguen contando."
     },
     "groupRefunds": "Antes de restar {{amount}} en reembolsos netos.",
     "categoryRefunds": "Antes de restar {{refunds}} en reembolsos netos. Gasto neto: {{net}}."

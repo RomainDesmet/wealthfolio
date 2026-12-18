@@ -76,10 +76,19 @@ export interface WhereIAmStageProps {
   onJumpToBreakdown?: () => void;
   onCategoryClick?: (categoryId: string) => void;
   /**
-   * A category selection narrows spending but never income or savings: the
-   * net cash flow and the flow's "Left over" would mislead, so they leave.
+   * Set only under a category selection, which narrows spending alone: the
+   * same period and accounts without it. The net cash flow and the money flow
+   * read it, so income, savings and what is left over stay as without a
+   * filter, and the flow folds the spending left out into "Outside filter".
    */
-  spendingOnly?: boolean;
+  unselected?: UnselectedPeriod;
+}
+
+/** The period seen without the category selection, same accounts. */
+export interface UnselectedPeriod {
+  report: MonthlyReport | undefined;
+  months: MonthBucket[];
+  isLoading: boolean;
 }
 
 export function WhereIAmStage({
@@ -96,7 +105,7 @@ export function WhereIAmStage({
   isLoading,
   reconciledPace,
   onCategoryClick,
-  spendingOnly = false,
+  unselected,
 }: WhereIAmStageProps) {
   const dateFormatting = useDateFormatting();
   const isMobile = useIsMobile();
@@ -107,7 +116,7 @@ export function WhereIAmStage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className={cn("grid gap-4", spendingOnly ? "md:grid-cols-2" : "md:grid-cols-3")}>
+      <div className="grid gap-4 md:grid-cols-3">
         <PaceCard
           range={range}
           spent={currentReport?.current.outflow ?? 0}
@@ -126,9 +135,11 @@ export function WhereIAmStage({
           currency={currency}
           isLoading={isLoading}
         />
-        {!spendingOnly && (
-          <NetCashflowCard months={months} currency={currency} isLoading={isLoading} />
-        )}
+        <NetCashflowCard
+          months={unselected?.months ?? months}
+          currency={currency}
+          isLoading={isLoading || !!unselected?.isLoading}
+        />
       </div>
       <MoneyFlowSection
         // A new date range starts the flow fresh (no zoom carried over).
@@ -143,7 +154,7 @@ export function WhereIAmStage({
         isLoading={isLoading}
         isMobile={!!isMobile}
         onCategoryClick={onCategoryClick}
-        spendingOnly={spendingOnly}
+        unselected={unselected}
       />
       <BreakdownCanvas
         currentReport={currentReport}

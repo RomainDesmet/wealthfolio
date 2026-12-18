@@ -847,7 +847,8 @@
       "toSavings": "Para a poupança",
       "surplus": "Sobrado",
       "uncategorizedIncome": "Receitas sem categoria",
-      "netSpending": "Gasto líquido"
+      "netSpending": "Gasto líquido",
+      "outsideFilter": "Fora do filtro"
     },
     "hint": {
       "total": "Dinheiro entrando mais reembolsos líquidos e qualquer déficit. Sempre igual ao dinheiro saindo.",
@@ -859,7 +860,8 @@
       "surplus": "Entrou, mas não foi gasto nem reservado.",
       "uncategorized": "Gastos que ainda não têm categoria.",
       "net": "O que esta categoria custou depois dos reembolsos.",
-      "direct": "Atribuído à própria categoria, não a uma subcategoria."
+      "direct": "Atribuído à própria categoria, não a uma subcategoria.",
+      "outsideFilter": "Gastos das categorias que o filtro deixa de fora. A receita, a poupança e o que sobra continuam a contá-los."
     },
     "groupRefunds": "Antes de subtrair {{amount}} em reembolsos líquidos.",
     "categoryRefunds": "Antes de subtrair {{refunds}} em reembolsos líquidos. Gasto líquido: {{net}}."

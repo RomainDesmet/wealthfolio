@@ -20,7 +20,7 @@ import {
   type MoneyFlowGraph,
   type MoneyFlowInput,
   type MoneyFlowLabels,
-  spendingOnlyMoneyFlowInput,
+  OUTSIDE_FILTER_COLOR,
 } from "./money-flow";
 
 const labels: MoneyFlowLabels = {
@@ -35,6 +35,7 @@ const labels: MoneyFlowLabels = {
   more: (count) => `+${count} more`,
   direct: "Direct",
   netSpending: "Net spending",
+  outsideFilter: "Outside filter",
 };
 
 const category = (
@@ -188,19 +189,6 @@ describe("buildMoneyFlowGraph", () => {
       parentId: "group:housing",
     });
     expect(node(graph, "savings-category:stocks")?.categoryId).toBeUndefined();
-  });
-
-  it("shows spending alone without income, savings or what is left over", () => {
-    const graph = buildMoneyFlowGraph(
-      spendingOnlyMoneyFlowInput(finaryInput({ incomeBreakdown: [row("salary", 3000)] })),
-    );
-
-    expect(graph.totals.income).toBe(0);
-    for (const id of ["surplus", "shortfall", "saved", "income:salary"]) {
-      expect(node(graph, id)).toBeUndefined();
-    }
-    expect(node(graph, "total")?.column).toBe(0);
-    expect(node(graph, "group:housing")).toBeDefined();
   });
 
   it("routes money that was not spent or saved to a left over node equal to net cashflow", () => {
@@ -1074,5 +1062,122 @@ describe("money flow against the spending insight", () => {
     expect(node(graph, "from-savings")?.value).toBeCloseTo(2000, 6);
     expect(node(graph, "surplus")?.value).toBeCloseTo(source.headline.netCashflow, 6);
     expect(graph.totals.fromSavings).toBeCloseTo(2000, 6);
+  });
+  /**
+   * The same month narrowed to a category selection, as the server returns it:
+   * `keep` holds each kept top-level row's selected spending, `bucketIds` the
+   * assigned categories whose daily buckets stay.
+   */
+  function selectedInsight(
+    source: SpendingInsight,
+    keep: Record<string, number>,
+    bucketIds: string[],
+  ): SpendingInsight {
+    const groups = source.groups
+      .map((g) => {
+        const categories = g.categories
+          .filter((c) => c.categoryId in keep)
+          .map((c) => ({ ...c, spent: keep[c.categoryId] }));
+        return { ...g, categories, spent: categories.reduce((t, c) => t + c.spent, 0) };
+      })
+      .filter((g) => g.categories.length > 0);
+    const uncategorized = keep[UNCATEGORIZED_CATEGORY_ID] ?? 0;
+    const spent = groups.reduce((t, g) => t + g.spent, 0) + uncategorized;
+    return {
+      ...source,
+      headline: { ...source.headline, spent },
+      groups,
+      uncategorized: { ...source.uncategorized, spent: uncategorized },
+      byDayByCategory: source.byDayByCategory?.filter((b) => bucketIds.includes(b.categoryId)),
+    };
+  }
+
+  function graphUnderSelection(whole: SpendingInsight, selected: SpendingInsight) {
+    const formatting = { formatCalendarDate: () => "" };
+    const { currentReport, budget } = insightToReportProjection(selected, formatting);
+    const unselected = insightToReportProjection(whole, formatting).currentReport;
+    return buildMoneyFlowGraph(
+      moneyFlowInputFromReport(
+        currentReport,
+        budget,
+        {
+          spending: [
+            spendingCategory("rent", "Rent"),
+            spendingCategory("dining", "Dining"),
+            spendingCategory("deposit", "Deposit"),
+          ],
+          income: [],
+          savings: [],
+        },
+        labels,
+        unselected,
+      ),
+    );
+  }
+
+  it("keeps the whole flow under a category selection and folds what it leaves out", () => {
+    const whole = insight(4000);
+    const unfiltered = graphFor(whole);
+    // Only Rent: Dining, the deposit refund and uncategorized spending are left out.
+    const graph = graphUnderSelection(
+      whole,
+      selectedInsight(whole, { rent: 1500 }, ["rent", "rent_main", "rent_fees", "rent_refund"]),
+    );
+
+    expectBalanced(graph);
+    expect(graph.totals).toEqual(unfiltered.totals);
+    expect(node(graph, "surplus")?.value).toBeCloseTo(whole.headline.netCashflow, 6);
+    expect(node(graph, "saved")?.value).toBeCloseTo(600, 6);
+    expect(node(graph, "group:needs")?.value).toBeCloseTo(1500, 6);
+    expect(node(graph, "group:wants")).toBeUndefined();
+    expect(node(graph, "outside-filter")).toMatchObject({
+      kind: "outside-filter",
+      name: "Outside filter",
+      column: 2,
+      color: OUTSIDE_FILTER_COLOR,
+      members: [
+        { name: "Dining", value: 420.55 },
+        { name: "Uncategorized", value: 79.45 },
+      ],
+    });
+    expect(node(graph, "outside-filter")?.value).toBeCloseTo(500, 6);
+    // The refund it leaves out still nets in, under its own name.
+    expect(node(graph, "refunds")?.members).toEqual([{ name: "Outside filter", value: 300 }]);
+    // Spending first, then the money kept; nothing to zoom into.
+    const destinations = graph.nodes.filter((n) => n.column === 2).map((n) => n.id);
+    expect(destinations).toEqual(["group:needs", "outside-filter", "saved", "surplus"]);
+    expect(isFocusable(node(graph, "outside-filter")!)).toBe(false);
+    expect(graph.nodes.some((n) => n.parentId === "outside-filter")).toBe(false);
+  });
+
+  it("folds the unselected part of a partly selected category", () => {
+    const whole = insight(4000);
+    // Rent's main line only: the rest of Rent joins what the selection leaves out.
+    const graph = graphUnderSelection(
+      whole,
+      selectedInsight(
+        whole,
+        { rent: 1200, deposit: -300, dining: 420.55, [UNCATEGORIZED_CATEGORY_ID]: 79.45 },
+        ["rent_main", "deposit", "dining", UNCATEGORIZED_CATEGORY_ID],
+      ),
+    );
+
+    expectBalanced(graph);
+    expect(node(graph, "category:rent")?.value).toBeCloseTo(1200, 6);
+    expect(node(graph, "outside-filter")?.members).toEqual([{ name: "Rent", value: 300 }]);
+    expect(node(graph, "surplus")?.value).toBeCloseTo(whole.headline.netCashflow, 6);
+    expect(graph.totals.total).toBeCloseTo(graphFor(whole).totals.total, 6);
+  });
+
+  it("falls short by the unfiltered shortfall under a selection", () => {
+    const whole = insight(1000);
+    const graph = graphUnderSelection(
+      whole,
+      selectedInsight(whole, { dining: 420.55 }, ["dining"]),
+    );
+
+    expectBalanced(graph);
+    expect(node(graph, "shortfall")?.value).toBeCloseTo(-whole.headline.netCashflow, 6);
+    expect(node(graph, "outside-filter")?.value).toBeCloseTo(1579.45, 6);
   });
 });

@@ -804,7 +804,8 @@
       "toSavings": "In Ersparnisse",
       "surplus": "Übrig",
       "uncategorizedIncome": "Nicht kategorisierte Einnahmen",
-      "netSpending": "Nettoausgaben"
+      "netSpending": "Nettoausgaben",
+      "outsideFilter": "Außerhalb des Filters"
     },
     "hint": {
       "total": "Eingänge plus Nettoerstattungen und ein etwaiger Fehlbetrag. Entspricht immer den Ausgängen.",
@@ -816,7 +817,8 @@
       "surplus": "Eingegangen, aber weder ausgegeben noch zurückgelegt.",
       "uncategorized": "Ausgaben, die noch keine Kategorie haben.",
       "net": "Was diese Kategorie nach Erstattungen gekostet hat.",
-      "direct": "Der Kategorie selbst zugeordnet, keiner Unterkategorie."
+      "direct": "Der Kategorie selbst zugeordnet, keiner Unterkategorie.",
+      "outsideFilter": "Ausgaben in Kategorien, die der Filter ausblendet. Einnahmen, Sparen und der Rest berücksichtigen sie weiterhin."
     },
     "groupRefunds": "Vor Abzug von {{amount}} Nettoerstattungen.",
     "categoryRefunds": "Vor Abzug von {{refunds}} Nettoerstattungen. Nettoausgaben: {{net}}."
