@@ -1225,6 +1225,11 @@ fn link_transfer_activities_tx(
         tx.update(&updated_in)?;
         tx.update(&updated_out)?;
     }
+    // A purchase made one leg of a transfer is no longer a purchase.
+    crate::spending::refund_links::refresh_refund_links_tx(
+        tx,
+        Some(&[updated_in.id.clone(), updated_out.id.clone()]),
+    )?;
 
     Ok((Activity::from(updated_in), Activity::from(updated_out)))
 }
@@ -1634,6 +1639,7 @@ impl ActivityRepositoryTrait for ActivityRepository {
                     .first::<ActivityDB>(tx.conn())
                     .map_err(StorageError::from)?;
 
+                let mut deleted_ids = vec![activity_id.clone()];
                 // Atomically delete the transfer counterpart if this activity is linked
                 if let Some(ref group_id) = activity.source_group_id {
                     let counterparts: Vec<ActivityDB> = activities::table
@@ -1648,6 +1654,7 @@ impl ActivityRepositoryTrait for ActivityRepository {
                         )
                         .execute(tx.conn())
                         .map_err(StorageError::from)?;
+                        deleted_ids.push(counterpart.id.clone());
                         if should_sync_raw_activity_outbox(&counterpart) {
                             tx.delete::<ActivityDB>(counterpart.id);
                         }
@@ -1661,7 +1668,7 @@ impl ActivityRepositoryTrait for ActivityRepository {
                     tx.delete::<ActivityDB>(activity_id.clone());
                 }
                 // Refunds lose a deleted purchase (or its transfer counterpart).
-                crate::spending::refund_links::refresh_refund_links_tx(tx, None)?;
+                crate::spending::refund_links::refresh_refund_links_tx(tx, Some(&deleted_ids))?;
                 Ok(activity.into())
             })
             .await
@@ -3223,6 +3230,7 @@ impl ActivityRepositoryTrait for ActivityRepository {
                     existing_lifecycle.insert(id, (status, needs_review));
                 }
                 let mut updated_split_asset_ids: HashSet<String> = HashSet::new();
+                let mut updated_ids: Vec<String> = Vec::new();
 
                 let mut result = BulkUpsertResult::default();
 
@@ -3382,6 +3390,7 @@ impl ActivityRepositoryTrait for ActivityRepository {
                                 result.upserted += count;
                                 if will_update {
                                     result.updated += count;
+                                    updated_ids.push(activity_db.id.clone());
                                     if let Some(asset_id) =
                                         existing_split_assets.get(&activity_db.id)
                                     {
@@ -3403,6 +3412,10 @@ impl ActivityRepositoryTrait for ActivityRepository {
                         }
                     }
                 }
+
+                // A provider refresh can change a purchase's or a refund's
+                // type or amount; the links follow.
+                crate::spending::refund_links::refresh_refund_links_tx(tx, Some(&updated_ids))?;
 
                 let pending_patch_count =
                     apply_pending_broker_activity_user_patches_tx(tx.conn(), &sync_state.broker_activity_patches)?;

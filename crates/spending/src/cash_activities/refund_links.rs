@@ -6,17 +6,16 @@ use std::collections::{HashMap, HashSet};
 use anyhow::Result;
 use chrono::Duration;
 use rust_decimal::Decimal;
-use wealthfolio_core::activities::Activity;
+use wealthfolio_core::accounts::AccountRepositoryTrait;
+use wealthfolio_core::activities::{Activity, ActivityRepositoryTrait};
 
 use super::{CashActivityService, TargetAccounts, SPENDING_TAXONOMY};
-use crate::activity_classification::{
-    activity_abs_amount, classify_activity_for_aggregation, decimal_to_f64,
-    neutral_transfer_groups, SpendingClassification,
-};
+use crate::activity_classification::{activity_abs_amount, decimal_to_f64};
 use crate::error::SpendingError;
 use crate::refund_links::{
-    allocate_proportionally, refund_original_ids, RefundLink, RefundLinkCandidate,
-    RefundLinkCandidatesRequest, RefundLinkLine, RefundLinkOriginal, MAX_REFUND_ORIGINALS,
+    allocate_proportionally, is_purchase, is_refund, linked_purchase_ids, refund_original_ids,
+    RefundLink, RefundLinkCandidate, RefundLinkCandidatesRequest, RefundLinkLine,
+    RefundLinkOriginal, MAX_REFUND_ORIGINALS,
 };
 
 const DEFAULT_CANDIDATE_LIMIT: usize = 40;
@@ -24,110 +23,228 @@ const MAX_CANDIDATE_LIMIT: usize = 200;
 /// Without a search, purchases from the year before the refund are offered.
 const CANDIDATE_WINDOW_DAYS: i64 = 365;
 
-/// Every activity on the Spending accounts, with what classifies it.
+/// Every activity on the Spending accounts, the purchases their refunds name
+/// elsewhere, and the type of every account they sit on.
 pub(super) struct RefundContext {
     activities: Vec<Activity>,
+    outside: Vec<Activity>,
     account_types: HashMap<String, String>,
-    transfer_groups: HashSet<String>,
 }
 
 impl RefundContext {
     fn scope(&self) -> RefundScope<'_> {
-        RefundScope::new(&self.activities, &self.account_types, &self.transfer_groups)
+        RefundScope::new(&self.activities, &self.outside, &self.account_types)
     }
 }
 
-/// Activities of the Spending accounts read as refunds and purchases.
+/// The purchases the refunds among `activities` name that are not in it
+/// (on an untracked or archived account), with the types of their accounts.
+/// Links hold there too; only the lists leave those rows out.
+pub(super) fn purchases_outside(
+    activities: &[Activity],
+    activity_repo: &dyn ActivityRepositoryTrait,
+    account_repo: &dyn AccountRepositoryTrait,
+) -> Result<(Vec<Activity>, HashMap<String, String>)> {
+    let present: HashSet<&str> = activities.iter().map(|a| a.id.as_str()).collect();
+    let mut missing: Vec<String> = Vec::new();
+    for id in activities.iter().flat_map(refund_original_ids) {
+        if !present.contains(id.as_str()) && !missing.contains(&id) {
+            missing.push(id);
+        }
+    }
+    let outside: Vec<Activity> = missing
+        .iter()
+        .filter_map(|id| activity_repo.get_activity(id).ok())
+        .collect();
+    let account_ids: Vec<String> = outside
+        .iter()
+        .map(|a| a.account_id.clone())
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .collect();
+    let types = if account_ids.is_empty() {
+        HashMap::new()
+    } else {
+        account_repo
+            .list(None, None, Some(&account_ids))
+            .map_err(|e| anyhow::anyhow!(e.to_string()))?
+            .into_iter()
+            .map(|account| (account.id, account.account_type))
+            .collect()
+    };
+    Ok((outside, types))
+}
+
+/// Activities of the Spending accounts read as refunds and purchases, by the
+/// shared rule (`crate::refund_links::linked_purchase_ids`).
 pub(super) struct RefundScope<'a> {
     activities: &'a [Activity],
+    outside: &'a [Activity],
     account_types: &'a HashMap<String, String>,
-    transfer_groups: &'a HashSet<String>,
 }
 
 impl<'a> RefundScope<'a> {
+    /// `account_types` covers the accounts of `activities` and `outside`.
     pub(super) fn new(
         activities: &'a [Activity],
+        outside: &'a [Activity],
         account_types: &'a HashMap<String, String>,
-        transfer_groups: &'a HashSet<String>,
     ) -> Self {
         Self {
             activities,
+            outside,
             account_types,
-            transfer_groups,
         }
     }
 
-    fn classification(&self, activity: &Activity) -> SpendingClassification {
+    fn account_type(&self, activity: &Activity) -> Option<&'a str> {
         self.account_types
             .get(&activity.account_id)
-            .map(|account_type| {
-                classify_activity_for_aggregation(activity, account_type, self.transfer_groups)
-            })
-            .unwrap_or(SpendingClassification::Ignored)
+            .map(String::as_str)
     }
 
     fn is_refund(&self, activity: &Activity) -> bool {
-        self.classification(activity) == SpendingClassification::ExpenseRefund
+        self.account_type(activity)
+            .is_some_and(|kind| is_refund(activity, kind))
     }
 
     fn is_purchase(&self, activity: &Activity) -> bool {
-        self.classification(activity) == SpendingClassification::Expense
+        self.account_type(activity)
+            .is_some_and(|kind| is_purchase(activity, kind))
     }
 
+    /// Every activity of the scope, the Spending accounts' first.
     fn by_id(&self) -> HashMap<&'a str, &'a Activity> {
-        self.activities.iter().map(|a| (a.id.as_str(), a)).collect()
+        let mut by_id: HashMap<&'a str, &'a Activity> =
+            self.outside.iter().map(|a| (a.id.as_str(), a)).collect();
+        by_id.extend(self.activities.iter().map(|a| (a.id.as_str(), a)));
+        by_id
     }
 
-    /// The links whose refund and at least one purchase are still on the
-    /// Spending accounts, as refunds and purchases. A purchase that left
-    /// (deleted, or its account left Spending) is skipped.
+    fn in_spending(&self, id: &str) -> bool {
+        self.activities.iter().any(|a| a.id == id)
+    }
+
+    /// The link of a refund on the Spending accounts, with the part of it
+    /// each purchase gets; `None` when it is not linked.
+    fn link(
+        &self,
+        refund: &'a Activity,
+        by_id: &HashMap<&'a str, &'a Activity>,
+    ) -> Option<RefundLink> {
+        let refund_type = self.account_type(refund)?;
+        let named: Vec<(&Activity, &str)> = refund_original_ids(refund)
+            .iter()
+            .filter_map(|id| by_id.get(id.as_str()).copied())
+            .filter_map(|purchase| self.account_type(purchase).map(|kind| (purchase, kind)))
+            .collect();
+        let originals: Vec<&Activity> = linked_purchase_ids(refund, refund_type, &named)
+            .iter()
+            .filter_map(|id| by_id.get(id.as_str()).copied())
+            .collect();
+        if originals.is_empty() {
+            return None;
+        }
+        let weights: Vec<(usize, Decimal)> = originals
+            .iter()
+            .enumerate()
+            .map(|(index, purchase)| (index, activity_abs_amount(purchase)))
+            .collect();
+        let parts: HashMap<usize, Decimal> =
+            allocate_proportionally(activity_abs_amount(refund), &weights)
+                .into_iter()
+                .collect();
+        Some(RefundLink {
+            refund: line(refund),
+            originals: originals
+                .iter()
+                .enumerate()
+                .map(|(index, purchase)| RefundLinkOriginal {
+                    line: line(purchase),
+                    refunded: decimal_to_f64(parts.get(&index).copied().unwrap_or(Decimal::ZERO)),
+                })
+                .collect(),
+        })
+    }
+
+    /// The links of the refunds on the Spending accounts. Their purchases can
+    /// sit outside them.
     pub(super) fn links(&self) -> Vec<RefundLink> {
         let by_id = self.by_id();
         self.activities
             .iter()
-            .filter(|activity| self.is_refund(activity))
-            .filter_map(|refund| {
-                let originals: Vec<&Activity> = refund_original_ids(refund)
-                    .iter()
-                    .filter_map(|id| by_id.get(id.as_str()).copied())
-                    .filter(|purchase| self.is_purchase(purchase))
-                    .collect();
-                if originals.is_empty() {
-                    return None;
-                }
-                let weights: Vec<(usize, Decimal)> = originals
-                    .iter()
-                    .enumerate()
-                    .map(|(index, purchase)| (index, activity_abs_amount(purchase)))
-                    .collect();
-                let parts: HashMap<usize, Decimal> =
-                    allocate_proportionally(activity_abs_amount(refund), &weights)
-                        .into_iter()
-                        .collect();
-                Some(RefundLink {
-                    refund: line(refund),
-                    originals: originals
-                        .iter()
-                        .enumerate()
-                        .map(|(index, purchase)| RefundLinkOriginal {
-                            line: line(purchase),
-                            refunded: decimal_to_f64(
-                                parts.get(&index).copied().unwrap_or(Decimal::ZERO),
-                            ),
-                        })
-                        .collect(),
-                })
+            .filter_map(|refund| self.link(refund, &by_id))
+            .collect()
+    }
+}
+
+/// A linked refund a search result folds into its purchases: the refund and
+/// every purchase it pays back are in the result, so hiding the refund and
+/// taking it off them leaves the result's rows adding up to the same net.
+/// A refund with a purchase outside the result (another period, account or
+/// category) is not folded: it stays listed, its purchase stays whole.
+pub(super) struct FoldedRefund {
+    pub(super) refund_id: String,
+    /// Its purchases, weighted by their amounts as the links share it.
+    purchases: Vec<(String, Decimal)>,
+}
+
+impl FoldedRefund {
+    /// The refund's signed `net` (and its converted `net_base`) shared across
+    /// its purchases in proportion; the parts add up to `net` (and
+    /// `net_base`) exactly.
+    pub(super) fn parts(
+        &self,
+        net: Decimal,
+        net_base: Option<Decimal>,
+    ) -> Vec<(String, Decimal, Option<Decimal>)> {
+        let shares = allocate_proportionally(net.abs(), &self.purchases);
+        let sign = if net < Decimal::ZERO {
+            Decimal::NEGATIVE_ONE
+        } else {
+            Decimal::ONE
+        };
+        let mut base_left = net_base;
+        let last = shares.len().saturating_sub(1);
+        shares
+            .into_iter()
+            .enumerate()
+            .map(|(index, (id, share))| {
+                let part_base = if index == last {
+                    base_left
+                } else {
+                    let part = net_base.map(|base| base * share / net.abs());
+                    base_left = base_left.zip(part).map(|(left, part)| left - part);
+                    part
+                };
+                (id, sign * share, part_base)
             })
             .collect()
     }
+}
 
-    /// Ids of the refunds a link currently ties to a purchase.
-    pub(super) fn linked_refund_ids(&self) -> HashSet<String> {
-        self.links()
-            .into_iter()
-            .map(|link| link.refund.id)
-            .collect()
-    }
+/// The links of `links` that `result` folds (see `FoldedRefund`).
+pub(super) fn fold_linked_refunds(result: &[Activity], links: &[RefundLink]) -> Vec<FoldedRefund> {
+    let by_id: HashMap<&str, &Activity> = result.iter().map(|a| (a.id.as_str(), a)).collect();
+    links
+        .iter()
+        .filter(|link| by_id.contains_key(link.refund.id.as_str()))
+        .filter_map(|link| {
+            let purchases: Option<Vec<(String, Decimal)>> = link
+                .originals
+                .iter()
+                .map(|original| {
+                    by_id
+                        .get(original.line.id.as_str())
+                        .map(|purchase| (purchase.id.clone(), activity_abs_amount(purchase)))
+                })
+                .collect();
+            Some(FoldedRefund {
+                refund_id: link.refund.id.clone(),
+                purchases: purchases?,
+            })
+        })
+        .collect()
 }
 
 fn line(activity: &Activity) -> RefundLinkLine {
@@ -229,7 +346,7 @@ impl CashActivityService {
         }
         let TargetAccounts {
             ids,
-            types: account_types,
+            types: mut account_types,
             ..
         } = self.resolve_target_accounts(None, &s.account_ids)?;
         if ids.is_empty() {
@@ -239,17 +356,16 @@ impl CashActivityService {
             .activity_repo
             .get_activities_by_account_ids(&ids)
             .map_err(|e| anyhow::anyhow!(e.to_string()))?;
-        let context: Vec<&Activity> = activities.iter().collect();
-        let transfer_groups = neutral_transfer_groups(
-            &context,
-            &account_types,
+        let (outside, outside_types) = purchases_outside(
+            &activities,
             self.activity_repo.as_ref(),
             self.account_repo.as_ref(),
         )?;
+        account_types.extend(outside_types);
         Ok(Some(RefundContext {
             activities,
+            outside,
             account_types,
-            transfer_groups,
         }))
     }
 
@@ -304,6 +420,12 @@ impl CashActivityService {
         let mut candidates: Vec<(&Activity, bool, f64)> = scope
             .activities
             .iter()
+            .chain(
+                scope
+                    .outside
+                    .iter()
+                    .filter(|purchase| linked.contains(&purchase.id)),
+            )
             .filter(|purchase| purchase.id != refund.id && scope.is_purchase(purchase))
             .filter_map(|purchase| {
                 let is_linked = linked.contains(&purchase.id);
@@ -410,10 +532,17 @@ impl CashActivityService {
         if !scope.is_refund(refund) {
             return Err(not_a_refund());
         }
+        // A purchase already linked stays choosable after its account left
+        // Spending; a new one must be on a Spending account.
+        let already: HashSet<String> = refund_original_ids(refund).into_iter().collect();
         for id in &ids {
-            let purchase = *by_id.get(id.as_str()).ok_or_else(|| {
-                invalid("A linked purchase must be a transaction on a Spending account")
-            })?;
+            let purchase = by_id
+                .get(id.as_str())
+                .copied()
+                .filter(|_| scope.in_spending(id) || already.contains(id))
+                .ok_or_else(|| {
+                    invalid("A linked purchase must be a transaction on a Spending account")
+                })?;
             if !scope.is_purchase(purchase) {
                 return Err(invalid(
                     "A refund can only be linked to purchases (money spent from a Spending account)",
@@ -442,7 +571,7 @@ impl CashActivityService {
     /// A linked refund's category, split lines and event come from its
     /// purchases; it cannot be given its own while linked.
     pub(super) fn ensure_not_linked_refund(&self, activity: &Activity) -> Result<()> {
-        if self.is_linked_refund(activity) {
+        if self.is_linked_refund(activity)? {
             return Err(invalid(
                 "This refund takes its category and event from the purchase it pays back. Unlink it to change them.",
             ));
@@ -450,11 +579,39 @@ impl CashActivityService {
         Ok(())
     }
 
-    /// Whether the activity names a purchase that still exists.
-    pub(super) fn is_linked_refund(&self, activity: &Activity) -> bool {
-        refund_original_ids(activity)
+    /// Whether the activity is a refund linked to a purchase, by the shared
+    /// rule: it reads the same as the storage refresh and the lists.
+    pub(super) fn is_linked_refund(&self, activity: &Activity) -> Result<bool> {
+        let ids = refund_original_ids(activity);
+        if ids.is_empty() {
+            return Ok(false);
+        }
+        let purchases: Vec<Activity> = ids
             .iter()
-            .any(|id| self.activity_repo.get_activity(id).is_ok())
+            .filter_map(|id| self.activity_repo.get_activity(id).ok())
+            .collect();
+        let account_ids: Vec<String> = purchases
+            .iter()
+            .map(|a| a.account_id.clone())
+            .chain(std::iter::once(activity.account_id.clone()))
+            .collect::<HashSet<_>>()
+            .into_iter()
+            .collect();
+        let types: HashMap<String, String> = self
+            .account_repo
+            .list(None, None, Some(&account_ids))
+            .map_err(|e| anyhow::anyhow!(e.to_string()))?
+            .into_iter()
+            .map(|account| (account.id, account.account_type))
+            .collect();
+        let Some(refund_type) = types.get(&activity.account_id) else {
+            return Ok(false);
+        };
+        let purchases: Vec<(&Activity, &str)> = purchases
+            .iter()
+            .filter_map(|p| types.get(&p.account_id).map(|kind| (p, kind.as_str())))
+            .collect();
+        Ok(!linked_purchase_ids(activity, refund_type, &purchases).is_empty())
     }
 }
 

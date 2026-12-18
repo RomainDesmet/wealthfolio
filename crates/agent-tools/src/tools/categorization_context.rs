@@ -1021,6 +1021,7 @@ mod tests {
             visible_spending_amount: 0.0,
             cash_balance: None,
             cash_balance_currency: None,
+            hidden_refunds: None,
         }
     }
 

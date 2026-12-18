@@ -333,11 +333,16 @@ impl EventsRepository {
                 .execute(tx.conn())
                 .map_err(StorageError::from)?;
                 if removed_activity_events > 0 {
-                    for activity_id in affected_activity_event_ids {
-                        if should_sync_activity_local_id_outbox(tx.conn(), &activity_id)? {
-                            tx.delete::<ActivityEventDB>(activity_id);
+                    for activity_id in &affected_activity_event_ids {
+                        if should_sync_activity_local_id_outbox(tx.conn(), activity_id)? {
+                            tx.delete::<ActivityEventDB>(activity_id.clone());
                         }
                     }
+                    // Purchases that lose the event change what their refunds take.
+                    crate::spending::refund_links::refresh_refund_links_tx(
+                        tx,
+                        Some(&affected_activity_event_ids),
+                    )?;
                 }
 
                 let affected = diesel::delete(spending_events::table.find(&id))

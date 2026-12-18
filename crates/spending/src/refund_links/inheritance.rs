@@ -14,8 +14,10 @@ pub struct PurchaseShare {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum InheritedCategory {
-    /// The purchases are uncategorized: so is the refund.
-    None,
+    /// The purchases have no category to give for the whole refund: one of
+    /// them at least is uncategorized. The refund keeps the category (or the
+    /// split lines) it has, its own or the last it took.
+    Keep,
     /// Every purchase sits in this one category.
     Single(String),
     /// Split lines for the refund, in the purchases' categories, adding up
@@ -24,24 +26,53 @@ pub enum InheritedCategory {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub enum InheritedEvent {
+    /// None of the purchases has an event: the refund keeps its own.
+    Keep,
+    /// The event under which most of the purchases' money was spent; `None`
+    /// when most of it was spent under no event.
+    Set(Option<String>),
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct Inheritance {
     pub category: InheritedCategory,
-    pub event_id: Option<String>,
+    pub event: InheritedEvent,
 }
 
 /// What a refund of `refund_amount` takes from its purchases.
 ///
-/// Category: the purchases' categories weighted by what was spent in each.
-/// One category is taken whole; several split the refund in proportion, so a
-/// refund of a groceries-and-household receipt nets against both the way the
-/// receipt counted. Uncategorized parts of the purchases carry no weight (a
-/// split line needs a category); only when nothing is categorized does the
-/// refund stay uncategorized.
+/// Category: the purchases' categories weighted by what was paid in each,
+/// the way the lists net a refund against its purchases. One category is
+/// taken whole; several split the refund in proportion, so a refund of a
+/// groceries-and-household receipt nets against both the way the receipt
+/// counted. The share of an uncategorized purchase would stay uncategorized,
+/// and a refund cannot be partly uncategorized (split lines cover the whole
+/// amount): while one of its purchases is uncategorized, the refund keeps the
+/// category it has rather than giving that share to the others' categories.
 ///
 /// Event: a refund has one event at most, so it takes the event under which
 /// most of the purchases' money was spent — no event when that is the larger
-/// part. Ties go to the earlier purchase.
+/// part. Ties go to the earlier purchase. When none of the purchases has an
+/// event, the refund keeps its own.
 pub fn inherit(refund_amount: Decimal, purchases: &[PurchaseShare]) -> Inheritance {
+    Inheritance {
+        category: inherit_category(refund_amount, purchases),
+        event: inherit_event(purchases),
+    }
+}
+
+fn inherit_category(refund_amount: Decimal, purchases: &[PurchaseShare]) -> InheritedCategory {
+    let uncategorized = purchases.iter().any(|purchase| {
+        purchase.amount > Decimal::ZERO
+            && !purchase
+                .allocations
+                .iter()
+                .any(|(_, amount)| *amount > Decimal::ZERO)
+    });
+    if uncategorized {
+        return InheritedCategory::Keep;
+    }
     let mut weights: Vec<(String, Decimal)> = Vec::new();
     for purchase in purchases {
         for (category_id, amount) in &purchase.allocations {
@@ -54,19 +85,24 @@ pub fn inherit(refund_amount: Decimal, purchases: &[PurchaseShare]) -> Inheritan
             }
         }
     }
-    let category = match weights.len() {
-        0 => InheritedCategory::None,
+    match weights.len() {
+        0 => InheritedCategory::Keep,
         1 => InheritedCategory::Single(weights.remove(0).0),
         _ => {
             let mut splits = allocate_proportionally(refund_amount, &weights);
             match splits.len() {
-                0 => InheritedCategory::None,
+                0 => InheritedCategory::Keep,
                 1 => InheritedCategory::Single(splits.remove(0).0),
                 _ => InheritedCategory::Splits(splits),
             }
         }
-    };
+    }
+}
 
+fn inherit_event(purchases: &[PurchaseShare]) -> InheritedEvent {
+    if purchases.iter().all(|purchase| purchase.event_id.is_none()) {
+        return InheritedEvent::Keep;
+    }
     let mut events: Vec<(Option<String>, Decimal)> = Vec::new();
     for purchase in purchases {
         match events.iter_mut().find(|(id, _)| *id == purchase.event_id) {
@@ -82,46 +118,54 @@ pub fn inherit(refund_amount: Decimal, purchases: &[PurchaseShare]) -> Inheritan
             event_id = id;
         }
     }
-
-    Inheritance { category, event_id }
+    InheritedEvent::Set(event_id)
 }
 
 /// Shares `total` across `weights` in proportion, in cents, so the shares add
-/// up to `total` exactly: the rounding remainder goes to the largest weight.
-/// Shares that round to nothing are left out; order follows `weights`.
+/// up to `total` exactly: each share is first cut down to the cent, then the
+/// cents left over go one each to the shares that lost the most in the cut
+/// (the earlier one on a tie); a fraction of a cent in `total` goes with the
+/// first of them. Shares of nothing are left out; order follows `weights`.
 pub fn allocate_proportionally<K: Clone>(
     total: Decimal,
     weights: &[(K, Decimal)],
 ) -> Vec<(K, Decimal)> {
-    let weight_sum: Decimal = weights
+    let weights: Vec<&(K, Decimal)> = weights
         .iter()
-        .map(|(_, weight)| *weight)
-        .filter(|weight| *weight > Decimal::ZERO)
-        .sum();
+        .filter(|(_, weight)| *weight > Decimal::ZERO)
+        .collect();
+    let weight_sum: Decimal = weights.iter().map(|(_, weight)| *weight).sum();
     if total <= Decimal::ZERO || weight_sum <= Decimal::ZERO {
         return Vec::new();
     }
-    let mut shares: Vec<(K, Decimal)> = weights
-        .iter()
-        .filter(|(_, weight)| *weight > Decimal::ZERO)
-        .map(|(key, weight)| (key.clone(), (total * *weight / weight_sum).round_dp(2)))
-        .collect();
-    let remainder = total - shares.iter().map(|(_, share)| *share).sum::<Decimal>();
-    if remainder != Decimal::ZERO {
-        // The largest weight absorbs the cent or two of rounding.
-        let largest = weights
-            .iter()
-            .filter(|(_, weight)| *weight > Decimal::ZERO)
-            .enumerate()
-            .fold((0, Decimal::MIN), |best, (index, (_, weight))| {
-                if *weight > best.1 {
-                    (index, *weight)
-                } else {
-                    best
-                }
-            })
-            .0;
-        shares[largest].1 += remainder;
+    // Whole cents, so the cut and what is left of it are exact; a total
+    // finer than the cent keeps its fraction aside.
+    let hundred = Decimal::ONE_HUNDRED;
+    let total_cents = (total * hundred).trunc();
+    let fraction = total - total_cents / hundred;
+    let mut shares: Vec<(K, Decimal)> = Vec::with_capacity(weights.len());
+    let mut cut: Vec<(usize, Decimal)> = Vec::with_capacity(weights.len());
+    for (index, (key, weight)) in weights.iter().enumerate() {
+        let exact = total_cents * *weight / weight_sum;
+        let floored = exact.trunc();
+        shares.push((key.clone(), floored));
+        cut.push((index, exact - floored));
+    }
+    // Largest cut first; the sort is stable, so ties keep the weights' order.
+    cut.sort_by_key(|&(_, rest)| std::cmp::Reverse(rest));
+    let mut left = total_cents - shares.iter().map(|(_, share)| *share).sum::<Decimal>();
+    for (index, _) in &cut {
+        if left < Decimal::ONE {
+            break;
+        }
+        shares[*index].1 += Decimal::ONE;
+        left -= Decimal::ONE;
+    }
+    for (_, share) in shares.iter_mut() {
+        *share /= hundred;
+    }
+    if fraction > Decimal::ZERO {
+        shares[cut[0].0].1 += fraction;
     }
     shares.retain(|(_, share)| *share > Decimal::ZERO);
     shares
@@ -159,7 +203,7 @@ mod tests {
             inherited.category,
             InheritedCategory::Single("health".into())
         );
-        assert_eq!(inherited.event_id.as_deref(), Some("trip"));
+        assert_eq!(inherited.event, InheritedEvent::Set(Some("trip".into())));
     }
 
     #[test]
@@ -175,7 +219,8 @@ mod tests {
             inherited.category,
             InheritedCategory::Single("groceries".into())
         );
-        assert_eq!(inherited.event_id, None);
+        // Neither purchase has an event: the refund keeps its own.
+        assert_eq!(inherited.event, InheritedEvent::Keep);
     }
 
     #[test]
@@ -213,14 +258,17 @@ mod tests {
     }
 
     #[test]
-    fn uncategorized_purchases_leave_the_refund_uncategorized() {
+    fn uncategorized_purchases_leave_the_refund_its_own_category() {
         let inherited = inherit(dec("5"), &[purchase(dec("10"), &[], Some("party"))]);
-        assert_eq!(inherited.category, InheritedCategory::None);
-        assert_eq!(inherited.event_id.as_deref(), Some("party"));
+        assert_eq!(inherited.category, InheritedCategory::Keep);
+        assert_eq!(inherited.event, InheritedEvent::Set(Some("party".into())));
     }
 
     #[test]
-    fn uncategorized_parts_carry_no_weight() {
+    fn an_uncategorized_purchase_keeps_its_share_out_of_the_others_categories() {
+        // 30 uncategorized and 10 in books, refund 12: books would get 3 and
+        // the uncategorized purchase 9, which no split line can hold. Giving
+        // books all 12 (books net -2) is what this replaces.
         let inherited = inherit(
             dec("12"),
             &[
@@ -228,10 +276,7 @@ mod tests {
                 purchase(dec("10"), &[("books", dec("10"))], None),
             ],
         );
-        assert_eq!(
-            inherited.category,
-            InheritedCategory::Single("books".into())
-        );
+        assert_eq!(inherited.category, InheritedCategory::Keep);
     }
 
     #[test]
@@ -244,7 +289,7 @@ mod tests {
                 purchase(dec("40"), &[], Some("trip")),
             ],
         );
-        assert_eq!(inherited.event_id.as_deref(), Some("trip"));
+        assert_eq!(inherited.event, InheritedEvent::Set(Some("trip".into())));
         let inherited = inherit(
             dec("10"),
             &[
@@ -252,7 +297,28 @@ mod tests {
                 purchase(dec("50"), &[], None),
             ],
         );
-        assert_eq!(inherited.event_id, None);
+        assert_eq!(inherited.event, InheritedEvent::Set(None));
+    }
+
+    #[test]
+    fn small_amounts_share_out_exactly() {
+        // Each share rounded to the nearest cent gave 0.01 five times over
+        // for a total of 0.03.
+        let shares = allocate_proportionally(dec("0.03"), &[("a", dec("1")); 5]);
+        assert_eq!(shares.iter().map(|(_, s)| *s).sum::<Decimal>(), dec("0.03"));
+        assert_eq!(
+            shares,
+            vec![("a", dec("0.01")), ("a", dec("0.01")), ("a", dec("0.01"))]
+        );
+        // The cents left after the cut go to the largest remainders.
+        let shares = allocate_proportionally(dec("1"), &[("a", dec("1")), ("b", dec("2"))]);
+        assert_eq!(shares, vec![("a", dec("0.33")), ("b", dec("0.67"))]);
+        // A fraction of a cent stays in the total.
+        let shares = allocate_proportionally(dec("1.005"), &[("a", dec("1")), ("b", dec("1"))]);
+        assert_eq!(
+            shares.iter().map(|(_, s)| *s).sum::<Decimal>(),
+            dec("1.005")
+        );
     }
 
     #[test]

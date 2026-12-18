@@ -186,6 +186,12 @@ impl AccountRepositoryTrait for AccountRepository {
         let event_subject_id = id_to_delete_owned.clone();
         self.writer
             .exec_tx(move |tx| {
+                // Read before the references go: refunds elsewhere lose these purchases.
+                let account_activity_ids: Vec<String> = crate::schema::activities::table
+                    .filter(crate::schema::activities::account_id.eq(&id_to_delete_owned))
+                    .select(crate::schema::activities::id)
+                    .load::<String>(tx.conn())
+                    .map_err(StorageError::from)?;
                 super::delete_account_references(tx.conn(), &id_to_delete_owned)?;
                 let affected_rows = diesel::delete(accounts.find(id_to_delete_owned))
                     .execute(tx.conn())
@@ -194,7 +200,10 @@ impl AccountRepositoryTrait for AccountRepository {
                 if affected_rows > 0 {
                     tx.delete::<AccountDB>(event_subject_id.clone());
                     // Refunds elsewhere lose the purchases this account took along.
-                    crate::spending::refund_links::refresh_refund_links_tx(tx, None)?;
+                    crate::spending::refund_links::refresh_refund_links_tx(
+                        tx,
+                        Some(&account_activity_ids),
+                    )?;
                 }
                 Ok(affected_rows)
             })

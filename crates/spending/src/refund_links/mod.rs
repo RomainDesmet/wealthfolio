@@ -11,14 +11,16 @@
 
 mod inheritance;
 mod model;
+mod rule;
 mod traits;
 
 pub use inheritance::{
-    allocate_proportionally, inherit, Inheritance, InheritedCategory, PurchaseShare,
+    allocate_proportionally, inherit, Inheritance, InheritedCategory, InheritedEvent, PurchaseShare,
 };
 pub use model::{
     metadata_with_refund_of, refund_ids_in_metadata, refund_original_ids, LinkRefundRequest,
     RefundLink, RefundLinkCandidate, RefundLinkCandidatesRequest, RefundLinkLine,
     RefundLinkOriginal, MAX_REFUND_ORIGINALS, REFUND_OF_METADATA_KEY,
 };
+pub use rule::{is_purchase, is_refund, linked_purchase_ids};
 pub use traits::RefundLinkRepositoryTrait;

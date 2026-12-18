@@ -20,8 +20,8 @@ use wealthfolio_core::utils::time_utils::{activity_date_in_tz, parse_user_timezo
 use super::{
     model::{
         CashActivity, CashActivityFilter, CashActivitySearchRequest, CashActivitySearchResponse,
-        CashActivitySortField, CashActivityStatusFilter, CashFlowBucket, CurrencyNet, NetSummary,
-        SortDirection, TransferLinkStatus,
+        CashActivitySortField, CashActivityStatusFilter, CashFlowBucket, CurrencyNet,
+        HiddenRefunds, NetSummary, SortDirection, TransferLinkStatus,
     },
     CASH_ACTIVITY_TYPES,
 };
@@ -271,6 +271,7 @@ impl CashActivityService {
                     visible_spending_amount,
                     cash_balance: None,
                     cash_balance_currency: None,
+                    hidden_refunds: None,
                 }
             })
             .collect();
@@ -474,13 +475,19 @@ impl CashActivityService {
             self.activity_repo.as_ref(),
             self.account_repo.as_ref(),
         )?;
-        // Refunds tied to a purchase, read before any filter: the purchase can
-        // sit outside the requested accounts or dates.
-        let linked_refunds = if req.hide_linked_refunds {
-            refund_links::RefundScope::new(&activities, &account_types, &transfer_groups)
-                .linked_refund_ids()
+        // Links, read before any filter on the whole Spending context; which
+        // of them the result can fold is decided once it is filtered.
+        let refund_links = if req.hide_linked_refunds {
+            let (outside, outside_types) = refund_links::purchases_outside(
+                &activities,
+                self.activity_repo.as_ref(),
+                self.account_repo.as_ref(),
+            )?;
+            let mut link_account_types = account_types.clone();
+            link_account_types.extend(outside_types);
+            refund_links::RefundScope::new(&activities, &outside, &link_account_types).links()
         } else {
-            HashSet::new()
+            Vec::new()
         };
         activities.retain(|a| target_accounts.contains(&a.account_id));
         // A row's balance counts every earlier row of the account, so it is
@@ -690,9 +697,53 @@ impl CashActivityService {
                 timezone,
             )
         });
-        if !linked_refunds.is_empty() {
-            activities.retain(|a| !linked_refunds.contains(&a.id));
-        }
+        let mut hidden_refunds = if refund_links.is_empty() {
+            HashMap::new()
+        } else {
+            let folded = refund_links::fold_linked_refunds(&activities, &refund_links);
+            let hidden: HashSet<&str> = folded.iter().map(|f| f.refund_id.as_str()).collect();
+            let by_id: HashMap<&str, &Activity> =
+                activities.iter().map(|a| (a.id.as_str(), a)).collect();
+            let mut per_purchase: HashMap<String, (Vec<String>, Decimal, Option<Decimal>)> =
+                HashMap::new();
+            for fold in &folded {
+                let Some(refund) = by_id.get(fold.refund_id.as_str()) else {
+                    continue;
+                };
+                let net = net_amount(refund, &account_types);
+                let net_base = base_currency.and_then(|base| {
+                    let account_currency = account_currencies
+                        .get(&refund.account_id)
+                        .map(String::as_str);
+                    self.net_amount_in_base(refund, net, base, account_currency, timezone)
+                });
+                for (purchase_id, part, part_base) in fold.parts(net, net_base) {
+                    let (ids, sum, sum_base) = per_purchase.entry(purchase_id).or_insert((
+                        Vec::new(),
+                        Decimal::ZERO,
+                        Some(Decimal::ZERO),
+                    ));
+                    ids.push(fold.refund_id.clone());
+                    *sum += part;
+                    *sum_base = sum_base.zip(part_base).map(|(sum, part)| sum + part);
+                }
+            }
+            let per_purchase: HashMap<String, HiddenRefunds> = per_purchase
+                .into_iter()
+                .map(|(id, (refund_ids, sum, sum_base))| {
+                    (
+                        id,
+                        HiddenRefunds {
+                            refund_ids,
+                            net_amount: decimal_to_f64(sum),
+                            net_amount_base: sum_base.map(decimal_to_f64),
+                        },
+                    )
+                })
+                .collect();
+            activities.retain(|a| !hidden.contains(a.id.as_str()));
+            per_purchase
+        };
 
         let total_count = activities.len();
 
@@ -743,6 +794,7 @@ impl CashActivityService {
                         self.net_amount_in_base(&a, net, base, account_currency, timezone)
                     })
                     .map(decimal_to_f64);
+                let hidden_refunds = hidden_refunds.remove(&a.id);
                 CashActivity {
                     activity: a,
                     cash_flow_bucket,
@@ -757,6 +809,7 @@ impl CashActivityService {
                         .as_ref()
                         .map(|balance| balance.currency.clone()),
                     cash_balance: cash_balance.map(|balance| balance.balance.to_string()),
+                    hidden_refunds,
                 }
             })
             .collect();
@@ -875,6 +928,7 @@ impl CashActivityService {
                     visible_spending_amount,
                     cash_balance: None,
                     cash_balance_currency: None,
+                    hidden_refunds: None,
                 }
             })
             .collect())
@@ -936,7 +990,7 @@ impl CashActivityService {
             let activity = self
                 .ensure_activity_assignment_allowed(&item.activity_id, &item.taxonomy_id)
                 .await?;
-            if self.is_linked_refund(&activity) {
+            if self.is_linked_refund(&activity)? {
                 if items.len() == 1 {
                     self.ensure_not_linked_refund(&activity)?;
                 }
@@ -4604,5 +4658,154 @@ mod tests {
             .unwrap();
         let ids: Vec<&str> = searched.iter().map(|c| c.line.id.as_str()).collect();
         assert_eq!(ids, vec!["linked", "bakery"]);
+    }
+    fn on(date: &str, row: Activity) -> Activity {
+        Activity {
+            activity_date: DateTime::parse_from_rfc3339(&format!("{date}T12:00:00Z"))
+                .unwrap()
+                .with_timezone(&Utc),
+            ..row
+        }
+    }
+
+    /// The rows a hiding search lists, each with what it shows (its net plus
+    /// the refunds folded into it), and the net it reports.
+    async fn hiding_search(
+        service: &CashActivityService,
+        start: &str,
+        end: &str,
+    ) -> (Vec<(String, f64)>, f64) {
+        let response = service
+            .search(
+                CashActivitySearchRequest {
+                    limit: 50,
+                    start_date: Some(format!("{start}T00:00:00Z")),
+                    end_date: Some(format!("{end}T23:59:59Z")),
+                    hide_linked_refunds: true,
+                    ..Default::default()
+                },
+                None,
+                "UTC",
+            )
+            .await
+            .unwrap();
+        let rows: Vec<(String, f64)> = response
+            .items
+            .iter()
+            .map(|item| {
+                (
+                    item.activity.id.clone(),
+                    item.net_amount
+                        + item
+                            .hidden_refunds
+                            .as_ref()
+                            .map_or(0.0, |hidden| hidden.net_amount),
+                )
+            })
+            .collect();
+        let net = response
+            .net
+            .unwrap()
+            .by_currency
+            .first()
+            .map_or(0.0, |net| net.amount);
+        (rows, net)
+    }
+
+    #[tokio::test]
+    async fn hiding_folds_a_refund_only_into_purchases_of_the_same_result() {
+        let (service, _, _, _) = refund_service(vec![
+            on("2026-11-10", cash_row("purchase", "WITHDRAWAL", 80, "USD")),
+            on("2026-12-05", refund_row("refund", 56, "USD", &["purchase"])),
+            on("2026-12-06", cash_row("coffee", "WITHDRAWAL", 4, "USD")),
+        ]);
+        let sum = |rows: &[(String, f64)]| rows.iter().map(|(_, shown)| shown).sum::<f64>();
+        let ids =
+            |rows: &[(String, f64)]| rows.iter().map(|(id, _)| id.clone()).collect::<Vec<_>>();
+
+        // December alone: the purchase is not listed, so the refund stays.
+        let (rows, net) = hiding_search(&service, "2026-12-01", "2026-12-31").await;
+        assert_eq!(ids(&rows), vec!["coffee", "refund"]);
+        assert_eq!(sum(&rows), net);
+
+        // November alone: the purchase stays whole.
+        let (rows, net) = hiding_search(&service, "2026-11-01", "2026-11-30").await;
+        assert_eq!(rows, vec![("purchase".to_string(), -80.0)]);
+        assert_eq!(sum(&rows), net);
+
+        // Both months: the refund leaves, the purchase shows what was left.
+        let (rows, net) = hiding_search(&service, "2026-11-01", "2026-12-31").await;
+        assert_eq!(
+            rows,
+            vec![
+                ("coffee".to_string(), -4.0),
+                ("purchase".to_string(), -24.0)
+            ]
+        );
+        assert_eq!(sum(&rows), net);
+    }
+
+    #[tokio::test]
+    async fn hiding_keeps_a_refund_while_one_of_its_purchases_is_outside_the_result() {
+        let (service, _, _, _) = refund_service(vec![
+            on("2026-11-10", cash_row("november", "WITHDRAWAL", 60, "USD")),
+            on("2026-12-02", cash_row("december", "WITHDRAWAL", 30, "USD")),
+            on(
+                "2026-12-05",
+                refund_row("refund", 30, "USD", &["november", "december"]),
+            ),
+        ]);
+
+        let (rows, net) = hiding_search(&service, "2026-12-01", "2026-12-31").await;
+        assert_eq!(
+            rows,
+            vec![
+                ("refund".to_string(), 30.0),
+                ("december".to_string(), -30.0)
+            ]
+        );
+        assert_eq!(net, 0.0);
+
+        // Both purchases listed: shared 20 / 10 by their amounts.
+        let (rows, net) = hiding_search(&service, "2026-11-01", "2026-12-31").await;
+        assert_eq!(
+            rows,
+            vec![
+                ("december".to_string(), -20.0),
+                ("november".to_string(), -40.0)
+            ]
+        );
+        assert_eq!(rows.iter().map(|(_, shown)| shown).sum::<f64>(), net);
+    }
+
+    #[tokio::test]
+    async fn a_refund_made_income_is_no_longer_linked() {
+        // Edited into a bonus, the row keeps `refund_of` until the storage
+        // refresh; it is the user's to categorise already.
+        let bonus = Activity {
+            subtype: Some("BONUS".to_string()),
+            ..refund_row("bonus", 56, "USD", &["purchase"])
+        };
+        let (service, _, _, _) =
+            refund_service(vec![cash_row("purchase", "WITHDRAWAL", 80, "USD"), bonus]);
+
+        assert!(service.set_event("bonus", None).await.is_ok());
+        assert!(service.refund_links().await.unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_purchase_made_a_transfer_leaves_the_link_everywhere() {
+        let transfer = Activity {
+            source_group_id: Some("pair".to_string()),
+            ..cash_row("purchase", "TRANSFER_OUT", 80, "USD")
+        };
+        let (service, _, _, _) = refund_service(vec![
+            transfer,
+            refund_row("refund", 56, "USD", &["purchase"]),
+        ]);
+
+        // Read as unlinked by the lists, and by the category guard alike.
+        assert!(service.refund_links().await.unwrap().is_empty());
+        assert!(service.set_event("refund", None).await.is_ok());
     }
 }

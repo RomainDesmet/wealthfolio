@@ -101,8 +101,11 @@ pub struct CashActivitySearchRequest {
     /// (`__uncategorized__` keeps uncategorized spend). Rows are not dropped.
     #[serde(default)]
     pub spending_category_ids: Option<Vec<String>>,
-    /// Leave out refunds linked to the purchase they pay back. The purchase
-    /// stays; `net` still counts the refunds.
+    /// Leave out the linked refunds whose purchases are all in the result
+    /// too; each such purchase carries `hidden_refunds`, so the rows still
+    /// add up to `net`, which counts the refunds either way. A refund whose
+    /// purchase is outside the result (another period, account or category)
+    /// stays.
     #[serde(default)]
     pub hide_linked_refunds: bool,
 }
@@ -208,6 +211,28 @@ pub struct CashActivity {
     #[serde(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cash_balance_currency: Option<String>,
+    /// Set on a purchase when the search hides linked refunds: the refunds it
+    /// left out because this purchase, and every other one they pay back, is
+    /// in the same result. The row then shows what was left to pay.
+    #[serde(default)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hidden_refunds: Option<HiddenRefunds>,
+}
+
+/// Linked refunds a search folded into one of their purchases.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HiddenRefunds {
+    pub refund_ids: Vec<String>,
+    /// Their part of this purchase as a signed net in the row's currency
+    /// (money back, so positive): `net_amount` plus this is what the row
+    /// shows. The parts of a refund add up to its own `net_amount`.
+    pub net_amount: f64,
+    /// The same in the base currency, to add to `net_amount_base`; `None`
+    /// when a refund has no converted net.
+    #[serde(default)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub net_amount_base: Option<f64>,
 }
 
 /// A signed net in one currency.
