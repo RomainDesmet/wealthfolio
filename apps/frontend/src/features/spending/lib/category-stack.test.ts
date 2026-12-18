@@ -47,6 +47,8 @@ describe("category stack", () => {
       [UNCATEGORIZED_CATEGORY_ID, 10, "grey"],
     ]);
     expect(series[2].label).toBe("Uncategorized");
+    // A click lists the category, subcategories included; uncategorized has none.
+    expect(series.map((s) => s.categoryIds)).toEqual([["travel"], ["food"], []]);
   });
 
   it("gathers the smallest categories into Other past the limit", () => {
@@ -59,6 +61,7 @@ describe("category stack", () => {
     const series = buildCategorySeries(rows, meta, labels, 3);
     expect(series.map((s) => s.id)).toEqual(["food", "housing", OTHER_CATEGORY_SERIES_ID]);
     expect(series[2].total).toBe(30);
+    expect(series[2].categoryIds).toEqual(["taxes", "travel"]);
 
     const stacked = stackCategoryAmounts(rows, meta, series, (date) => date.slice(0, 7));
     expect(stacked.get("2026-01")).toEqual({ category0: 40, category1: 30, category2: 30 });

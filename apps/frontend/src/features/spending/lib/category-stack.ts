@@ -33,6 +33,12 @@ export interface CategorySeries {
   label: string;
   color: string;
   total: number;
+  /**
+   * The top-level categories a click on this series lists: itself, or every
+   * category gathered in "Other". Empty for the uncategorized series, which
+   * has no category to filter on.
+   */
+  categoryIds: string[];
 }
 
 interface DayCategoryAmount {
@@ -95,17 +101,24 @@ export function buildCategorySeries(
       label: id === UNCATEGORIZED_CATEGORY_ID ? labels.uncategorized : (category?.name ?? id),
       color,
       total,
+      categoryIds: id === UNCATEGORIZED_CATEGORY_ID ? [] : [id],
     };
   });
   if (needsOther) {
     let otherTotal = 0;
-    for (const [id, total] of totals) if (!keptIds.has(id)) otherTotal += total;
+    const otherIds: string[] = [];
+    for (const [id, total] of totals) {
+      if (keptIds.has(id)) continue;
+      otherTotal += total;
+      if (id !== UNCATEGORIZED_CATEGORY_ID) otherIds.push(id);
+    }
     series.push({
       id: OTHER_CATEGORY_SERIES_ID,
       dataKey: `category${series.length}`,
       label: labels.other,
       color: labels.otherColor,
       total: otherTotal,
+      categoryIds: otherIds.sort(),
     });
   }
   return series;

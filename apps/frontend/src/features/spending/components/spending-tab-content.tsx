@@ -12,6 +12,7 @@ import {
   Tooltip,
   Treemap,
   XAxis,
+  type XAxisTickContentProps,
 } from "recharts";
 
 import { DashboardCard } from "@/components/dashboard-card";
@@ -45,7 +46,13 @@ import {
   useActiveSpendingFilterCaption,
   useSpendingViewFilter,
 } from "../hooks/use-spending-view-filter";
-import { barSlices, buildCategorySeries, stackCategoryAmounts } from "../lib/category-stack";
+import {
+  barSlices,
+  buildCategorySeries,
+  stackCategoryAmounts,
+  type CategorySeries,
+} from "../lib/category-stack";
+import { UNCATEGORIZED_CATEGORY_ID } from "../lib/insight-projection";
 import {
   budgetForSelection,
   buildCategoryTree,
@@ -1053,10 +1060,12 @@ export default function SpendingTabContent({
     t,
   ]);
 
-  const handleCurrentBarClick = (data: unknown) => {
-    const entry = ((data as { payload?: ComparisonChartRow })?.payload ??
-      data) as ComparisonChartRow;
-    if (!entry || entry.future || entry.value === null || entry.value <= 0) return;
+  /**
+   * Opens a bar's period in the transactions list: every line of the period,
+   * or only those of the category series whose segment was clicked.
+   */
+  const openBar = (entry: ComparisonChartRow | undefined, series?: CategorySeries) => {
+    if (!entry || entry.future || entry.value === null) return;
     const bucket =
       entry.from && entry.to
         ? { from: entry.from, to: entry.to }
@@ -1065,7 +1074,50 @@ export default function SpendingTabContent({
     const rangeEnd = dateRange?.to ? formatDateISO(dateRange.to) : bucket.to;
     const from = bucket.from < rangeStart ? rangeStart : bucket.from;
     const to = bucket.to > rangeEnd ? rangeEnd : bucket.to;
-    navigate(buildCashflowUrl({ startDate: from, endDate: to, accountIds: viewFilter.accountIds }));
+    const accountIds = viewFilter.accountIds;
+    if (series?.id === UNCATEGORIZED_CATEGORY_ID) {
+      navigate(
+        buildCashflowUrl({ status: "uncategorized", startDate: from, endDate: to, accountIds }),
+      );
+      return;
+    }
+    const categoryId =
+      series && series.categoryIds.length > 0 ? series.categoryIds.join(",") : null;
+    navigate(buildCashflowUrl({ categoryId, startDate: from, endDate: to, accountIds }));
+  };
+  const barEntry = (data: unknown) =>
+    ((data as { payload?: ComparisonChartRow })?.payload ?? data) as ComparisonChartRow | undefined;
+  const handleCurrentBarClick = (data: unknown) => {
+    const entry = barEntry(data);
+    if (!entry || entry.value === null || entry.value <= 0) return;
+    openBar(entry);
+  };
+  const rowByKey = useMemo(
+    () => new Map(chartRows.map((row) => [row.key, row as ComparisonChartRow])),
+    [chartRows],
+  );
+  // The category segment under the pointer: highlighted in the tooltip, and
+  // what a click on the bar lists.
+  const [hoveredSeriesId, setHoveredSeriesId] = useState<string | null>(null);
+  /** A bar's spending as the axis shows it under its label: compact, no currency. */
+  const tickAmount = (row: ComparisonChartRow | undefined) => {
+    if (!row || row.future || row.value === null || Math.abs(row.value) < 0.5) return "";
+    if (isBalanceHidden) return "••";
+    return formatting.formatCompactAmount(row.value, currency, false);
+  };
+  const bucketTitle = (key: string) => {
+    if (granularity === "day") {
+      return dateFormatting.formatCalendarDate(key, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      });
+    }
+    if (granularity === "week") {
+      const { to } = barKeyToRange(key, "week");
+      return dateFormatting.formatCalendarDateRange(key, to, { day: "numeric", month: "short" });
+    }
+    return dateFormatting.formatCalendarDate(`${key}-01`, { month: "long", year: "numeric" });
   };
 
   const categoryRows = useMemo(() => {
@@ -1364,20 +1416,64 @@ export default function SpendingTabContent({
                   </linearGradient>
                 </defs>
                 <XAxis
-                  dataKey="label"
+                  dataKey="key"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: "0.6875rem", fill: "var(--muted-foreground)" }}
+                  height={showComparison ? 30 : 40}
+                  // Spacing is measured on the wider of the label and the amount under it.
+                  tickFormatter={(key: string) => {
+                    const row = rowByKey.get(key);
+                    const label = row?.label ?? key;
+                    const amount = showComparison ? "" : tickAmount(row);
+                    return amount.length > label.length ? amount : label;
+                  }}
+                  tick={(props: XAxisTickContentProps) => {
+                    const key = String(props.payload?.value ?? "");
+                    const row = rowByKey.get(key);
+                    const amount = showComparison ? "" : tickAmount(row);
+                    const clickable = !!row && !row.future && !!row.value;
+                    return (
+                      <g
+                        transform={`translate(${props.x},${props.y})`}
+                        style={{ cursor: clickable ? "pointer" : "default" }}
+                        onClick={() => clickable && openBar(row)}
+                        data-testid="spending-chart-tick"
+                      >
+                        <text
+                          dy={12}
+                          textAnchor="middle"
+                          fill="var(--muted-foreground)"
+                          style={{ fontSize: "0.6875rem" }}
+                        >
+                          {row?.label ?? key}
+                        </text>
+                        {amount && (
+                          <text
+                            dy={25}
+                            textAnchor="middle"
+                            fill="var(--muted-foreground)"
+                            fillOpacity={0.75}
+                            className="tabular-nums"
+                            style={{ fontSize: "0.625rem" }}
+                          >
+                            {amount}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  }}
                   interval="preserveStartEnd"
                   minTickGap={granularity === "day" ? 8 : 16}
                 />
                 <Tooltip
                   cursor={{ fill: "var(--muted)", opacity: 0.3 }}
+                  offset={16}
+                  isAnimationActive={false}
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload as ComparisonChartRow;
                     return (
-                      <div className="bg-background max-w-[calc(100vw-2rem)] rounded-md border px-3 py-2 text-xs shadow-sm">
+                      <div className="bg-background/95 max-w-[calc(100vw-2rem)] rounded-md border px-2.5 py-1.5 text-xs shadow-sm backdrop-blur-sm">
                         {showComparison ? (
                           <div className="space-y-2">
                             <div className="text-muted-foreground">
@@ -1444,60 +1540,53 @@ export default function SpendingTabContent({
                               categorySeries,
                             );
                             return (
-                              <div className="min-w-44 space-y-1">
-                                <div className="text-muted-foreground">{p.key}</div>
-                                {slices.map(({ series, amount }) => (
-                                  <div
-                                    key={series.id}
-                                    className="flex items-center justify-between gap-4"
-                                  >
-                                    <span className="flex min-w-0 items-center gap-1.5">
-                                      <span
-                                        aria-hidden
-                                        className="size-2 shrink-0 rounded-sm"
-                                        style={{ backgroundColor: series.color }}
-                                      />
-                                      <span className="truncate">{series.label}</span>
-                                    </span>
-                                    <span className="shrink-0 tabular-nums">
-                                      <PrivacyAmount value={amount} currency={currency} />
-                                    </span>
-                                  </div>
-                                ))}
-                                <div className="border-border flex items-center justify-between gap-4 border-t pt-1">
+                              <div className="min-w-40 space-y-0.5">
+                                <div className="flex items-baseline justify-between gap-4 pb-0.5">
                                   <span className="text-muted-foreground">
-                                    {t("spending:tabContent.chartTotal")}
+                                    {bucketTitle(p.key)}
                                   </span>
                                   <span className="text-foreground font-semibold tabular-nums">
                                     <PrivacyAmount value={total} currency={currency} />
                                   </span>
                                 </div>
+                                {slices.map(({ series, amount }) => {
+                                  const hovered = series.id === hoveredSeriesId;
+                                  return (
+                                    <div
+                                      key={series.id}
+                                      className={cn(
+                                        "flex items-center justify-between gap-4 text-[0.6875rem]",
+                                        hovered
+                                          ? "text-foreground font-medium"
+                                          : "text-muted-foreground",
+                                      )}
+                                    >
+                                      <span className="flex min-w-0 items-center gap-1.5">
+                                        <span
+                                          aria-hidden
+                                          className="size-1.5 shrink-0 rounded-full"
+                                          style={{ backgroundColor: series.color }}
+                                        />
+                                        <span className="truncate">{series.label}</span>
+                                      </span>
+                                      <span className="shrink-0 tabular-nums">
+                                        <PrivacyAmount value={amount} currency={currency} />
+                                      </span>
+                                    </div>
+                                  );
+                                })}
                               </div>
                             );
                           })()
                         ) : (
-                          <>
-                            <div className="text-muted-foreground">{p.key}</div>
-                            <div className="text-foreground font-semibold tabular-nums">
+                          <div className="flex items-baseline justify-between gap-4">
+                            <span className="text-muted-foreground">{bucketTitle(p.key)}</span>
+                            <span className="text-foreground font-semibold tabular-nums">
                               {p.future || p.value === null ? (
                                 "—"
                               ) : (
                                 <PrivacyAmount value={p.value} currency={currency} />
                               )}
-                            </div>
-                          </>
-                        )}
-                        {!showComparison && avgValue > 0 && (
-                          <div className="text-muted-foreground/70 mt-1 flex items-center gap-1.5 tabular-nums">
-                            <span
-                              aria-hidden
-                              className="inline-block h-px w-3 border-t border-dashed border-current opacity-60"
-                            />
-                            <span>
-                              {avgLabel} ·{" "}
-                              {isBalanceHidden
-                                ? "••••"
-                                : formatting.formatCompactAmount(avgValue, currency)}
                             </span>
                           </div>
                         )}
@@ -1525,7 +1614,9 @@ export default function SpendingTabContent({
                       maxBarSize={28}
                       isAnimationActive={false}
                       cursor="pointer"
-                      onClick={handleCurrentBarClick}
+                      onMouseEnter={() => setHoveredSeriesId(series.id)}
+                      onMouseLeave={() => setHoveredSeriesId(null)}
+                      onClick={(data: unknown) => openBar(barEntry(data), series)}
                     />
                   ))
                 ) : (
@@ -1592,24 +1683,49 @@ export default function SpendingTabContent({
               </BarChart>
             </ResponsiveContainer>
           )}
-          <div className="flex w-full justify-center">
-            <SpendingPeriodSelector
-              className="pointer-events-auto relative z-20 w-full max-w-screen-sm sm:max-w-screen-md md:max-w-2xl lg:max-w-3xl"
-              value={selectedPeriod}
-              onValueChange={handleIntervalSelect}
-              customMonth={customMonth}
-              customRange={customRange}
-              customYear={customYear}
-              maxYear={Number(todayISO.slice(0, 4)) - 1}
-              onCustomYearChange={handleCustomYearSelect}
-              selectionLabel={
-                customMonth || customYear !== null ? selectedIntervalDescription : undefined
-              }
-              maxMonth={maxPickerMonth}
-              onCustomMonthChange={handleCustomMonthSelect}
-              onCustomRangeChange={handleCustomRangeSelect}
-              isLoading={isLoading}
-            />
+          {/* The average sits left of the period selector when the row has room
+              for both, and above it otherwise. */}
+          <div className="@container w-full">
+            <div className="flex w-full flex-col items-center gap-1 @min-[72rem]:grid @min-[72rem]:grid-cols-[1fr_minmax(0,48rem)_1fr]">
+              <div className="flex w-full justify-start px-4 md:px-6 lg:px-8 @min-[72rem]:w-auto">
+                {!showComparison && avgValue > 0 && !isLoading && (
+                  <div
+                    className="text-muted-foreground flex items-center gap-1.5 text-xs whitespace-nowrap tabular-nums"
+                    data-testid="spending-chart-average"
+                  >
+                    <span
+                      aria-hidden
+                      className="inline-block h-px w-3 border-t border-dashed border-current opacity-60"
+                    />
+                    <span>{avgLabel}</span>
+                    <span className="text-foreground/80 font-medium">
+                      {isBalanceHidden
+                        ? "••••"
+                        : formatting.formatCompactAmount(avgValue, currency)}
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div className="flex w-full justify-center">
+                <SpendingPeriodSelector
+                  className="pointer-events-auto relative z-20 w-full max-w-screen-sm sm:max-w-screen-md md:max-w-2xl lg:max-w-3xl"
+                  value={selectedPeriod}
+                  onValueChange={handleIntervalSelect}
+                  customMonth={customMonth}
+                  customRange={customRange}
+                  customYear={customYear}
+                  maxYear={Number(todayISO.slice(0, 4)) - 1}
+                  onCustomYearChange={handleCustomYearSelect}
+                  selectionLabel={
+                    customMonth || customYear !== null ? selectedIntervalDescription : undefined
+                  }
+                  maxMonth={maxPickerMonth}
+                  onCustomMonthChange={handleCustomMonthSelect}
+                  onCustomRangeChange={handleCustomRangeSelect}
+                  isLoading={isLoading}
+                />
+              </div>
+            </div>
           </div>
         </div>
 

@@ -36,16 +36,18 @@ export interface CategoryFormValues {
 // Select items need a string value; this one stands for "no parent".
 const TOP_LEVEL = "__top_level__";
 
+// The bright tones of the built-in categories, so a new one sits well beside them.
 const PRESET_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#14b8a6",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
-  "#6b7280",
+  "#ec407a",
+  "#ff7043",
+  "#ffca28",
+  "#66bb6a",
+  "#26a69a",
+  "#4fc3f7",
+  "#42a5f5",
+  "#7986cb",
+  "#ba68c8",
+  "#b0bec5",
 ];
 
 interface CategoryFormProps {
