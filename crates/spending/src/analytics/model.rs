@@ -158,6 +158,14 @@ pub struct EventSummariesRequest {
     pub end_date: Option<String>,
     /// Defaults to base currency (set by caller)
     pub currency: Option<String>,
+    /// Restrict to these spending accounts (intersected with the settings),
+    /// like `ReportRequest::account_ids`.
+    #[serde(default)]
+    pub account_ids: Option<Vec<String>>,
+    /// Keep only these spending categories and their subcategories, like
+    /// `ReportRequest::category_ids`.
+    #[serde(default)]
+    pub category_ids: Option<Vec<String>>,
 }
 
 /// One spending summary for a named period (TOTAL, YTD, LAST_YEAR, TWO_YEARS_AGO).

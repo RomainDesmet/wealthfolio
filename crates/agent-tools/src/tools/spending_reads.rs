@@ -624,6 +624,8 @@ impl AgentTool for GetEventSpendingSummaries {
                     start_date: args.start_date,
                     end_date: args.end_date,
                     currency: Some(currency),
+                    account_ids: None,
+                    category_ids: None,
                 },
                 &timezone,
             )

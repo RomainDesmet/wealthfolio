@@ -278,8 +278,15 @@ impl InsightService {
         let target_index = TargetIndex::new(&targets);
         let month_prorations = build_month_prorations(start, end, timezone, &period.months);
 
+        // Under a category selection a target counts only when its whole
+        // category is selected: a partly selected parent's target also covers
+        // subcategories the selection leaves out, and cannot be split.
+        let selection_active = req.category_ids.is_some();
         let mut category_budgets: HashMap<String, AmountBlock> = HashMap::new();
         for cat in &top_categories {
+            if selection_active && exclusions.is_excluded(&cat.id) {
+                continue;
+            }
             let block = fanout_amount(&month_prorations, |month| {
                 let amount =
                     target_index.effective_category_decimal(month, SPENDING_TAXONOMY, &cat.id);
@@ -322,6 +329,7 @@ impl InsightService {
                     .map(|(amount, _)| *amount)
                     .unwrap_or(Decimal::ZERO),
             );
+            let has_target = category_budgets.contains_key(&cat.id);
             let budget = category_budgets.remove(&cat.id).unwrap_or_default();
             let remaining = budget.total - spent;
             rows_by_group
@@ -339,7 +347,8 @@ impl InsightService {
                     prior_spent,
                     delta_vs_prior_pct: pct_change(spent, prior_spent),
                     remaining,
-                    overspent: remaining < 0.0,
+                    // A partly selected category has no target to overspend.
+                    overspent: remaining < 0.0 && (has_target || !selection_active),
                     // Filled in after total_spent is known.
                     pct_of_total_spent: None,
                     txn_count,
@@ -353,6 +362,11 @@ impl InsightService {
             // Which group a category is listed in never changes how its money
             // counts: leave out only a group of savings categories alone.
             if categories.is_empty() && buffer.total == 0.0 && groups_with_savings.contains(&g.id) {
+                continue;
+            }
+            // Under a category selection, a group keeps its buffer only while
+            // it still lists a selected category; the others leave the figures.
+            if selection_active && categories.is_empty() {
                 continue;
             }
             categories.sort_by(|a, b| {
@@ -427,10 +441,12 @@ impl InsightService {
             fx_as_of,
             timezone,
         );
+        // Income is never narrowed by a category selection, so it cannot be
+        // weighed against the selected spending: the status reads the budget only.
         let status = compute_health_status(
             total_spent,
             total_budget,
-            total_income,
+            if selection_active { 0.0 } else { total_income },
             pace.projected_spend,
         );
 

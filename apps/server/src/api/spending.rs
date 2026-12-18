@@ -166,10 +166,12 @@ fn parse_cash_activity_filter(raw_query: Option<String>) -> ApiResult<CashActivi
 
     let mut account_ids = Vec::new();
     let mut activity_types = Vec::new();
+    let mut spending_category_ids = Vec::new();
     for (key, value) in pairs {
         match key.as_str() {
             "accountIds" | "accountIds[]" => account_ids.push(value),
             "activityTypes" | "activityTypes[]" => activity_types.push(value),
+            "spendingCategoryIds" | "spendingCategoryIds[]" => spending_category_ids.push(value),
             "startDate" => filter.start_date = Some(value),
             "endDate" => filter.end_date = Some(value),
             _ => {}
@@ -180,6 +182,11 @@ fn parse_cash_activity_filter(raw_query: Option<String>) -> ApiResult<CashActivi
     }
     if !activity_types.is_empty() {
         filter.activity_types = Some(activity_types);
+    }
+    // An empty selection cannot travel in a query string; the client drops
+    // every spending row itself in that case.
+    if !spending_category_ids.is_empty() {
+        filter.spending_category_ids = Some(spending_category_ids);
     }
     Ok(filter)
 }
@@ -797,6 +804,8 @@ async fn get_event_spending_summaries(
         start_date: None,
         end_date: None,
         currency: None,
+        account_ids: None,
+        category_ids: None,
     });
     if req.currency.is_none() {
         req.currency = Some(state.base_currency()?);
@@ -950,5 +959,23 @@ mod tests {
             Some(vec!["acc1".to_string(), "acc2".to_string()])
         );
         assert_eq!(filter.activity_types, Some(vec!["DEPOSIT".to_string()]));
+    }
+
+    #[test]
+    fn parses_cash_activity_spending_category_selection() {
+        let filter = parse_cash_activity_filter(Some(
+            "spendingCategoryIds[]=cat_food&spendingCategoryIds[]=__uncategorized__".to_string(),
+        ))
+        .unwrap();
+        assert_eq!(
+            filter.spending_category_ids,
+            Some(vec!["cat_food".to_string(), "__uncategorized__".to_string()])
+        );
+        assert_eq!(
+            parse_cash_activity_filter(Some("startDate=2026-01-01".to_string()))
+                .unwrap()
+                .spending_category_ids,
+            None
+        );
     }
 }

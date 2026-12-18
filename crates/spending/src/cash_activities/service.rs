@@ -112,24 +112,27 @@ impl CashActivityService {
         }
     }
 
-    /// Resolved exclusion set for `visible_spending_amount`. Only touches the
-    /// taxonomy when something is excluded, so the default (empty) setting
-    /// costs no extra read on the list/search paths.
-    fn spending_exclusions(&self, excluded_category_ids: &[String]) -> Result<ExclusionIndex> {
-        if excluded_category_ids.is_empty() {
+    /// Resolved exclusion set for `visible_spending_amount`: the settings
+    /// exclusions, narrowed by a request's category selection. Only touches
+    /// the taxonomy when either is set, so the default costs no extra read on
+    /// the list/search paths.
+    fn spending_exclusions(
+        &self,
+        excluded_category_ids: &[String],
+        selection: Option<&[String]>,
+    ) -> Result<ExclusionIndex> {
+        if excluded_category_ids.is_empty() && selection.is_none() {
             return Ok(ExclusionIndex::empty());
         }
-        let categories = self
+        let meta: HashMap<String, wealthfolio_core::taxonomies::Category> = self
             .taxonomy_service
             .get_taxonomy(SPENDING_TAXONOMY)?
             .map(|taxonomy| taxonomy.categories)
-            .unwrap_or_default();
-        Ok(ExclusionIndex::from_parent_pairs(
-            excluded_category_ids,
-            categories
-                .iter()
-                .map(|c| (c.id.as_str(), c.parent_id.as_deref())),
-        ))
+            .unwrap_or_default()
+            .into_iter()
+            .map(|c| (c.id.clone(), c))
+            .collect();
+        Ok(ExclusionIndex::new(excluded_category_ids, &meta).with_selection(selection, &meta))
     }
 
     /// Accounts opted in to spending tracking; empty when tracking is disabled.
@@ -166,6 +169,7 @@ impl CashActivityService {
     /// regression on either path can't diverge from the other — `list()`
     /// previously missed the event-tag enrichment `search()` got).
     pub async fn list(&self, filter: CashActivityFilter) -> Result<Vec<CashActivity>> {
+        let spending_selection = filter.spending_category_ids.clone();
         let s = self.settings.get().await?;
         if !s.enabled || s.account_ids.is_empty() {
             return Ok(Vec::new());
@@ -229,7 +233,8 @@ impl CashActivityService {
         let splits = self.splits.list_for_activities(&ids).await?;
         let mut splits_by_activity = group_splits_owned(splits);
         let mut tag_map = self.activity_events.list_for_activities(&ids).await?;
-        let exclusions = self.spending_exclusions(&s.excluded_category_ids)?;
+        let exclusions =
+            self.spending_exclusions(&s.excluded_category_ids, spending_selection.as_deref())?;
         let items: Vec<CashActivity> = activities
             .into_iter()
             .map(|a| {
@@ -689,7 +694,10 @@ impl CashActivityService {
         let splits = self.splits.list_for_activities(&page_ids).await?;
         let mut splits_by_activity = group_splits_owned(splits);
         let mut tag_map = self.activity_events.list_for_activities(&page_ids).await?;
-        let exclusions = self.spending_exclusions(&s.excluded_category_ids)?;
+        let exclusions = self.spending_exclusions(
+            &s.excluded_category_ids,
+            req.spending_category_ids.as_deref(),
+        )?;
 
         let items: Vec<CashActivity> = page
             .into_iter()
@@ -816,7 +824,7 @@ impl CashActivityService {
         let splits = self.splits.list_for_activities(&ids).await?;
         let mut splits_by_activity = group_splits_owned(splits);
         let mut tag_map = self.activity_events.list_for_activities(&ids).await?;
-        let exclusions = self.spending_exclusions(&s.excluded_category_ids)?;
+        let exclusions = self.spending_exclusions(&s.excluded_category_ids, None)?;
         Ok(activities
             .into_iter()
             .map(|activity| {
@@ -2733,6 +2741,61 @@ mod tests {
         assert_eq!(visible("mixed"), 80.0);
         assert_eq!(visible("uncategorized"), 25.0);
         assert_eq!(visible("salary"), 0.0);
+    }
+
+    /// A request's category selection narrows `visible_spending_amount` the
+    /// same way: only selected split lines stay, unselected rows go to zero,
+    /// uncategorized spend stays only when selected, and income is untouched.
+    #[tokio::test]
+    async fn spending_selection_narrows_visible_spending_to_selected_lines() {
+        let rows = vec![
+            cash_row("flights", "WITHDRAWAL", 100, "USD"),
+            cash_row("groceries", "WITHDRAWAL", 50, "USD"),
+            cash_row("mixed", "WITHDRAWAL", 120, "USD"),
+            cash_row("uncategorized", "WITHDRAWAL", 25, "USD"),
+            cash_row("salary", "DEPOSIT", 1000, "USD"),
+        ];
+        let categories = vec![
+            spending_category("cat_travel", None),
+            spending_category("cat_flights", Some("cat_travel")),
+            spending_category("cat_groceries", None),
+        ];
+        let (service, assignment_repo, split_repo) =
+            make_service_full(rows, MockFx::none(), vec![], categories);
+        *assignment_repo.assignments.lock().unwrap() = vec![
+            spending_assignment("flights", "cat_flights"),
+            spending_assignment("groceries", "cat_groceries"),
+        ];
+        *split_repo.splits.lock().unwrap() = vec![
+            spending_split("mixed", "cat_groceries", 80),
+            spending_split("mixed", "cat_travel", 40),
+        ];
+
+        let items = service
+            .list(CashActivityFilter {
+                spending_category_ids: Some(vec!["cat_travel".to_string()]),
+                ..Default::default()
+            })
+            .await
+            .unwrap();
+        let visible = |id: &str| {
+            items
+                .iter()
+                .find(|i| i.activity.id == id)
+                .unwrap()
+                .visible_spending_amount
+        };
+        assert_eq!(visible("flights"), 100.0);
+        assert_eq!(visible("groceries"), 0.0);
+        // Only the selected split line counts.
+        assert_eq!(visible("mixed"), 40.0);
+        assert_eq!(visible("uncategorized"), 0.0);
+        assert_eq!(visible("salary"), 0.0);
+        assert_eq!(
+            items.len(),
+            5,
+            "rows stay; only their visible spend narrows"
+        );
     }
 
     #[tokio::test]

@@ -57,7 +57,15 @@ impl SpendingSettingsService {
             .repo
             .get_setting(SETTING_KEY_SAVED_FILTERS)
             .await?
-            .and_then(|s| serde_json::from_str::<Vec<SpendingSavedFilter>>(&s).ok())
+            .and_then(
+                |raw| match serde_json::from_str::<Vec<SpendingSavedFilter>>(&raw) {
+                    Ok(filters) => Some(filters),
+                    Err(error) => {
+                        log::warn!("Ignoring unreadable {SETTING_KEY_SAVED_FILTERS}: {error}");
+                        None
+                    }
+                },
+            )
             .unwrap_or_default();
 
         Ok(SpendingSettings {

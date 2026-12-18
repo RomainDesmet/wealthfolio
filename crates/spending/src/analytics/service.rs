@@ -1410,12 +1410,13 @@ impl AnalyticsService {
             .collect();
         // Event totals sit next to the dashboard numbers, so they filter
         // excluded categories the same way insight/monthly_report do.
-        let exclusions = ExclusionIndex::from_parent_pairs(
-            &s.excluded_category_ids,
-            categories
-                .iter()
-                .map(|c| (c.id.as_str(), c.parent_id.as_deref())),
-        );
+        // A request's category selection narrows them the same way.
+        let category_index: HashMap<String, wealthfolio_core::taxonomies::Category> = categories
+            .iter()
+            .map(|c| (c.id.clone(), c.clone()))
+            .collect();
+        let exclusions = ExclusionIndex::new(&s.excluded_category_ids, &category_index)
+            .with_selection(req.category_ids.as_deref(), &category_index);
 
         // Event reporting is tag-based: the request window chooses which
         // events are visible, but every in-scope activity tagged to those
@@ -1430,8 +1431,7 @@ impl AnalyticsService {
         let mut tagged_activity_ids: Vec<String> = tag_map.keys().cloned().collect();
         tagged_activity_ids.sort();
         tagged_activity_ids.dedup();
-        let target_account_ids: HashSet<&str> =
-            target_accounts.iter().map(String::as_str).collect();
+        let target_account_ids = requested_accounts(&target_accounts, req.account_ids.as_deref());
         let activities = self
             .activity_repo
             .get_activities_by_ids(&tagged_activity_ids)
@@ -1606,6 +1606,16 @@ impl AnalyticsService {
 
         Ok(out)
     }
+}
+
+/// The tracked spending accounts a request keeps: an account selection
+/// narrows them, as in the reports; an unknown requested id adds nothing.
+fn requested_accounts<'a>(tracked: &'a [String], requested: Option<&[String]>) -> HashSet<&'a str> {
+    tracked
+        .iter()
+        .map(String::as_str)
+        .filter(|id| requested.is_none_or(|requested| requested.iter().any(|r| r == id)))
+        .collect()
 }
 
 #[cfg(test)]
@@ -2283,6 +2293,20 @@ mod tests {
             assert!(!overlaps("2025-12-31"), "{timezone}");
             assert!(!overlaps("2026-01-02"), "{timezone}");
         }
+    }
+
+    #[test]
+    fn event_accounts_follow_the_requested_selection() {
+        let tracked = vec!["cash".to_string(), "card".to_string()];
+        assert_eq!(
+            requested_accounts(&tracked, None),
+            HashSet::from(["cash", "card"])
+        );
+        assert_eq!(
+            requested_accounts(&tracked, Some(&["card".to_string(), "broker".to_string()])),
+            HashSet::from(["card"])
+        );
+        assert!(requested_accounts(&tracked, Some(&[])).is_empty());
     }
 
     #[test]

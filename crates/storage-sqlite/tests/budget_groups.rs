@@ -514,3 +514,77 @@ async fn writer_validation_keeps_the_runtime_input_error_contract() {
         .iter()
         .any(|g| g.id == SOURCE));
 }
+
+const NEEDS: &str = "032ecb02-5912-42e8-9724-2cd566fc08d5";
+const WANTS: &str = "a409e0d6-9152-49c8-a5b4-a147a8ac636e";
+
+#[tokio::test]
+async fn a_category_selection_narrows_the_budget_to_whole_selected_categories() {
+    let f = Fixture::new().await;
+    for (category, amount) in [("cat_housing", "1000"), ("cat_food", "300")] {
+        f.repo
+            .upsert_target(NewBudgetTarget {
+                id: None,
+                period_key: "default".into(),
+                target_type: BudgetTargetType::Category,
+                taxonomy_id: Some("spending_categories".into()),
+                category_id: Some(category.into()),
+                group_id: None,
+                amount: amount.into(),
+            })
+            .await
+            .unwrap();
+    }
+    for (group, amount) in [
+        (NEEDS, "50"),
+        (WANTS, "20"),
+        (SOURCE, "10"),
+        (DESTINATION, "5"),
+    ] {
+        f.buffer(group, "default", amount).await;
+    }
+    let compute = |category_ids: Option<Vec<String>>| {
+        f.insight.compute(
+            SpendingInsightRequest {
+                start_date: "2026-03-01T00:00:00Z".into(),
+                end_date: "2026-03-31T23:59:59Z".into(),
+                compare_start_date: None,
+                compare_end_date: None,
+                account_ids: None,
+                category_ids,
+                compare: None,
+            },
+            "USD",
+            "UTC",
+        )
+    };
+
+    let all = compute(None).await.unwrap();
+    assert_eq!(all.headline.budget, 1385.0);
+
+    // Housing is whole; Food only through Restaurants, so its target (which
+    // also covers the unselected subcategories) leaves, but Wants keeps its
+    // buffer for the selected restaurant spend. Giving and Personal list no
+    // selected category: their buffers leave with them.
+    let selected = compute(Some(vec![
+        "cat_housing".into(),
+        "cat_food_restaurants".into(),
+    ]))
+    .await
+    .unwrap();
+    assert_eq!(selected.headline.budget, 1000.0 + 50.0 + 20.0);
+    let group_ids: Vec<&str> = selected
+        .groups
+        .iter()
+        .map(|g| g.group.id.as_str())
+        .collect();
+    assert_eq!(group_ids, vec![NEEDS, WANTS]);
+    let food = selected
+        .groups
+        .iter()
+        .flat_map(|g| &g.categories)
+        .find(|c| c.category_id == "cat_food")
+        .unwrap();
+    assert_eq!(food.budget.total, 0.0);
+    assert!(!food.overspent);
+}

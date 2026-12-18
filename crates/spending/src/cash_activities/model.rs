@@ -16,6 +16,11 @@ pub struct CashActivityFilter {
     pub end_date: Option<String>,
     /// Restrict to specific activity_types. If None, defaults to CASH_ACTIVITY_TYPES.
     pub activity_types: Option<Vec<String>>,
+    /// Narrows each row's `visible_spending_amount` to these spending
+    /// categories and their subcategories, like `ReportRequest::category_ids`
+    /// (`__uncategorized__` keeps uncategorized spend). Rows are not dropped.
+    #[serde(default)]
+    pub spending_category_ids: Option<Vec<String>>,
 }
 
 /// Status filter for cash-activity search.
@@ -91,6 +96,11 @@ pub struct CashActivitySearchRequest {
     /// covers exactly one cash or credit-card account that holds no securities.
     #[serde(default)]
     pub include_cash_balances: bool,
+    /// Narrows each row's `visible_spending_amount` to these spending
+    /// categories and their subcategories, like `ReportRequest::category_ids`
+    /// (`__uncategorized__` keeps uncategorized spend). Rows are not dropped.
+    #[serde(default)]
+    pub spending_category_ids: Option<Vec<String>>,
 }
 
 fn default_limit() -> usize {

@@ -438,6 +438,8 @@ impl SpendingExportSource for SpendingDataExportSource {
                     start_date: None,
                     end_date: None,
                     currency: Some(currency.to_string()),
+                    account_ids: None,
+                    category_ids: None,
                 },
                 timezone,
             )

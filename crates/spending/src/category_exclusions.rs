@@ -48,6 +48,8 @@ impl ExclusionIndex {
         Self::from_parent_map(raw, &parent_map(meta))
     }
 
+    /// Test shorthand for `new` from `(id, parent)` pairs.
+    #[cfg(test)]
     pub(crate) fn from_parent_pairs<'a>(
         raw: &[String],
         pairs: impl Iterator<Item = (&'a str, Option<&'a str>)>,
