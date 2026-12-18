@@ -1,0 +1,60 @@
+name: Fork image
+
+# Image Docker du fork, pour un serveur ARM64 (Raspberry Pi) : construite et testée sur un runner ARM natif,
+# puis publiée sur ghcr.io/<propriétaire>/wealthfolio:<étiquette>.
+# Se lance sur une étiquette fork-v* (ex. fork-v3.13.1-depenses.1) ou à la main avec une étiquette.
+
+on:
+  push:
+    tags: ["fork-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Étiquette de l'image (ex. 3.13.1-depenses.1)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Étiquette
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then tag="$INPUT_TAG"; else tag="${GITHUB_REF_NAME#fork-v}"; fi
+          owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          echo "image=ghcr.io/$owner/wealthfolio:$tag" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - name: Construction (linux/arm64)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/arm64
+          load: true
+          tags: wealthfolio-fork:ci
+      - name: Test de l'image (démarrage et chiffrement)
+        run: |
+          python3 .github/scripts/encryption_smoke.py --image wealthfolio-fork:ci
+          python3 .github/scripts/encryption_smoke.py --image wealthfolio-fork:ci --user 99:100
+      - name: Connexion à GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publication
+        env:
+          IMAGE: ${{ steps.tag.outputs.image }}
+        run: |
+          docker tag wealthfolio-fork:ci "$IMAGE"
+          docker push "$IMAGE"
+          echo "Publiée : $IMAGE" >> "$GITHUB_STEP_SUMMARY"
