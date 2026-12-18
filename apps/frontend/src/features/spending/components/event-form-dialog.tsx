@@ -39,6 +39,8 @@ import {
   useDateFormatting,
 } from "@wealthfolio/ui";
 
+import { ColorPicker } from "@/components/color-picker";
+import { SUGGESTED_COLORS } from "@/lib/color";
 import { useEffectOnChange } from "@/hooks/use-effect-on-change";
 import { QueryKeys } from "@/lib/query-keys";
 import type { Activity } from "@/lib/types";
@@ -61,18 +63,6 @@ interface EventFormValues {
   startDate: Date;
   endDate: Date;
 }
-
-const PRESET_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#14b8a6",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
-  "#6b7280",
-];
 
 interface Props {
   event?: SpendingEvent;
@@ -122,7 +112,7 @@ export function EventFormDialog({
   // Inline "create event type" expand state.
   const [showCreateType, setShowCreateType] = useState(false);
   const [newTypeName, setNewTypeName] = useState("");
-  const [newTypeColor, setNewTypeColor] = useState(PRESET_COLORS[0]);
+  const [newTypeColor, setNewTypeColor] = useState(SUGGESTED_COLORS[0]);
   const [typeError, setTypeError] = useState<string | null>(null);
   const [isCreatingType, setIsCreatingType] = useState(false);
 
@@ -144,7 +134,7 @@ export function EventFormDialog({
     if (!open) return;
     setShowCreateType(false);
     setNewTypeName("");
-    setNewTypeColor(PRESET_COLORS[0]);
+    setNewTypeColor(SUGGESTED_COLORS[0]);
     setTypeError(null);
     if (event) {
       form.reset({
@@ -247,7 +237,7 @@ export function EventFormDialog({
       form.setValue("eventTypeId", created.id, { shouldValidate: true });
       setShowCreateType(false);
       setNewTypeName("");
-      setNewTypeColor(PRESET_COLORS[0]);
+      setNewTypeColor(SUGGESTED_COLORS[0]);
     } catch {
       setTypeError(t("spending:eventForm.createTypeFailed"));
     } finally {
@@ -507,22 +497,11 @@ export function EventFormDialog({
                           }
                         }}
                       />
-                      <div className="flex flex-wrap gap-2">
-                        {PRESET_COLORS.map((color) => (
-                          <button
-                            key={color}
-                            type="button"
-                            aria-label={t("spending:category.useColor", { color })}
-                            className={`h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 ${
-                              newTypeColor === color
-                                ? "border-foreground ring-2 ring-offset-1"
-                                : "border-transparent"
-                            }`}
-                            style={{ backgroundColor: color }}
-                            onClick={() => setNewTypeColor(color)}
-                          />
-                        ))}
-                      </div>
+                      <ColorPicker
+                        value={newTypeColor}
+                        onChange={setNewTypeColor}
+                        label={t("spending:category.color")}
+                      />
                       {typeError && <p className="text-destructive text-xs">{typeError}</p>}
                       <div className="flex justify-end">
                         <Button

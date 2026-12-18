@@ -781,5 +781,21 @@
     "duplicateActivity": "يوجد نشاط مطابق بالفعل، لذا لم يُحفظ هذا النشاط.",
     "alternativeAssetNotInAccount": "تُحتسب العقارات والمركبات والمقتنيات والمعادن الثمينة والالتزامات وغيرها من الأصول الشخصية ضمن صافي الثروة بشكل مستقل، ولا يمكن الاحتفاظ بها في حساب. للاحتفاظ بأصل مخصص في حساب، أضفه كاستثمار.",
     "rateLimited": "طلبات كثيرة جدًا. انتظر دقيقة وحاول مجددًا."
-  }
+  },
+  "color_picker_label": "اللون",
+  "color_picker_trigger": "{{label}}: {{color}}",
+  "color_picker_area": "التشبع والسطوع",
+  "color_picker_area_value": "التشبع {{saturation}}%، السطوع {{brightness}}%",
+  "color_picker_hue": "تدرج اللون",
+  "color_picker_hue_value": "{{hue}} درجة",
+  "color_picker_hex": "سداسي عشري",
+  "color_picker_red": "أحمر",
+  "color_picker_red_short": "R",
+  "color_picker_green": "أخضر",
+  "color_picker_green_short": "G",
+  "color_picker_blue": "أزرق",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "التقاط لون من الشاشة",
+  "color_picker_suggestions": "ألوان مقترحة",
+  "color_picker_use": "استخدام اللون {{color}}"
 }

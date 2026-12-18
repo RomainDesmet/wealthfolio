@@ -730,5 +730,21 @@
     "duplicateActivity": "Esiste già un'attività corrispondente, quindi questa non è stata salvata.",
     "alternativeAssetNotInAccount": "Immobili, veicoli, oggetti da collezione, metalli preziosi, passività e altri asset personali contano a parte nel patrimonio netto e non possono essere detenuti in un conto. Per detenere un asset personalizzato in un conto, aggiungilo come investimento.",
     "rateLimited": "Troppe richieste. Attendi un minuto e riprova."
-  }
+  },
+  "color_picker_label": "Colore",
+  "color_picker_trigger": "{{label}}: {{color}}",
+  "color_picker_area": "Saturazione e luminosità",
+  "color_picker_area_value": "Saturazione {{saturation}}%, luminosità {{brightness}}%",
+  "color_picker_hue": "Tonalità",
+  "color_picker_hue_value": "{{hue}} gradi",
+  "color_picker_hex": "Hex",
+  "color_picker_red": "Rosso",
+  "color_picker_red_short": "R",
+  "color_picker_green": "Verde",
+  "color_picker_green_short": "G",
+  "color_picker_blue": "Blu",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "Preleva un colore dallo schermo",
+  "color_picker_suggestions": "Colori suggeriti",
+  "color_picker_use": "Usa il colore {{color}}"
 }

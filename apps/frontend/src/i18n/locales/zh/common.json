@@ -702,5 +702,21 @@
     "duplicateActivity": "已存在相同的活动，因此未保存此活动。",
     "alternativeAssetNotInAccount": "房产、车辆、收藏品、贵金属、负债和其他个人资产单独计入净资产，不能在账户中持有。要在账户中持有自定义资产，请将其添加为投资。",
     "rateLimited": "请求过多。请稍等一分钟后重试。"
-  }
+  },
+  "color_picker_label": "颜色",
+  "color_picker_trigger": "{{label}}：{{color}}",
+  "color_picker_area": "饱和度和亮度",
+  "color_picker_area_value": "饱和度 {{saturation}}%，亮度 {{brightness}}%",
+  "color_picker_hue": "色相",
+  "color_picker_hue_value": "{{hue}} 度",
+  "color_picker_hex": "十六进制",
+  "color_picker_red": "红",
+  "color_picker_red_short": "R",
+  "color_picker_green": "绿",
+  "color_picker_green_short": "G",
+  "color_picker_blue": "蓝",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "从屏幕取色",
+  "color_picker_suggestions": "推荐颜色",
+  "color_picker_use": "使用颜色 {{color}}"
 }

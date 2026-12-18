@@ -21,8 +21,10 @@ import {
   Switch,
 } from "@wealthfolio/ui";
 
+import { ColorPicker } from "@/components/color-picker";
+import { SUGGESTED_COLORS } from "@/lib/color";
+
 import type { CategoryNode } from "./category-item";
-import { ColorPicker } from "./color-picker";
 import { IconPicker } from "./icon-picker";
 
 export interface CategoryFormValues {
@@ -35,20 +37,6 @@ export interface CategoryFormValues {
 
 // Select items need a string value; this one stands for "no parent".
 const TOP_LEVEL = "__top_level__";
-
-// The tones of the built-in categories, so a new one sits well beside them.
-const PRESET_COLORS = [
-  "#c44a73",
-  "#d56d4d",
-  "#d1ab39",
-  "#64a067",
-  "#4f9a92",
-  "#55aad0",
-  "#4c93cc",
-  "#747db0",
-  "#a167ab",
-  "#a0abb0",
-];
 
 interface CategoryFormProps {
   category?: CategoryNode;
@@ -98,7 +86,7 @@ export function CategoryForm({
     resolver: zodResolver(categorySchema),
     defaultValues: {
       name: category?.name ?? "",
-      color: category?.color ?? parentCategory?.color ?? PRESET_COLORS[0],
+      color: category?.color ?? parentCategory?.color ?? SUGGESTED_COLORS[0],
       icon: category?.icon ?? parentCategory?.icon ?? null,
       excluded: initialExcluded,
       parentId: category?.parentId ?? null,
@@ -189,27 +177,7 @@ export function CategoryForm({
             <FormItem>
               <FormLabel>{t("spending:category.color")}</FormLabel>
               <FormControl>
-                <div className="flex flex-wrap items-center gap-2">
-                  {PRESET_COLORS.map((color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      className={`h-8 w-8 rounded-full border-2 transition-transform hover:scale-110 ${
-                        field.value?.toLowerCase() === color
-                          ? "border-foreground ring-2 ring-offset-2"
-                          : "border-transparent"
-                      }`}
-                      style={{ backgroundColor: color }}
-                      onClick={() => field.onChange(color)}
-                      aria-label={t("spending:category.useColor", { color })}
-                    />
-                  ))}
-                  <ColorPicker
-                    value={field.value}
-                    onChange={(c) => field.onChange(c)}
-                    presets={PRESET_COLORS}
-                  />
-                </div>
+                <ColorPicker value={field.value} onChange={field.onChange} />
               </FormControl>
               <FormMessage />
             </FormItem>

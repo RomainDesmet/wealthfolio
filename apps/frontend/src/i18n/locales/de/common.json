@@ -713,5 +713,21 @@
     "duplicateActivity": "Eine passende Aktivität ist bereits vorhanden, daher wurde diese nicht gespeichert.",
     "alternativeAssetNotInAccount": "Immobilien, Fahrzeuge, Sammlerstücke, Edelmetalle, Verbindlichkeiten und andere persönliche Vermögenswerte zählen eigenständig zum Nettovermögen und können nicht in einem Konto gehalten werden. Um einen eigenen Vermögenswert in einem Konto zu halten, fügen Sie ihn als Investition hinzu.",
     "rateLimited": "Zu viele Anfragen. Warten Sie eine Minute und versuchen Sie es erneut."
-  }
+  },
+  "color_picker_label": "Farbe",
+  "color_picker_trigger": "{{label}}: {{color}}",
+  "color_picker_area": "Sättigung und Helligkeit",
+  "color_picker_area_value": "Sättigung {{saturation}} %, Helligkeit {{brightness}} %",
+  "color_picker_hue": "Farbton",
+  "color_picker_hue_value": "{{hue}} Grad",
+  "color_picker_hex": "Hex",
+  "color_picker_red": "Rot",
+  "color_picker_red_short": "R",
+  "color_picker_green": "Grün",
+  "color_picker_green_short": "G",
+  "color_picker_blue": "Blau",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "Farbe vom Bildschirm aufnehmen",
+  "color_picker_suggestions": "Vorgeschlagene Farben",
+  "color_picker_use": "Farbe {{color}} verwenden"
 }

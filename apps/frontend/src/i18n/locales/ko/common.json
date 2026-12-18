@@ -702,5 +702,21 @@
     "duplicateActivity": "일치하는 활동이 이미 있어 이 활동은 저장되지 않았습니다.",
     "alternativeAssetNotInAccount": "부동산, 차량, 수집품, 귀금속, 부채 등 개인 자산은 순자산에 별도로 반영되며 계좌에 보유할 수 없습니다. 맞춤 자산을 계좌에 보유하려면 투자로 추가하세요.",
     "rateLimited": "요청이 너무 많습니다. 1분 후에 다시 시도하세요."
-  }
+  },
+  "color_picker_label": "색상",
+  "color_picker_trigger": "{{label}}: {{color}}",
+  "color_picker_area": "채도 및 명도",
+  "color_picker_area_value": "채도 {{saturation}}%, 명도 {{brightness}}%",
+  "color_picker_hue": "색조",
+  "color_picker_hue_value": "{{hue}}도",
+  "color_picker_hex": "HEX",
+  "color_picker_red": "빨강",
+  "color_picker_red_short": "R",
+  "color_picker_green": "초록",
+  "color_picker_green_short": "G",
+  "color_picker_blue": "파랑",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "화면에서 색상 선택",
+  "color_picker_suggestions": "추천 색상",
+  "color_picker_use": "{{color}} 색상 사용"
 }

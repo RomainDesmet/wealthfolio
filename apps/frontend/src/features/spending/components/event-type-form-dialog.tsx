@@ -23,6 +23,8 @@ import {
 
 import { useEventTypeMutations } from "../hooks/use-spending-events";
 import type { EventType } from "../types/event";
+import { ColorPicker } from "@/components/color-picker";
+import { SUGGESTED_COLORS } from "@/lib/color";
 import { useEffectOnChange } from "@/hooks/use-effect-on-change";
 
 interface EventTypePrefill {
@@ -34,18 +36,6 @@ interface EventTypeFormValues {
   name: string;
   color?: string;
 }
-
-const PRESET_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#14b8a6",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
-  "#6b7280",
-];
 
 interface Props {
   eventType?: EventType;
@@ -74,7 +64,7 @@ export function EventTypeFormDialog({ eventType, open, onOpenChange, prefill, on
     resolver: zodResolver(eventTypeSchema),
     defaultValues: {
       name: eventType?.name ?? prefill?.name ?? "",
-      color: eventType?.color ?? prefill?.color ?? PRESET_COLORS[0],
+      color: eventType?.color ?? prefill?.color ?? SUGGESTED_COLORS[0],
     },
   });
 
@@ -82,7 +72,7 @@ export function EventTypeFormDialog({ eventType, open, onOpenChange, prefill, on
     if (open) {
       form.reset({
         name: eventType?.name ?? prefill?.name ?? "",
-        color: eventType?.color ?? prefill?.color ?? PRESET_COLORS[0],
+        color: eventType?.color ?? prefill?.color ?? SUGGESTED_COLORS[0],
       });
     }
   }, [open, eventType, form, prefill]);
@@ -144,21 +134,7 @@ export function EventTypeFormDialog({ eventType, open, onOpenChange, prefill, on
                 <FormItem>
                   <FormLabel>{t("spending:category.color")}</FormLabel>
                   <FormControl>
-                    <div className="flex flex-wrap gap-2">
-                      {PRESET_COLORS.map((color) => (
-                        <button
-                          key={color}
-                          type="button"
-                          className={`h-8 w-8 rounded-full border-2 transition-transform hover:scale-110 ${
-                            field.value === color
-                              ? "border-foreground ring-2 ring-offset-2"
-                              : "border-transparent"
-                          }`}
-                          style={{ backgroundColor: color }}
-                          onClick={() => field.onChange(color)}
-                        />
-                      ))}
-                    </div>
+                    <ColorPicker value={field.value} onChange={field.onChange} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

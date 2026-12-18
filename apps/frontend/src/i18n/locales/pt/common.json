@@ -730,5 +730,21 @@
     "duplicateActivity": "Já existe uma atividade correspondente, por isso esta não foi salva.",
     "alternativeAssetNotInAccount": "Imóveis, veículos, colecionáveis, metais preciosos, passivos e outros ativos pessoais contam à parte no patrimônio líquido e não podem ser mantidos em uma conta. Para manter um ativo personalizado em uma conta, adicione-o como investimento.",
     "rateLimited": "Muitas solicitações. Aguarde um minuto e tente novamente."
-  }
+  },
+  "color_picker_label": "Cor",
+  "color_picker_trigger": "{{label}}: {{color}}",
+  "color_picker_area": "Saturação e brilho",
+  "color_picker_area_value": "Saturação {{saturation}}%, brilho {{brightness}}%",
+  "color_picker_hue": "Matiz",
+  "color_picker_hue_value": "{{hue}} graus",
+  "color_picker_hex": "Hex",
+  "color_picker_red": "Vermelho",
+  "color_picker_red_short": "R",
+  "color_picker_green": "Verde",
+  "color_picker_green_short": "G",
+  "color_picker_blue": "Azul",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "Capturar uma cor da tela",
+  "color_picker_suggestions": "Cores sugeridas",
+  "color_picker_use": "Usar a cor {{color}}"
 }

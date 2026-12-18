@@ -730,5 +730,21 @@
     "duplicateActivity": "Ya existe una actividad idéntica, por lo que esta no se ha guardado.",
     "alternativeAssetNotInAccount": "Las propiedades, vehículos, objetos de colección, metales preciosos, pasivos y otros activos personales cuentan por separado en el patrimonio neto y no pueden mantenerse en una cuenta. Para mantener un activo personalizado en una cuenta, añádelo como inversión.",
     "rateLimited": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo."
-  }
+  },
+  "color_picker_label": "Color",
+  "color_picker_trigger": "{{label}}: {{color}}",
+  "color_picker_area": "Saturación y brillo",
+  "color_picker_area_value": "Saturación {{saturation}} %, brillo {{brightness}} %",
+  "color_picker_hue": "Tono",
+  "color_picker_hue_value": "{{hue}} grados",
+  "color_picker_hex": "Hex",
+  "color_picker_red": "Rojo",
+  "color_picker_red_short": "R",
+  "color_picker_green": "Verde",
+  "color_picker_green_short": "V",
+  "color_picker_blue": "Azul",
+  "color_picker_blue_short": "A",
+  "color_picker_eyedropper": "Tomar un color de la pantalla",
+  "color_picker_suggestions": "Colores sugeridos",
+  "color_picker_use": "Usar el color {{color}}"
 }

@@ -155,6 +155,22 @@ async function setup(budget: BudgetSnapshot, locale = "US", direction: "ltr" | "
   };
 }
 
+/** Opens the group's colour picker, takes its first suggested tone and closes it again. */
+async function pickSuggestedColor(
+  user: ReturnType<typeof userEvent.setup>,
+  dialog: HTMLElement,
+  i18n: Awaited<ReturnType<typeof setup>>["i18n"],
+) {
+  const trigger = within(dialog).getByRole("button", { name: /#123456$/ });
+  await user.click(trigger);
+  await user.click(
+    await screen.findByRole("button", {
+      name: i18n.t("common:color_picker_use", { color: "#C44A73" }),
+    }),
+  );
+  await user.click(trigger);
+}
+
 beforeEach(() => vi.clearAllMocks());
 
 it.each([
@@ -302,8 +318,7 @@ it.each(["ltr", "rtl"] as const)(
     const name = within(dialog).getByRole("textbox", { name: zhCommon.name });
     await user.clear(name);
     await user.type(name, "New name");
-    const colors = within(dialog).getAllByRole("button", { name: /#/ });
-    await user.click(colors[0]);
+    await pickSuggestedColor(user, dialog, i18n);
     const balance = within(dialog).getByLabelText(i18n.t("spending:budgetEditor.startingBalance"));
     for (const invalid of ["12abc", "12,3,4"]) {
       await user.clear(balance);
@@ -402,7 +417,7 @@ it.each([
     const name = within(dialog).getByRole("textbox", { name: zhCommon.name });
     await user.clear(name);
     await user.type(name, "New name");
-    await user.click(within(dialog).getAllByRole("button", { name: /#/ })[0]);
+    await pickSuggestedColor(user, dialog, i18n);
     const balance = within(dialog).getByLabelText(i18n.t("spending:budgetEditor.startingBalance"));
     expect(balance).toHaveAttribute("placeholder", "0");
     await user.clear(balance);
@@ -413,7 +428,7 @@ it.each([
     await waitFor(() =>
       expect(updateBudgetGroup).toHaveBeenCalledWith(
         NEEDS_ID,
-        expect.objectContaining({ name: "New name", color: "#fecaca" }),
+        expect.objectContaining({ name: "New name", color: "#c44a73" }),
         "default",
       ),
     );

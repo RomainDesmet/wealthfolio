@@ -55,6 +55,7 @@ import {
 import { Switch } from "@wealthfolio/ui/components/ui/switch";
 import { cardSurfaceClassName } from "@wealthfolio/ui/components/ui/card";
 
+import { ColorPicker } from "@/components/color-picker";
 import { cn } from "@/lib/utils";
 
 import { useBudget, useBudgetMutations } from "../hooks/use-budget";
@@ -71,7 +72,6 @@ import type {
 
 import { AmountInput } from "./amount-input";
 import { CategoryIcon } from "./category-chips";
-import { EXTENDED_PALETTE } from "./color-picker";
 import { IconPicker } from "./icon-picker";
 import { badgeVariants } from "@wealthfolio/ui";
 
@@ -1179,7 +1179,11 @@ function GroupEditDialogBody({
           <label className="text-muted-foreground text-2xs font-semibold tracking-wide uppercase">
             {t("spending:category.color")}
           </label>
-          <GroupColorSwatchGrid value={draftColor} onChange={setDraftColor} />
+          <ColorPicker
+            value={draftColor}
+            onChange={setDraftColor}
+            label={t("spending:category.color")}
+          />
         </div>
 
         <div className="space-y-1.5">
@@ -1693,36 +1697,6 @@ function IncomeSourcesPanel({
         </div>
       )}
     </section>
-  );
-}
-
-function GroupColorSwatchGrid({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (color: string) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="grid grid-cols-5 gap-1.5">
-      {EXTENDED_PALETTE.map((color) => {
-        const isActive = value.toLowerCase() === color.toLowerCase();
-        return (
-          <button
-            key={color}
-            type="button"
-            onClick={() => onChange(color)}
-            className={cn(
-              "h-7 w-7 rounded-full border-2 transition-transform hover:scale-110",
-              isActive ? "border-foreground" : "border-transparent",
-            )}
-            style={{ backgroundColor: color }}
-            aria-label={t("spending:category.useColor", { color })}
-          />
-        );
-      })}
-    </div>
   );
 }
 

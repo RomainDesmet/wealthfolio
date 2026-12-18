@@ -730,5 +730,21 @@
     "duplicateActivity": "Une activité identique existe déjà, celle-ci n'a donc pas été enregistrée.",
     "alternativeAssetNotInAccount": "Les biens immobiliers, véhicules, objets de collection, métaux précieux, passifs et autres actifs personnels comptent à part dans la valeur nette et ne peuvent pas être détenus dans un compte. Pour détenir un actif personnalisé dans un compte, ajoutez-le comme investissement.",
     "rateLimited": "Trop de requêtes. Patientez une minute, puis réessayez."
-  }
+  },
+  "color_picker_label": "Couleur",
+  "color_picker_trigger": "{{label}} : {{color}}",
+  "color_picker_area": "Saturation et luminosité",
+  "color_picker_area_value": "Saturation {{saturation}} %, luminosité {{brightness}} %",
+  "color_picker_hue": "Teinte",
+  "color_picker_hue_value": "{{hue}} degrés",
+  "color_picker_hex": "Hex",
+  "color_picker_red": "Rouge",
+  "color_picker_red_short": "R",
+  "color_picker_green": "Vert",
+  "color_picker_green_short": "V",
+  "color_picker_blue": "Bleu",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "Prélever une couleur à l’écran",
+  "color_picker_suggestions": "Couleurs suggérées",
+  "color_picker_use": "Utiliser la couleur {{color}}"
 }

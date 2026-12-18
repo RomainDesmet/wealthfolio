@@ -29,6 +29,7 @@ import {
 import type { TaxonomyCategory } from "@/lib/types";
 import { useCreateCategory, useUpdateCategory, useDeleteCategory } from "@/hooks/use-taxonomies";
 import { toast } from "sonner";
+import { ColorPicker } from "@/components/color-picker";
 import { useEffectOnChange } from "@/hooks/use-effect-on-change";
 
 interface CategoryFormValues {
@@ -207,15 +208,11 @@ export function CategoryForm({
               <FormItem>
                 <FormLabel>{t("settings:tax_color")}</FormLabel>
                 <FormControl>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={field.value}
-                      onChange={field.onChange}
-                      className="h-9 w-12 cursor-pointer rounded border p-1"
-                    />
-                    <Input {...field} className="flex-1 font-mono" placeholder="#808080" />
-                  </div>
+                  <ColorPicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    label={t("settings:tax_color")}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

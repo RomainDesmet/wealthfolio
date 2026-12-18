@@ -713,5 +713,21 @@
     "duplicateActivity": "A matching activity already exists, so this one was not saved.",
     "alternativeAssetNotInAccount": "Properties, vehicles, collectibles, precious metals, liabilities and other personal assets count toward net worth on their own and can't be held in an account. To hold a custom asset in an account, add it as an investment.",
     "rateLimited": "Too many requests. Wait a minute and try again."
-  }
+  },
+  "color_picker_label": "Color",
+  "color_picker_trigger": "{{label}}: {{color}}",
+  "color_picker_area": "Saturation and brightness",
+  "color_picker_area_value": "Saturation {{saturation}}%, brightness {{brightness}}%",
+  "color_picker_hue": "Hue",
+  "color_picker_hue_value": "{{hue}} degrees",
+  "color_picker_hex": "Hex",
+  "color_picker_red": "Red",
+  "color_picker_red_short": "R",
+  "color_picker_green": "Green",
+  "color_picker_green_short": "G",
+  "color_picker_blue": "Blue",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "Pick a color from the screen",
+  "color_picker_suggestions": "Suggested colors",
+  "color_picker_use": "Use color {{color}}"
 }

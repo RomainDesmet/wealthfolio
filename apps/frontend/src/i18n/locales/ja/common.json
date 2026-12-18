@@ -702,5 +702,21 @@
     "duplicateActivity": "同じ内容のアクティビティがすでにあるため、このアクティビティは保存されませんでした。",
     "alternativeAssetNotInAccount": "不動産、車両、コレクション品、貴金属、負債などの個人資産は純資産に個別に計上され、口座で保有することはできません。カスタム資産を口座で保有するには、投資として追加してください。",
     "rateLimited": "リクエストが多すぎます。1 分ほど待ってから、もう一度お試しください。"
-  }
+  },
+  "color_picker_label": "色",
+  "color_picker_trigger": "{{label}}: {{color}}",
+  "color_picker_area": "彩度と明度",
+  "color_picker_area_value": "彩度 {{saturation}}%、明度 {{brightness}}%",
+  "color_picker_hue": "色相",
+  "color_picker_hue_value": "{{hue}}度",
+  "color_picker_hex": "16進",
+  "color_picker_red": "赤",
+  "color_picker_red_short": "R",
+  "color_picker_green": "緑",
+  "color_picker_green_short": "G",
+  "color_picker_blue": "青",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "画面から色を取得",
+  "color_picker_suggestions": "おすすめの色",
+  "color_picker_use": "色 {{color}} を使用"
 }

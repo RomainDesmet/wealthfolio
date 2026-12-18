@@ -713,5 +713,21 @@
     "duplicateActivity": "已存在相同的活動，因此未儲存此活動。",
     "alternativeAssetNotInAccount": "房產、車輛、收藏品、貴金屬、負債和其他個人資產單獨計入淨資產，不能在帳戶中持有。要在帳戶中持有自訂資產，請將其新增為投資。",
     "rateLimited": "請求過多。請稍候一分鐘後再試一次。"
-  }
+  },
+  "color_picker_label": "顏色",
+  "color_picker_trigger": "{{label}}：{{color}}",
+  "color_picker_area": "飽和度與亮度",
+  "color_picker_area_value": "飽和度 {{saturation}}%，亮度 {{brightness}}%",
+  "color_picker_hue": "色相",
+  "color_picker_hue_value": "{{hue}} 度",
+  "color_picker_hex": "十六進位",
+  "color_picker_red": "紅",
+  "color_picker_red_short": "R",
+  "color_picker_green": "綠",
+  "color_picker_green_short": "G",
+  "color_picker_blue": "藍",
+  "color_picker_blue_short": "B",
+  "color_picker_eyedropper": "從螢幕擷取顏色",
+  "color_picker_suggestions": "建議顏色",
+  "color_picker_use": "使用顏色 {{color}}"
 }
