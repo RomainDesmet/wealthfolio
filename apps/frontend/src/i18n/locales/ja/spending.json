@@ -1154,7 +1154,7 @@
     "selectOneCategory": "カテゴリを1つ以上選択してください。",
     "saving": "保存中…",
     "hideLinkedRefunds": "紐付いた返金を非表示",
-    "hideLinkedRefundsHint": "購入に紐付いた返金を一覧から外し、購入には実質負担額を表示します。合計は変わりません。",
+    "hideLinkedRefundsHint": "紐付いた返金は、その購入も一覧にあるときに一覧から外れ、購入には実質負担額を表示します。購入が一覧の外にあるときは、どちらもそのままです。合計は変わりません。",
     "linkedRefundsHidden": "紐付いた返金を非表示中"
   },
   "refundLinks": {
@@ -1166,7 +1166,7 @@
     "chipRefund_other": "{{count}}件の購入を返金",
     "confirm": "紐付け",
     "exceeds": "返金額が選択した購入の合計を上回っています。",
-    "hiddenNotice": "購入に紐付いた返金は非表示です。各購入には実質負担額が表示されます。",
+    "hiddenNotice": "購入と一緒に表示される返金は非表示です。購入には実質負担額が表示されます。",
     "inherited": "元の購入から引き継ぎ",
     "linkAction": "元の購入に紐付け…",
     "linkFailed": "返金を紐付けできませんでした。",

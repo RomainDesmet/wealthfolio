@@ -38,10 +38,6 @@ vi.mock("../../hooks/use-cash-activity-search", () => ({
 }));
 
 // The spending view filter reads the category tree to drop stale ids.
-vi.mock("../../hooks/use-refund-links", () => ({
-  useRefundLinks: () => ({ byRefund: new Map(), byPurchase: new Map() }),
-  useUnlinkRefund: () => ({ mutate: vi.fn() }),
-}));
 vi.mock("@/hooks/use-taxonomies", () => ({
   useTaxonomy: () => ({ data: { categories: [] }, isLoading: false }),
 }));
@@ -224,5 +220,33 @@ describe("CategoryTransactionsSheet", () => {
     render(sheet());
 
     expect(searchResult.lastRequest).toMatchObject({ categoryIds: ["housing"] });
+  });
+  it("shows a purchase its refunds were folded into by what was left, money in once over-refunded", () => {
+    setSearchResult([
+      {
+        ...page(1, 30)[0],
+        notes: "Over-refunded",
+        hiddenRefunds: { refundIds: ["refund"], netAmount: 40 },
+      },
+      {
+        ...page(1, 80)[0],
+        id: "partly",
+        notes: "Partly refunded",
+        hiddenRefunds: { refundIds: ["other-refund"], netAmount: 56 },
+      },
+      {
+        ...page(1, 25)[0],
+        id: "settled",
+        notes: "Settled",
+        hiddenRefunds: { refundIds: ["r3"], netAmount: 25 },
+      },
+    ] as CashActivity[]);
+    render(sheet());
+
+    const amount = (label: string) =>
+      screen.getByText(label).closest("li")?.lastElementChild?.textContent ?? "";
+    expect(amount("Over-refunded")).toBe("+$10.00");
+    expect(amount("Partly refunded")).toBe("−$24.00");
+    expect(amount("Settled")).toBe("$0.00");
   });
 });

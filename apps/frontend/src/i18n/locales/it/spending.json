@@ -1226,7 +1226,7 @@
     "selectOneCategory": "Seleziona almeno una categoria.",
     "saving": "Salvataggio…",
     "hideLinkedRefunds": "Nascondi rimborsi collegati",
-    "hideLinkedRefundsHint": "I rimborsi collegati a un acquisto escono dagli elenchi e l'acquisto mostra quanto è rimasto a tuo carico. I totali non cambiano.",
+    "hideLinkedRefundsHint": "Un rimborso collegato esce dagli elenchi quando vi compare anche il suo acquisto, e l'acquisto mostra quanto è rimasto a tuo carico. Se l'acquisto è fuori dall'elenco, entrambi restano come sono. I totali non cambiano.",
     "linkedRefundsHidden": "Rimborsi collegati nascosti"
   },
   "refundLinks": {
@@ -1239,7 +1239,7 @@
     "chipRefund_other": "Rimborsa {{count}} acquisti",
     "confirm": "Collega",
     "exceeds": "Il rimborso supera l'importo degli acquisti scelti.",
-    "hiddenNotice": "I rimborsi collegati a un acquisto sono nascosti; ogni acquisto mostra quanto è rimasto a tuo carico.",
+    "hiddenNotice": "I rimborsi elencati insieme al loro acquisto sono nascosti; l'acquisto mostra quanto è rimasto a tuo carico.",
     "inherited": "Ripreso dall'acquisto originale",
     "linkAction": "Collega all'acquisto originale…",
     "linkFailed": "Impossibile collegare il rimborso.",

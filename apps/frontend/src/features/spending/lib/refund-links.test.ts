@@ -6,12 +6,14 @@ import {
   buildRefundLinkIndex,
   canLinkRefund,
   EMPTY_REFUND_LINK_INDEX,
-  hideLinkedRefunds,
+  hasRefundOf,
   netAfterRefundsTone,
   netOfRefunds,
+  refundsFoldedWithin,
   rowRefundLink,
   type RowRefundLink,
 } from "./refund-links";
+import type { HiddenRefunds } from "../types/cash-activity";
 
 const line = (id: string, amount: number, date = "2026-03-01T10:00:00Z") => ({
   id,
@@ -82,25 +84,39 @@ describe("netOfRefunds", () => {
   });
 });
 
-describe("hideLinkedRefunds", () => {
+describe("refundsFoldedWithin", () => {
   const index = buildRefundLinkIndex(links);
-  const rows = [
-    { id: "purchase-a", netAmount: -80, netAmountBase: -88 },
-    { id: "refund-a", netAmount: 56, netAmountBase: 61.6 },
-    { id: "other", netAmount: -5 },
-  ];
 
-  it("keeps every row while the filter shows refunds", () => {
-    expect(hideLinkedRefunds(rows, index, false)).toBe(rows);
+  it("folds a refund whose purchases are all listed", () => {
+    const folded = refundsFoldedWithin(index, new Set(["purchase-a", "refund-a", "other"]));
+    expect([...folded.refunds]).toEqual(["refund-a"]);
+    expect(folded.byPurchase.get("purchase-a")).toMatchObject({ refunded: 56, net: 24 });
   });
 
-  it("drops linked refunds and nets their purchases, so the total is unchanged", () => {
-    const shown = hideLinkedRefunds(rows, index, true);
-    expect(shown.map((r) => r.id)).toEqual(["purchase-a", "other"]);
-    expect(shown[0].netAmount).toBe(-24);
-    expect(shown[0].netAmountBase).toBeCloseTo(-26.4);
-    const total = (list: { netAmount: number }[]) => list.reduce((s, r) => s + r.netAmount, 0);
-    expect(total(shown)).toBeCloseTo(total(rows));
+  it("keeps a refund whose purchase is outside the list, and its purchase whole", () => {
+    // December alone: the November purchase is not listed.
+    expect(refundsFoldedWithin(index, new Set(["refund-a"])).refunds.size).toBe(0);
+    // November alone: the purchase is listed without its refund.
+    const november = refundsFoldedWithin(index, new Set(["purchase-a"]));
+    expect(november.byPurchase.size).toBe(0);
+    // One of two purchases listed: nothing folds.
+    const partial = refundsFoldedWithin(index, new Set(["refund-b", "purchase-b"]));
+    expect(partial.refunds.size).toBe(0);
+    expect(netOfRefunds(-60, partial.byPurchase.get("purchase-b"))).toBe(-60);
+  });
+
+  it("leaves rows adding up to the same total", () => {
+    const rows = [
+      { id: "purchase-b", net: -60 },
+      { id: "refund-b", net: 30 },
+      { id: "purchase-c", net: -30 },
+    ];
+    const folded = refundsFoldedWithin(index, new Set(rows.map((r) => r.id)));
+    const shown = rows
+      .filter((r) => !folded.refunds.has(r.id))
+      .map((r) => netOfRefunds(r.net, folded.byPurchase.get(r.id)));
+    expect(shown).toEqual([-40, -20]);
+    expect(shown.reduce((a, b) => a + b, 0)).toBe(-60);
   });
 });
 
@@ -109,28 +125,55 @@ describe("attachRefundLinks", () => {
   const vm = (
     id: string,
     netAmount: number,
+    hiddenRefunds?: HiddenRefunds,
+    netAmountBase?: number,
   ): {
-    activity: { id: string; netAmount: number };
+    activity: {
+      id: string;
+      netAmount: number;
+      netAmountBase?: number;
+      hiddenRefunds?: HiddenRefunds;
+    };
     refundLink?: RowRefundLink | null;
     amountAfterRefunds?: number | null;
-  } => ({ activity: { id, netAmount } });
+  } => ({ activity: { id, netAmount, hiddenRefunds, netAmountBase } });
 
-  it("marks both sides of a link while refunds are shown", () => {
-    const rows = attachRefundLinks([vm("purchase-a", -80), vm("refund-a", 56)], index, false);
+  it("marks both sides of a link and leaves the amounts alone", () => {
+    const rows = attachRefundLinks([vm("purchase-a", -80), vm("refund-a", 56)], index);
     expect(rows.map((r) => r.refundLink?.kind)).toEqual(["purchase", "refund"]);
     expect(rows[0].amountAfterRefunds).toBeUndefined();
     expect(rows[0].activity.netAmount).toBe(-80);
   });
 
-  it("shows each purchase net of its hidden refunds", () => {
+  it("takes off a purchase only the refunds the search folded into it", () => {
+    // purchase-a has one refund of 56 in all; the search folded 20 of it here.
     const rows = attachRefundLinks(
-      [vm("purchase-b", -60), vm("refund-b", 30), vm("purchase-c", -30)],
+      [vm("purchase-a", -80, { refundIds: ["refund-a"], netAmount: 20, netAmountBase: 22 }, -88)],
       index,
-      true,
     );
-    expect(rows.map((r) => r.activity.id)).toEqual(["purchase-b", "purchase-c"]);
-    expect(rows.map((r) => r.amountAfterRefunds)).toEqual([40, 20]);
-    expect(rows.map((r) => r.activity.netAmount)).toEqual([-40, -20]);
+    expect(rows[0].amountAfterRefunds).toBe(60);
+    expect(rows[0].activity.netAmount).toBe(-60);
+    expect(rows[0].activity.netAmountBase).toBe(-66);
+    expect(rows[0].refundLink).toMatchObject({ kind: "purchase", refunded: 56 });
+  });
+
+  it("shows an over-refunded purchase as money in", () => {
+    const rows = attachRefundLinks(
+      [vm("purchase-a", -30, { refundIds: ["refund-a"], netAmount: 40 })],
+      index,
+    );
+    expect(rows[0].amountAfterRefunds).toBe(-10);
+    expect(netAfterRefundsTone(rows[0].amountAfterRefunds!)).toBe("inflow");
+  });
+});
+
+describe("hasRefundOf", () => {
+  it("is set while the activity names purchases, linked or not", () => {
+    expect(hasRefundOf({ metadata: { refund_of: ["p"] } })).toBe(true);
+    expect(hasRefundOf({ metadata: { refund_of: [] } })).toBe(false);
+    expect(hasRefundOf({ metadata: { refund_of: [" "] } })).toBe(false);
+    expect(hasRefundOf({ metadata: null })).toBe(false);
+    expect(hasRefundOf({})).toBe(false);
   });
 });
 

@@ -1166,7 +1166,7 @@
     "selectOneCategory": "Select at least one category.",
     "saving": "Saving…",
     "hideLinkedRefunds": "Hide linked refunds",
-    "hideLinkedRefundsHint": "Refunds linked to a purchase leave the lists, and the purchase shows what you were left to pay. Totals don't change.",
+    "hideLinkedRefundsHint": "A linked refund leaves the lists when its purchase is listed too, and the purchase shows what you were left to pay. When the purchase falls outside the list, both stay as they are. Totals don't change.",
     "linkedRefundsHidden": "Linked refunds hidden"
   },
   "refundLinks": {
@@ -1178,7 +1178,7 @@
     "chipRefund_other": "Refunds {{count}} purchases",
     "confirm": "Link",
     "exceeds": "The refund is larger than the purchases selected.",
-    "hiddenNotice": "Refunds linked to a purchase are hidden; each purchase shows what you were left to pay.",
+    "hiddenNotice": "Refunds listed with their purchase are hidden; the purchase shows what you were left to pay.",
     "inherited": "Taken from the original purchase",
     "linkAction": "Link to original purchase…",
     "linkFailed": "Couldn't link the refund.",

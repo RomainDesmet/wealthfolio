@@ -35,8 +35,7 @@ import {
 } from "../../lib/category-drilldown";
 import { descendantCategoryIds } from "../../lib/category-rollup";
 import { getActivitySpendingAmount } from "../../lib/constants";
-import { useRefundLinks } from "../../hooks/use-refund-links";
-import { netOfRefunds } from "../../lib/refund-links";
+import { netAfterRefundsTone } from "../../lib/refund-links";
 import { buildCategoryTree, expandCategorySelection } from "../../lib/spending-filter";
 import { CategoryIcon } from "../category-chips";
 
@@ -109,7 +108,6 @@ export function CategoryTransactionsSheet({
   const isTopLevel = !!category && !category.parentId;
   const { excludedCategoryIds } = useSpendingSettings();
   const { filter: viewFilter } = useSpendingViewFilter();
-  const refundLinks = useRefundLinks();
   const hideLinked = viewFilter.hideLinkedRefunds;
 
   const categoryMeta = useMemo(
@@ -183,7 +181,10 @@ export function CategoryTransactionsSheet({
   );
 
   // Divided by the same count shown in the TX tile, so the three figures
-  // multiply out on screen.
+  // multiply out on screen. With linked refunds hidden, a refund folded into
+  // its purchase is no line of its own: the count is the lines listed, and
+  // the average the mean of what they show (each purchase net of its
+  // refunds), as the lines still add up to the amount spent.
   const avg = totalCount > 0 ? drilldown.spent / totalCount : 0;
   // Elapsed days, not the calendar length: a live month-to-date window has
   // most of its days still ahead of it.
@@ -410,15 +411,24 @@ export function CategoryTransactionsSheet({
                   const account = accountById.get(it.accountId);
                   const amt = parseFloat(it.amount ?? "0");
                   const safeAmt = Number.isFinite(amt) ? amt : 0;
-                  const grossSpending = getActivitySpendingAmount(it, account?.accountType);
-                  // A purchase whose refunds are hidden shows what was left to pay.
-                  const refunds = hideLinked ? refundLinks.byPurchase.get(it.id) : undefined;
-                  const spendingAmount = refunds
-                    ? netOfRefunds(grossSpending, refunds)
-                    : grossSpending;
-                  const isOutflow = refunds ? grossSpending > 0 : spendingAmount > 0;
+                  const spendingAmount = getActivitySpendingAmount(it, account?.accountType);
+                  // A purchase the search folded its refunds into shows what was
+                  // left to pay: settled at nothing, money in once over-refunded.
+                  const left = it.hiddenRefunds
+                    ? spendingAmount - it.hiddenRefunds.netAmount
+                    : null;
+                  const tone =
+                    left !== null
+                      ? netAfterRefundsTone(left)
+                      : spendingAmount > 0
+                        ? "outflow"
+                        : "inflow";
                   const displayAmount =
-                    spendingAmount !== 0 || refunds ? Math.abs(spendingAmount) : Math.abs(safeAmt);
+                    left !== null
+                      ? Math.abs(left)
+                      : spendingAmount !== 0
+                        ? Math.abs(spendingAmount)
+                        : Math.abs(safeAmt);
                   return (
                     <li
                       key={it.id}
@@ -443,10 +453,14 @@ export function CategoryTransactionsSheet({
                       <div
                         className={cn(
                           "shrink-0 text-end text-sm font-semibold tabular-nums leading-tight",
-                          isOutflow ? "text-foreground" : "text-success",
+                          tone === "outflow"
+                            ? "text-foreground"
+                            : tone === "settled"
+                              ? "text-muted-foreground"
+                              : "text-success",
                         )}
                       >
-                        {isOutflow ? "−" : "+"}
+                        {tone === "outflow" ? "−" : tone === "inflow" ? "+" : ""}
                         <PrivacyAmount value={displayAmount} currency={it.currency} />
                         {it.currency !== currency && (
                           <span className="text-muted-foreground/70 text-2xs ms-1 tracking-wide uppercase">

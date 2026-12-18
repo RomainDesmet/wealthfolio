@@ -1154,7 +1154,7 @@
     "selectOneCategory": "카테고리를 하나 이상 선택하세요.",
     "saving": "저장 중…",
     "hideLinkedRefunds": "연결된 환불 숨기기",
-    "hideLinkedRefundsHint": "구매에 연결된 환불을 목록에서 빼고, 구매에는 실제 부담액을 표시합니다. 합계는 바뀌지 않습니다.",
+    "hideLinkedRefundsHint": "연결된 환불은 그 구매도 목록에 있을 때 목록에서 빠지고, 구매에는 실제 부담액을 표시합니다. 구매가 목록 밖에 있으면 둘 다 그대로 표시됩니다. 합계는 바뀌지 않습니다.",
     "linkedRefundsHidden": "연결된 환불 숨김"
   },
   "refundLinks": {
@@ -1166,7 +1166,7 @@
     "chipRefund_other": "구매 {{count}}건 환불",
     "confirm": "연결",
     "exceeds": "환불 금액이 선택한 구매보다 큽니다.",
-    "hiddenNotice": "구매에 연결된 환불은 숨겨져 있으며, 각 구매에는 실제 부담액이 표시됩니다.",
+    "hiddenNotice": "구매와 함께 표시되는 환불은 숨겨지며, 구매에는 실제 부담액이 표시됩니다.",
     "inherited": "원래 구매에서 가져옴",
     "linkAction": "원래 구매에 연결…",
     "linkFailed": "환불을 연결하지 못했습니다.",

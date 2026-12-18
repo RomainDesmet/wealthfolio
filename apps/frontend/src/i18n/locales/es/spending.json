@@ -1226,7 +1226,7 @@
     "selectOneCategory": "Selecciona al menos una categoría.",
     "saving": "Guardando…",
     "hideLinkedRefunds": "Ocultar reembolsos vinculados",
-    "hideLinkedRefundsHint": "Los reembolsos vinculados a una compra salen de las listas y la compra muestra lo que quedó a tu cargo. Los totales no cambian.",
+    "hideLinkedRefundsHint": "Un reembolso vinculado sale de las listas cuando su compra también aparece en ellas, y la compra muestra lo que quedó a tu cargo. Si la compra queda fuera de la lista, ambos se quedan como están. Los totales no cambian.",
     "linkedRefundsHidden": "Reembolsos vinculados ocultos"
   },
   "refundLinks": {
@@ -1239,7 +1239,7 @@
     "chipRefund_other": "Reembolsa {{count}} compras",
     "confirm": "Vincular",
     "exceeds": "El reembolso supera el importe de las compras elegidas.",
-    "hiddenNotice": "Los reembolsos vinculados a una compra están ocultos; cada compra muestra lo que quedó a tu cargo.",
+    "hiddenNotice": "Los reembolsos que aparecen con su compra están ocultos; la compra muestra lo que quedó a tu cargo.",
     "inherited": "Tomado de la compra original",
     "linkAction": "Vincular a la compra original…",
     "linkFailed": "No se pudo vincular el reembolso.",

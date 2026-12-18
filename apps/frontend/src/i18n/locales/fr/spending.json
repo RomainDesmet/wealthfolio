@@ -1226,7 +1226,7 @@
     "selectOneCategory": "Sélectionnez au moins une catégorie.",
     "saving": "Enregistrement…",
     "hideLinkedRefunds": "Masquer les remboursements liés",
-    "hideLinkedRefundsHint": "Les remboursements liés à un achat disparaissent des listes, et l'achat affiche ce qui reste à votre charge. Les totaux ne changent pas.",
+    "hideLinkedRefundsHint": "Un remboursement lié disparaît des listes quand son achat y figure aussi, et l'achat affiche ce qui reste à votre charge. Si l'achat est hors de la liste, les deux restent tels quels. Les totaux ne changent pas.",
     "linkedRefundsHidden": "Remboursements liés masqués"
   },
   "refundLinks": {
@@ -1239,7 +1239,7 @@
     "chipRefund_other": "Rembourse {{count}} achats",
     "confirm": "Lier",
     "exceeds": "Le remboursement dépasse le montant des achats choisis.",
-    "hiddenNotice": "Les remboursements liés à un achat sont masqués ; chaque achat affiche ce qui reste à votre charge.",
+    "hiddenNotice": "Les remboursements listés avec leur achat sont masqués ; l'achat affiche ce qui reste à votre charge.",
     "inherited": "Repris de l'achat d'origine",
     "linkAction": "Lier à l'achat d'origine…",
     "linkFailed": "Impossible de lier le remboursement.",

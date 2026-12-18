@@ -1166,7 +1166,7 @@
     "selectOneCategory": "Wählen Sie mindestens eine Kategorie.",
     "saving": "Wird gespeichert…",
     "hideLinkedRefunds": "Verknüpfte Erstattungen ausblenden",
-    "hideLinkedRefundsHint": "Mit einem Kauf verknüpfte Erstattungen verschwinden aus den Listen, und der Kauf zeigt, was du selbst getragen hast. Die Summen bleiben gleich.",
+    "hideLinkedRefundsHint": "Eine verknüpfte Erstattung verschwindet aus den Listen, wenn ihr Kauf auch darin steht, und der Kauf zeigt, was du selbst getragen hast. Liegt der Kauf außerhalb der Liste, bleiben beide unverändert. Die Summen bleiben gleich.",
     "linkedRefundsHidden": "Verknüpfte Erstattungen ausgeblendet"
   },
   "refundLinks": {
@@ -1178,7 +1178,7 @@
     "chipRefund_other": "Erstattet {{count}} Käufe",
     "confirm": "Verknüpfen",
     "exceeds": "Die Erstattung ist höher als die ausgewählten Käufe.",
-    "hiddenNotice": "Mit einem Kauf verknüpfte Erstattungen sind ausgeblendet; jeder Kauf zeigt, was du am Ende selbst getragen hast.",
+    "hiddenNotice": "Erstattungen, deren Kauf mit aufgelistet ist, sind ausgeblendet; der Kauf zeigt, was du selbst getragen hast.",
     "inherited": "Vom ursprünglichen Kauf übernommen",
     "linkAction": "Mit ursprünglichem Kauf verknüpfen…",
     "linkFailed": "Die Erstattung konnte nicht verknüpft werden.",

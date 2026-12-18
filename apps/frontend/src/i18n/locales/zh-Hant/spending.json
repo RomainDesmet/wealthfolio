@@ -1166,7 +1166,7 @@
     "selectOneCategory": "請至少選擇一個類別。",
     "saving": "正在儲存…",
     "hideLinkedRefunds": "隱藏已連結的退款",
-    "hideLinkedRefundsHint": "已連結到購買的退款不會出現在清單中，購買會顯示你實際負擔的金額。總額不變。",
+    "hideLinkedRefundsHint": "當連結退款的購買也在清單中時，退款不會出現，購買會顯示你實際負擔的金額。購買不在清單中時，兩者維持原樣。總額不變。",
     "linkedRefundsHidden": "已隱藏連結的退款"
   },
   "refundLinks": {
@@ -1178,7 +1178,7 @@
     "chipRefund_other": "退還 {{count}} 筆購買",
     "confirm": "連結",
     "exceeds": "退款金額超過所選購買的總額。",
-    "hiddenNotice": "已連結到購買的退款已隱藏；每筆購買顯示你實際負擔的金額。",
+    "hiddenNotice": "與其購買一同列出的退款已隱藏；該購買會顯示你實際負擔的金額。",
     "inherited": "沿用原始購買",
     "linkAction": "連結到原始購買…",
     "linkFailed": "無法連結退款。",

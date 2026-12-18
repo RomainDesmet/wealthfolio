@@ -20,7 +20,7 @@ import {
   isTransferCashActivity,
   type TransactionRowVM,
 } from "../lib/transactions-helpers";
-import { canLinkRefund } from "../lib/refund-links";
+import { canLinkRefund, hasRefundOf } from "../lib/refund-links";
 import { canConvertToTransfer } from "@/pages/activity/components/transfer-link-utils";
 
 export interface TransactionRowActionsProps {
@@ -106,7 +106,7 @@ export function TransactionRowActions({
               : t("spending:refundLinks.linkAction")}
           </DropdownMenuItem>
         )}
-        {onUnlinkRefund && isLinkedRefund && (
+        {onUnlinkRefund && (isLinkedRefund || hasRefundOf(a)) && (
           <DropdownMenuItem onClick={() => onUnlinkRefund(row)}>
             <Icons.Unlink className="me-2 h-4 w-4" aria-hidden="true" />
             {t("spending:refundLinks.unlinkAction")}

@@ -467,8 +467,10 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       return [...out].sort();
     }, [selectedCategories, allCategories]);
 
-    // The spending filter's "hide linked refunds" holds here too: the list
-    // then shows each purchase net of what its refunds paid back.
+    // The spending filter's "hide linked refunds" holds here too: the search
+    // then folds each refund whose purchases are all in the result into them,
+    // and those purchases show what was left to pay. The grid, where amounts
+    // are edited, always lists the rows as stored.
     const { filter: viewFilter, setFilter: setViewFilter } = useSpendingViewFilter();
     const hideLinked = viewFilter.hideLinkedRefunds;
     const refundLinks = useRefundLinks();
@@ -534,6 +536,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
         sortBy: sort?.id === "amount" ? ("amount" as const) : ("date" as const),
         sortDir: sort?.desc === false ? ("asc" as const) : ("desc" as const),
         includeCashBalances: false,
+        hideLinkedRefunds: false,
       };
     }, [gridSorting, searchRequest]);
 
@@ -565,9 +568,8 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
         attachRefundLinks(
           items.map((it) => toRowVM(it, allCategories)),
           refundLinks,
-          hideLinked,
         ),
-      [items, allCategories, refundLinks, hideLinked],
+      [items, allCategories, refundLinks],
     );
     const accountNameOf = useCallback(
       (accountId: string) => accounts.find((account: Account) => account.id === accountId)?.name,
@@ -1280,7 +1282,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
           }
         />
 
-        {hideLinked && (
+        {hideLinked && !showGrid && (
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs">
             <Icons.EyeOff className="size-3.5 shrink-0" aria-hidden="true" />
             <span>{t("spending:refundLinks.hiddenNotice")}</span>

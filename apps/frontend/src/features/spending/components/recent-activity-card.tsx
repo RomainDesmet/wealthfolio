@@ -17,7 +17,12 @@ import {
   getVisibleSpendingAmount,
   isCashActivityIncome,
 } from "../lib/constants";
-import { netOfRefunds, type RefundLinkIndex } from "../lib/refund-links";
+import {
+  netAfterRefundsTone,
+  netOfRefunds,
+  refundsFoldedWithin,
+  type RefundLinkIndex,
+} from "../lib/refund-links";
 import { CategoryBadge, ReviewPill, type CategoryMetaMap } from "./category-chips";
 
 const SPENDING_TAXONOMY = "spending_categories";
@@ -42,14 +47,22 @@ export function RecentActivityCard({
   /** Leave linked refunds out; their purchases then show what was left to pay. */
   hideLinkedRefunds?: boolean;
 }) {
-  const hiding = hideLinkedRefunds && !!refundLinks && refundLinks.byRefund.size > 0;
+  // A refund folds into its purchases only when they are all among the
+  // period's rows too; otherwise both stay as they are.
+  const folded = useMemo(
+    () =>
+      hideLinkedRefunds && refundLinks && refundLinks.byRefund.size > 0
+        ? refundsFoldedWithin(refundLinks, new Set(activities.map((activity) => activity.id)))
+        : null,
+    [activities, hideLinkedRefunds, refundLinks],
+  );
   const formatting = useDateFormatting();
   const { t } = useTranslation();
   const recent = useMemo(() => {
     return activities
       .slice()
       .filter((activity) => {
-        if (hiding && refundLinks!.byRefund.has(activity.id)) return false;
+        if (folded?.refunds.has(activity.id)) return false;
         const accountType = accountTypeById?.get(activity.accountId);
         const activityType = getEffectiveCashActivityType(activity);
         return (
@@ -59,7 +72,7 @@ export function RecentActivityCard({
       })
       .sort((a, b) => b.activityDate.localeCompare(a.activityDate))
       .slice(0, 10);
-  }, [activities, accountTypeById, hiding, refundLinks]);
+  }, [activities, accountTypeById, folded]);
 
   const assignmentQueries = useQueries({
     queries: recent.map((a) => ({
@@ -162,10 +175,16 @@ export function RecentActivityCard({
               const countedAmount = showCountedAmounts
                 ? getVisibleSpendingAmount(a, accountType)
                 : getActivitySpendingAmount(a, accountType);
-              // A purchase whose refunds are hidden shows what was left to pay.
-              const refunds = hiding ? refundLinks!.byPurchase.get(a.id) : undefined;
+              // A purchase its refunds folded into shows what was left to pay:
+              // settled at nothing, money in once over-refunded.
+              const refunds = folded?.byPurchase.get(a.id);
               const spendingAmount = refunds ? netOfRefunds(countedAmount, refunds) : countedAmount;
-              const isOutflow = refunds ? countedAmount > 0 : spendingAmount > 0;
+              const isOutflow = countedAmount > 0;
+              const tone = refunds
+                ? netAfterRefundsTone(spendingAmount)
+                : spendingAmount > 0
+                  ? "outflow"
+                  : "inflow";
               const amount =
                 spendingAmount === 0 && !refunds
                   ? parseFloat(a.amount ?? "0") || 0
@@ -216,10 +235,14 @@ export function RecentActivityCard({
                     <div
                       className={cn(
                         "shrink-0 text-xs font-semibold tabular-nums",
-                        isOutflow ? "text-foreground" : "text-success",
+                        tone === "outflow"
+                          ? "text-foreground"
+                          : tone === "settled"
+                            ? "text-muted-foreground"
+                            : "text-success",
                       )}
                     >
-                      {isOutflow ? "−" : "+"}
+                      {tone === "outflow" ? "−" : tone === "inflow" ? "+" : ""}
                       <PrivacyAmount value={amount} currency={a.currency} />
                     </div>
                   </ItemActions>

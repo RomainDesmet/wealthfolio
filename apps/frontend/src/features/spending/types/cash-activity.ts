@@ -113,6 +113,13 @@ export interface CashActivity extends Activity {
    */
   netAmountBase?: number | null;
   /**
+   * Set on a purchase when the search hid linked refunds: the refunds it left
+   * out because this purchase, and every other one they pay back, is in the
+   * same result, and their part of it as signed nets to add to `netAmount`
+   * (and `netAmountBase`). The rows then still add up to the search's net.
+   */
+  hiddenRefunds?: HiddenRefunds | null;
+  /**
    * Signed contribution to spending totals in this row's own currency — the
    * spending-bucket amount with excluded-category portions removed, computed
    * server-side with the same allocator and exclusion index as the reports.
@@ -160,4 +167,13 @@ export interface CashActivitySearchResponse {
    * base-currency setting changes.
    */
   baseCurrency?: string | null;
+}
+
+/** Linked refunds a search folded into one of their purchases. */
+export interface HiddenRefunds {
+  refundIds: string[];
+  /** Their part of the purchase, signed (money back, so positive), in its currency. */
+  netAmount: number;
+  /** The same in the base currency; absent when a refund has no converted net. */
+  netAmountBase?: number | null;
 }

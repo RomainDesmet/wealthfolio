@@ -1154,7 +1154,7 @@
     "selectOneCategory": "请至少选择一个类别。",
     "saving": "正在保存…",
     "hideLinkedRefunds": "隐藏已关联的退款",
-    "hideLinkedRefundsHint": "已关联到购买的退款不在列表中显示，购买显示你实际承担的金额。总额不变。",
+    "hideLinkedRefundsHint": "当关联退款的购买也在列表中时，退款不再显示，购买显示你实际承担的金额。购买不在列表中时，两者保持原样。总额不变。",
     "linkedRefundsHidden": "已隐藏关联退款"
   },
   "refundLinks": {
@@ -1166,7 +1166,7 @@
     "chipRefund_other": "退还 {{count}} 笔购买",
     "confirm": "关联",
     "exceeds": "退款金额超过所选购买的总额。",
-    "hiddenNotice": "已关联到购买的退款已隐藏；每笔购买显示你实际承担的金额。",
+    "hiddenNotice": "与其购买一同列出的退款已隐藏；该购买显示你实际承担的金额。",
     "inherited": "沿用原始购买",
     "linkAction": "关联到原始购买…",
     "linkFailed": "无法关联退款。",
