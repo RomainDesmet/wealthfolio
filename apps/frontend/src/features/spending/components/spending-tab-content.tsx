@@ -567,7 +567,11 @@ export default function SpendingTabContent({
   const wholeReportReq = useMemo(
     () => ({
       ...rangeToReportRequest(dateRange, appTimezone),
-      ...spendingFilterRequest({ accountIds: viewFilter.accountIds, categoryIds: null }),
+      ...spendingFilterRequest({
+        accountIds: viewFilter.accountIds,
+        categoryIds: null,
+        hideLinkedRefunds: false,
+      }),
     }),
     [dateRange, appTimezone, viewFilter.accountIds],
   );

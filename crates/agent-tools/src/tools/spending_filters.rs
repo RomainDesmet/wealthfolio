@@ -25,7 +25,7 @@ const NAME_MAX_CHARS: usize = 80;
 /// Guard against a corrupted taxonomy with a cyclic parent chain.
 const MAX_DEPTH: usize = 32;
 
-const SEMANTICS: &str = "A saved filter is a named whitelist the Spending dashboard and insights can apply. accountIds null counts every tracked spending account, including accounts tracked later; a list counts only those accounts. categoryIds null counts every spending category, including categories added later; a list counts only those categories and all their subcategories, and __uncategorized__ keeps uncategorized spend. Income and transfers are never removed by the category selection. Lists are never empty. Saving a filter does not apply it: the user picks it in the Spending views.";
+const SEMANTICS: &str = "A saved filter is a named whitelist the Spending dashboard and insights can apply. accountIds null counts every tracked spending account, including accounts tracked later; a list counts only those accounts. categoryIds null counts every spending category, including categories added later; a list counts only those categories and all their subcategories, and __uncategorized__ keeps uncategorized spend. Income and transfers are never removed by the category selection. Lists are never empty. hideLinkedRefunds leaves refunds linked to their purchase out of the spending lists (the purchase shows its net); totals are unchanged. Saving a filter does not apply it: the user picks it in the Spending views.";
 
 fn invalid(message: &str) -> AgentToolError {
     AgentToolError::InvalidInput(message.to_string())
@@ -60,6 +60,7 @@ struct ReviewedFilter {
     account_ids: Option<Vec<String>>,
     #[serde(deserialize_with = "super::required_nullable")]
     category_ids: Option<Vec<String>>,
+    hide_linked_refunds: bool,
 }
 
 impl From<SpendingSavedFilter> for ReviewedFilter {
@@ -69,6 +70,7 @@ impl From<SpendingSavedFilter> for ReviewedFilter {
             name: filter.name,
             account_ids: filter.account_ids,
             category_ids: filter.category_ids,
+            hide_linked_refunds: filter.hide_linked_refunds,
         }
     }
 }
@@ -80,6 +82,7 @@ impl From<ReviewedFilter> for SpendingSavedFilter {
             name: filter.name,
             account_ids: filter.account_ids,
             category_ids: filter.category_ids,
+            hide_linked_refunds: filter.hide_linked_refunds,
         }
     }
 }
@@ -101,6 +104,7 @@ struct FilterChanges {
     account_ids: Option<Option<Vec<String>>>,
     #[serde(default, deserialize_with = "present")]
     category_ids: Option<Option<Vec<String>>>,
+    hide_linked_refunds: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -251,6 +255,7 @@ impl Options {
             "name": filter.name,
             "accountIds": filter.account_ids,
             "categoryIds": filter.category_ids,
+            "hideLinkedRefunds": filter.hide_linked_refunds,
             "accounts": filter.account_ids.as_ref().map(|ids| ids.iter().map(|id| self.account_json(id)).collect::<Vec<_>>()),
             "categories": filter.category_ids.as_ref().map(|ids| ids.iter().map(|id| self.category_json(id)).collect::<Vec<_>>()),
         })
@@ -382,6 +387,7 @@ impl Options {
             name,
             account_ids,
             category_ids,
+            hide_linked_refunds: filter.hide_linked_refunds,
         })
     }
 }
@@ -445,7 +451,8 @@ fn changes_schema() -> Value {
     json!({"type":"object","additionalProperties":false,"properties":{
         "name":{"type":"string","minLength":1,"maxLength":NAME_MAX_CHARS,"description":"Display name, unique among the saved filters (case-insensitive). Required to create."},
         "accountIds":ids("accounts"),
-        "categoryIds":ids("categories; a category counts its subcategories, __uncategorized__ keeps uncategorized spend")
+        "categoryIds":ids("categories; a category counts its subcategories, __uncategorized__ keeps uncategorized spend"),
+        "hideLinkedRefunds":{"type":"boolean","description":"Leave refunds linked to their purchase out of the spending lists; the purchase then shows what is left to pay. Totals are the same either way. Defaults to false on creation."}
     }})
 }
 
@@ -504,16 +511,22 @@ impl AgentTool for PrepareSpendingFilterChange {
                             name: String::new(),
                             account_ids: None,
                             category_ids: None,
+                            hide_linked_refunds: false,
                         });
                     if expected.is_none() && changes.name.is_none() {
                         return Err(invalid("A new filter needs a name"));
                     }
-                    Some(options.normalize(ReviewedFilter {
-                        name: changes.name.unwrap_or(base.name),
-                        account_ids: changes.account_ids.unwrap_or(base.account_ids),
-                        category_ids: changes.category_ids.unwrap_or(base.category_ids),
-                        id: base.id,
-                    })?)
+                    Some(
+                        options.normalize(ReviewedFilter {
+                            name: changes.name.unwrap_or(base.name),
+                            account_ids: changes.account_ids.unwrap_or(base.account_ids),
+                            category_ids: changes.category_ids.unwrap_or(base.category_ids),
+                            hide_linked_refunds: changes
+                                .hide_linked_refunds
+                                .unwrap_or(base.hide_linked_refunds),
+                            id: base.id,
+                        })?,
+                    )
                 }
             };
         let effect = match (&expected, &proposed) {
@@ -549,8 +562,9 @@ impl AgentTool for CommitSpendingFilterChange {
         let filter = json!({"type":"object","additionalProperties":false,"properties":{
             "id":{"type":"string"},"name":{"type":"string"},
             "accountIds":{"type":["array","null"],"items":{"type":"string"}},
-            "categoryIds":{"type":["array","null"],"items":{"type":"string"}}
-        },"required":["id","name","accountIds","categoryIds"]});
+            "categoryIds":{"type":["array","null"],"items":{"type":"string"}},
+            "hideLinkedRefunds":{"type":"boolean"}
+        },"required":["id","name","accountIds","categoryIds","hideLinkedRefunds"]});
         json!({"type":"object","additionalProperties":false,"properties":{
             "expected":{"anyOf":[filter.clone(),{"type":"null"}],"description":"change.expected from prepare, unchanged (null for a creation)."},
             "proposed":{"anyOf":[filter,{"type":"null"}],"description":"change.proposed from prepare, unchanged (null for a deletion)."}
@@ -1070,6 +1084,7 @@ mod tests {
                     name: "Old".into(),
                     account_ids: Some(vec!["acc-broker".into(), "acc-gone".into()]),
                     category_ids: Some(vec!["taxes".into(), "transfers".into()]),
+                    hide_linked_refunds: true,
                 }]),
             })
             .await
@@ -1095,6 +1110,16 @@ mod tests {
         .await;
         let stored = env.settings.get().await.unwrap().saved_filters[0].clone();
         assert_eq!(stored.account_ids, None, "nothing selectable left: all");
+        assert!(stored.hide_linked_refunds, "an omitted toggle is kept");
+        assert_eq!(listed["filters"][0]["hideLinkedRefunds"], true);
+        save(
+            &env,
+            json!({"filterId": "f1", "changes": {"hideLinkedRefunds": false}}),
+        )
+        .await;
+        let stored = env.settings.get().await.unwrap().saved_filters[0].clone();
+        assert!(!stored.hide_linked_refunds);
+        assert_eq!(stored.name, "Renamed");
         assert_eq!(stored.category_ids, Some(vec!["taxes".into()]));
     }
 
