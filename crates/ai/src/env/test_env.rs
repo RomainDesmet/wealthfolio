@@ -1949,6 +1949,11 @@ impl AgentEnvironment for MockEnvironment {
     ) -> Arc<dyn wealthfolio_spending::insight::InsightServiceTrait> {
         unimplemented!("Spending service not mocked for assistant tests and evals")
     }
+    fn spending_settings_service(
+        &self,
+    ) -> Arc<wealthfolio_spending::settings::SpendingSettingsService> {
+        unimplemented!("Spending service not mocked for assistant tests and evals")
+    }
     fn base_currency(&self) -> String {
         self.base_currency.clone()
     }

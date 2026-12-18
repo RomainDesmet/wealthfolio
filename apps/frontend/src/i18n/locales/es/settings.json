@@ -1510,7 +1510,7 @@
       },
       "spending_write": {
         "label": "Organizar gastos",
-        "description": "Gestionar categorías, asignaciones, divisiones, reglas y eventos. Requiere Ver gastos."
+        "description": "Gestionar categorías, asignaciones, divisiones, reglas, eventos y filtros guardados. Requiere Ver gastos."
       },
       "budget_write": {
         "label": "Gestionar presupuestos",

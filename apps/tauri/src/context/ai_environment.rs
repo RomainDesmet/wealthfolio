@@ -74,6 +74,7 @@ pub struct TauriAiEnvironment {
     spending_events_service: Arc<dyn wealthfolio_spending::events::EventsServiceTrait>,
     spending_analytics_service: Arc<dyn wealthfolio_spending::analytics::AnalyticsServiceTrait>,
     spending_insight_service: Arc<dyn wealthfolio_spending::insight::InsightServiceTrait>,
+    spending_settings_service: Arc<wealthfolio_spending::settings::SpendingSettingsService>,
     // Read by the health checks and the holdings snapshot tools.
     snapshot_service: Arc<dyn SnapshotServiceTrait + Send + Sync>,
     lot_repository: Arc<dyn LotRepositoryTrait + Send + Sync>,
@@ -114,6 +115,7 @@ impl TauriAiEnvironment {
         spending_events_service: Arc<dyn wealthfolio_spending::events::EventsServiceTrait>,
         spending_analytics_service: Arc<dyn wealthfolio_spending::analytics::AnalyticsServiceTrait>,
         spending_insight_service: Arc<dyn wealthfolio_spending::insight::InsightServiceTrait>,
+        spending_settings_service: Arc<wealthfolio_spending::settings::SpendingSettingsService>,
         snapshot_service: Arc<dyn SnapshotServiceTrait + Send + Sync>,
         lot_repository: Arc<dyn LotRepositoryTrait + Send + Sync>,
         custom_provider_service: Arc<CustomProviderService>,
@@ -149,6 +151,7 @@ impl TauriAiEnvironment {
             spending_events_service,
             spending_analytics_service,
             spending_insight_service,
+            spending_settings_service,
             snapshot_service,
             lot_repository,
             custom_provider_service,
@@ -176,6 +179,11 @@ impl AgentEnvironment for TauriAiEnvironment {
         &self,
     ) -> Arc<dyn wealthfolio_spending::insight::InsightServiceTrait> {
         self.spending_insight_service.clone()
+    }
+    fn spending_settings_service(
+        &self,
+    ) -> Arc<wealthfolio_spending::settings::SpendingSettingsService> {
+        self.spending_settings_service.clone()
     }
     fn base_currency(&self) -> String {
         self.base_currency

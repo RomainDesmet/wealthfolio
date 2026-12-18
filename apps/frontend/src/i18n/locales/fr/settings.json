@@ -1510,7 +1510,7 @@
       },
       "spending_write": {
         "label": "Organiser les dépenses",
-        "description": "Gérer les catégories, affectations, ventilations, règles et événements. Nécessite la consultation des dépenses."
+        "description": "Gérer les catégories, affectations, ventilations, règles, événements et filtres enregistrés. Nécessite la consultation des dépenses."
       },
       "budget_write": {
         "label": "Gérer les budgets",

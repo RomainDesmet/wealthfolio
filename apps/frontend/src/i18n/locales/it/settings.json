@@ -1510,7 +1510,7 @@
       },
       "spending_write": {
         "label": "Organizza spese",
-        "description": "Gestisci categorie, assegnazioni, suddivisioni, regole ed eventi. Richiede Visualizza spese."
+        "description": "Gestisci categorie, assegnazioni, suddivisioni, regole, eventi e filtri salvati. Richiede Visualizza spese."
       },
       "budget_write": {
         "label": "Gestisci budget",

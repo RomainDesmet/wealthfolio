@@ -1510,7 +1510,7 @@
       },
       "spending_write": {
         "label": "Organizar despesas",
-        "description": "Gerir categorias, atribuições, divisões, regras e eventos. Requer Ver despesas."
+        "description": "Gerir categorias, atribuições, divisões, regras, eventos e filtros guardados. Requer Ver despesas."
       },
       "budget_write": {
         "label": "Gerir orçamentos",

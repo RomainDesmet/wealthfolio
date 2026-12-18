@@ -1470,7 +1470,7 @@
       },
       "spending_write": {
         "label": "Ausgaben organisieren",
-        "description": "Ausgabenkategorien, Zuordnungen, Aufteilungen, Regeln und Ereignisse verwalten. Erfordert Ausgaben ansehen."
+        "description": "Ausgabenkategorien, Zuordnungen, Aufteilungen, Regeln, Ereignisse und gespeicherte Filter verwalten. Erfordert Ausgaben ansehen."
       },
       "budget_write": {
         "label": "Budgets verwalten",

@@ -1046,6 +1046,7 @@ async fn initialize_profile_state(
         events_service.clone(),
         spending_analytics_service.clone(),
         spending_insight_service.clone(),
+        spending_settings_service.clone(),
         snapshot_service.clone(),
         lots_repository.clone(),
         custom_provider_service.clone(),
