@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  barSlices,
   buildCategorySeries,
   OTHER_CATEGORY_SERIES_ID,
   stackCategoryAmounts,
@@ -61,5 +62,52 @@ describe("category stack", () => {
 
     const stacked = stackCategoryAmounts(rows, meta, series, (date) => date.slice(0, 7));
     expect(stacked.get("2026-01")).toEqual({ category0: 40, category1: 30, category2: 30 });
+  });
+
+  it("keeps refunds and net-negative categories in Other so every bar adds up", () => {
+    const rows = [
+      { date: "2026-01-01", categoryId: "food", amount: 40 },
+      { date: "2026-01-01", categoryId: "housing", amount: 30 },
+      // Travel nets negative over the period: a refund larger than its spend.
+      { date: "2026-01-01", categoryId: "travel", amount: 10 },
+      { date: "2026-01-02", categoryId: "travel", amount: -25 },
+      // Taxes net to zero but move money on both days.
+      { date: "2026-01-01", categoryId: "taxes", amount: 5 },
+      { date: "2026-01-02", categoryId: "taxes", amount: -5 },
+    ];
+    const series = buildCategorySeries(rows, meta, labels);
+    expect(series.map((s) => s.id)).toEqual(["food", "housing", OTHER_CATEGORY_SERIES_ID]);
+    expect(series[2].total).toBe(-15);
+
+    const stacked = stackCategoryAmounts(rows, meta, series, (date) => date);
+    for (const date of ["2026-01-01", "2026-01-02"]) {
+      const bucket = stacked.get(date) ?? {};
+      const expected = rows
+        .filter((row) => row.date === date)
+        .reduce((sum, row) => sum + row.amount, 0);
+      const { slices, total } = barSlices(bucket, series);
+      expect(total).toBe(expected);
+      expect(slices.reduce((sum, slice) => sum + slice.amount, 0)).toBe(total);
+    }
+    // Spending first, refunds last.
+    expect(barSlices(stacked.get("2026-01-02") ?? {}, series).slices).toEqual([
+      { series: series[2], amount: -30 },
+    ]);
+    expect(
+      barSlices({ category0: 40, category1: -12, category2: 15 }, series).slices.map(
+        (slice) => slice.amount,
+      ),
+    ).toEqual([40, 15, -12]);
+  });
+
+  it("makes room for Other within the series limit", () => {
+    const rows = [
+      { date: "2026-01-01", categoryId: "food", amount: 40 },
+      { date: "2026-01-01", categoryId: "housing", amount: 30 },
+      { date: "2026-01-01", categoryId: "travel", amount: -5 },
+    ];
+    const series = buildCategorySeries(rows, meta, labels, 2);
+    expect(series.map((s) => s.id)).toEqual(["food", OTHER_CATEGORY_SERIES_ID]);
+    expect(series[1].total).toBe(25);
   });
 });
