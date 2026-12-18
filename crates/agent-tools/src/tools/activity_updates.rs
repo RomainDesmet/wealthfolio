@@ -34,7 +34,7 @@ use wealthfolio_core::activities::{
     ACTIVITY_SUBTYPE_POSITION_OPEN, ACTIVITY_SUBTYPE_REBATE, ACTIVITY_SUBTYPE_REFUND,
     ACTIVITY_SUBTYPE_REIMBURSEMENT, ACTIVITY_SUBTYPE_STAKING_REWARD, ACTIVITY_TYPE_ADJUSTMENT,
     ACTIVITY_TYPE_BUY, ACTIVITY_TYPE_CREDIT, ACTIVITY_TYPE_DIVIDEND, ACTIVITY_TYPE_INTEREST,
-    ACTIVITY_TYPE_SELL,
+    ACTIVITY_TYPE_SELL, ACTIVITY_TYPE_TRANSFER_IN, ACTIVITY_TYPE_TRANSFER_OUT,
 };
 use wealthfolio_core::errors::{DatabaseError, Error as CoreError};
 use wealthfolio_core::fx::currency::get_normalization_rule;
@@ -63,6 +63,7 @@ const UPDATE_FIELDS: &[&str] = &[
     "tax",
     "fxRate",
     "notes",
+    "isExternal",
     "approve",
     "void",
 ];
@@ -136,6 +137,8 @@ struct UpdateRow {
     fx_rate: Option<Option<Value>>,
     #[serde(default, deserialize_with = "patch")]
     notes: Option<Option<String>>,
+    #[serde(default)]
+    is_external: Option<bool>,
     #[serde(default)]
     approve: Option<bool>,
     #[serde(default)]
@@ -302,6 +305,11 @@ fn build_update(row: &UpdateRow, existing: &Activity) -> Result<ActivityUpdate, 
         Some(Some(notes)) => Some(notes.trim().to_string()),
     };
 
+    let metadata = match row.is_external {
+        None => None,
+        Some(flag) => Some(external_flow_patch(existing, &activity_type, flag)?),
+    };
+
     Ok(ActivityUpdate {
         unlink_transfer_pair_id: None,
         split_review: row.split_review.clone(),
@@ -323,8 +331,55 @@ fn build_update(row: &UpdateRow, existing: &Activity) -> Result<ActivityUpdate, 
         needs_review,
         notes,
         fx_rate: parse_decimal_patch(&row.fx_rate, "fxRate")?,
-        metadata: None,
+        metadata,
     })
+}
+
+/// The metadata patch that marks a credit or an unlinked transfer as crossing
+/// the portfolio boundary (`flow.is_external`): an external credit counts in
+/// net contribution, as new money, instead of as income. The stored `flow`
+/// keys are kept, since core merges a patch by top-level key.
+fn external_flow_patch(
+    existing: &Activity,
+    activity_type: &str,
+    flag: bool,
+) -> Result<String, String> {
+    let transfer = matches!(
+        activity_type,
+        ACTIVITY_TYPE_TRANSFER_IN | ACTIVITY_TYPE_TRANSFER_OUT
+    );
+    if !transfer && activity_type != ACTIVITY_TYPE_CREDIT {
+        return Err(format!(
+            "isExternal applies to CREDIT, TRANSFER_IN and TRANSFER_OUT activities, not {activity_type}"
+        ));
+    }
+    if transfer && existing.source_group_id.is_some() {
+        return Err(format!(
+            "Activity {} is a leg of a linked transfer; unlink it with unlink_transfer_activities \
+             before changing isExternal",
+            existing.id
+        ));
+    }
+    let mut flow = existing
+        .metadata
+        .as_ref()
+        .and_then(|metadata| metadata.get("flow"))
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    flow.insert("is_external".to_string(), json!(flag));
+    Ok(json!({ "flow": flow }).to_string())
+}
+
+/// The external marker `update` would store: its patch's, else the stored one.
+fn proposed_external(previewed: &PreviewedActivityUpdate) -> Option<bool> {
+    previewed
+        .update
+        .metadata
+        .as_deref()
+        .and_then(|patch| serde_json::from_str::<Value>(patch).ok())
+        .and_then(|patch| patch.get("flow")?.get("is_external")?.as_bool())
+        .or_else(|| previewed.existing.explicit_external_transfer())
 }
 
 /// VOID for a posted activity. Only a posted activity counts, so only it is
@@ -388,6 +443,7 @@ pub(crate) fn stored_fields(activity: &Activity) -> Vec<(&'static str, Value)> {
         ("tax", decimal_value(activity.tax)),
         ("fxRate", decimal_value(activity.fx_rate)),
         ("notes", text_value(activity.notes.as_deref())),
+        ("isExternal", json!(activity.explicit_external_transfer())),
         ("status", json!(activity.status)),
         ("needsReview", json!(activity.needs_review)),
     ]
@@ -425,6 +481,7 @@ fn proposed_fields(previewed: &PreviewedActivityUpdate) -> Vec<(&'static str, Va
         ("tax", decimal(update.tax, existing.tax)),
         ("fxRate", decimal(update.fx_rate, existing.fx_rate)),
         ("notes", text_value(update.notes.as_deref())),
+        ("isExternal", json!(proposed_external(previewed))),
         (
             "status",
             json!(update.status.as_ref().unwrap_or(&existing.status)),
@@ -684,6 +741,7 @@ fn updates_schema(action: &str) -> Value {
                         "tax": decimal_schema("Tax in the activity currency."),
                         "fxRate": decimal_schema("Activity currency to account currency rate."),
                         "notes": { "type": ["string", "null"] },
+                        "isExternal": { "type": "boolean", "description": "CREDIT, TRANSFER_IN or TRANSFER_OUT only: true marks money crossing the portfolio boundary (an external credit counts in net contribution, as new money, not as income; a refund of a payment is one), false marks it internal. Not for a leg of a linked transfer." },
                         "splitReview": { "type": "array", "description": "Opaque effects returned by prepare_activity_updates. Copy unchanged after reviewing removedSplits and hasRetainedCategoryAssignment; stale state conflicts.", "items": { "type": "object", "properties": { "activityId": {"type":"string"}, "removedSplits": {"type":"integer", "minimum":0}, "hasRetainedCategoryAssignment": {"type":"boolean"}, "fingerprint": {"type":"string"}}, "required":["activityId","removedSplits","hasRetainedCategoryAssignment","fingerprint"], "additionalProperties":false } },
                         "approve": { "type": "boolean", "description": "true approves an activity waiting for review; a draft becomes posted." },
                         "void": { "type": "boolean", "description": "true voids a posted activity: it stays stored but no longer counts in holdings, cash or performance, leaves the review queue, and broker syncs keep it void. false posts a voided activity again. For one leg of a linked transfer, both legs must share a status." }
@@ -744,7 +802,7 @@ impl AgentTool for PrepareActivityUpdates {
     }
 
     fn description(&self) -> &'static str {
-        "Preview corrections to existing activities without writing anything. Each row names an activityId (find it with search_activities) and only the fields to change; omitted fields keep their stored value and null clears an optional one. The fields are those the activity grid edits: date, accountId, activityType, subtype, assetId, quantity, unitPrice, amount, currency, fee, tax, fxRate, notes, approve (approves an activity waiting for review; a draft becomes posted), and void (true voids a posted activity: it stays stored but no longer counts, and broker syncs keep it void; false posts it again). To remove an activity entirely, use prepare_activity_deletions. A bare YYYY-MM-DD date lands on that day in the configured timezone. Change an asset only by the assetId of an asset already stored; symbols are refused. For a security TRANSFER_IN, the cost basis is quantity x unitPrice, or amount without a unit price. Each ready row lists every field that would change with its current and proposed value, including values the app derives (a trade total recalculated from quantity and price, a cleared stale amount, the review flag); for one leg of a linked transfer, linkedChanges lists what the other leg receives (amount, approval and void; dates also mirror for same-account FX conversions or when neither leg has a source record ID; notes mirror only when neither leg has a source record ID). An invalid row gives its error: a missing activity, an invalid value, nothing to change, a change to the account, currency, type or asset of a linked transfer leg (or the quantity of a security transfer, or the fxRate of a cross-currency cash transfer; unlink the pair first with unlink_transfer_activities), or a void of a draft, a pending activity, or one leg of a linked transfer whose legs differ in status. Up to 100 rows. splitReview reports removed splits and whether existing category assignments are retained and may apply, including linked legs, without disclosing category details. Copy splitReview unchanged into the confirmed commit. Show the preview to the user, then apply the confirmed rows with commit_activity_updates."
+        "Preview corrections to existing activities without writing anything. Each row names an activityId (find it with search_activities) and only the fields to change; omitted fields keep their stored value and null clears an optional one. The fields are those the activity grid edits: date, accountId, activityType, subtype, assetId, quantity, unitPrice, amount, currency, fee, tax, fxRate, notes, isExternal (CREDIT, TRANSFER_IN, TRANSFER_OUT: whether the money crosses the portfolio boundary, so an external credit counts in net contribution instead of income), approve (approves an activity waiting for review; a draft becomes posted), and void (true voids a posted activity: it stays stored but no longer counts, and broker syncs keep it void; false posts it again). To remove an activity entirely, use prepare_activity_deletions. A bare YYYY-MM-DD date lands on that day in the configured timezone. Change an asset only by the assetId of an asset already stored; symbols are refused. For a security TRANSFER_IN, the cost basis is quantity x unitPrice, or amount without a unit price. Each ready row lists every field that would change with its current and proposed value, including values the app derives (a trade total recalculated from quantity and price, a cleared stale amount, the review flag); for one leg of a linked transfer, linkedChanges lists what the other leg receives (amount, approval and void; dates also mirror for same-account FX conversions or when neither leg has a source record ID; notes mirror only when neither leg has a source record ID). An invalid row gives its error: a missing activity, an invalid value, nothing to change, a change to the account, currency, type or asset of a linked transfer leg (or the quantity of a security transfer, or the fxRate of a cross-currency cash transfer; unlink the pair first with unlink_transfer_activities), or a void of a draft, a pending activity, or one leg of a linked transfer whose legs differ in status. Up to 100 rows. splitReview reports removed splits and whether existing category assignments are retained and may apply, including linked legs, without disclosing category details. Copy splitReview unchanged into the confirmed commit. Show the preview to the user, then apply the confirmed rows with commit_activity_updates."
     }
 
     fn input_schema(&self) -> Value {
@@ -1065,6 +1123,72 @@ mod tests {
             existing,
             update,
         }
+    }
+
+    #[test]
+    fn is_external_marks_a_refund_as_new_money() {
+        let mut refund = cash_leg("refund", "cash", "CREDIT");
+        refund.subtype = Some("REIMBURSEMENT".to_string());
+        refund.metadata = Some(json!({ "flow": { "kept": 1 } }));
+        let update = update_for(
+            json!({ "activityId": "refund", "isExternal": true }),
+            &refund,
+        )
+        .unwrap();
+        let patch: Value = serde_json::from_str(update.metadata.as_deref().unwrap()).unwrap();
+        assert_eq!(patch, json!({ "flow": { "kept": 1, "is_external": true } }));
+        assert_eq!(update.subtype, None, "the subtype is kept");
+        let previewed = PreviewedActivityUpdate {
+            activity_date: refund.activity_date,
+            existing: refund,
+            update,
+        };
+        let changes = preview_changes(&previewed);
+        assert_eq!(changes.len(), 1, "{changes:?}");
+        assert_eq!(changes[0].field, "isExternal");
+        assert_eq!(changes[0].current, Value::Null);
+        assert_eq!(changes[0].proposed, json!(true));
+
+        let marked = PreviewedActivityUpdate {
+            activity_date: previewed.existing.activity_date,
+            existing: Activity {
+                metadata: Some(json!({ "flow": { "is_external": true } })),
+                ..previewed.existing.clone()
+            },
+            update: update_for(
+                json!({ "activityId": "refund", "isExternal": true }),
+                &previewed.existing,
+            )
+            .unwrap(),
+        };
+        assert!(
+            preview_changes(&marked).is_empty(),
+            "already external: nothing to change"
+        );
+    }
+
+    #[test]
+    fn is_external_is_refused_off_credits_and_on_linked_legs() {
+        let deposit = cash_leg("dep", "cash", "DEPOSIT");
+        let error =
+            update_for(json!({ "activityId": "dep", "isExternal": true }), &deposit).unwrap_err();
+        assert!(
+            error.contains("CREDIT, TRANSFER_IN and TRANSFER_OUT"),
+            "{error}"
+        );
+
+        let mut leg = cash_leg("out", "cash", "TRANSFER_OUT");
+        leg.source_group_id = Some("pair".to_string());
+        let error =
+            update_for(json!({ "activityId": "out", "isExternal": true }), &leg).unwrap_err();
+        assert!(error.contains("unlink"), "{error}");
+
+        leg.source_group_id = None;
+        let update = update_for(json!({ "activityId": "out", "isExternal": false }), &leg).unwrap();
+        assert_eq!(
+            update.metadata.as_deref(),
+            Some(r#"{"flow":{"is_external":false}}"#)
+        );
     }
 
     #[test]
