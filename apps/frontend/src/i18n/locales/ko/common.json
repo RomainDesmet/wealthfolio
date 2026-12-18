@@ -282,6 +282,7 @@
     "activity_paid": "지불액",
     "activity_received": "수령액",
     "activity_fee_included": "수수료 {{fee}} 포함",
+    "activity_fee_deducted": "수수료 {{fee}} 차감 후",
     "activity_generic": "활동",
     "total_value": "총 가치",
     "total_value_label": "총 가치:",

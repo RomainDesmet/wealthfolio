@@ -260,9 +260,12 @@ function SymbolToolTip({ active, payload }: SymbolTooltipProps) {
                       {Number.isFinite(fee) && fee > 0 && (
                         <>
                           {" · "}
-                          {t("common:component.activity_fee_included", {
-                            fee: amountFormatting.formatAmount(fee, activityCurrency),
-                          })}
+                          {t(
+                            act.variant === "sell"
+                              ? "common:component.activity_fee_deducted"
+                              : "common:component.activity_fee_included",
+                            { fee: amountFormatting.formatAmount(fee, activityCurrency) },
+                          )}
                         </>
                       )}
                     </span>

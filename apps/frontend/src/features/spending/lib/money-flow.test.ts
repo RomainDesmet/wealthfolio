@@ -1169,6 +1169,32 @@ describe("money flow against the spending insight", () => {
     expect(graph.totals.total).toBeCloseTo(graphFor(whole).totals.total, 6);
   });
 
+  it("keeps the left over whole when a selected category nets to zero over the period", () => {
+    // Dining's charge is wholly refunded on the parent: the whole report has no
+    // Dining row, while the selection (one subcategory) keeps the charge alone.
+    const base = insight(4000);
+    const groups = base.groups.map((g) => ({
+      ...g,
+      categories: g.categories.map((c) => (c.categoryId === "dining" ? { ...c, spent: 0 } : c)),
+      spent: g.group.id === "wants" ? 0 : g.spent,
+    }));
+    const spent = base.headline.spent - 420.55;
+    const whole: SpendingInsight = {
+      ...base,
+      groups,
+      headline: {
+        ...base.headline,
+        spent,
+        netCashflow: base.headline.income - spent - base.headline.saved,
+      },
+    };
+    const graph = graphUnderSelection(whole, selectedInsight(whole, { dining: 50 }, ["dining"]));
+
+    expectBalanced(graph);
+    expect(node(graph, "surplus")?.value).toBeCloseTo(whole.headline.netCashflow, 6);
+    expect(graph.totals.total).toBeCloseTo(graphFor(whole).totals.total + 50, 6);
+  });
+
   it("falls short by the unfiltered shortfall under a selection", () => {
     const whole = insight(1000);
     const graph = graphUnderSelection(

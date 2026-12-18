@@ -569,7 +569,11 @@ export default function SpendingTabContent({
     }),
     [dateRange, appTimezone, viewFilter.accountIds],
   );
-  const { data: wholeReport } = useSpendingReport(wholeReportReq, hasCategorySelection);
+  const {
+    data: wholeReport,
+    isError: wholeReportErrored,
+    refetch: refetchWholeReport,
+  } = useSpendingReport(wholeReportReq, hasCategorySelection);
   const netSpending = hasCategorySelection
     ? (wholeReport?.current.outflow ?? null)
     : (report?.current.outflow ?? 0);
@@ -628,7 +632,11 @@ export default function SpendingTabContent({
   // failures degrade more silently than report (their absence shows up as
   // a flat treemap or hidden chips), but the user deserves a signal.
   const dataErrored =
-    reportErrored || activitiesErrored || budgetErrored || budgetCardBudgetErrored;
+    reportErrored ||
+    activitiesErrored ||
+    budgetErrored ||
+    budgetCardBudgetErrored ||
+    (hasCategorySelection && wholeReportErrored);
   const hasNoIncludedAccounts = !spendingSettingsLoading && spendingAccountIds.length === 0;
 
   const budgetMonthRange = useMemo(() => {
@@ -1251,7 +1259,10 @@ export default function SpendingTabContent({
           </span>
           <button
             type="button"
-            onClick={() => void refetchReport()}
+            onClick={() => {
+              void refetchReport();
+              if (hasCategorySelection && wholeReportErrored) void refetchWholeReport();
+            }}
             className="text-foreground hover:underline"
           >
             {t("common:retry")}

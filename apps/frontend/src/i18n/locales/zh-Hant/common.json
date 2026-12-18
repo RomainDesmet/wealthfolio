@@ -282,6 +282,7 @@
     "activity_paid": "已支付",
     "activity_received": "已收到",
     "activity_fee_included": "含 {{fee}} 費用",
+    "activity_fee_deducted": "扣除 {{fee}} 費用後",
     "activity_generic": "交易紀錄",
     "total_value": "總價值",
     "total_value_label": "總價值：",

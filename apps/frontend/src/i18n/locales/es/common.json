@@ -287,6 +287,7 @@
     "activity_paid": "Pagado",
     "activity_received": "Recibido",
     "activity_fee_included": "incl. {{fee}} de comisiones",
+    "activity_fee_deducted": "tras {{fee}} de comisiones",
     "activity_generic": "Actividad",
     "total_value": "Valor total",
     "total_value_label": "Valor total:",

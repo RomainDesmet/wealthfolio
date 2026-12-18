@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -46,6 +47,7 @@ import {
   Skeleton,
 } from "@wealthfolio/ui";
 
+import { getSpendingSettings } from "@/features/spending/adapters/settings";
 import { SpendingFilterFields } from "@/features/spending/components/spending-filter-fields";
 import {
   useSpendingFilterOptions,
@@ -68,6 +70,7 @@ import {
 } from "@/features/spending/lib/spending-filter";
 import type { SpendingSavedFilter } from "@/features/spending/types";
 import { generateId } from "@/lib/id";
+import { QueryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 
 import { SettingsHeader } from "../settings-header";
@@ -95,8 +98,20 @@ export default function SpendingFiltersPage() {
   const [editing, setEditing] = useState<SpendingSavedFilter | null>(null);
   const [deleting, setDeleting] = useState<SpendingSavedFilter | null>(null);
 
-  const saveFilters = async (next: SpendingSavedFilter[], successMessage: string) => {
+  const queryClient = useQueryClient();
+  // Each change applies to the list as stored now, not as cached: a filter
+  // added meanwhile elsewhere (an MCP tool) must not vanish on this save.
+  const saveFilters = async (
+    update: (current: SpendingSavedFilter[]) => SpendingSavedFilter[],
+    successMessage: string,
+  ) => {
     try {
+      const fresh = await queryClient.fetchQuery({
+        queryKey: [QueryKeys.SPENDING_SETTINGS],
+        queryFn: getSpendingSettings,
+        staleTime: 0,
+      });
+      const next = update((fresh.savedFilters ?? []).map(options.sanitize));
       await mutation.mutateAsync({ savedFilters: next });
       toast.success(successMessage);
       return true;
@@ -107,18 +122,20 @@ export default function SpendingFiltersPage() {
   };
 
   const handleSave = async (name: string, selection: SpendingViewFilter) => {
-    const next = editing
-      ? filters.map((f) => (f.id === editing.id ? { ...f, name, ...selection } : f))
-      : [...filters, { id: generateId("filter"), name, ...selection }];
-    if (await saveFilters(next, t("spending:viewFilters.saved", { name }))) setOpen(false);
+    const editingId = editing?.id;
+    const update = (current: SpendingSavedFilter[]) =>
+      editingId
+        ? current.map((f) => (f.id === editingId ? { ...f, name, ...selection } : f))
+        : [...current, { id: generateId("filter"), name, ...selection }];
+    if (await saveFilters(update, t("spending:viewFilters.saved", { name }))) setOpen(false);
   };
 
   const handleDelete = async () => {
     if (!deleting) return;
-    const name = deleting.name;
+    const { id, name } = deleting;
     if (
       await saveFilters(
-        filters.filter((f) => f.id !== deleting.id),
+        (current) => current.filter((f) => f.id !== id),
         t("spending:viewFilters.deleted", { name }),
       )
     ) {

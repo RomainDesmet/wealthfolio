@@ -282,6 +282,7 @@
     "activity_paid": "Paid",
     "activity_received": "Received",
     "activity_fee_included": "incl. {{fee}} fees",
+    "activity_fee_deducted": "after {{fee}} fees",
     "activity_generic": "Activity",
     "total_value": "Total Value",
     "total_value_label": "Total Value:",

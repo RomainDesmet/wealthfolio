@@ -45,6 +45,7 @@
     "activity_paid": "المدفوع",
     "activity_received": "المستلم",
     "activity_fee_included": "يشمل رسومًا بقيمة {{fee}}",
+    "activity_fee_deducted": "بعد خصم رسوم {{fee}}",
     "activity_sold": "تم البيع",
     "add_account": "إضافة حساب",
     "add_benchmark": "إضافة مؤشر مرجعي",

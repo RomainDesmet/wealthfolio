@@ -89,6 +89,16 @@ export function activityMarkerTone(activityType: ActivityType): HistoryChartMark
   }
 }
 
+/** How far a marker may move to reach a quote: a long weekend with a holiday. */
+const MAX_MARKER_SHIFT_DAYS = 5;
+
+/** Whole days from one `yyyy-MM-dd` key to a later one. */
+function daysBetween(from: string, to: string): number {
+  const day = (key: string) =>
+    Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)));
+  return Math.round((day(to) - day(from)) / 86_400_000);
+}
+
 export function buildChartActivityData(
   data: HistoryChartData[],
   activities: ActivityDetails[],
@@ -102,9 +112,11 @@ export function buildChartActivityData(
   }
 
   // An activity sits on its own day's quote, or on the next one when that day
-  // has none (a weekend or a holiday); past the last quote, on the last one.
+  // has none (a weekend or a holiday). One with no quote within a few days
+  // (before the history starts, a long gap, a manual price) gets no marker
+  // rather than a misleading one.
   const pointKeys = data.map((point) => dateKey(point));
-  const pointIndexFor = (key: string) => {
+  const pointIndexFor = (key: string): number | null => {
     let low = 0;
     let high = pointKeys.length;
     while (low < high) {
@@ -112,12 +124,18 @@ export function buildChartActivityData(
       if (pointKeys[mid] < key) low = mid + 1;
       else high = mid;
     }
-    return Math.min(low, pointKeys.length - 1);
+    if (low < pointKeys.length) {
+      return daysBetween(key, pointKeys[low]) <= MAX_MARKER_SHIFT_DAYS ? low : null;
+    }
+    // Past the last quote (today's trade before today's close): the last one.
+    const last = pointKeys.length - 1;
+    return daysBetween(pointKeys[last], key) <= MAX_MARKER_SHIFT_DAYS ? last : null;
   };
 
   const activitiesByPoint = new Map<number, HistoryChartActivity[]>();
   for (const activity of activities) {
     const index = pointIndexFor(activityDayKey(activity, timezone));
+    if (index === null) continue;
     const chartActivity: HistoryChartActivity = {
       id: activity.id,
       variant: activityMarkerVariant(activity.activityType),

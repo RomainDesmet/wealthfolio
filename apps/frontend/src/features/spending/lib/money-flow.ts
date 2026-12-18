@@ -260,6 +260,13 @@ function outsideSelection(
     entry.amount += row.amount;
     out.set(row.categoryId, entry);
   }
+  // A category netting to zero over the period has no row in the whole report:
+  // what the selection keeps of it is then exactly offset by what it leaves out.
+  for (const row of selected) {
+    if (!out.has(row.categoryId)) {
+      out.set(row.categoryId, { ...row, amount: -(kept.get(row.categoryId) ?? 0) });
+    }
+  }
   return Array.from(out.values()).filter((row) => Math.abs(row.amount) > EPSILON);
 }
 

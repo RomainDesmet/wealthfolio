@@ -137,9 +137,22 @@ impl SpendingSettingsService {
             (Some(filter), None) | (None, Some(filter)) => filter.id.clone(),
             (None, None) => anyhow::bail!("A saved filter change needs a filter"),
         };
+        let proposed_name = proposed
+            .as_ref()
+            .map(|filter| filter.name.trim().to_lowercase());
         let _guard = self.op_lock.lock().await;
         let mut filters = self.read_settings().await?.saved_filters;
         let position = filters.iter().position(|filter| filter.id == id);
+        // Checked again under the lock: two reviewed creations of the same name
+        // may both have passed their review.
+        if let Some(name) = &proposed_name {
+            anyhow::ensure!(
+                !filters
+                    .iter()
+                    .any(|other| other.id != id && other.name.trim().to_lowercase() == *name),
+                "Another saved filter already has this name"
+            );
+        }
         anyhow::ensure!(
             position.map(|index| &filters[index]) == expected.as_ref(),
             "The saved filter changed since it was reviewed"
@@ -329,6 +342,11 @@ mod tests {
         // Blank names are rejected by the shared normalization.
         assert!(service
             .apply_saved_filter_change(None, Some(filter("f2", "  ")))
+            .await
+            .is_err());
+        // A second filter cannot take a name already used, whatever its case.
+        assert!(service
+            .apply_saved_filter_change(None, Some(filter("f2", " courses ")))
             .await
             .is_err());
         assert_eq!(service.get().await.unwrap().saved_filters, vec![stored]);
