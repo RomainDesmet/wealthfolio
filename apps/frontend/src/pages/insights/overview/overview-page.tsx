@@ -42,12 +42,15 @@ import { PortfolioComposition } from "@/pages/holdings/components/composition-ch
 import { DrillableAccountChart } from "@/pages/holdings/components/drillable-account-chart";
 import { DrillableDonutChart } from "@/pages/holdings/components/drillable-donut-chart";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { useTranslation } from "react-i18next";
 import { computeValueStrip, valueStripFromCurrentSummary } from "./allocation-derivations";
 import { PortfolioExplorer } from "./portfolio-explorer";
 import { TargetRailsCard } from "./target-rails-card";
 import { ValueWidget } from "./value-strip";
+import { ProfileCard } from "@/features/financial-profile/components/profile-card";
+import { allocationColors } from "@/features/financial-profile/lib/profile";
 import { InsightsDashboard } from "./insights-dashboard";
 
 interface OverviewPageProps {
@@ -61,6 +64,8 @@ type WorkspaceView = "current" | "details" | "targets" | "worksheet";
 type TargetEditorMode = "create" | "edit";
 
 const SELECTED_TARGETS_STORAGE_KEY = "insights-selected-targets";
+/** The Profile card's scope: every account, whatever the Overview shows. */
+const ALL_ACCOUNTS: AccountScope = { type: "all" };
 
 export function OverviewPage({
   filter: filterProp,
@@ -179,12 +184,59 @@ export function OverviewPage({
   const [selectedAllocation, setSelectedAllocation] = useState<TaxonomyAllocation | undefined>();
   const [initialCategoryId, setInitialCategoryId] = useState<string | null>(null);
 
-  function openAllocationSheet(allocation: TaxonomyAllocation | undefined, categoryId?: string) {
+  // The sheet's scope: the Overview's, or every account for the Profile card's detail.
+  const [sheetScope, setSheetScope] = useState<AccountScope | null>(null);
+
+  // The Profile card reads every account: its colors and its class detail come from the
+  // all-accounts allocation (the same query as the Overview's when it shows them all).
+  const { allocations: allAllocations } = usePortfolioAllocations(ALL_ACCOUNTS);
+  const profileColors = useMemo(
+    () => allocationColors(allAllocations?.assetClasses),
+    [allAllocations?.assetClasses],
+  );
+
+  function openAllocationSheet(
+    allocation: TaxonomyAllocation | undefined,
+    categoryId?: string,
+    scope: AccountScope | null = null,
+  ) {
     if (!allocation) return;
     setSelectedAllocation(allocation);
     setInitialCategoryId(categoryId ?? null);
+    setSheetScope(scope);
     setIsSheetOpen(true);
   }
+
+  // The Profile's concentration line shows the Overview's concentration card, which must
+  // then show every account too: a narrower Overview switches to all accounts first.
+  const navigate = useNavigate();
+  const [concentrationRequested, setConcentrationRequested] = useState(false);
+  const showConcentration = useCallback(() => {
+    const card = document.querySelector('[data-widget-id="concentration"]');
+    if (!card) {
+      // The card is hidden from this Overview: the holdings list the lines instead.
+      navigate("/holdings");
+      return;
+    }
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [navigate]);
+  useEffect(() => {
+    if (!concentrationRequested || accountFilter.type !== "all") return;
+    const frame = requestAnimationFrame(() => {
+      setConcentrationRequested(false);
+      showConcentration();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [concentrationRequested, accountFilter.type, showConcentration]);
+  const openProfileConcentration =
+    accountFilter.type === "all"
+      ? showConcentration
+      : onFilterChange
+        ? () => {
+            onFilterChange(ALL_ACCOUNTS);
+            setConcentrationRequested(true);
+          }
+        : undefined;
 
   const startCreateTarget = useCallback(() => {
     setTargetEditorMode("create");
@@ -435,6 +487,16 @@ export function OverviewPage({
 
   return (
     <>
+      <ProfileCard
+        onOpenAllocation={
+          allAllocations?.assetClasses
+            ? () => openAllocationSheet(allAllocations.assetClasses, undefined, ALL_ACCOUNTS)
+            : undefined
+        }
+        narrowedScope={accountFilter.type !== "all"}
+        allocationColors={profileColors}
+        onOpenConcentration={openProfileConcentration}
+      />
       <InsightsDashboard
         loading={isLoading || (driftLoading && !driftReport)}
         onCustomizeActionChange={onCustomizeActionChange}
@@ -599,7 +661,7 @@ export function OverviewPage({
         isOpen={isSheetOpen}
         onOpenChange={setIsSheetOpen}
         allocation={selectedAllocation}
-        accountFilter={accountFilter}
+        accountFilter={sheetScope ?? accountFilter}
         baseCurrency={baseCurrency}
         initialCategoryId={initialCategoryId}
       />

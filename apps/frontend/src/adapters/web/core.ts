@@ -282,6 +282,9 @@ export const COMMANDS: CommandMap = {
   get_treasury_report: { method: "POST", path: "/spending/treasury" },
   get_treasury_settings: { method: "GET", path: "/spending/treasury/settings" },
   update_treasury_settings: { method: "PUT", path: "/spending/treasury/settings" },
+  // Debt ratio and financial profile
+  get_debt_ratio: { method: "GET", path: "/financial-profile/debt-ratio" },
+  get_financial_profile: { method: "GET", path: "/financial-profile" },
   // Health Center
   get_health_status: { method: "GET", path: "/health/status" },
   run_health_checks: { method: "POST", path: "/health/check" },

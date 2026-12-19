@@ -245,6 +245,7 @@ export function useAssignAssetToCategory() {
       });
       // Invalidate portfolio allocations and holdings to reflect classification changes
       queryClient.invalidateQueries({ queryKey: [QueryKeys.PORTFOLIO_ALLOCATIONS] });
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.FINANCIAL_PROFILE] });
       queryClient.invalidateQueries({ queryKey: [QueryKeys.HOLDINGS] });
       invalidateAllocationTargetDriftCaches(queryClient, variables.taxonomyId);
     },
@@ -262,6 +263,7 @@ export function useRemoveAssetTaxonomyAssignment() {
       });
       // Invalidate portfolio allocations and holdings to reflect classification changes
       queryClient.invalidateQueries({ queryKey: [QueryKeys.PORTFOLIO_ALLOCATIONS] });
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.FINANCIAL_PROFILE] });
       queryClient.invalidateQueries({ queryKey: [QueryKeys.HOLDINGS] });
       invalidateAllocationTargetDriftCaches(queryClient);
     },
@@ -286,6 +288,7 @@ export function useReplaceAssetTaxonomyAssignments() {
         queryKey: QueryKeys.assetTaxonomyAssignments(variables.assetId),
       });
       queryClient.invalidateQueries({ queryKey: [QueryKeys.PORTFOLIO_ALLOCATIONS] });
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.FINANCIAL_PROFILE] });
       queryClient.invalidateQueries({ queryKey: [QueryKeys.HOLDINGS] });
       invalidateAllocationTargetDriftCaches(queryClient, variables.taxonomyId);
     },
@@ -312,6 +315,7 @@ export function useMigrateLegacyClassifications() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.ASSET_TAXONOMY_ASSIGNMENTS] });
       // Invalidate portfolio allocations and holdings to reflect classification changes
       queryClient.invalidateQueries({ queryKey: [QueryKeys.PORTFOLIO_ALLOCATIONS] });
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.FINANCIAL_PROFILE] });
       queryClient.invalidateQueries({ queryKey: [QueryKeys.HOLDINGS] });
       invalidateAllocationTargetDriftCaches(queryClient);
       // Invalidate health status so health center updates

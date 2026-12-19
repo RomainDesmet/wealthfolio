@@ -144,6 +144,14 @@ pub trait AgentEnvironment: Send + Sync {
         None
     }
 
+    /// Get the debt ratio and financial profile, as the Liabilities tab and the Overview
+    /// show them. `None` where the host has none.
+    fn financial_profile_service(
+        &self,
+    ) -> Option<Arc<wealthfolio_spending::financial_profile::FinancialProfileService>> {
+        None
+    }
+
     /// The FX service: exchange rates, and the currency pairs a holdings
     /// snapshot registers. The default has none, as for
     /// [`Self::snapshot_service`].

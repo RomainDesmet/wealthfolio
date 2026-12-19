@@ -53,6 +53,7 @@ impl AgentToolCatalog {
         tools.extend(crate::tools::asset_market_data_tools());
         tools.extend(crate::tools::portfolio_setup_tools());
         tools.extend(crate::tools::income_forecast_tools());
+        tools.extend(crate::tools::financial_profile_tools());
         Self::new(tools)
     }
 
@@ -808,6 +809,45 @@ mod tests {
                 Arc::new(PanicEnv::default()),
                 &AgentScopeSet::from_strs(["holdings:read"]),
                 "get_income_forecast",
+                serde_json::json!({}),
+            )
+            .await
+            .unwrap_err();
+        assert!(err.to_string().contains("not available"), "{err}");
+    }
+
+    #[tokio::test]
+    async fn the_financial_profile_is_an_mcp_read_needing_three_read_scopes() {
+        let catalog = AgentToolCatalog::mcp_catalog();
+        let tool = catalog.get("get_financial_profile").expect("registered");
+        assert_eq!(tool.access_level(), crate::tool::AgentToolAccess::Read);
+        assert_eq!(
+            tool.required_scopes(),
+            &[
+                crate::scope::AgentScope::HoldingsRead,
+                crate::scope::AgentScope::PerformanceRead,
+                crate::scope::AgentScope::SpendingRead,
+            ]
+        );
+        assert!(AgentToolCatalog::assistant_catalog()
+            .get("get_financial_profile")
+            .is_none());
+        let err = catalog
+            .execute(
+                Arc::new(PanicEnv::default()),
+                &AgentScopeSet::from_strs(["holdings:read", "performance:read"]),
+                "get_financial_profile",
+                serde_json::json!({}),
+            )
+            .await
+            .unwrap_err();
+        assert!(matches!(err, AgentToolError::ScopeDenied { .. }), "{err}");
+        // A host without the profile says so instead of failing elsewhere.
+        let err = catalog
+            .execute(
+                Arc::new(PanicEnv::default()),
+                &AgentScopeSet::from_strs(["holdings:read", "performance:read", "spending:read"]),
+                "get_financial_profile",
                 serde_json::json!({}),
             )
             .await

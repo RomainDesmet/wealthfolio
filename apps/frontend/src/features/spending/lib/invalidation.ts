@@ -20,6 +20,8 @@ export function invalidateSpendingCaches(qc: QueryClient, opts: { skip?: readonl
     QueryKeys.SPENDING_INSIGHT,
     QueryKeys.SPENDING_TREASURY,
     QueryKeys.SPENDING_EVENTS,
+    // The debt ratio's income and the profile's reserve are Spending figures.
+    QueryKeys.FINANCIAL_PROFILE,
   ];
   for (const key of keys) {
     if (skip.has(key)) continue;

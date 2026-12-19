@@ -69,6 +69,42 @@ pub struct TreasuryMonth {
     pub flows: TreasuryFlows,
 }
 
+/// The income the debt ratio divides by and the reserve, today: the Treasury report's own
+/// months and reserve, without the rest of the report.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryIncome {
+    pub base_currency: String,
+    #[serde(default)]
+    pub calculation_quality: crate::CalculationQuality,
+    /// The tracked spending accounts, in the settings' order.
+    pub accounts: Vec<TreasuryIncomeAccount>,
+    /// From the first of the month twelve months back to today's month, oldest first.
+    pub months: Vec<TreasuryIncomeMonth>,
+    /// Today's reserve, without its history.
+    pub reserve: TreasuryReserve,
+    /// [`TreasurySettings::debt_ratio_excluded_income`].
+    pub excluded_income: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryIncomeAccount {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryIncomeMonth {
+    /// "YYYY-MM"
+    pub month: String,
+    /// The Spending report's income, as the Treasury tab shows it.
+    pub income: f64,
+    /// `income` without the categories the debt ratio leaves out.
+    pub counted_income: f64,
+}
+
 /// The retained accounts' balance at the end of a day.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -305,6 +341,11 @@ pub struct TreasurySettings {
     /// Recurring operations found wrongly, left out of the forecast.
     #[serde(default)]
     pub dismissed_recurrences: std::collections::BTreeSet<String>,
+    /// Income categories left out of the income the debt ratio divides by (a loan paid out,
+    /// health refunds…); `__uncategorized__` leaves out the income with no category. Empty:
+    /// every income counts.
+    #[serde(default)]
+    pub debt_ratio_excluded_income: std::collections::BTreeSet<String>,
 }
 
 /// A change to the treasury settings; absent fields are kept.
@@ -325,6 +366,9 @@ pub struct TreasurySettingsUpdate {
     /// Recurring operations to take back into the forecast, by id.
     #[serde(default)]
     pub restore_recurrences: Vec<String>,
+    /// Replaces the income categories left out of the debt ratio's income.
+    #[serde(default)]
+    pub debt_ratio_excluded_income: Option<std::collections::BTreeSet<String>>,
 }
 
 /// A field that is present, `null` included: `Some(None)` for `null`.

@@ -29,6 +29,8 @@ export const QueryKeys = {
   ASSET_HOLDINGS: "assetHoldings",
   ASSET_LOTS: "assetLots",
   PORTFOLIO_ALLOCATIONS: "portfolioAllocations",
+  /** The Profile card and the debt ratio: `[FINANCIAL_PROFILE, "profile" | "debtRatio"]`. */
+  FINANCIAL_PROFILE: "financialProfile",
   HOLDINGS_BY_ALLOCATION: "holdingsByAllocation",
   INCOME_SUMMARY: "incomeSummary",
   INCOME_FORECAST: "incomeForecast",
