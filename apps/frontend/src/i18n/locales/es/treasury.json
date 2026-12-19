@@ -147,6 +147,8 @@
     "cadence": {
       "weekly": "cada semana",
       "monthly": "cada mes",
+      "quarterly": "cada trimestre",
+      "semiAnnual": "cada semestre",
       "yearly": "cada año"
     },
     "dismiss": "Quitar «{{label}}» de la previsión",
@@ -162,7 +164,8 @@
     "honesty": "Una estimación, no una certeza: las operaciones periódicas encontradas en el historial (mismo concepto, importe parecido, ritmo semanal, mensual o anual), más cómo se movió habitualmente el resto en los mismos días durante el último año. Las transferencias entre sus propias cuentas (hacia el ahorro y de vuelta) quedan fuera de ese movimiento habitual: las decide usted. La banda muestra dónde se quedaron ocho de cada diez periodos de igual duración.",
     "alertExpected": "{{account}} podría quedar por debajo de cero hacia el {{date}} si se repiten las operaciones habituales.",
     "alertPossible": "El dinero del día a día podría quedar por debajo de cero hacia el {{date}} en la parte baja del rango probable.",
-    "noRange": "Menos de un mes de historial: todavía sin rango, solo las operaciones periódicas."
+    "noRange": "Menos de un mes de historial: todavía sin rango, solo las operaciones periódicas.",
+    "unlabelledInterest": "Intereses"
   },
   "loadError": "No se pudo cargar la tesorería."
 }

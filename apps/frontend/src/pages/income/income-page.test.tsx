@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   isBalanceHidden: false,
 }));
 
+// The forecast below the history has its own tests and its own query.
+vi.mock("./income-forecast-section", () => ({ IncomeForecastSection: () => null }));
 vi.mock("@/adapters", () => ({ getIncomeSummary: mocks.getIncomeSummary }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: mocks.useQuery }));
 vi.mock("@/hooks/use-balance-privacy", () => ({

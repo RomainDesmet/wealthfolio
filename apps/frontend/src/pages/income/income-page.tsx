@@ -37,6 +37,7 @@ import {
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Cell, Pie, PieChart } from "recharts";
+import { IncomeForecastSection } from "./income-forecast-section";
 import { IncomeHistoryChart } from "./income-history-chart";
 import { UnconvertedCurrenciesNotice } from "./unconverted-currencies-notice";
 
@@ -146,13 +147,16 @@ export default function IncomePage() {
     return (
       <>
         {filters}
-        <Empty className="mx-auto flex max-w-105 items-center justify-center pt-12">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">{<Icons.DollarSign className="size-10" />}</EmptyMedia>
-            <EmptyTitle>{t("income:no_income_data")}</EmptyTitle>
-            <EmptyDescription>{t("income:no_income_data_desc")}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <div className="space-y-6">
+          <Empty className="mx-auto flex max-w-105 items-center justify-center pt-12">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">{<Icons.DollarSign className="size-10" />}</EmptyMedia>
+              <EmptyTitle>{t("income:no_income_data")}</EmptyTitle>
+              <EmptyDescription>{t("income:no_income_data_desc")}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+          <IncomeForecastSection accountFilter={accountFilter} />
+        </div>
       </>
     );
   }
@@ -597,6 +601,7 @@ export default function IncomePage() {
             </CardContent>
           </Card>
         </div>
+        <IncomeForecastSection accountFilter={accountFilter} />
       </div>
     </>
   );

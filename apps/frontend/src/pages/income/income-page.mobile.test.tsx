@@ -8,6 +8,8 @@ import { QueryKeys } from "@/lib/query-keys";
 import type { IncomeSummary } from "@/lib/types";
 
 const mocks = vi.hoisted(() => ({ getIncomeSummary: vi.fn() }));
+// The forecast below the history has its own tests and its own query.
+vi.mock("./income-forecast-section", () => ({ IncomeForecastSection: () => null }));
 vi.mock("@/adapters", () => ({ getIncomeSummary: mocks.getIncomeSummary }));
 vi.mock("./income-history-chart", () => ({ IncomeHistoryChart: () => null }));
 vi.mock("@/hooks/use-balance-privacy", () => ({

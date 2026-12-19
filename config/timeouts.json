@@ -75,6 +75,7 @@
         "calculate_performance_summary",
         "get_performance_summaries",
         "get_income_summary",
+        "get_income_forecast",
         "get_goals",
         "get_goal",
         "create_goal",
