@@ -5,6 +5,7 @@ import type {
   HoldingsListResponse,
   AllocationHoldings,
   IncomeSummary,
+  PassiveIncomeForecast,
   AccountValuation,
   CurrentValuationResponse,
   PerformanceSummaryMap,
@@ -46,6 +47,11 @@ export const getHoldingsList = async (
 
 export const getIncomeSummary = async (filter?: AccountScope): Promise<IncomeSummary[]> => {
   return invoke<IncomeSummary[]>("get_income_summary", { filter });
+};
+
+/** The interest and dividends expected over the next twelve months. */
+export const getIncomeForecast = async (filter?: AccountScope): Promise<PassiveIncomeForecast> => {
+  return invoke<PassiveIncomeForecast>("get_income_forecast", { filter });
 };
 
 export const getHistoricalValuations = async (
