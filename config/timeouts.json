@@ -61,6 +61,7 @@
         "get_latest_valuations",
         "get_current_valuation",
         "get_portfolio_allocations",
+        "get_look_through_exposure",
         "get_holdings_by_allocation",
         "get_snapshots",
         "get_snapshot_by_date",
