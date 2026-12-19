@@ -51,10 +51,10 @@ export default function SettingsLayout() {
             icon: <Icons.Folder className="size-5" />,
           },
           {
-            title: t("settings:nav.items.contribution_limits"),
-            href: "contribution-limits",
-            subtitle: t("settings:nav.subtitles.contribution_limits"),
-            icon: <Icons.TrendingUp className="size-5" />,
+            title: t("settings:nav.items.envelopes"),
+            href: "envelopes",
+            subtitle: t("settings:nav.subtitles.envelopes"),
+            icon: <Icons.PiggyBank className="size-5" />,
           },
           {
             title: t("settings:nav.items.spending"),

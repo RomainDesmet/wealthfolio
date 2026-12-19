@@ -48,13 +48,7 @@
   "goal_required": "목표 이름을 입력해 주세요",
   "target_amount_required": "목표 금액을 입력해 주세요",
   "target_date_required": "목표 날짜를 입력해 주세요",
-  "contribution_limits": "납입 한도",
-  "limit_type": "한도 유형",
-  "limit_amount": "한도 금액",
   "year": "연도",
-  "add_limit": "한도 추가",
-  "edit_limit": "한도 수정",
-  "delete_limit": "한도 삭제",
   "card": {
     "complete": "달성 완료",
     "saved_of": "저축액 /",

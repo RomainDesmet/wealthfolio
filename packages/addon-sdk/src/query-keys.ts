@@ -30,9 +30,6 @@ export const QueryKeys = {
   EXCHANGE_RATE_SYMBOLS: 'exchange_rate_symbols',
   QUOTE: 'quote',
 
-  CONTRIBUTION_LIMITS: 'contributionLimits',
-  CONTRIBUTION_LIMIT_PROGRESS: 'contributionLimitProgress',
-
   ASSET_DATA: 'asset_data',
   IMPORT_MAPPING: 'import_mapping',
 

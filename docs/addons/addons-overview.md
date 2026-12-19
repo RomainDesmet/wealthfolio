@@ -109,25 +109,24 @@ const accounts = await ctx.api.accounts.getAll();
 
 #### 2. Permission Categories
 
-| Category              | Risk Level | Common Functions                                                     |
-| --------------------- | ---------- | -------------------------------------------------------------------- |
-| `accounts`            | High       | getAll, create                                                       |
-| `portfolio`           | High       | getHoldings, getHolding, update, recalculate                         |
-| `activities`          | High       | getAll, search, create, update, saveMany, import                     |
-| `market-data`         | Low        | searchTicker, syncHistory, sync, getProviders, fetchDividends        |
-| `assets`              | Medium     | getProfile, updateProfile, updateQuoteMode                           |
-| `quotes`              | Low        | update, getHistory                                                   |
-| `performance`         | Medium     | calculateHistory, calculateSummary, calculateAccountsSimple          |
-| `currency`            | Low        | getAll, update, add, getRatesForDates                                |
-| `spending`            | Medium     | isEnabled, getCategories, getRules, saveRule, deleteRule, rerunRules |
-| `financial-planning`  | Medium     | getAll, create, update, getFunding, saveFunding                      |
-| `contribution-limits` | Medium     | getAll, create, update, calculateDeposits                            |
-| `settings`            | Medium     | get, update, backupDatabase                                          |
-| `files`               | Medium     | openCsvDialog, openSaveDialog                                        |
-| `snapshots`           | High       | getAll, getByDate, save, checkImport, importSnapshots                |
-| `events`              | Low        | onDrop, onUpdateComplete, onSyncComplete                             |
-| `network`             | High       | request                                                              |
-| `secrets`             | High       | set, get, use, delete                                                |
+| Category             | Risk Level | Common Functions                                                     |
+| -------------------- | ---------- | -------------------------------------------------------------------- |
+| `accounts`           | High       | getAll, create                                                       |
+| `portfolio`          | High       | getHoldings, getHolding, update, recalculate                         |
+| `activities`         | High       | getAll, search, create, update, saveMany, import                     |
+| `market-data`        | Low        | searchTicker, syncHistory, sync, getProviders, fetchDividends        |
+| `assets`             | Medium     | getProfile, updateProfile, updateQuoteMode                           |
+| `quotes`             | Low        | update, getHistory                                                   |
+| `performance`        | Medium     | calculateHistory, calculateSummary, calculateAccountsSimple          |
+| `currency`           | Low        | getAll, update, add, getRatesForDates                                |
+| `spending`           | Medium     | isEnabled, getCategories, getRules, saveRule, deleteRule, rerunRules |
+| `financial-planning` | Medium     | getAll, create, update, getFunding, saveFunding                      |
+| `settings`           | Medium     | get, update, backupDatabase                                          |
+| `files`              | Medium     | openCsvDialog, openSaveDialog                                        |
+| `snapshots`          | High       | getAll, getByDate, save, checkImport, importSnapshots                |
+| `events`             | Low        | onDrop, onUpdateComplete, onSyncComplete                             |
+| `network`            | High       | request                                                              |
+| `secrets`            | High       | set, get, use, delete                                                |
 
 > **Baseline capabilities are not permissions.** `ui`, `navigation`, packaged
 > `assets`, `query`, `toast`, `logger`, and `storage` are granted to every addon
@@ -172,7 +171,6 @@ interface AddonContext {
     exchangeRates: ExchangeRatesAPI;
     spending: SpendingAPI;
     goals: GoalsAPI;
-    contributionLimits: ContributionLimitsAPI;
     settings: SettingsAPI;
     files: FilesAPI;
     snapshots: SnapshotsAPI;

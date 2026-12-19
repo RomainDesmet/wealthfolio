@@ -19,7 +19,6 @@ pub const APP_SYNC_TABLES: &[&str] = &[
     "goals",
     "goal_plans",
     "ai_threads",
-    "contribution_limits",
     // Depends on: platforms
     "accounts",
     // Depends on: accounts
@@ -83,8 +82,7 @@ pub const APP_SYNC_TABLES: &[&str] = &[
 /// Schema version stamped on uploaded snapshots. Version 4 uses compressed binary
 /// encryption and includes broker holdings, activities and their import records.
 /// Older clients must not restore it with their manual-only import filters.
-/// Version 5 includes recurring contribution limits and per-limit exclusions. Do not
-/// reuse older snapshots that cannot preserve these settings. Version 6 includes
+/// Version 5 included recurring contribution limits (since removed). Version 6 includes
 /// permanent category-merge redirects; older restore filters would discard them.
 /// Version 7 requires atomic merge receipts with budget origins, preserving
 /// independently merged amounts when overlapping operations are replayed.
@@ -119,9 +117,6 @@ pub enum SyncEntity {
     AiThread,
     AiMessage,
     AiThreadTag,
-    ContributionLimit,
-    /// Full limit payload including recurrence and exclusions; legacy clients skip it.
-    ContributionLimitV2,
     Platform,
     Snapshot,
     CustomProvider,
@@ -165,15 +160,6 @@ impl SyncEntity {
                 || payload.get("merge_operation").and_then(|v| v.as_bool()) == Some(true))
     }
 
-    /// Wire versions share the ordinary row fields and deletion tombstone.
-    /// Recurrence uses the V2 entity's own conflict metadata.
-    pub fn conflict_entity(self) -> Self {
-        match self {
-            Self::ContributionLimitV2 => Self::ContributionLimit,
-            entity => entity,
-        }
-    }
-
     /// Whether this entity's IDs are derived from natural or user keys (an
     /// account and a date, an activity and a taxonomy, a setting key), so a
     /// deleted ID can legitimately be written again.
@@ -211,8 +197,6 @@ impl SyncEntity {
             | SyncEntity::AiThread
             | SyncEntity::AiMessage
             | SyncEntity::AiThreadTag
-            | SyncEntity::ContributionLimit
-            | SyncEntity::ContributionLimitV2
             | SyncEntity::Platform
             | SyncEntity::CustomProvider
             | SyncEntity::CustomTaxonomy
@@ -414,7 +398,7 @@ mod tests {
             10,
             SNAPSHOT_SCHEMA_VERSION
         ));
-        // Version 4 snapshots do not contain recurring contribution limits.
+        // Version 4 snapshots are older than the current schema.
         assert!(!snapshot_covers_cursor_and_schema(
             11,
             4,
@@ -469,8 +453,6 @@ mod tests {
             SyncEntity::AiThread,
             SyncEntity::AiMessage,
             SyncEntity::AiThreadTag,
-            SyncEntity::ContributionLimit,
-            SyncEntity::ContributionLimitV2,
             SyncEntity::Platform,
             SyncEntity::Snapshot,
             SyncEntity::CustomProvider,
@@ -515,8 +497,6 @@ mod tests {
             "\"ai_thread\"",
             "\"ai_message\"",
             "\"ai_thread_tag\"",
-            "\"contribution_limit\"",
-            "\"contribution_limit_v2\"",
             "\"platform\"",
             "\"snapshot\"",
             "\"custom_provider\"",

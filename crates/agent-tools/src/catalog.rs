@@ -494,9 +494,7 @@ mod tests {
         ) -> Arc<dyn wealthfolio_core::portfolio::net_worth::NetWorthServiceTrait> {
             unimplemented!("PanicEnv")
         }
-        fn contribution_limit_service(
-            &self,
-        ) -> Arc<dyn wealthfolio_core::limits::ContributionLimitServiceTrait> {
+        fn envelope_service(&self) -> Arc<dyn wealthfolio_core::envelopes::EnvelopeServiceTrait> {
             unimplemented!("PanicEnv")
         }
         fn cash_activity_service(

@@ -519,7 +519,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "계좌",
-      "accountsDescription": "계좌 세부정보, 포트폴리오, 현금 잔액",
+      "accountsDescription": "계좌 세부정보, 계좌 유형, 포트폴리오, 현금 잔액",
       "holdingsLabel": "보유 종목",
       "holdingsDescription": "포지션, 해당 가치 및 순자산",
       "transactionsLabel": "거래",
@@ -531,7 +531,7 @@
       "incomeLabel": "소득",
       "incomeDescription": "소득 요약 및 세부 내역",
       "goalsLabel": "목표",
-      "goalsDescription": "투자 목표, 진행 상황 및 기여 한도",
+      "goalsDescription": "투자 목표 및 진행 상황",
       "allocationLabel": "배분",
       "allocationDescription": "포트폴리오 배분 내역",
       "classificationsLabel": "분류",

@@ -1,7 +1,6 @@
 use super::activities_constants::{ACTIVITY_TYPE_TRANSFER_IN, ACTIVITY_TYPE_TRANSFER_OUT};
 use super::activities_model::*;
 use super::cash_balances::CashLedgerActivity;
-use crate::limits::ContributionActivity;
 use crate::Result;
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
@@ -161,14 +160,6 @@ pub trait ActivityRepositoryTrait: Send + Sync {
     }
     fn get_trading_activities(&self) -> Result<Vec<Activity>>;
     fn get_income_activities(&self) -> Result<Vec<Activity>>;
-    /// Fetches contribution-eligible activities (DEPOSIT, TRANSFER_IN, TRANSFER_OUT, CREDIT)
-    /// for the given accounts within the date range. Filtering logic applied in service layer.
-    fn get_contribution_activities(
-        &self,
-        account_ids: &[String],
-        start_utc: DateTime<Utc>,
-        end_exclusive_utc: DateTime<Utc>,
-    ) -> Result<Vec<ContributionActivity>>;
     #[allow(clippy::too_many_arguments)]
     fn search_activities(
         &self,

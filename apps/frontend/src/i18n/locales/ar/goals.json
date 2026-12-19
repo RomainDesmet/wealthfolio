@@ -1,7 +1,6 @@
 {
   "account_allocation": "تخصيص الحساب",
   "add_goal": "إضافة هدف",
-  "add_limit": "إضافة حد",
   "ahead": "متقدم",
   "allocate_percentage": "تخصيص {{percent}}%",
   "allocation_accounts": "التخصيص حسب الحسابات",
@@ -38,7 +37,6 @@
     "quote_retirement": "عصرٌ طويل هادئ",
     "quote_wedding": "يومٌ لا يُنسى"
   },
-  "contribution_limits": "حدود المساهمة",
   "current_amount": "المبلغ الحالي",
   "dashboard": {
     "coverage": {
@@ -212,7 +210,6 @@
   "delete_confirm_message": "هل تريد بالتأكيد حذف هذا الهدف؟",
   "delete_confirm_title": "حذف الهدف",
   "delete_goal": "حذف الهدف",
-  "delete_limit": "حذف الحد",
   "detail": {
     "achieved": "مُحقَّق",
     "back_to_goals": "العودة إلى الأهداف",
@@ -263,7 +260,6 @@
     "type_wedding": "الزفاف"
   },
   "edit_goal": "تعديل الهدف",
-  "edit_limit": "تعديل الحد",
   "funding": {
     "account_shares": "حصص الحسابات",
     "accounts_exceed_share_few": "{{count}} حسابات تتجاوز الحصة المتاحة. استخدم القيمة القصوى المميزة قبل الحفظ.",
@@ -384,8 +380,6 @@
       "what_moves_title": "ما الذي يؤثر في الخطة؟"
     }
   },
-  "limit_amount": "مبلغ الحد",
-  "limit_type": "نوع الحد",
   "milestones": {
     "kicker": "نقاط التحقق",
     "not_reached": "لم يتحقق",

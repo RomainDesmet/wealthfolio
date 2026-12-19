@@ -25,9 +25,9 @@ pub mod commit_activity;
 pub mod commit_asset_classification;
 pub mod commit_categorization_rule;
 pub mod commit_transaction_categories;
-pub mod contribution_limits;
 pub mod create_categorization_rule;
 pub(crate) mod date_bounds;
+pub mod envelopes;
 pub mod exchange_rates;
 pub mod goals;
 pub mod health;
@@ -78,9 +78,9 @@ pub use categorization_context::{
     ListCategorizationContextArgs, ListCategorizationContextOutput, Proposal, TaxonomySummary,
     UnproposedActivity,
 };
-pub use contribution_limits::{
-    ContributionLimitDto, GetContributionLimits, GetContributionLimitsArgs,
-    GetContributionLimitsOutput,
+pub use envelopes::{
+    AccountEnvelopeDto, CommitAccountEnvelopeChange, GetAccountEnvelopes, GetAccountEnvelopesArgs,
+    GetAccountEnvelopesOutput, PrepareAccountEnvelopeChange,
 };
 pub use goals::{GetGoals, GetGoalsArgs, GetGoalsOutput, GoalDto};
 pub use health::{GetHealthStatus, GetHealthStatusArgs, GetHealthStatusOutput, HealthIssueDto};
@@ -209,7 +209,7 @@ pub fn v1_read_tools() -> Vec<Arc<dyn AgentTool>> {
         Arc::new(GetAssetTaxonomyAssignments),
         Arc::new(GetPortfolios),
         Arc::new(GetNetWorth),
-        Arc::new(GetContributionLimits),
+        Arc::new(GetAccountEnvelopes),
     ]
 }
 
@@ -368,6 +368,8 @@ pub fn portfolio_setup_tools() -> Vec<Arc<dyn AgentTool>> {
     vec![
         Arc::new(account_changes::PrepareAccountChange),
         Arc::new(account_changes::CommitAccountChange),
+        Arc::new(envelopes::PrepareAccountEnvelopeChange),
+        Arc::new(envelopes::CommitAccountEnvelopeChange),
         Arc::new(holdings_snapshots::GetHoldingsSnapshots),
         Arc::new(holdings_snapshots::PrepareHoldingsSnapshot),
         Arc::new(holdings_snapshots::CommitHoldingsSnapshot),
@@ -456,7 +458,7 @@ mod tests {
                 "get_asset_taxonomy_assignments",
                 "get_portfolios",
                 "get_net_worth",
-                "get_contribution_limits",
+                "get_account_envelopes",
             ]
         );
     }

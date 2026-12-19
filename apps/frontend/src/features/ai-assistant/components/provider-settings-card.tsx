@@ -81,7 +81,7 @@ interface ProviderSettingsCardProps {
 // Each card can represent multiple backend tools that belong to the same user capability.
 const DATA_ACCESS_OPTIONS = [
   {
-    toolIds: ["get_accounts", "get_cash_balances", "get_portfolios"],
+    toolIds: ["get_accounts", "get_cash_balances", "get_portfolios", "get_account_envelopes"],
     labelKey: "ai:providerSettings.dataAccess.accountsLabel",
     descriptionKey: "ai:providerSettings.dataAccess.accountsDescription",
   },
@@ -127,7 +127,7 @@ const DATA_ACCESS_OPTIONS = [
     descriptionKey: "ai:providerSettings.dataAccess.incomeDescription",
   },
   {
-    toolIds: ["get_goals", "get_contribution_limits"],
+    toolIds: ["get_goals"],
     labelKey: "ai:providerSettings.dataAccess.goalsLabel",
     descriptionKey: "ai:providerSettings.dataAccess.goalsDescription",
   },

@@ -12,10 +12,10 @@ use wealthfolio_core::{
     accounts::AccountServiceTrait,
     activities::ActivityServiceTrait,
     assets::{AlternativeAssetServiceTrait, AssetServiceTrait},
+    envelopes::EnvelopeServiceTrait,
     fx::FxServiceTrait,
     goals::GoalServiceTrait,
     health::{HealthServiceTrait, HealthStatus},
-    limits::ContributionLimitServiceTrait,
     portfolio::{
         allocation::AllocationServiceTrait, holdings::HoldingsServiceTrait,
         income::IncomeServiceTrait, net_worth::NetWorthServiceTrait,
@@ -81,8 +81,9 @@ pub trait AgentEnvironment: Send + Sync {
     /// Get the net-worth service for assets-minus-liabilities reads.
     fn net_worth_service(&self) -> Arc<dyn NetWorthServiceTrait>;
 
-    /// Get the contribution-limit service for contribution-room reads.
-    fn contribution_limit_service(&self) -> Arc<dyn ContributionLimitServiceTrait>;
+    /// Get the envelope service: each account's envelope, seniority, fees and
+    /// ceiling fill.
+    fn envelope_service(&self) -> Arc<dyn EnvelopeServiceTrait>;
 
     /// Get the cash-activity service for spending reads and category assignments.
     fn cash_activity_service(&self) -> Arc<dyn CashActivityServiceTrait>;

@@ -47,7 +47,7 @@ pub const DEFAULT_TOOLS_ALLOWLIST: &[&str] = &[
     "prepare_asset_classification",
     "get_portfolios",
     "get_net_worth",
-    "get_contribution_limits",
+    "get_account_envelopes",
     "get_spending_context",
     "search_spending_transactions",
     "get_budget",
@@ -85,14 +85,11 @@ pub fn normalize_tools_allowlist(tools_allowlist: Option<Vec<String>>) -> Option
     if has(&tools, "get_accounts") {
         push_tool_once(&mut tools, "get_cash_balances");
         push_tool_once(&mut tools, "get_portfolios");
+        push_tool_once(&mut tools, "get_account_envelopes");
     }
 
     if has(&tools, "get_holdings") {
         push_tool_once(&mut tools, "get_net_worth");
-    }
-
-    if has(&tools, "get_goals") {
-        push_tool_once(&mut tools, "get_contribution_limits");
     }
 
     if has(&tools, "search_activities") {
@@ -1160,6 +1157,7 @@ mod tests {
         .unwrap();
 
         assert!(tools.contains(&"get_cash_balances".to_string()));
+        assert!(tools.contains(&"get_account_envelopes".to_string()));
         assert!(tools.contains(&"record_activity".to_string()));
         assert!(tools.contains(&"record_activities".to_string()));
         assert!(tools.contains(&"import_csv".to_string()));

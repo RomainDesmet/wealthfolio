@@ -30,11 +30,11 @@ use wealthfolio_core::{
         AssetClassificationService, AssetLogoService, AssetLogoServiceTrait, AssetService,
         AssetServiceTrait,
     },
+    envelopes::{EnvelopeService, EnvelopeServiceTrait},
     events::DomainEventSink,
     fx::{FxService, FxServiceTrait},
     goals::{GoalService, GoalServiceTrait},
     health::{HealthService, HealthServiceTrait},
-    limits::{ContributionLimitService, ContributionLimitServiceTrait},
     portfolio::allocation::{AllocationService, AllocationServiceTrait},
     portfolio::income::{IncomeService, IncomeServiceTrait},
     portfolio::{
@@ -61,10 +61,10 @@ use wealthfolio_storage_sqlite::{
     ai_chat::AiChatRepository,
     assets::{AlternativeAssetRepository, AssetLogoRepository, AssetRepository},
     db::{self, write_actor},
+    envelopes::EnvelopeRepository,
     fx::FxRepository,
     goals::GoalRepository,
     health::HealthDismissalRepository,
-    limits::ContributionLimitRepository,
     market_data::{MarketDataRepository, QuoteSyncStateRepository},
     portfolio::{snapshot::SnapshotRepository, valuation::ValuationRepository},
     portfolios::PortfolioRepository,
@@ -112,7 +112,7 @@ pub struct AppState {
         Arc<dyn wealthfolio_core::portfolio::performance::PerformanceServiceTrait + Send + Sync>,
     pub income_service: Arc<dyn IncomeServiceTrait + Send + Sync>,
     pub goal_service: Arc<dyn GoalServiceTrait + Send + Sync>,
-    pub limits_service: Arc<dyn ContributionLimitServiceTrait + Send + Sync>,
+    pub envelope_service: Arc<dyn EnvelopeServiceTrait + Send + Sync>,
     pub fx_service: Arc<dyn FxServiceTrait + Send + Sync>,
     pub activity_service: Arc<dyn ActivityServiceTrait + Send + Sync>,
     pub asset_service: Arc<dyn AssetServiceTrait + Send + Sync>,
@@ -781,15 +781,13 @@ async fn initialize_profile_state(
             }),
     );
 
-    let limits_repository = Arc::new(ContributionLimitRepository::new(
-        pool.clone(),
-        writer.clone(),
-    ));
-    let limits_service: Arc<dyn ContributionLimitServiceTrait + Send + Sync> =
-        Arc::new(ContributionLimitService::new_with_timezone(
-            fx_service.clone(),
-            limits_repository.clone(),
+    let envelope_service: Arc<dyn EnvelopeServiceTrait + Send + Sync> =
+        Arc::new(EnvelopeService::new(
+            Arc::new(EnvelopeRepository::new(pool.clone(), writer.clone())),
+            account_service.clone(),
             activity_repository.clone(),
+            valuation_service.clone(),
+            fx_service.clone(),
             timezone.clone(),
         ));
 
@@ -1043,7 +1041,7 @@ async fn initialize_profile_state(
         taxonomy_service.clone(),
         portfolio_service.clone(),
         net_worth_service.clone(),
-        limits_service.clone(),
+        envelope_service.clone(),
         cash_activity_service.clone(),
         activity_taxonomy_assignment_service.clone(),
         categorization_rules_service.clone(),
@@ -1159,7 +1157,7 @@ async fn initialize_profile_state(
             net_worth: net_worth_service.clone(),
             portfolios: portfolio_service.clone(),
             goals: goal_service.clone(),
-            limits: limits_service.clone(),
+            envelopes: envelope_service.clone(),
             taxonomies: taxonomy_service.clone(),
             income: income_service.clone(),
             spending: Arc::new(
@@ -1210,7 +1208,7 @@ async fn initialize_profile_state(
         performance_service,
         income_service,
         goal_service,
-        limits_service,
+        envelope_service,
         fx_service: fx_service.clone(),
         activity_service,
         asset_service,

@@ -24,7 +24,7 @@ use wealthfolio_core::activities::{
     ACTIVITY_TYPE_TRANSFER_OUT, INCOME_ACTIVITY_TYPES, TRADING_ACTIVITY_TYPES,
 };
 use wealthfolio_core::assets::{contract_multiplier_from_asset_metadata, InstrumentType};
-use wealthfolio_core::limits::ContributionActivity;
+use wealthfolio_core::envelopes::{EnvelopeActivityReaderTrait, EnvelopeFlowActivity};
 use wealthfolio_core::{Error, Result};
 
 use super::model::{
@@ -2559,153 +2559,6 @@ impl ActivityRepositoryTrait for ActivityRepository {
             .await
     }
 
-    /// Fetches contribution-eligible activities (DEPOSIT, TRANSFER_IN, TRANSFER_OUT, CREDIT)
-    /// for the given accounts within the date range.
-    fn get_contribution_activities(
-        &self,
-        account_ids: &[String],
-        start_utc: chrono::DateTime<Utc>,
-        end_exclusive_utc: chrono::DateTime<Utc>,
-    ) -> Result<Vec<ContributionActivity>> {
-        let mut conn = get_connection(&self.pool)?;
-
-        const CONTRIBUTION_TYPES: [&str; 4] = ["DEPOSIT", "TRANSFER_IN", "TRANSFER_OUT", "CREDIT"];
-
-        let account_rows = accounts::table
-            .filter(accounts::id.eq_any(account_ids))
-            .filter(accounts::is_archived.eq(false))
-            .select((accounts::id, accounts::account_type))
-            .load::<(String, String)>(&mut conn)
-            .map_err(StorageError::from)?;
-        let eligible_account_ids: Vec<String> = account_rows
-            .into_iter()
-            .filter(|(_, account_type)| {
-                account_supports_purpose(account_type, AccountPurpose::ContributionLimits)
-            })
-            .map(|(id, _)| id)
-            .collect();
-        if eligible_account_ids.is_empty() {
-            return Ok(Vec::new());
-        }
-
-        let results = activities::table
-            .filter(activities::account_id.eq_any(eligible_account_ids))
-            .filter(activities::status.eq("POSTED"))
-            .filter(sql::<Text>(&effective_type_sql("activities")).eq_any(CONTRIBUTION_TYPES))
-            .filter(activities::activity_date.ge(start_utc.to_rfc3339()))
-            .filter(activities::activity_date.lt(end_exclusive_utc.to_rfc3339()))
-            .select((
-                activities::id,
-                activities::account_id,
-                sql::<Text>(&effective_type_sql("activities")),
-                activities::activity_date,
-                activities::asset_id,
-                activities::amount,
-                activities::quantity,
-                activities::unit_price,
-                activities::fee,
-                activities::tax,
-                activities::currency,
-                activities::metadata,
-                activities::source_group_id,
-            ))
-            .load::<(
-                String,
-                String,
-                String,
-                String,
-                Option<String>,
-                Option<String>,
-                Option<String>,
-                Option<String>,
-                Option<String>,
-                Option<String>,
-                String,
-                Option<String>,
-                Option<String>,
-            )>(&mut conn)
-            .map_err(ActivityError::from)?;
-
-        // Convert to ContributionActivity structs
-        let activities = results
-            .into_iter()
-            .filter_map(
-                |(
-                    id,
-                    account_id,
-                    activity_type,
-                    activity_date_str,
-                    asset_id,
-                    amount_str,
-                    quantity_str,
-                    unit_price_str,
-                    fee_str,
-                    tax_str,
-                    currency,
-                    metadata,
-                    source_group_id,
-                )| {
-                    // Parse activity instant as UTC; fallback date-only values to UTC midnight.
-                    let activity_instant = chrono::DateTime::parse_from_rfc3339(&activity_date_str)
-                        .map(|dt| dt.with_timezone(&Utc))
-                        .or_else(|_| {
-                            NaiveDate::parse_from_str(&activity_date_str, "%Y-%m-%d").map(|date| {
-                                date.and_hms_opt(0, 0, 0)
-                                    .expect("midnight is always valid")
-                                    .and_utc()
-                            })
-                        })
-                        .ok()?;
-
-                    let final_amount = amount_str
-                        .as_deref()
-                        .and_then(|amount| Decimal::from_str(amount).ok())
-                        .map(|amount| amount.abs());
-                    let is_security_transfer = activity_type == ACTIVITY_TYPE_TRANSFER_IN
-                        && asset_id
-                            .as_deref()
-                            .is_some_and(|asset_id| !is_cash_symbol(asset_id));
-                    let amount = if is_security_transfer {
-                        final_amount.or_else(|| {
-                            let quantity =
-                                quantity_str.and_then(|value| Decimal::from_str(&value).ok());
-                            let unit_price =
-                                unit_price_str.and_then(|value| Decimal::from_str(&value).ok());
-                            quantity
-                                .zip(unit_price)
-                                .map(|(quantity, price)| quantity * price)
-                        })
-                    } else {
-                        let fee = fee_str
-                            .as_deref()
-                            .and_then(|value| Decimal::from_str(value).ok())
-                            .unwrap_or(Decimal::ZERO)
-                            .abs();
-                        let tax = tax_str
-                            .as_deref()
-                            .and_then(|value| Decimal::from_str(value).ok())
-                            .unwrap_or(Decimal::ZERO)
-                            .abs();
-                        final_amount.map(|amount| amount + fee + tax)
-                    };
-
-                    Some(ContributionActivity {
-                        id,
-                        account_id,
-                        activity_type,
-                        activity_instant,
-                        amount,
-                        currency,
-                        metadata,
-                        source_group_id,
-                    })
-                },
-            )
-            .collect();
-
-        Ok(activities)
-    }
-
     fn get_income_activities_data(
         &self,
         account_ids: Option<&[String]>,
@@ -3523,20 +3376,150 @@ impl ActivityRepositoryTrait for ActivityRepository {
     }
 }
 
+impl EnvelopeActivityReaderTrait for ActivityRepository {
+    fn get_envelope_flow_activities(
+        &self,
+        account_ids: &[String],
+        since: Option<chrono::DateTime<Utc>>,
+    ) -> Result<Vec<EnvelopeFlowActivity>> {
+        let mut conn = get_connection(&self.pool)?;
+
+        const FLOW_TYPES: [&str; 4] = ["DEPOSIT", "TRANSFER_IN", "TRANSFER_OUT", "CREDIT"];
+        if account_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let mut query = activities::table
+            .filter(activities::account_id.eq_any(account_ids))
+            .filter(activities::status.eq("POSTED"))
+            .filter(sql::<Text>(&effective_type_sql("activities")).eq_any(FLOW_TYPES))
+            .into_boxed();
+        if let Some(since) = since {
+            query = query.filter(activities::activity_date.ge(since.to_rfc3339()));
+        }
+        let results = query
+            .select((
+                activities::id,
+                activities::account_id,
+                sql::<Text>(&effective_type_sql("activities")),
+                activities::activity_date,
+                activities::asset_id,
+                activities::amount,
+                activities::quantity,
+                activities::unit_price,
+                activities::fee,
+                activities::tax,
+                activities::currency,
+                activities::metadata,
+                activities::source_group_id,
+            ))
+            .load::<(
+                String,
+                String,
+                String,
+                String,
+                Option<String>,
+                Option<String>,
+                Option<String>,
+                Option<String>,
+                Option<String>,
+                Option<String>,
+                String,
+                Option<String>,
+                Option<String>,
+            )>(&mut conn)
+            .map_err(ActivityError::from)?;
+
+        let activities = results
+            .into_iter()
+            .filter_map(
+                |(
+                    id,
+                    account_id,
+                    activity_type,
+                    activity_date_str,
+                    asset_id,
+                    amount_str,
+                    quantity_str,
+                    unit_price_str,
+                    fee_str,
+                    tax_str,
+                    currency,
+                    metadata,
+                    source_group_id,
+                )| {
+                    // Parse activity instant as UTC; fallback date-only values to UTC midnight.
+                    let activity_instant = chrono::DateTime::parse_from_rfc3339(&activity_date_str)
+                        .map(|dt| dt.with_timezone(&Utc))
+                        .or_else(|_| {
+                            NaiveDate::parse_from_str(&activity_date_str, "%Y-%m-%d").map(|date| {
+                                date.and_hms_opt(0, 0, 0)
+                                    .expect("midnight is always valid")
+                                    .and_utc()
+                            })
+                        })
+                        .ok()?;
+
+                    let final_amount = amount_str
+                        .as_deref()
+                        .and_then(|amount| Decimal::from_str(amount).ok())
+                        .map(|amount| amount.abs());
+                    let is_security_transfer = activity_type == ACTIVITY_TYPE_TRANSFER_IN
+                        && asset_id
+                            .as_deref()
+                            .is_some_and(|asset_id| !is_cash_symbol(asset_id));
+                    let amount = if is_security_transfer {
+                        final_amount.or_else(|| {
+                            let quantity =
+                                quantity_str.and_then(|value| Decimal::from_str(&value).ok());
+                            let unit_price =
+                                unit_price_str.and_then(|value| Decimal::from_str(&value).ok());
+                            quantity
+                                .zip(unit_price)
+                                .map(|(quantity, price)| quantity * price)
+                        })
+                    } else {
+                        let fee = fee_str
+                            .as_deref()
+                            .and_then(|value| Decimal::from_str(value).ok())
+                            .unwrap_or(Decimal::ZERO)
+                            .abs();
+                        let tax = tax_str
+                            .as_deref()
+                            .and_then(|value| Decimal::from_str(value).ok())
+                            .unwrap_or(Decimal::ZERO)
+                            .abs();
+                        final_amount.map(|amount| amount + fee + tax)
+                    };
+
+                    Some(EnvelopeFlowActivity {
+                        id,
+                        account_id,
+                        activity_type,
+                        activity_instant,
+                        amount,
+                        currency,
+                        metadata,
+                        source_group_id,
+                    })
+                },
+            )
+            .collect();
+
+        Ok(activities)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::db::{
         create_pool, get_connection, init, run_migrations, write_actor::spawn_writer, TestDir,
     };
-    use crate::fx::FxRepository;
-    use crate::limits::ContributionLimitRepository;
     use crate::schema::{spending_activity_splits, sync_outbox};
     use crate::sync::app_sync::AppSyncRepository;
     use rust_decimal::Decimal;
     use wealthfolio_core::activities::{import_type, ActivityStatus, ActivityUpsert};
-    use wealthfolio_core::fx::FxService;
-    use wealthfolio_core::limits::{ContributionLimitService, ContributionLimitServiceTrait};
     use wealthfolio_core::sync::{SyncEntity, SyncOperation};
 
     fn setup_db() -> (
@@ -3673,254 +3656,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn contribution_limit_exclusions_are_persisted_scoped_and_do_not_change_activities() {
-        use wealthfolio_core::limits::{
-            ContributionLimitRepositoryTrait, ContributionTreatment, NewContributionLimit,
-        };
-
-        let (pool, writer, _dir) = setup_db();
-        let activity_repository = Arc::new(ActivityRepository::new(pool.clone(), writer.clone()));
-        let limit_repository = Arc::new(ContributionLimitRepository::new(
-            pool.clone(),
-            writer.clone(),
-        ));
-        let fx = Arc::new(FxService::new(Arc::new(FxRepository::new(
-            pool.clone(),
-            writer.clone(),
-        ))));
-        {
-            let mut conn = get_connection(&pool).expect("conn");
-            for id in ["retirement", "source-hidden", "outside"] {
-                insert_account(&mut conn, id);
-            }
-            diesel::update(accounts::table.find("source-hidden"))
-                .set(accounts::is_active.eq(false))
-                .execute(&mut conn)
-                .expect("hide source");
-            diesel::sql_query("INSERT INTO assets
-                (id, kind, name, display_code, is_active, quote_mode, quote_ccy, instrument_type, instrument_symbol, created_at, updated_at)
-                VALUES ('rollover-fund', 'INVESTMENT', 'Fund', 'FUND', 1, 'MARKET', 'USD', 'EQUITY', 'FUND', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)")
-                .execute(&mut conn).expect("insert asset");
-            diesel::sql_query("INSERT INTO activities
-                (id, account_id, activity_type, status, activity_date, asset_id, quantity, unit_price, amount, currency, metadata, source_group_id, source_system, is_user_modified, needs_review, created_at, updated_at) VALUES
-                ('rollover', 'retirement', 'TRANSFER_IN', 'POSTED', '2025-06-15T12:00:00Z', 'rollover-fund', '100', '500', NULL, 'USD', '{\"flow\":{\"is_external\":true}}', NULL, 'MANUAL', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                ('deposit', 'retirement', 'DEPOSIT', 'POSTED', '2025-07-15T12:00:00Z', NULL, NULL, NULL, '5000', 'USD', NULL, NULL, 'MANUAL', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                ('internal-out', 'source-hidden', 'TRANSFER_OUT', 'POSTED', '2025-08-15T12:00:00Z', NULL, NULL, NULL, '2000', 'USD', NULL, 'internal-pair', 'MANUAL', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                ('internal-in', 'retirement', 'TRANSFER_IN', 'POSTED', '2025-08-15T12:00:00Z', NULL, NULL, NULL, '2000', 'USD', NULL, 'internal-pair', 'MANUAL', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                ('draft', 'retirement', 'DEPOSIT', 'DRAFT', '2025-08-15T12:00:00Z', NULL, NULL, NULL, '700', 'USD', NULL, NULL, 'MANUAL', 0, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                ('old-year', 'retirement', 'DEPOSIT', 'POSTED', '2024-08-15T12:00:00Z', NULL, NULL, NULL, '900', 'USD', NULL, NULL, 'MANUAL', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                ('outside', 'outside', 'DEPOSIT', 'POSTED', '2025-08-15T12:00:00Z', NULL, NULL, NULL, '1000', 'USD', NULL, NULL, 'MANUAL', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)")
-                .execute(&mut conn).expect("insert contribution activities");
-        }
-        let input = NewContributionLimit {
-            id: None,
-            group_name: "Retirement".into(),
-            contribution_year: 2025,
-            limit_amount: 24000.0,
-            account_ids: Some("retirement,source-hidden".into()),
-            is_recurring: false,
-            start_date: None,
-            end_date: None,
-        };
-        let first = limit_repository
-            .create_contribution_limit(input.clone())
-            .await
-            .expect("first limit");
-        let second = limit_repository
-            .create_contribution_limit(input.clone())
-            .await
-            .expect("second limit");
-        let service = ContributionLimitService::new(
-            fx.clone(),
-            limit_repository.clone(),
-            activity_repository.clone(),
-        );
-        let before = {
-            let mut conn = get_connection(&pool).expect("conn");
-            serde_json::to_value(
-                activities::table
-                    .order(activities::id)
-                    .select(ActivityDB::as_select())
-                    .load::<ActivityDB>(&mut conn)
-                    .expect("activities"),
-            )
-            .expect("activity snapshot")
-        };
-        let details = service
-            .get_contribution_limit_details(&first.id, "USD")
-            .expect("details");
-        assert_eq!(details.calculation.total, Decimal::from(55000));
-        assert_eq!(details.activities.len(), 3);
-        assert_eq!(
-            details
-                .activities
-                .iter()
-                .find(|a| a.id == "internal-in")
-                .expect("internal transfer")
-                .treatment,
-            ContributionTreatment::InternalTransfer
-        );
-        assert_eq!(
-            details
-                .activities
-                .iter()
-                .find(|a| a.id == "rollover")
-                .expect("security transfer")
-                .amount,
-            Some(Decimal::from(50000))
-        );
-        assert!(limit_repository
-            .get_excluded_activity_ids(&first.id)
-            .expect("legacy default")
-            .is_empty());
-
-        service
-            .set_contribution_activity_excluded(&first.id, "rollover", true)
-            .await
-            .expect("exclude rollover");
-        let details = service
-            .get_contribution_limit_details(&first.id, "USD")
-            .expect("updated details");
-        assert_eq!(details.calculation.total, Decimal::from(5000));
-        let excluded = details
-            .activities
-            .iter()
-            .find(|a| a.id == "rollover")
-            .expect("excluded row remains visible");
-        assert_eq!(excluded.treatment, ContributionTreatment::ExcludedByUser);
-        assert_eq!(excluded.counted_amount, Decimal::ZERO);
-        assert!(excluded.can_exclude);
-        assert_eq!(
-            service
-                .calculate_deposits_for_contribution_limit(&first.id, "USD")
-                .expect("progress")
-                .total,
-            details.calculation.total
-        );
-        assert_eq!(
-            service
-                .calculate_deposits_for_contribution_limit(&second.id, "USD")
-                .expect("other limit")
-                .total,
-            Decimal::from(55000)
-        );
-
-        // Ordinary limit edits and recreating the repository preserve the choice.
-        limit_repository
-            .update_contribution_limit(
-                &first.id,
-                NewContributionLimit {
-                    group_name: "Renamed".into(),
-                    ..input
-                },
-            )
-            .await
-            .expect("edit limit");
-        let reloaded = ContributionLimitService::new(
-            fx,
-            Arc::new(ContributionLimitRepository::new(pool.clone(), writer)),
-            activity_repository,
-        );
-        assert_eq!(
-            reloaded
-                .calculate_deposits_for_contribution_limit(&first.id, "USD")
-                .expect("persisted progress")
-                .total,
-            Decimal::from(5000)
-        );
-        let outbox_before = {
-            let mut conn = get_connection(&pool).expect("conn");
-            sync_outbox_count(&mut conn)
-        };
-        for id in [
-            "internal-in",
-            "internal-out",
-            "draft",
-            "old-year",
-            "outside",
-            "missing",
-        ] {
-            assert!(
-                reloaded
-                    .set_contribution_activity_excluded(&first.id, id, true)
-                    .await
-                    .is_err(),
-                "must reject {id}"
-            );
-        }
-        {
-            let mut conn = get_connection(&pool).expect("conn");
-            assert_eq!(sync_outbox_count(&mut conn), outbox_before);
-        }
-
-        reloaded
-            .set_contribution_activity_excluded(&first.id, "deposit", true)
-            .await
-            .expect("exclude cash deposit");
-        assert_eq!(
-            reloaded
-                .calculate_deposits_for_contribution_limit(&first.id, "USD")
-                .expect("both excluded")
-                .total,
-            Decimal::ZERO
-        );
-        reloaded
-            .set_contribution_activity_excluded(&first.id, "rollover", false)
-            .await
-            .expect("restore rollover");
-        reloaded
-            .set_contribution_activity_excluded(&first.id, "deposit", false)
-            .await
-            .expect("restore deposit");
-        assert_eq!(
-            reloaded
-                .calculate_deposits_for_contribution_limit(&first.id, "USD")
-                .expect("restored progress")
-                .total,
-            Decimal::from(55000)
-        );
-        let mut conn = get_connection(&pool).expect("conn");
-        let after = serde_json::to_value(
-            activities::table
-                .order(activities::id)
-                .select(ActivityDB::as_select())
-                .load::<ActivityDB>(&mut conn)
-                .expect("activities unchanged"),
-        )
-        .expect("activity snapshot");
-        assert_eq!(
-            before, after,
-            "exclusions must not rewrite cash, securities, basis, metadata, or broker/user flags"
-        );
-        let payloads = sync_outbox::table
-            .filter(sync_outbox::entity_id.eq(&first.id))
-            .select(sync_outbox::payload)
-            .load::<String>(&mut conn)
-            .expect("limit outbox");
-        assert!(
-            payloads.iter().any(|payload| {
-                let payload: serde_json::Value =
-                    serde_json::from_str(payload).expect("outbox JSON");
-                payload
-                    .get("excluded_activity_ids")
-                    .or_else(|| payload.get("excludedActivityIds"))
-                    .and_then(serde_json::Value::as_str)
-                    .is_some_and(|ids| {
-                        serde_json::from_str::<Vec<String>>(ids)
-                            .expect("exclusions JSON")
-                            .contains(&"rollover".to_string())
-                    })
-            }),
-            "manual choices must use the existing limit sync outbox"
-        );
-    }
-
-    #[tokio::test]
-    async fn contribution_limit_uses_final_amount_and_preserves_transfer_classification() {
+    async fn envelope_versements_use_final_amounts_and_transfer_links() {
         let (pool, writer, _dir) = setup_db();
         let activity_repository = ActivityRepository::new(pool.clone(), writer.clone());
-        let limit_repository = ContributionLimitRepository::new(pool.clone(), writer.clone());
-        let fx_service = FxService::new(Arc::new(FxRepository::new(pool.clone(), writer)));
 
         {
             let mut conn = get_connection(&pool).expect("conn");
@@ -3949,7 +3687,7 @@ mod tests {
                   '{\"flow\":{\"is_external\":true}}',
                   'MANUAL', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                  ('internal-transfer-in', 'second-registered-account', 'TRANSFER_IN', 'POSTED',
-                  '2025-07-15T12:00:00Z', '5', '20', NULL, 'USD',
+                  '2025-07-15T12:00:00Z', '5', '20', '100', 'USD',
                   '{\"flow\":{\"is_external\":true}}',
                   'MANUAL', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                  ('unflagged-transfer-in', 'second-registered-account', 'TRANSFER_IN', 'POSTED',
@@ -3999,37 +3737,41 @@ mod tests {
                 ))
                 .execute(&mut conn)
                 .expect("override deposit out of contribution scope");
-            diesel::sql_query(
-                "INSERT INTO contribution_limits
-                 (id, group_name, contribution_year, limit_amount, account_ids,
-                  created_at, updated_at, start_date, end_date)
-                 VALUES
-                 ('registered-limit', 'Registered', 2025, 1000,
-                  'registered-account,second-registered-account',
-                  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,
-                  '2025-01-01T00:00:00Z', '2025-12-31T23:59:59Z')",
-            )
-            .execute(&mut conn)
-            .expect("insert contribution limit");
         }
 
-        let service = ContributionLimitService::new(
-            Arc::new(fx_service),
-            Arc::new(limit_repository),
-            Arc::new(activity_repository),
+        let ids = [
+            "registered-account".to_string(),
+            "second-registered-account".to_string(),
+        ];
+        let flows = activity_repository
+            .get_envelope_flow_activities(&ids, None)
+            .expect("flow activities");
+        assert!(
+            !flows
+                .iter()
+                .any(|a| a.id == "draft-deposit" || a.id == "overridden-deposit"),
+            "drafts and activities overridden out of a deposit are not read"
         );
-        let deposits = service
-            .calculate_deposits_for_contribution_limit("registered-limit", "USD")
-            .expect("calculate deposits");
-
-        assert_eq!(deposits.total, Decimal::from(350));
-        assert_eq!(
-            deposits.by_account["registered-account"].amount,
-            Decimal::from(350)
-        );
-        assert!(!deposits
-            .by_account
-            .contains_key("second-registered-account"));
+        let versements = wealthfolio_core::envelopes::versements(&flows);
+        let total = |account: &str| {
+            versements
+                .iter()
+                .filter(|a| a.account_id == account)
+                .filter_map(|a| a.amount)
+                .sum::<Decimal>()
+        };
+        // External transfer in (final amount 250) and the effective deposit.
+        assert_eq!(total("registered-account"), Decimal::from(350));
+        // A transfer in from another account is a versement into this one;
+        // an unflagged, unlinked transfer in is not.
+        assert_eq!(total("second-registered-account"), Decimal::from(100));
+        let since = chrono::DateTime::parse_from_rfc3339("2025-07-01T00:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        let later = activity_repository
+            .get_envelope_flow_activities(&ids, Some(since))
+            .expect("flow activities since");
+        assert!(!later.iter().any(|a| a.id == "external-transfer-in"));
     }
 
     fn insert_holdings_snapshot(

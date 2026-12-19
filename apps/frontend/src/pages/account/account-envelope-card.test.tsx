@@ -1,0 +1,92 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { AccountEnvelopeOverview } from "@/lib/types";
+import { render, screen } from "@/test/render";
+
+import { AccountEnvelopeCard } from "./account-envelope-card";
+
+const getAccountEnvelope = vi.hoisted(() => vi.fn());
+
+vi.mock("@/adapters", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/adapters")>()),
+  getAccountEnvelope,
+}));
+
+const account = {
+  id: "av",
+  name: "Life insurance",
+  accountType: "SECURITIES",
+  currency: "EUR",
+  group: null,
+  isActive: true,
+};
+
+function renderCard() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const Wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>
+      <MemoryRouter>{children}</MemoryRouter>
+    </QueryClientProvider>
+  );
+  return render(<AccountEnvelopeCard accountId="av" today="2026-12-19" />, { wrapper: Wrapper });
+}
+
+beforeEach(() => {
+  getAccountEnvelope.mockReset();
+});
+
+describe("AccountEnvelopeCard", () => {
+  it("shows a guessed envelope as a suggestion to confirm", async () => {
+    getAccountEnvelope.mockResolvedValue({
+      account,
+      envelope: null,
+      suggestion: { envelopeType: "ASSURANCE_VIE", confidence: "ACCOUNT_TYPE" },
+    } satisfies AccountEnvelopeOverview);
+    renderCard();
+
+    expect(await screen.findByText("No envelope")).toBeInTheDocument();
+    expect(screen.getByText("Guessed from its account type: Assurance-vie")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Review and confirm" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open the Envelopes settings" })).toHaveAttribute(
+      "href",
+      "/settings/envelopes",
+    );
+  });
+
+  it("shows the envelope's seniority and fees", async () => {
+    getAccountEnvelope.mockResolvedValue({
+      account,
+      envelope: {
+        accountId: "av",
+        envelopeType: "ASSURANCE_VIE",
+        openingDate: "2016-02-29",
+        firstDepositDate: null,
+        holder: null,
+        fees: {
+          managementFeePct: 0.6,
+          depositFeePct: null,
+          custodyFeePct: null,
+          custodyFeeAmount: null,
+          arbitrationFeePct: null,
+          arbitrationFeeAmount: null,
+        },
+        depositsBaseline: null,
+        createdAt: "2026-12-19T00:00:00",
+        updatedAt: "2026-12-19T00:00:00",
+      },
+      seniority: {
+        since: "2016-02-29",
+        years: 10,
+        months: 9,
+        milestone: { years: 8, date: "2024-02-28", reached: true },
+      },
+    } satisfies AccountEnvelopeOverview);
+    renderCard();
+
+    expect(await screen.findByText(/10 years and 9 months — 8 years since/)).toBeInTheDocument();
+    expect(screen.getByText("Management 0.60%/yr")).toBeInTheDocument();
+  });
+});

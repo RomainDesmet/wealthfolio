@@ -19,7 +19,6 @@ use wealthfolio_core::{
     health::{HealthServiceTrait, HealthStatus},
     holdings::HoldingsServiceTrait,
     income::IncomeServiceTrait,
-    limits::ContributionLimitServiceTrait,
     lots::LotRepositoryTrait,
     performance::PerformanceServiceTrait,
     portfolio::{net_worth::NetWorthServiceTrait, snapshot::SnapshotServiceTrait},
@@ -66,7 +65,7 @@ pub struct TauriAiEnvironment {
     taxonomy_service: Arc<dyn TaxonomyServiceTrait + Send + Sync>,
     portfolio_service: Arc<dyn PortfolioServiceTrait + Send + Sync>,
     net_worth_service: Arc<dyn NetWorthServiceTrait + Send + Sync>,
-    contribution_limit_service: Arc<dyn ContributionLimitServiceTrait + Send + Sync>,
+    envelope_service: Arc<dyn wealthfolio_core::envelopes::EnvelopeServiceTrait + Send + Sync>,
     cash_activity_service: Arc<CashActivityService>,
     activity_taxonomy_assignment_service: Arc<ActivityTaxonomyAssignmentService>,
     categorization_rules_service: Arc<CategorizationRulesService>,
@@ -107,7 +106,7 @@ impl TauriAiEnvironment {
         taxonomy_service: Arc<dyn TaxonomyServiceTrait + Send + Sync>,
         portfolio_service: Arc<dyn PortfolioServiceTrait + Send + Sync>,
         net_worth_service: Arc<dyn NetWorthServiceTrait + Send + Sync>,
-        contribution_limit_service: Arc<dyn ContributionLimitServiceTrait + Send + Sync>,
+        envelope_service: Arc<dyn wealthfolio_core::envelopes::EnvelopeServiceTrait + Send + Sync>,
         cash_activity_service: Arc<CashActivityService>,
         activity_taxonomy_assignment_service: Arc<ActivityTaxonomyAssignmentService>,
         categorization_rules_service: Arc<CategorizationRulesService>,
@@ -143,7 +142,7 @@ impl TauriAiEnvironment {
             taxonomy_service,
             portfolio_service,
             net_worth_service,
-            contribution_limit_service,
+            envelope_service,
             cash_activity_service,
             activity_taxonomy_assignment_service,
             categorization_rules_service,
@@ -252,8 +251,8 @@ impl AgentEnvironment for TauriAiEnvironment {
         self.net_worth_service.clone()
     }
 
-    fn contribution_limit_service(&self) -> Arc<dyn ContributionLimitServiceTrait> {
-        self.contribution_limit_service.clone()
+    fn envelope_service(&self) -> Arc<dyn wealthfolio_core::envelopes::EnvelopeServiceTrait> {
+        self.envelope_service.clone()
     }
 
     fn cash_activity_service(&self) -> Arc<dyn CashActivityServiceTrait> {

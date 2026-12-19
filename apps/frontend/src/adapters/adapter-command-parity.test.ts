@@ -753,26 +753,25 @@ describe("agent token permission editing", () => {
   });
 });
 
-describe("contribution limit details and exclusions", () => {
-  it("fetches details with an encoded limit ID", async () => {
+describe("envelopes", () => {
+  it("saves an account's envelope under its encoded ID", async () => {
     const mock = stubFetch({});
-    await invoke("get_contribution_limit_details", { limitId: "limit/1" });
-    expect(lastCall(mock)).toMatchObject({
-      url: "/api/v1/limits/limit%2F1/details",
-      method: "GET",
-    });
-  });
-
-  it.each([true, false])("sends an exclusion update with excluded=%s", async (excluded) => {
-    const mock = stubFetch({});
-    await invoke("set_contribution_activity_excluded", {
-      limitId: "limit/1",
-      activityId: "activity/1",
-      excluded,
+    await invoke("save_account_envelope", {
+      accountId: "account/1",
+      facts: { envelopeType: "PEA", openingDate: "2020-03-12" },
     });
     const { url, method, body } = lastCall(mock);
-    expect(url).toBe("/api/v1/limits/limit%2F1/activities/activity%2F1");
+    expect(url).toBe("/api/v1/envelopes/accounts/account%2F1");
     expect(method).toBe("PUT");
-    expect(JSON.parse(body as string)).toEqual({ excluded });
+    expect(JSON.parse(body as string)).toEqual({ envelopeType: "PEA", openingDate: "2020-03-12" });
+  });
+
+  it("deletes the rules of one date", async () => {
+    const mock = stubFetch([]);
+    await invoke("delete_envelope_rule_set", { effectiveFrom: "2027-02-01" });
+    expect(lastCall(mock)).toMatchObject({
+      url: "/api/v1/envelopes/rules/2027-02-01",
+      method: "DELETE",
+    });
   });
 });

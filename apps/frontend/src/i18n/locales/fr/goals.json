@@ -48,13 +48,7 @@
   "goal_required": "Le nom de l'objectif est obligatoire",
   "target_amount_required": "Le montant cible est obligatoire",
   "target_date_required": "La date cible est obligatoire",
-  "contribution_limits": "Limites de contribution",
-  "limit_type": "Type de limite",
-  "limit_amount": "Montant limite",
   "year": "Année",
-  "add_limit": "Ajouter une limite",
-  "edit_limit": "Modifier la limite",
-  "delete_limit": "Supprimer la limite",
   "card": {
     "complete": "terminé",
     "saved_of": "épargné sur",

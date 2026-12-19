@@ -48,13 +48,7 @@
   "goal_required": "目标名称为必填项",
   "target_amount_required": "目标金额为必填项",
   "target_date_required": "目标日期为必填项",
-  "contribution_limits": "供款上限",
-  "limit_type": "上限类型",
-  "limit_amount": "上限金额",
   "year": "年份",
-  "add_limit": "添加上限",
-  "edit_limit": "编辑上限",
-  "delete_limit": "删除上限",
   "card": {
     "complete": "已完成",
     "saved_of": "已储蓄",

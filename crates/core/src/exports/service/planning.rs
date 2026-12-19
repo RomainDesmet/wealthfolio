@@ -1,4 +1,4 @@
-//! Goals, contribution limits, portfolios, categories and classifications.
+//! Goals, envelopes, portfolios, categories and classifications.
 
 use super::*;
 
@@ -43,51 +43,76 @@ struct LinkedAccount {
 /// Goal columns that are forecasts; goals export their projection themselves.
 const GOAL_FORECAST_COLUMNS: [&str; 2] = ["projectedCompletionDate", "projectedValueAtTargetDate"];
 
-/// A limit's progress columns: what went in, what is left (negative when
-/// over), the share used, and each account's part, by name.
-fn limit_progress_columns(
-    limit_amount: f64,
-    progress: &DepositsCalculation,
-    accounts: &HashMap<String, String>,
-) -> Vec<(&'static str, Value)> {
-    let limit = Decimal::from_f64_retain(limit_amount).unwrap_or(Decimal::ZERO);
-    let contributed = progress.total.round_dp(2);
-    let percent_used =
-        (!limit.is_zero()).then(|| (progress.total / limit * Decimal::from(100)).round_dp(2));
-    let mut by_account = progress
-        .by_account
-        .iter()
-        .filter(|(_, deposit)| !deposit.converted_amount.is_zero())
-        .map(|(account_id, deposit)| {
-            let name = accounts
-                .get(account_id)
-                .map_or(account_id.as_str(), String::as_str);
-            (name.to_string(), deposit.converted_amount.round_dp(2))
-        })
-        .collect::<Vec<_>>();
-    by_account.sort();
-    vec![
-        ("currency", Value::String(progress.base_currency.clone())),
-        ("contributed", decimal_value(contributed)),
-        (
-            "remaining",
-            decimal_value((limit - progress.total).round_dp(2)),
-        ),
-        (
-            "percentUsed",
-            percent_used.map(decimal_value).unwrap_or(Value::Null),
-        ),
-        (
-            "contributionsByAccount",
-            Value::String(
-                by_account
-                    .iter()
-                    .map(|(name, amount)| format!("{name}: {amount}"))
-                    .collect::<Vec<_>>()
-                    .join("; "),
-            ),
-        ),
-    ]
+/// One account's envelope, as the Enveloppes settings page shows it.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EnvelopeRow {
+    account_id: String,
+    account_name: String,
+    envelope_type: String,
+    opening_date: Option<NaiveDate>,
+    first_deposit_date: Option<NaiveDate>,
+    holder: Option<String>,
+    seniority_years: Option<u32>,
+    seniority_months: Option<u32>,
+    milestone_years: Option<u32>,
+    milestone_date: Option<NaiveDate>,
+    management_fee_pct: Option<Decimal>,
+    deposit_fee_pct: Option<Decimal>,
+    custody_fee_pct: Option<Decimal>,
+    custody_fee_amount: Option<Decimal>,
+    arbitration_fee_pct: Option<Decimal>,
+    arbitration_fee_amount: Option<Decimal>,
+    fee_currency: String,
+    deposits_baseline_amount: Option<Decimal>,
+    deposits_baseline_as_of: Option<NaiveDate>,
+    ceiling_kind: Option<String>,
+    ceiling: Option<Decimal>,
+    ceiling_used: Option<Decimal>,
+    ceiling_remaining: Option<Decimal>,
+    ceiling_percent_used: Option<Decimal>,
+    ceiling_currency: Option<String>,
+}
+
+fn envelope_row(overview: &AccountEnvelopeOverview) -> Option<EnvelopeRow> {
+    let envelope = overview.envelope.as_ref()?;
+    let facts = &envelope.facts;
+    let fill = overview.fill.as_ref();
+    let milestone = overview
+        .seniority
+        .as_ref()
+        .and_then(|seniority| seniority.milestone.as_ref());
+    Some(EnvelopeRow {
+        account_id: overview.account.id.clone(),
+        account_name: overview.account.name.clone(),
+        envelope_type: facts.envelope_type.as_str().to_string(),
+        opening_date: facts.opening_date,
+        first_deposit_date: facts.first_deposit_date,
+        holder: facts.holder.clone(),
+        seniority_years: overview.seniority.as_ref().map(|s| s.years),
+        seniority_months: overview.seniority.as_ref().map(|s| s.months),
+        milestone_years: milestone.map(|m| m.years),
+        milestone_date: milestone.map(|m| m.date),
+        management_fee_pct: facts.fees.management_fee_pct,
+        deposit_fee_pct: facts.fees.deposit_fee_pct,
+        custody_fee_pct: facts.fees.custody_fee_pct,
+        custody_fee_amount: facts.fees.custody_fee_amount,
+        arbitration_fee_pct: facts.fees.arbitration_fee_pct,
+        arbitration_fee_amount: facts.fees.arbitration_fee_amount,
+        fee_currency: overview.account.currency.clone(),
+        deposits_baseline_amount: facts.deposits_baseline.as_ref().map(|b| b.amount),
+        deposits_baseline_as_of: facts.deposits_baseline.as_ref().map(|b| b.as_of),
+        ceiling_kind: fill.map(|fill| fill.kind.as_str().to_string()),
+        ceiling: fill.map(|fill| fill.ceiling),
+        ceiling_used: fill.and_then(|fill| fill.used.map(|used| used.round_dp(2))),
+        ceiling_remaining: fill.and_then(|fill| fill.remaining.map(|r| r.round_dp(2))),
+        ceiling_percent_used: fill.and_then(|fill| {
+            let used = fill.used?;
+            (!fill.ceiling.is_zero())
+                .then(|| (used / fill.ceiling * Decimal::from(100)).round_dp(2))
+        }),
+        ceiling_currency: fill.map(|fill| fill.currency.clone()),
+    })
 }
 
 fn asset_symbol_or_id(assets: &HashMap<String, Asset>, asset_id: &str) -> String {
@@ -143,49 +168,15 @@ impl DataExportService {
         Ok(records)
     }
 
-    pub(super) fn contribution_limit_records(
-        &self,
-        lookups: &Lookups,
-    ) -> Result<Vec<ExportRecord>> {
-        let accounts = &lookups.account_names;
-        let base_currency = self.base_currency();
-        self.sources
-            .limits
-            .get_contribution_limits()?
+    pub(super) fn envelope_records(&self) -> Result<Vec<ExportRecord>> {
+        let rows = self
+            .sources
+            .envelopes
+            .get_overviews()?
             .iter()
-            .map(|limit| {
-                let names = limit
-                    .account_ids
-                    .as_deref()
-                    .unwrap_or_default()
-                    .split(',')
-                    .map(str::trim)
-                    .filter(|id| !id.is_empty())
-                    .map(|id| accounts.get(id).cloned().unwrap_or_else(|| id.to_string()))
-                    .collect::<Vec<_>>();
-                let mut record =
-                    ExportRecord::from_record(limit)?.with("accountNames", names.join("; "));
-                // Progress so far, as the contribution limits screen shows it.
-                let details = self
-                    .sources
-                    .limits
-                    .get_contribution_limit_details(&limit.id, &base_currency)?;
-                for (key, value) in
-                    limit_progress_columns(limit.limit_amount, &details.calculation, accounts)
-                {
-                    record.set(key, value);
-                }
-                // Deposits the user chose not to count against this limit.
-                let excluded = details
-                    .activities
-                    .iter()
-                    .filter(|activity| activity.treatment == ContributionTreatment::ExcludedByUser)
-                    .map(|activity| activity.id.clone())
-                    .collect::<Vec<_>>();
-                record.set("excludedActivityIds", excluded.join("; "));
-                Ok(record)
-            })
-            .collect()
+            .filter_map(envelope_row)
+            .collect::<Vec<_>>();
+        ExportRecord::from_records(&rows)
     }
 
     pub(super) fn portfolio_records(&self, lookups: &Lookups) -> Result<Vec<ExportRecord>> {
@@ -284,48 +275,62 @@ impl DataExportService {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::envelopes::{
+        AccountEnvelope, CeilingBasis, CeilingFill, EnvelopeAccountSummary, EnvelopeFacts,
+        EnvelopeRuleKind, EnvelopeType,
+    };
 
     #[test]
-    fn limit_progress_reports_contributed_remaining_and_accounts() {
-        use crate::limits::AccountDeposit;
-        let deposit = |amount: i64| AccountDeposit {
-            amount: Decimal::from(amount),
-            currency: "USD".into(),
-            converted_amount: Decimal::from(amount),
+    fn envelope_rows_carry_facts_and_the_share_of_the_ceiling_used() {
+        let day = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let mut facts = EnvelopeFacts::new(EnvelopeType::Pea);
+        facts.opening_date = Some(day(2020, 3, 12));
+        let overview = AccountEnvelopeOverview {
+            account: EnvelopeAccountSummary {
+                id: "pea".into(),
+                name: "PEA".into(),
+                account_type: "SECURITIES".into(),
+                currency: "EUR".into(),
+                group: None,
+                is_active: true,
+            },
+            envelope: Some(AccountEnvelope {
+                account_id: "pea".into(),
+                facts,
+                created_at: chrono::Utc::now().naive_utc(),
+                updated_at: chrono::Utc::now().naive_utc(),
+            }),
+            suggestion: None,
+            seniority: None,
+            fill: Some(CeilingFill {
+                kind: EnvelopeRuleKind::DepositCeiling,
+                basis: CeilingBasis::Deposits,
+                ceiling: Decimal::from(150_000),
+                currency: "EUR".into(),
+                used: Some(Decimal::from(93_000)),
+                remaining: Some(Decimal::from(57_000)),
+                shared_with_account_ids: Vec::new(),
+                counted_from: None,
+                deposit_count: 4,
+                baseline_amount: None,
+                notes: Vec::new(),
+                rule_effective_from: day(2026, 1, 1),
+                rule_source_url: None,
+            }),
         };
-        let progress = DepositsCalculation {
-            total: Decimal::from(7500),
-            base_currency: "USD".into(),
-            by_account: HashMap::from([
-                ("roth".to_string(), deposit(5000)),
-                ("ira".to_string(), deposit(2500)),
-                ("empty".to_string(), deposit(0)),
-            ]),
+        let row = envelope_row(&overview).unwrap();
+        assert_eq!(row.envelope_type, "PEA");
+        assert_eq!(row.ceiling_percent_used, Some(Decimal::from(62)));
+        assert_eq!(row.opening_date, Some(day(2020, 3, 12)));
+
+        let none = AccountEnvelopeOverview {
+            envelope: None,
+            fill: None,
+            ..overview
         };
-        let accounts = HashMap::from([
-            ("roth".to_string(), "Roth IRA".to_string()),
-            ("ira".to_string(), "Traditional IRA".to_string()),
-        ]);
-
-        let columns = limit_progress_columns(7000.0, &progress, &accounts)
-            .into_iter()
-            .collect::<HashMap<_, _>>();
-
-        assert_eq!(columns["currency"], "USD");
-        assert_eq!(columns["contributed"], decimal_value(Decimal::from(7500)));
-        assert_eq!(columns["remaining"], decimal_value(Decimal::from(-500)));
-        assert_eq!(
-            columns["percentUsed"],
-            decimal_value(Decimal::from_str_exact("107.14").unwrap())
-        );
-        assert_eq!(
-            columns["contributionsByAccount"],
-            "Roth IRA: 5000; Traditional IRA: 2500"
-        );
-        assert_eq!(
-            limit_progress_columns(0.0, &progress, &accounts)[3].1,
-            Value::Null,
-            "no share of a zero limit"
+        assert!(
+            envelope_row(&none).is_none(),
+            "accounts without an envelope are left out"
         );
     }
 }

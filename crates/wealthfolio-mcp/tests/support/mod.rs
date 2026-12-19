@@ -86,9 +86,7 @@ impl AgentEnvironment for TaxonomyEnv {
     ) -> Arc<dyn wealthfolio_core::portfolio::net_worth::NetWorthServiceTrait> {
         unimplemented!("TaxonomyEnv")
     }
-    fn contribution_limit_service(
-        &self,
-    ) -> Arc<dyn wealthfolio_core::limits::ContributionLimitServiceTrait> {
+    fn envelope_service(&self) -> Arc<dyn wealthfolio_core::envelopes::EnvelopeServiceTrait> {
         unimplemented!("TaxonomyEnv")
     }
     fn cash_activity_service(

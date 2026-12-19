@@ -8,7 +8,6 @@ use crate::activities::{
 };
 use crate::constants::DISPLAY_DECIMAL_PRECISION;
 use crate::fx::{ExchangeRate, FxService, FxServiceTrait};
-use crate::limits::ContributionActivity;
 use crate::test_support::in_memory::InMemoryFxRepository;
 use crate::utils::clock;
 use crate::Result;
@@ -47,15 +46,6 @@ impl ActivityRepositoryTrait for MockActivityRepository {
     }
 
     fn get_income_activities(&self) -> Result<Vec<Activity>> {
-        unimplemented!("unused in income service tests")
-    }
-
-    fn get_contribution_activities(
-        &self,
-        _account_ids: &[String],
-        _start_utc: DateTime<Utc>,
-        _end_exclusive_utc: DateTime<Utc>,
-    ) -> Result<Vec<ContributionActivity>> {
         unimplemented!("unused in income service tests")
     }
 

@@ -44,7 +44,7 @@ pub enum ExportDataType {
     SpendingRules,
     SpendingEvents,
     Goals,
-    ContributionLimits,
+    Envelopes,
     Portfolios,
     Categories,
     Classifications,
@@ -84,7 +84,7 @@ impl ExportDataType {
         Self::SpendingRules,
         Self::SpendingEvents,
         Self::Goals,
-        Self::ContributionLimits,
+        Self::Envelopes,
         Self::Portfolios,
         Self::Categories,
         Self::Classifications,
@@ -124,7 +124,7 @@ impl ExportDataType {
             Self::SpendingRules => "spending-rules",
             Self::SpendingEvents => "spending-events",
             Self::Goals => "goals",
-            Self::ContributionLimits => "contribution-limits",
+            Self::Envelopes => "envelopes",
             Self::Portfolios => "portfolios",
             Self::Categories => "categories",
             Self::Classifications => "classifications",
@@ -150,7 +150,7 @@ impl ExportDataType {
             | Self::BudgetGroups
             | Self::SpendingRules
             | Self::SpendingEvents => ExportDatasetGroup::Spending,
-            Self::Goals | Self::ContributionLimits => ExportDatasetGroup::Planning,
+            Self::Goals | Self::Envelopes => ExportDatasetGroup::Planning,
             Self::Portfolios | Self::Categories | Self::Classifications => {
                 ExportDatasetGroup::Organization
             }
@@ -199,7 +199,9 @@ impl ExportDataType {
             Self::Goals => {
                 "Goals with their plan settings, linked accounts and current progress. Projections are left out: export them from the goal."
             }
-            Self::ContributionLimits => "Contribution limits and the accounts they cover.",
+            Self::Envelopes => {
+                "Each account's envelope (PEA, assurance-vie, livrets...): opening date, seniority, fees, and how full its ceiling is, in euros."
+            }
             Self::Portfolios => "Portfolios (groups of accounts) and their accounts.",
             Self::Categories => "Every category of every taxonomy, including spending categories.",
             Self::Classifications => "Which category each asset belongs to, per taxonomy.",

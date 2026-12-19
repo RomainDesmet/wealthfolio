@@ -48,13 +48,7 @@
   "goal_required": "O nome da meta é obrigatório",
   "target_amount_required": "O valor alvo é obrigatório",
   "target_date_required": "A data alvo é obrigatória",
-  "contribution_limits": "Limites de aporte",
-  "limit_type": "Tipo de limite",
-  "limit_amount": "Valor do limite",
   "year": "Ano",
-  "add_limit": "Adicionar limite",
-  "edit_limit": "Editar limite",
-  "delete_limit": "Excluir limite",
   "card": {
     "complete": "concluído",
     "saved_of": "economizado de",

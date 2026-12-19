@@ -48,13 +48,7 @@
   "goal_required": "Goal name is required",
   "target_amount_required": "Target amount is required",
   "target_date_required": "Target date is required",
-  "contribution_limits": "Contribution Limits",
-  "limit_type": "Limit Type",
-  "limit_amount": "Limit Amount",
   "year": "Year",
-  "add_limit": "Add Limit",
-  "edit_limit": "Edit Limit",
-  "delete_limit": "Delete Limit",
   "card": {
     "complete": "complete",
     "saved_of": "saved of",

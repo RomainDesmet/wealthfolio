@@ -452,7 +452,7 @@ list_asset_taxonomies
 get_asset_taxonomy_assignments
 get_portfolios
 get_net_worth
-get_contribution_limits
+get_account_envelopes
 ```
 
 `get_health_status` reads the Health Center's cached status. With
@@ -888,6 +888,8 @@ Rules:
 ```text
 prepare_account_change             -- preview creating or updating one account
 commit_account_change              -- save it
+prepare_account_envelope_change    -- preview setting, editing or removing an account's envelope
+commit_account_envelope_change     -- save it
 get_holdings_snapshots             -- list an account's snapshot dates, or read one
 prepare_holdings_snapshot          -- preview one date's positions and cash
 commit_holdings_snapshot           -- save it
@@ -926,6 +928,18 @@ update sends back the stored `is_default` and provider fields and leaves the
 account's meta (cost basis settings) as stored; an update that changes nothing
 writes nothing. Both tools need `accounts:read` and `accounts:write`; the in-app
 assistant does not get them.
+
+`get_account_envelopes` (`accounts:read`, also in the assistant) reads each
+account's envelope (PEA, assurance-vie, livret...): opening date, seniority and
+the next milestone, entered envelope fees and how full the ceiling of the year's
+rules is, or the guess still to be confirmed. Its wording is informative only.
+`prepare_account_envelope_change` takes an account and the envelope facts to
+change (fields left out keep their stored values, null clears, `remove: true`
+drops the envelope) and returns the stored and proposed facts, the changed
+fields, warnings and blocking errors (a future date, a first payment before the
+opening, a rate above 100 %). `commit_account_envelope_change` saves the
+proposal only if the stored envelope still equals the reviewed one. Both need
+`accounts:read` and `accounts:write` and are MCP-only.
 
 The snapshot tools set up a HOLDINGS-mode account, whose holdings come from
 dated snapshots instead of activities. `get_holdings_snapshots`
@@ -1027,7 +1041,8 @@ worth. `get_portfolios` is under `accounts:read`, not a portfolio scope.
 Read scopes:
 
 ```text
-accounts:read            get_accounts, get_cash_balances, get_portfolios
+accounts:read            get_accounts, get_cash_balances, get_portfolios,
+                         get_account_envelopes
 holdings:read            get_holdings, get_asset_allocation,
                          get_valuation_history, get_income, get_net_worth,
                          get_asset, get_quote_history,
@@ -1036,7 +1051,7 @@ holdings:read            get_holdings, get_asset_allocation,
 performance:read         get_performance
 activities:read          search_activities, get_import_mapping,
                          find_transfer_matches
-financial-planning:read  get_goals, get_contribution_limits
+financial-planning:read  get_goals
 health:read              get_health_status
 classification:read      list_asset_taxonomies, get_asset_taxonomy_assignments
 spending:read            get_spending_context, search_spending_transactions,
@@ -1072,7 +1087,9 @@ market-data:write        prepare_quote_import, commit_quote_import,
                          refresh_market_data,
                          prepare_asset_update, commit_asset_update
                          (each also requires holdings:read)
-accounts:write           prepare_account_change, commit_account_change
+accounts:write           prepare_account_change, commit_account_change,
+                         prepare_account_envelope_change,
+                         commit_account_envelope_change
                          (each also requires accounts:read)
 holdings:write           prepare_holdings_snapshot, commit_holdings_snapshot,
                          prepare_alternative_asset, commit_alternative_asset

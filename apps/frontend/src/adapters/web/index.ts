@@ -246,16 +246,16 @@ export {
   testCustomProviderSource,
 } from "../shared/custom-provider";
 
-// Contribution Limits Commands
+// Envelope Commands
 export {
-  calculateDepositsForLimit,
-  createContributionLimit,
-  deleteContributionLimit,
-  getContributionLimit,
-  updateContributionLimit,
-  getContributionLimitDetails,
-  setContributionActivityExcluded,
-} from "../shared/contribution-limits";
+  deleteAccountEnvelope,
+  deleteEnvelopeRuleSet,
+  getAccountEnvelope,
+  getAccountEnvelopes,
+  getEnvelopeRules,
+  saveAccountEnvelope,
+  saveEnvelopeRuleSet,
+} from "../shared/envelopes";
 
 // Exchange Rates Commands
 export {
