@@ -1,0 +1,150 @@
+{
+  "section": {
+    "heading": "Alertas",
+    "text": "Lo que muestran sus cifras recientes: cuentas, presupuestos y objetivos.",
+    "computed_at": "Calculadas a las {{time}}",
+    "cache_hint": "Se conservan unos minutos; actualizar la página las recalcula.",
+    "load_error": "No se pudieron cargar las alertas.",
+    "retry": "Reintentar",
+    "empty": "No hay alertas por ahora.",
+    "unavailable": "No comprobado esta vez: {{checks}}.",
+    "data_heading": "Calidad de los datos"
+  },
+  "severity": {
+    "error": "Importante",
+    "warning": "A vigilar",
+    "info": "Para información"
+  },
+  "kind": {
+    "low_balance": "Tesorería",
+    "unusual_spending": "Gastos",
+    "large_debit": "Cargo grande",
+    "goal_compromised": "Objetivo",
+    "envelope_nearly_full": "Límite de aportación",
+    "concentration": "Concentración",
+    "stale_account": "Actualización"
+  },
+  "link": {
+    "treasury": "Ver la previsión de tesorería",
+    "spending": "Ver el informe de gastos",
+    "activity": "Ver la operación",
+    "goal": "Ver el objetivo",
+    "envelope": "Ver el límite",
+    "holding": "Ver la posición",
+    "account": "Ver la cuenta"
+  },
+  "actions": {
+    "dismiss": "Marcar como vista",
+    "restore": "Mostrar de nuevo"
+  },
+  "dismissed": {
+    "toggle": "Alertas vistas: {{n}}",
+    "hint": "Ocultas mientras su cifra no cambie de forma notable."
+  },
+  "toast": {
+    "dismissed": "Alerta marcada como vista",
+    "dismiss_failed": "No se pudo marcar la alerta como vista",
+    "restored": "Alerta mostrada de nuevo",
+    "restore_failed": "No se pudo mostrar de nuevo la alerta",
+    "settings_saved": "Ajustes de alertas guardados",
+    "settings_failed": "No se pudieron guardar los ajustes de alertas"
+  },
+  "badge": {
+    "title": "Alertas",
+    "count": "{{label}}: {{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "{{subject}} bajaría de {{floor}} hacia el {{date}}",
+        "detail": "Saldo previsto más bajo: {{amount}}"
+      },
+      "below_threshold": {
+        "title": "Sus cuentas del día a día bajarían de {{floor}} hacia el {{date}}",
+        "detail": "Saldo previsto más bajo: {{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "Sus cuentas del día a día podrían bajar de {{floor}} hacia el {{date}}",
+        "detail": "Parte baja del rango previsto: {{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "Gastos «{{subject}}» inusuales en {{month}}",
+      "detail": "{{amount}}, {{ratio}} × la mediana de los 12 meses anteriores ({{median}})"
+    },
+    "large_debit": {
+      "title": "Cargo inusual de {{amount}} en {{subject}}",
+      "detail": "{{date}} · {{ratio}} × los cargos grandes habituales de la cuenta ({{usual}})"
+    },
+    "goal_compromised": {
+      "title": "Objetivo «{{subject}}»: {{status}}",
+      "past_due": "La fecha objetivo ha pasado sin alcanzar el objetivo",
+      "projected": "Proyección: {{percent}} del objetivo en su fecha",
+      "pace": "Al ritmo actual, el objetivo no se alcanza en su fecha"
+    },
+    "envelope": {
+      "nearly_full_title": "Límite «{{subject}}» usado al {{percent}}",
+      "full_title": "Límite «{{subject}}» alcanzado ({{percent}})",
+      "detail": "{{used}} aportados de {{limit}} en {{year}}"
+    },
+    "concentration": {
+      "title": "{{subject}} representa el {{percent}} de sus inversiones",
+      "detail": "Por encima del umbral de {{threshold}}, contando el contenido de los fondos"
+    },
+    "stale_account": {
+      "title": "{{subject}} no se actualiza desde hace {{days}} días",
+      "detail": "Última actualización el {{date}}; suele actualizarse cada mes"
+    }
+  },
+  "settings": {
+    "open": "Ajustes de alertas",
+    "title": "Ajustes de alertas",
+    "description": "Elija qué alertas se muestran y a partir de qué umbrales. Las alertas se quedan en la aplicación: no se envía nada.",
+    "defaults": "Valores predeterminados",
+    "save": "Guardar",
+    "unit": {
+      "days": "días",
+      "months": "meses"
+    },
+    "low_balance": {
+      "title": "Saldo bajo",
+      "description": "La previsión de tesorería baja de cero o de un umbral.",
+      "horizon": "Horizonte",
+      "threshold": "Umbral de las cuentas del día a día",
+      "threshold_hint": "Vacío: el umbral de la pestaña Tesorería."
+    },
+    "unusual_spending": {
+      "title": "Gastos inusuales",
+      "description": "Los gastos de un mes completo en una categoría, comparados con su mediana de los 12 meses anteriores.",
+      "ratio": "Relación con la mediana",
+      "history": "Meses de historial necesarios",
+      "min_excess": "Exceso mínimo",
+      "min_excess_hint": "En su moneda base."
+    },
+    "large_debit": {
+      "title": "Cargo grande inusual",
+      "description": "Un cargo muy por encima de los cargos grandes habituales de la cuenta.",
+      "multiple": "Múltiplo de lo habitual",
+      "window": "Periodo reciente"
+    },
+    "goal_compromised": {
+      "title": "Objetivos",
+      "description": "Un objetivo de ahorro cuyo estado pasa a Comprometido. Los objetivos de jubilación no se incluyen."
+    },
+    "envelope_nearly_full": {
+      "title": "Límites de aportación",
+      "description": "Un límite del año en curso casi agotado.",
+      "percent": "A partir de"
+    },
+    "concentration": {
+      "title": "Concentración",
+      "description": "Una posición con mucho peso en sus inversiones.",
+      "percent": "Por encima de"
+    },
+    "stale_account": {
+      "title": "Cuenta sin actualizar",
+      "description": "Una cuenta que suele actualizarse cada mes no muestra nada nuevo.",
+      "days": "Tras"
+    }
+  }
+}

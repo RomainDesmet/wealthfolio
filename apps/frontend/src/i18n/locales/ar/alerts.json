@@ -1,0 +1,150 @@
+{
+  "section": {
+    "heading": "التنبيهات",
+    "text": "ما تُظهره أرقامك الأخيرة: الحسابات والميزانيات والأهداف.",
+    "computed_at": "حُسبت في {{time}}",
+    "cache_hint": "تُحفظ بضع دقائق؛ تحديث الصفحة يعيد حسابها.",
+    "load_error": "تعذّر تحميل التنبيهات.",
+    "retry": "إعادة المحاولة",
+    "empty": "لا توجد تنبيهات حاليًا.",
+    "unavailable": "لم يُتحقق هذه المرة من: {{checks}}.",
+    "data_heading": "جودة البيانات"
+  },
+  "severity": {
+    "error": "مهم",
+    "warning": "للمتابعة",
+    "info": "للعلم"
+  },
+  "kind": {
+    "low_balance": "السيولة",
+    "unusual_spending": "المصروفات",
+    "large_debit": "خصم كبير",
+    "goal_compromised": "الهدف",
+    "envelope_nearly_full": "حد المساهمة",
+    "concentration": "التركّز",
+    "stale_account": "تحديث الحساب"
+  },
+  "link": {
+    "treasury": "فتح توقعات السيولة",
+    "spending": "فتح تقرير المصروفات",
+    "activity": "فتح العملية",
+    "goal": "فتح الهدف",
+    "envelope": "فتح حد المساهمة",
+    "holding": "فتح المركز",
+    "account": "فتح الحساب"
+  },
+  "actions": {
+    "dismiss": "وضع علامة «تمت المشاهدة»",
+    "restore": "إظهار مجددًا"
+  },
+  "dismissed": {
+    "toggle": "التنبيهات المشاهَدة: {{n}}",
+    "hint": "مخفية حتى يتغير رقمها بشكل ملحوظ."
+  },
+  "toast": {
+    "dismissed": "وُضعت علامة «تمت المشاهدة» على التنبيه",
+    "dismiss_failed": "تعذّر وضع علامة «تمت المشاهدة» على التنبيه",
+    "restored": "أُظهر التنبيه مجددًا",
+    "restore_failed": "تعذّر إظهار التنبيه مجددًا",
+    "settings_saved": "حُفظت إعدادات التنبيهات",
+    "settings_failed": "تعذّر حفظ إعدادات التنبيهات"
+  },
+  "badge": {
+    "title": "التنبيهات",
+    "count": "{{label}}: {{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "سينخفض رصيد {{subject}} إلى ما دون {{floor}} نحو {{date}}",
+        "detail": "أدنى رصيد متوقع: {{amount}}"
+      },
+      "below_threshold": {
+        "title": "ستنخفض حساباتك اليومية إلى ما دون {{floor}} نحو {{date}}",
+        "detail": "أدنى رصيد متوقع: {{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "قد تنخفض حساباتك اليومية إلى ما دون {{floor}} نحو {{date}}",
+        "detail": "الحد الأدنى لنطاق التوقع: {{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "مصروفات «{{subject}}» غير معتادة في {{month}}",
+      "detail": "{{amount}}، أي {{ratio}} × وسيط الأشهر الـ 12 السابقة ({{median}})"
+    },
+    "large_debit": {
+      "title": "خصم غير معتاد بقيمة {{amount}} على {{subject}}",
+      "detail": "{{date}} · {{ratio}} × الخصومات الكبيرة المعتادة للحساب ({{usual}})"
+    },
+    "goal_compromised": {
+      "title": "الهدف «{{subject}}»: {{status}}",
+      "past_due": "مرّ التاريخ المستهدف دون بلوغ الهدف",
+      "projected": "المتوقع عند التاريخ المستهدف: {{percent}} من الهدف",
+      "pace": "بالوتيرة الحالية لا يُبلغ الهدف في تاريخه"
+    },
+    "envelope": {
+      "nearly_full_title": "استُخدم {{percent}} من حد «{{subject}}»",
+      "full_title": "بُلغ حد «{{subject}}» ({{percent}})",
+      "detail": "{{used}} من أصل {{limit}} في {{year}}"
+    },
+    "concentration": {
+      "title": "يمثل {{subject}} نسبة {{percent}} من استثماراتك",
+      "detail": "فوق عتبة {{threshold}}، مع احتساب محتوى الصناديق"
+    },
+    "stale_account": {
+      "title": "لم يُحدَّث {{subject}} منذ {{days}} يومًا",
+      "detail": "آخر تحديث في {{date}}؛ يُحدَّث عادةً كل شهر"
+    }
+  },
+  "settings": {
+    "open": "إعدادات التنبيهات",
+    "title": "إعدادات التنبيهات",
+    "description": "اختر التنبيهات المعروضة وعتباتها. تبقى التنبيهات داخل التطبيق ولا يُرسل أي شيء.",
+    "defaults": "القيم الافتراضية",
+    "save": "حفظ",
+    "unit": {
+      "days": "يوم",
+      "months": "شهر"
+    },
+    "low_balance": {
+      "title": "رصيد منخفض",
+      "description": "انخفاض توقعات السيولة إلى ما دون الصفر أو دون عتبة.",
+      "horizon": "الأفق",
+      "threshold": "عتبة الحسابات اليومية",
+      "threshold_hint": "فارغ: العتبة المحددة في تبويب السيولة."
+    },
+    "unusual_spending": {
+      "title": "مصروفات غير معتادة",
+      "description": "مصروفات شهر كامل في فئة، مقارنةً بوسيطها خلال الأشهر الـ 12 السابقة.",
+      "ratio": "النسبة إلى الوسيط",
+      "history": "أشهر السجل المطلوبة",
+      "min_excess": "الحد الأدنى للزيادة",
+      "min_excess_hint": "بعملتك الأساسية."
+    },
+    "large_debit": {
+      "title": "خصم كبير غير معتاد",
+      "description": "خصم يتجاوز بكثير الخصومات الكبيرة المعتادة للحساب.",
+      "multiple": "مضاعف المعتاد",
+      "window": "الفترة الأخيرة"
+    },
+    "goal_compromised": {
+      "title": "الأهداف",
+      "description": "هدف ادخار تتحول حالته إلى مهدد. أهداف التقاعد غير مشمولة."
+    },
+    "envelope_nearly_full": {
+      "title": "حدود المساهمة",
+      "description": "حد للسنة الجارية يكاد يُستنفد.",
+      "percent": "ابتداءً من"
+    },
+    "concentration": {
+      "title": "التركّز",
+      "description": "مركز واحد يشكّل ثقلًا كبيرًا في استثماراتك.",
+      "percent": "فوق"
+    },
+    "stale_account": {
+      "title": "حساب غير محدَّث",
+      "description": "حساب يُحدَّث عادةً كل شهر ولا يُظهر جديدًا.",
+      "days": "بعد"
+    }
+  }
+}

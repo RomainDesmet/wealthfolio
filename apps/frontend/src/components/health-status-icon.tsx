@@ -1,3 +1,4 @@
+import { useAlerts } from "@/features/alerts/hooks/use-alerts";
 import { useHealthStatus } from "@/hooks/use-health";
 import { cn } from "@/lib/utils";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
@@ -19,11 +20,12 @@ const BADGE_CLASS =
 
 /**
  * Status badge beside a headline amount that links to Health Center. Hidden when
- * there are no health issues.
+ * there are no health issues and no alerts.
  */
 export function HealthStatusIndicator() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(["common", "alerts"]);
   const { data: status, isLoading } = useHealthStatus();
+  const { data: alerts } = useAlerts();
 
   const counts = {
     critical: status?.issueCounts.CRITICAL ?? 0,
@@ -33,15 +35,18 @@ export function HealthStatusIndicator() {
   };
   const totalIssues =
     isLoading || !status ? 0 : counts.critical + counts.error + counts.warning + counts.info;
+  const alertCounts = alerts?.counts ?? { error: 0, warning: 0, info: 0 };
+  const totalAlerts = alertCounts.error + alertCounts.warning + alertCounts.info;
 
-  if (totalIssues === 0) return null;
+  if (totalIssues === 0 && totalAlerts === 0) return null;
 
+  // Issues and alerts share the scale: the badge takes the most severe of both.
   const highestSeverity: HealthSeverity =
     counts.critical > 0
       ? "CRITICAL"
-      : counts.error > 0
+      : counts.error > 0 || alertCounts.error > 0
         ? "ERROR"
-        : counts.warning > 0
+        : counts.warning > 0 || alertCounts.warning > 0
           ? "WARNING"
           : "INFO";
 
@@ -54,6 +59,17 @@ export function HealthStatusIndicator() {
     summaryParts.push(t("common:component.issue_warning", { count: counts.warning }));
   if (counts.info > 0) summaryParts.push(t("common:component.issue_info", { count: counts.info }));
   const summaryText = summaryParts.join(", ");
+  const alertsText = (
+    [
+      ["error", alertCounts.error],
+      ["warning", alertCounts.warning],
+      ["info", alertCounts.info],
+    ] as const
+  )
+    .filter(([, n]) => n > 0)
+    .map(([severity, n]) => t("alerts:badge.count", { label: t(`alerts:severity.${severity}`), n }))
+    .join(", ");
+  const ariaText = [summaryText, alertsText].filter(Boolean).join(", ");
 
   const badgeClassName = cn(BADGE_CLASS, SEVERITY_COLORS[highestSeverity]);
 
@@ -66,7 +82,7 @@ export function HealthStatusIndicator() {
             <Link
               to="/health"
               title={t("common:component.data_status")}
-              aria-label={`${t("common:component.health_issues")}: ${summaryText}`}
+              aria-label={`${t("common:component.health_issues")}: ${ariaText}`}
               className={badgeClassName}
             />
           }
@@ -75,8 +91,18 @@ export function HealthStatusIndicator() {
         </TooltipTrigger>
         <TooltipContent side="bottom" className="max-w-70">
           <div className="space-y-1">
-            <p className="font-medium">{t("common:component.health_issues")}</p>
-            <p className="text-background/70 text-xs">{summaryText}</p>
+            {totalIssues > 0 && (
+              <>
+                <p className="font-medium">{t("common:component.health_issues")}</p>
+                <p className="text-background/70 text-xs">{summaryText}</p>
+              </>
+            )}
+            {totalAlerts > 0 && (
+              <>
+                <p className="font-medium">{t("alerts:badge.title")}</p>
+                <p className="text-background/70 text-xs">{alertsText}</p>
+              </>
+            )}
           </div>
         </TooltipContent>
       </Tooltip>

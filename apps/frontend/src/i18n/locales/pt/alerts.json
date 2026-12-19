@@ -1,0 +1,150 @@
+{
+  "section": {
+    "heading": "Alertas",
+    "text": "O que os seus números recentes mostram: contas, orçamentos e objetivos.",
+    "computed_at": "Calculados às {{time}}",
+    "cache_hint": "Guardados alguns minutos; atualizar a página volta a calculá-los.",
+    "load_error": "Não foi possível carregar os alertas.",
+    "retry": "Tentar novamente",
+    "empty": "Nenhum alerta de momento.",
+    "unavailable": "Não verificado desta vez: {{checks}}.",
+    "data_heading": "Qualidade dos dados"
+  },
+  "severity": {
+    "error": "Importante",
+    "warning": "A acompanhar",
+    "info": "Para informação"
+  },
+  "kind": {
+    "low_balance": "Tesouraria",
+    "unusual_spending": "Despesas",
+    "large_debit": "Débito elevado",
+    "goal_compromised": "Objetivo",
+    "envelope_nearly_full": "Limite de aporte",
+    "concentration": "Concentração",
+    "stale_account": "Atualização"
+  },
+  "link": {
+    "treasury": "Ver a previsão de tesouraria",
+    "spending": "Ver o relatório de despesas",
+    "activity": "Ver a operação",
+    "goal": "Ver o objetivo",
+    "envelope": "Ver o limite",
+    "holding": "Ver a posição",
+    "account": "Ver a conta"
+  },
+  "actions": {
+    "dismiss": "Marcar como visto",
+    "restore": "Mostrar novamente"
+  },
+  "dismissed": {
+    "toggle": "Alertas vistos: {{n}}",
+    "hint": "Ocultos enquanto o valor não mudar de forma significativa."
+  },
+  "toast": {
+    "dismissed": "Alerta marcado como visto",
+    "dismiss_failed": "Não foi possível marcar o alerta como visto",
+    "restored": "Alerta mostrado novamente",
+    "restore_failed": "Não foi possível mostrar novamente o alerta",
+    "settings_saved": "Definições de alertas guardadas",
+    "settings_failed": "Não foi possível guardar as definições de alertas"
+  },
+  "badge": {
+    "title": "Alertas",
+    "count": "{{label}}: {{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "{{subject}} desceria abaixo de {{floor}} por volta de {{date}}",
+        "detail": "Saldo previsto mais baixo: {{amount}}"
+      },
+      "below_threshold": {
+        "title": "As suas contas do dia a dia desceriam abaixo de {{floor}} por volta de {{date}}",
+        "detail": "Saldo previsto mais baixo: {{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "As suas contas do dia a dia poderiam descer abaixo de {{floor}} por volta de {{date}}",
+        "detail": "Parte baixa do intervalo previsto: {{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "Despesas «{{subject}}» invulgares em {{month}}",
+      "detail": "{{amount}}, {{ratio}} × a mediana dos 12 meses anteriores ({{median}})"
+    },
+    "large_debit": {
+      "title": "Débito invulgar de {{amount}} em {{subject}}",
+      "detail": "{{date}} · {{ratio}} × os débitos elevados habituais da conta ({{usual}})"
+    },
+    "goal_compromised": {
+      "title": "Objetivo «{{subject}}»: {{status}}",
+      "past_due": "A data-alvo passou sem que o objetivo fosse atingido",
+      "projected": "Projeção: {{percent}} do alvo na sua data",
+      "pace": "Ao ritmo atual, o alvo não é atingido na sua data"
+    },
+    "envelope": {
+      "nearly_full_title": "Limite «{{subject}}» usado a {{percent}}",
+      "full_title": "Limite «{{subject}}» atingido ({{percent}})",
+      "detail": "{{used}} aportados de {{limit}} em {{year}}"
+    },
+    "concentration": {
+      "title": "{{subject}} representa {{percent}} dos seus investimentos",
+      "detail": "Acima do limiar de {{threshold}}, contando o conteúdo dos fundos"
+    },
+    "stale_account": {
+      "title": "{{subject}} não é atualizada há {{days}} dias",
+      "detail": "Última atualização em {{date}}; costuma ser atualizada todos os meses"
+    }
+  },
+  "settings": {
+    "open": "Definições de alertas",
+    "title": "Definições de alertas",
+    "description": "Escolha que alertas aparecem e a partir de que limiares. Os alertas ficam na aplicação: nada é enviado.",
+    "defaults": "Valores predefinidos",
+    "save": "Guardar",
+    "unit": {
+      "days": "dias",
+      "months": "meses"
+    },
+    "low_balance": {
+      "title": "Saldo baixo",
+      "description": "A previsão de tesouraria desce abaixo de zero ou de um limiar.",
+      "horizon": "Horizonte",
+      "threshold": "Limiar das contas do dia a dia",
+      "threshold_hint": "Vazio: o limiar do separador Tesouraria."
+    },
+    "unusual_spending": {
+      "title": "Despesas invulgares",
+      "description": "As despesas de um mês completo numa categoria, comparadas com a sua mediana dos 12 meses anteriores.",
+      "ratio": "Relação com a mediana",
+      "history": "Meses de histórico necessários",
+      "min_excess": "Excesso mínimo",
+      "min_excess_hint": "Na sua moeda base."
+    },
+    "large_debit": {
+      "title": "Débito elevado invulgar",
+      "description": "Um débito bem acima dos débitos elevados habituais da conta.",
+      "multiple": "Múltiplo do habitual",
+      "window": "Período recente"
+    },
+    "goal_compromised": {
+      "title": "Objetivos",
+      "description": "Um objetivo de poupança cujo estado passa a Comprometido. Os objetivos de reforma não estão incluídos."
+    },
+    "envelope_nearly_full": {
+      "title": "Limites de aporte",
+      "description": "Um limite do ano em curso quase esgotado.",
+      "percent": "A partir de"
+    },
+    "concentration": {
+      "title": "Concentração",
+      "description": "Uma posição com muito peso nos seus investimentos.",
+      "percent": "Acima de"
+    },
+    "stale_account": {
+      "title": "Conta não atualizada",
+      "description": "Uma conta que costuma ser atualizada todos os meses não mostra nada de novo.",
+      "days": "Após"
+    }
+  }
+}

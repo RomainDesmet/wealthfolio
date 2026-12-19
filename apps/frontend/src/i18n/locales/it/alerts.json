@@ -1,0 +1,150 @@
+{
+  "section": {
+    "heading": "Avvisi",
+    "text": "Ciò che mostrano i suoi dati recenti: conti, budget e obiettivi.",
+    "computed_at": "Calcolati alle {{time}}",
+    "cache_hint": "Conservati qualche minuto; aggiornare la pagina li ricalcola.",
+    "load_error": "Impossibile caricare gli avvisi.",
+    "retry": "Riprova",
+    "empty": "Nessun avviso al momento.",
+    "unavailable": "Non verificato questa volta: {{checks}}.",
+    "data_heading": "Qualità dei dati"
+  },
+  "severity": {
+    "error": "Importante",
+    "warning": "Da tenere d'occhio",
+    "info": "Per informazione"
+  },
+  "kind": {
+    "low_balance": "Tesoreria",
+    "unusual_spending": "Spese",
+    "large_debit": "Addebito elevato",
+    "goal_compromised": "Obiettivo",
+    "envelope_nearly_full": "Limite di contributo",
+    "concentration": "Concentrazione",
+    "stale_account": "Aggiornamento"
+  },
+  "link": {
+    "treasury": "Apri la previsione di tesoreria",
+    "spending": "Apri il report delle spese",
+    "activity": "Apri l'operazione",
+    "goal": "Apri l'obiettivo",
+    "envelope": "Apri il limite",
+    "holding": "Apri la posizione",
+    "account": "Apri il conto"
+  },
+  "actions": {
+    "dismiss": "Segna come visto",
+    "restore": "Mostra di nuovo"
+  },
+  "dismissed": {
+    "toggle": "Avvisi visti: {{n}}",
+    "hint": "Nascosti finché il loro valore non cambia in modo significativo."
+  },
+  "toast": {
+    "dismissed": "Avviso segnato come visto",
+    "dismiss_failed": "Impossibile segnare l'avviso come visto",
+    "restored": "Avviso mostrato di nuovo",
+    "restore_failed": "Impossibile mostrare di nuovo l'avviso",
+    "settings_saved": "Impostazioni degli avvisi salvate",
+    "settings_failed": "Impossibile salvare le impostazioni degli avvisi"
+  },
+  "badge": {
+    "title": "Avvisi",
+    "count": "{{label}}: {{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "{{subject}} scenderebbe sotto {{floor}} verso il {{date}}",
+        "detail": "Saldo previsto più basso: {{amount}}"
+      },
+      "below_threshold": {
+        "title": "I suoi conti quotidiani scenderebbero sotto {{floor}} verso il {{date}}",
+        "detail": "Saldo previsto più basso: {{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "I suoi conti quotidiani potrebbero scendere sotto {{floor}} verso il {{date}}",
+        "detail": "Parte bassa dell'intervallo previsto: {{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "Spese «{{subject}}» insolite a {{month}}",
+      "detail": "{{amount}}, {{ratio}} × la mediana dei 12 mesi precedenti ({{median}})"
+    },
+    "large_debit": {
+      "title": "Addebito insolito di {{amount}} su {{subject}}",
+      "detail": "{{date}} · {{ratio}} × gli addebiti elevati abituali del conto ({{usual}})"
+    },
+    "goal_compromised": {
+      "title": "Obiettivo «{{subject}}»: {{status}}",
+      "past_due": "La data obiettivo è passata senza che l'obiettivo sia stato raggiunto",
+      "projected": "Proiezione: {{percent}} dell'obiettivo alla sua data",
+      "pace": "Al ritmo attuale, l'obiettivo non viene raggiunto alla sua data"
+    },
+    "envelope": {
+      "nearly_full_title": "Limite «{{subject}}» usato al {{percent}}",
+      "full_title": "Limite «{{subject}}» raggiunto ({{percent}})",
+      "detail": "{{used}} versati su {{limit}} nel {{year}}"
+    },
+    "concentration": {
+      "title": "{{subject}} rappresenta il {{percent}} dei suoi investimenti",
+      "detail": "Oltre la soglia del {{threshold}}, contando il contenuto dei fondi"
+    },
+    "stale_account": {
+      "title": "{{subject}} non viene aggiornato da {{days}} giorni",
+      "detail": "Ultimo aggiornamento il {{date}}; di solito viene aggiornato ogni mese"
+    }
+  },
+  "settings": {
+    "open": "Impostazioni degli avvisi",
+    "title": "Impostazioni degli avvisi",
+    "description": "Scelga quali avvisi mostrare e da quali soglie. Gli avvisi restano nell'app: non viene inviato nulla.",
+    "defaults": "Valori predefiniti",
+    "save": "Salva",
+    "unit": {
+      "days": "giorni",
+      "months": "mesi"
+    },
+    "low_balance": {
+      "title": "Saldo basso",
+      "description": "La previsione di tesoreria scende sotto zero o sotto una soglia.",
+      "horizon": "Orizzonte",
+      "threshold": "Soglia dei conti quotidiani",
+      "threshold_hint": "Vuoto: la soglia della scheda Tesoreria."
+    },
+    "unusual_spending": {
+      "title": "Spese insolite",
+      "description": "Le spese di un mese completo in una categoria, confrontate con la loro mediana dei 12 mesi precedenti.",
+      "ratio": "Rapporto con la mediana",
+      "history": "Mesi di storico necessari",
+      "min_excess": "Eccedenza minima",
+      "min_excess_hint": "Nella sua valuta di base."
+    },
+    "large_debit": {
+      "title": "Addebito elevato insolito",
+      "description": "Un addebito ben al di sopra degli addebiti elevati abituali del conto.",
+      "multiple": "Multiplo dell'abituale",
+      "window": "Periodo recente"
+    },
+    "goal_compromised": {
+      "title": "Obiettivi",
+      "description": "Un obiettivo di risparmio il cui stato passa a Compromesso. Gli obiettivi pensionistici non sono inclusi."
+    },
+    "envelope_nearly_full": {
+      "title": "Limiti di contributo",
+      "description": "Un limite dell'anno in corso quasi esaurito.",
+      "percent": "Da"
+    },
+    "concentration": {
+      "title": "Concentrazione",
+      "description": "Una posizione con molto peso nei suoi investimenti.",
+      "percent": "Oltre"
+    },
+    "stale_account": {
+      "title": "Conto non aggiornato",
+      "description": "Un conto di solito aggiornato ogni mese non mostra nulla di nuovo.",
+      "days": "Dopo"
+    }
+  }
+}

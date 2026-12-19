@@ -1,0 +1,150 @@
+{
+  "section": {
+    "heading": "Hinweise",
+    "text": "Was Ihre jüngsten Zahlen zeigen: Konten, Budgets und Ziele.",
+    "computed_at": "Berechnet um {{time}}",
+    "cache_hint": "Einige Minuten aufbewahrt; Aktualisieren der Seite berechnet sie neu.",
+    "load_error": "Die Hinweise konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": "Derzeit keine Hinweise.",
+    "unavailable": "Diesmal nicht geprüft: {{checks}}.",
+    "data_heading": "Datenqualität"
+  },
+  "severity": {
+    "error": "Wichtig",
+    "warning": "Im Blick behalten",
+    "info": "Zur Information"
+  },
+  "kind": {
+    "low_balance": "Liquidität",
+    "unusual_spending": "Ausgaben",
+    "large_debit": "Große Belastung",
+    "goal_compromised": "Ziel",
+    "envelope_nearly_full": "Einzahlungsgrenze",
+    "concentration": "Konzentration",
+    "stale_account": "Kontoaktualisierung"
+  },
+  "link": {
+    "treasury": "Liquiditätsprognose öffnen",
+    "spending": "Ausgabenbericht öffnen",
+    "activity": "Buchung öffnen",
+    "goal": "Ziel öffnen",
+    "envelope": "Einzahlungsgrenze öffnen",
+    "holding": "Position öffnen",
+    "account": "Konto öffnen"
+  },
+  "actions": {
+    "dismiss": "Als gesehen markieren",
+    "restore": "Wieder anzeigen"
+  },
+  "dismissed": {
+    "toggle": "Gesehene Hinweise: {{n}}",
+    "hint": "Ausgeblendet, bis sich ihr Wert deutlich ändert."
+  },
+  "toast": {
+    "dismissed": "Hinweis als gesehen markiert",
+    "dismiss_failed": "Der Hinweis konnte nicht als gesehen markiert werden",
+    "restored": "Hinweis wieder angezeigt",
+    "restore_failed": "Der Hinweis konnte nicht wieder angezeigt werden",
+    "settings_saved": "Hinweis-Einstellungen gespeichert",
+    "settings_failed": "Die Hinweis-Einstellungen konnten nicht gespeichert werden"
+  },
+  "badge": {
+    "title": "Hinweise",
+    "count": "{{label}}: {{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "{{subject}} würde um den {{date}} unter {{floor}} fallen",
+        "detail": "Niedrigster erwarteter Saldo: {{amount}}"
+      },
+      "below_threshold": {
+        "title": "Ihre Alltagskonten würden um den {{date}} unter {{floor}} fallen",
+        "detail": "Niedrigster erwarteter Saldo: {{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "Ihre Alltagskonten könnten um den {{date}} unter {{floor}} fallen",
+        "detail": "Unteres Ende der Prognosespanne: {{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "Ungewöhnliche Ausgaben „{{subject}}“ im {{month}}",
+      "detail": "{{amount}}, das {{ratio}}-Fache des Medians der 12 Vormonate ({{median}})"
+    },
+    "large_debit": {
+      "title": "Ungewöhnliche Belastung von {{amount}} auf {{subject}}",
+      "detail": "{{date}} · das {{ratio}}-Fache der üblichen großen Belastungen ({{usual}})"
+    },
+    "goal_compromised": {
+      "title": "Ziel „{{subject}}“: {{status}}",
+      "past_due": "Das Zieldatum ist verstrichen, ohne dass das Ziel erreicht wurde",
+      "projected": "Prognose: {{percent}} des Ziels zum Zieldatum",
+      "pace": "Im aktuellen Tempo wird das Ziel zum Zieldatum nicht erreicht"
+    },
+    "envelope": {
+      "nearly_full_title": "Grenze „{{subject}}“ zu {{percent}} genutzt",
+      "full_title": "Grenze „{{subject}}“ erreicht ({{percent}})",
+      "detail": "{{used}} von {{limit}} eingezahlt in {{year}}"
+    },
+    "concentration": {
+      "title": "{{subject}} macht {{percent}} Ihrer Anlagen aus",
+      "detail": "Über der Schwelle von {{threshold}}, inklusive Fondsinhalte"
+    },
+    "stale_account": {
+      "title": "{{subject}} wurde seit {{days}} Tagen nicht aktualisiert",
+      "detail": "Letzte Aktualisierung am {{date}}; sonst monatlich aktualisiert"
+    }
+  },
+  "settings": {
+    "open": "Hinweis-Einstellungen",
+    "title": "Hinweis-Einstellungen",
+    "description": "Wählen Sie, welche Hinweise ab welchen Schwellen erscheinen. Hinweise bleiben in der App: Es wird nichts versendet.",
+    "defaults": "Standardwerte",
+    "save": "Speichern",
+    "unit": {
+      "days": "Tage",
+      "months": "Monate"
+    },
+    "low_balance": {
+      "title": "Niedriger Saldo",
+      "description": "Die Liquiditätsprognose fällt unter null oder unter eine Schwelle.",
+      "horizon": "Horizont",
+      "threshold": "Schwelle der Alltagskonten",
+      "threshold_hint": "Leer: die Schwelle aus dem Liquiditäts-Tab."
+    },
+    "unusual_spending": {
+      "title": "Ungewöhnliche Ausgaben",
+      "description": "Die Ausgaben eines vollständigen Monats in einer Kategorie, verglichen mit ihrem Median der 12 Vormonate.",
+      "ratio": "Verhältnis zum Median",
+      "history": "Benötigte Monate Verlauf",
+      "min_excess": "Mindestüberschreitung",
+      "min_excess_hint": "In Ihrer Basiswährung."
+    },
+    "large_debit": {
+      "title": "Ungewöhnlich große Belastung",
+      "description": "Eine Belastung deutlich über den üblichen großen Belastungen des Kontos.",
+      "multiple": "Vielfaches des Üblichen",
+      "window": "Jüngster Zeitraum"
+    },
+    "goal_compromised": {
+      "title": "Ziele",
+      "description": "Ein Sparziel, dessen Status auf Gefährdet wechselt. Ruhestandsziele sind nicht enthalten."
+    },
+    "envelope_nearly_full": {
+      "title": "Einzahlungsgrenzen",
+      "description": "Eine Grenze des laufenden Jahres, die fast ausgeschöpft ist.",
+      "percent": "Ab"
+    },
+    "concentration": {
+      "title": "Konzentration",
+      "description": "Eine Position mit großem Gewicht in Ihren Anlagen.",
+      "percent": "Über"
+    },
+    "stale_account": {
+      "title": "Konto nicht aktualisiert",
+      "description": "Ein sonst monatlich aktualisiertes Konto zeigt nichts Neues.",
+      "days": "Nach"
+    }
+  }
+}

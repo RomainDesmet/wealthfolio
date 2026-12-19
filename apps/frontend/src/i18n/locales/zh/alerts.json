@@ -1,0 +1,150 @@
+{
+  "section": {
+    "heading": "提醒",
+    "text": "您近期数据所反映的情况：账户、预算和目标。",
+    "computed_at": "计算于 {{time}}",
+    "cache_hint": "保留几分钟；刷新页面会重新计算。",
+    "load_error": "无法加载提醒。",
+    "retry": "重试",
+    "empty": "目前没有提醒。",
+    "unavailable": "本次未检查：{{checks}}。",
+    "data_heading": "数据质量"
+  },
+  "severity": {
+    "error": "重要",
+    "warning": "需关注",
+    "info": "供参考"
+  },
+  "kind": {
+    "low_balance": "现金",
+    "unusual_spending": "支出",
+    "large_debit": "大额扣款",
+    "goal_compromised": "目标",
+    "envelope_nearly_full": "供款上限",
+    "concentration": "集中度",
+    "stale_account": "账户更新"
+  },
+  "link": {
+    "treasury": "查看现金预测",
+    "spending": "查看支出报告",
+    "activity": "查看交易",
+    "goal": "查看目标",
+    "envelope": "查看供款上限",
+    "holding": "查看持仓",
+    "account": "查看账户"
+  },
+  "actions": {
+    "dismiss": "标记为已读",
+    "restore": "重新显示"
+  },
+  "dismissed": {
+    "toggle": "已读提醒：{{n}}",
+    "hint": "在其数值明显变化前隐藏。"
+  },
+  "toast": {
+    "dismissed": "提醒已标记为已读",
+    "dismiss_failed": "无法将提醒标记为已读",
+    "restored": "提醒已重新显示",
+    "restore_failed": "无法重新显示提醒",
+    "settings_saved": "提醒设置已保存",
+    "settings_failed": "无法保存提醒设置"
+  },
+  "badge": {
+    "title": "提醒",
+    "count": "{{label}}：{{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "{{subject}} 预计约在 {{date}} 低于 {{floor}}",
+        "detail": "预计最低余额：{{amount}}"
+      },
+      "below_threshold": {
+        "title": "您的日常账户预计约在 {{date}} 低于 {{floor}}",
+        "detail": "预计最低余额：{{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "您的日常账户可能约在 {{date}} 低于 {{floor}}",
+        "detail": "预测区间下限：{{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "{{month}}「{{subject}}」支出异常",
+      "detail": "{{amount}}，为前 12 个月中位数（{{median}}）的 {{ratio}} 倍"
+    },
+    "large_debit": {
+      "title": "{{subject}} 上有一笔 {{amount}} 的异常扣款",
+      "detail": "{{date}} · 为该账户常见大额扣款（{{usual}}）的 {{ratio}} 倍"
+    },
+    "goal_compromised": {
+      "title": "目标「{{subject}}」：{{status}}",
+      "past_due": "目标日期已过，目标尚未达成",
+      "projected": "预计到期可达目标的 {{percent}}",
+      "pace": "按当前进度，到期无法达成目标"
+    },
+    "envelope": {
+      "nearly_full_title": "「{{subject}}」上限已使用 {{percent}}",
+      "full_title": "「{{subject}}」上限已用满（{{percent}}）",
+      "detail": "{{year}} 年已供款 {{used}}，上限 {{limit}}"
+    },
+    "concentration": {
+      "title": "{{subject}} 占您投资的 {{percent}}",
+      "detail": "超过 {{threshold}} 阈值，已计入基金持仓"
+    },
+    "stale_account": {
+      "title": "{{subject}} 已 {{days}} 天未更新",
+      "detail": "最后更新于 {{date}}；通常每月更新"
+    }
+  },
+  "settings": {
+    "open": "提醒设置",
+    "title": "提醒设置",
+    "description": "选择显示哪些提醒及其阈值。提醒只在应用内显示，不会发送到任何地方。",
+    "defaults": "默认值",
+    "save": "保存",
+    "unit": {
+      "days": "天",
+      "months": "个月"
+    },
+    "low_balance": {
+      "title": "余额偏低",
+      "description": "现金预测低于零或低于某个阈值。",
+      "horizon": "预测范围",
+      "threshold": "日常账户阈值",
+      "threshold_hint": "留空：使用现金标签页中的阈值。"
+    },
+    "unusual_spending": {
+      "title": "异常支出",
+      "description": "某类别完整月份的支出，与前 12 个月的中位数比较。",
+      "ratio": "与中位数之比",
+      "history": "所需历史月数",
+      "min_excess": "最低超出额",
+      "min_excess_hint": "以您的基础货币计。"
+    },
+    "large_debit": {
+      "title": "异常大额扣款",
+      "description": "明显高于该账户常见大额扣款的一笔扣款。",
+      "multiple": "常见值的倍数",
+      "window": "近期范围"
+    },
+    "goal_compromised": {
+      "title": "目标",
+      "description": "状态变为有风险的储蓄目标。不包括退休目标。"
+    },
+    "envelope_nearly_full": {
+      "title": "供款上限",
+      "description": "本年度几乎用完的上限。",
+      "percent": "起始于"
+    },
+    "concentration": {
+      "title": "集中度",
+      "description": "在您的投资中占比很高的单一持仓。",
+      "percent": "高于"
+    },
+    "stale_account": {
+      "title": "账户未更新",
+      "description": "通常每月更新的账户没有新数据。",
+      "days": "超过"
+    }
+  }
+}
