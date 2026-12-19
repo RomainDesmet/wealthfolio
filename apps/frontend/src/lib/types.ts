@@ -1363,6 +1363,70 @@ export interface IncomeSummary {
   unconvertedCurrencies: string[];
 }
 
+export type PassiveIncomeSource = "interest" | "dividend";
+/** Confirmed: announced, ex-date passed, or already recorded. Estimated: extrapolated. */
+export type PassiveIncomeStatus = "confirmed" | "estimated";
+export type PassiveIncomeCadence = "weekly" | "monthly" | "quarterly" | "semiAnnual" | "yearly";
+
+/** One payment expected in the coming twelve months. */
+export interface PassiveIncomePayment {
+  /** YYYY-MM-DD: the payment date, or the ex-dividend date when `dateIsPayment` is false. */
+  date: string;
+  dateIsPayment: boolean;
+  source: PassiveIncomeSource;
+  status: PassiveIncomeStatus;
+  /** False when the date is announced but the amount is still the past payments'. */
+  amountIsKnown: boolean;
+  cadence: PassiveIncomeCadence | null;
+  accountId: string;
+  accountName: string;
+  assetId: string | null;
+  symbol: string | null;
+  /** The holding's name, or the interest's label as the bank wrote it. */
+  label: string;
+  /** In the base currency. */
+  amount: number;
+  nativeAmount: number;
+  nativeCurrency: string;
+  exDate: string | null;
+  amountPerShare: number | null;
+  quantity: number | null;
+  /** Estimated interest: the range of the past payments it is read from, base currency. */
+  pastMin: number | null;
+  pastMax: number | null;
+  pastPayments: number;
+  /** Estimated interest at its latest payment (a yearly or quarterly rhythm), not the usual one. */
+  amountFromLast: boolean;
+  recurrenceId: string | null;
+}
+
+export interface PassiveIncomeMonth {
+  /** YYYY-MM */
+  month: string;
+  interestConfirmed: number;
+  interestEstimated: number;
+  dividendsConfirmed: number;
+  dividendsEstimated: number;
+  total: number;
+}
+
+/** The passive income expected from tomorrow to the end of the twelfth month. */
+export interface PassiveIncomeForecast {
+  baseCurrency: string;
+  startDate: string;
+  endDate: string;
+  months: PassiveIncomeMonth[];
+  payments: PassiveIncomePayment[];
+  total: number;
+  interestTotal: number;
+  dividendsTotal: number;
+  confirmedTotal: number;
+  interestHistoryCount: number;
+  holdingsChecked: number;
+  dividendLookupsFailed: string[];
+  calculationQuality: { missingFxTransactions: number; missingFxCurrencies: string[] };
+}
+
 // Define custom DateRange type matching react-day-picker's
 export interface DateRange {
   from: Date | undefined;

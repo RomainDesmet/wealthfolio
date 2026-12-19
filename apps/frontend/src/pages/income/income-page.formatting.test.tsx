@@ -37,6 +37,8 @@ const { summary } = vi.hoisted(() => ({
   } satisfies IncomeSummary,
 }));
 
+// The forecast below the history has its own tests and its own query.
+vi.mock("./income-forecast-section", () => ({ IncomeForecastSection: () => null }));
 vi.mock("@/adapters", () => ({ getIncomeSummary: vi.fn() }));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ data: [summary], isLoading: false, error: null }),

@@ -197,6 +197,7 @@ export {
   getHoldingsList,
   getHoldingsByAllocation,
   getIncomeSummary,
+  getIncomeForecast,
   getCurrentValuation,
   getLatestValuations,
   getPortfolioAllocations,

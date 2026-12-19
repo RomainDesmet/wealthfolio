@@ -9,6 +9,8 @@
 
 use std::borrow::Cow;
 use std::collections::HashMap;
+use std::future::Future;
+use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -20,8 +22,8 @@ use super::{
 };
 use crate::errors::{MarketDataError, RetryClass};
 use crate::models::{
-    AssetProfile, DividendEvent, InstrumentId, ProviderId, Quote, QuoteContext, SearchResult,
-    SplitEvent,
+    AssetProfile, DividendCalendar, DividendEvent, InstrumentId, ProviderId, ProviderInstrument,
+    Quote, QuoteContext, SearchResult, SplitEvent,
 };
 use crate::provider::{MarketDataProvider, DATA_SOURCE_CUSTOM_SCRAPER};
 use crate::resolver::{check_profile, ResolutionSource, SymbolResolver};
@@ -501,6 +503,40 @@ impl ProviderRegistry {
         start: DateTime<Utc>,
         end: DateTime<Utc>,
     ) -> Result<Vec<DividendEvent>, MarketDataError> {
+        let mut dividends = self
+            .first_dividend_answer(context, |provider, instrument| {
+                provider.get_dividends(context, instrument, start, end)
+            })
+            .await?;
+        dividends.sort_by_key(|d| d.date);
+        Ok(dividends)
+    }
+
+    /// The next cash dividend the company has announced, from the first dividend-capable
+    /// provider that publishes it.
+    pub async fn fetch_dividend_calendar(
+        &self,
+        context: &QuoteContext,
+    ) -> Result<DividendCalendar, MarketDataError> {
+        self.first_dividend_answer(context, |provider, instrument| {
+            provider.get_dividend_calendar(context, instrument)
+        })
+        .await
+    }
+
+    /// The first answer of the dividend-capable providers, in preference order, with the
+    /// quote fetching's fallback, circuit breaker and rate limit.
+    async fn first_dividend_answer<'a, T, F>(
+        &'a self,
+        context: &'a QuoteContext,
+        call: F,
+    ) -> Result<T, MarketDataError>
+    where
+        F: Fn(
+            &'a Arc<dyn MarketDataProvider>,
+            ProviderInstrument,
+        ) -> Pin<Box<dyn Future<Output = Result<T, MarketDataError>> + Send + 'a>>,
+    {
         let mut providers: Vec<_> = self
             .providers
             .iter()
@@ -547,14 +583,10 @@ impl ProviderRegistry {
 
             self.rate_limiter.acquire(&provider_id).await;
 
-            match provider
-                .get_dividends(context, resolved.instrument, start, end)
-                .await
-            {
-                Ok(mut dividends) => {
+            match call(provider, resolved.instrument).await {
+                Ok(answer) => {
                     self.circuit_breaker.record_success(&provider_id);
-                    dividends.sort_by_key(|d| d.date);
-                    return Ok(dividends);
+                    return Ok(answer);
                 }
                 Err(MarketDataError::NotSupported { .. }) => continue,
                 Err(e) => {
@@ -2504,6 +2536,23 @@ mod tests {
                     },
                 ])
             }
+
+            async fn get_dividend_calendar(
+                &self,
+                _: &QuoteContext,
+                _: ProviderInstrument,
+            ) -> Result<DividendCalendar, MarketDataError> {
+                if self.should_fail {
+                    return Err(MarketDataError::ProviderError {
+                        provider: self.id.to_string(),
+                        message: "Mock failure".to_string(),
+                    });
+                }
+                Ok(DividendCalendar {
+                    ex_date: Some(3),
+                    payment_date: None,
+                })
+            }
         }
 
         let first_calls = Arc::new(AtomicUsize::new(0));
@@ -2549,6 +2598,10 @@ mod tests {
             dividends.iter().map(|d| d.date).collect::<Vec<_>>(),
             vec![1, 2]
         );
+
+        // The announced dividend falls back the same way.
+        let calendar = registry.fetch_dividend_calendar(&context).await.unwrap();
+        assert_eq!(calendar.ex_date, Some(3));
     }
 
     /// An unknown venue must not be sent to a profile provider because a bare

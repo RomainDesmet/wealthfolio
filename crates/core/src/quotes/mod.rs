@@ -102,3 +102,6 @@ pub use provider_settings::{
 
 // Re-export error types
 pub use errors::MarketDataError;
+
+// The dividend data the quote service hands out.
+pub use wealthfolio_market_data::{DividendCalendar, DividendEvent};

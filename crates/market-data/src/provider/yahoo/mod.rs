@@ -26,8 +26,8 @@ use yahoo_finance_api as yahoo;
 
 use crate::errors::MarketDataError;
 use crate::models::{
-    to_iso_alpha2, AssetProfile, Coverage, DividendEvent, InstrumentId, InstrumentKind,
-    ProviderInstrument, Quote, QuoteContext, SearchResult, SplitEvent,
+    to_iso_alpha2, AssetProfile, Coverage, DividendCalendar, DividendEvent, InstrumentId,
+    InstrumentKind, ProviderInstrument, Quote, QuoteContext, SearchResult, SplitEvent,
 };
 use crate::provider::{MarketDataProvider, ProviderCapabilities, RateLimit};
 use crate::resolver::{yahoo_equity_search_queries, yahoo_exchange_to_mic, ResolverChain};
@@ -378,6 +378,56 @@ impl YahooProvider {
             .collect();
         result.sort_by_key(|d| d.date);
         Ok(result)
+    }
+
+    /// The announced dividend's ex-date and payment date, from quoteSummary's calendar
+    /// events: the coming one once the company has declared it, the last one until then.
+    pub async fn fetch_dividend_calendar(
+        &self,
+        symbol: &str,
+    ) -> Result<DividendCalendar, MarketDataError> {
+        let crumb = self.ensure_crumb().await?;
+        let url = format!(
+            "https://query1.finance.yahoo.com/v10/finance/quoteSummary/{}?modules=calendarEvents&crumb={}",
+            encode(symbol),
+            encode(&crumb.crumb)
+        );
+        let response = wealthfolio_http::client()
+            .get(&url)
+            .header(header::ACCEPT, "application/json")
+            .header(
+                header::USER_AGENT,
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            )
+            .header(header::COOKIE, &crumb.cookie)
+            .send()
+            .await
+            .map_err(|e| MarketDataError::ProviderError {
+                provider: "YAHOO".to_string(),
+                message: format!("Dividend calendar request failed: {}", e),
+            })?;
+        let status = response.status();
+        if status == reqwest::StatusCode::UNAUTHORIZED {
+            self.clear_crumb();
+        }
+        if status == reqwest::StatusCode::NOT_FOUND {
+            return Err(MarketDataError::SymbolNotFound(symbol.to_string()));
+        }
+        if !status.is_success() {
+            return Err(MarketDataError::ProviderError {
+                provider: "YAHOO".to_string(),
+                message: format!("Yahoo returned {}", status),
+            });
+        }
+        let data: YahooQuoteSummaryResponse =
+            response
+                .json()
+                .await
+                .map_err(|e| MarketDataError::ProviderError {
+                    provider: "YAHOO".to_string(),
+                    message: format!("Failed to parse dividend calendar: {}", e),
+                })?;
+        Ok(dividend_calendar(&data))
     }
 
     // ========================================================================
@@ -1232,6 +1282,22 @@ impl MarketDataProvider for YahooProvider {
         self.fetch_dividends(&symbol, start, end).await
     }
 
+    async fn get_dividend_calendar(
+        &self,
+        _context: &QuoteContext,
+        instrument: ProviderInstrument,
+    ) -> Result<DividendCalendar, MarketDataError> {
+        match instrument {
+            ProviderInstrument::EquitySymbol { symbol } => {
+                self.fetch_dividend_calendar(&symbol).await
+            }
+            _ => Err(MarketDataError::NotSupported {
+                operation: "dividend calendar".to_string(),
+                provider: self.id().to_string(),
+            }),
+        }
+    }
+
     async fn search(&self, query: &str) -> Result<Vec<SearchResult>, MarketDataError> {
         let mut last_error = None;
 
@@ -1340,6 +1406,25 @@ fn format_name(
 }
 
 /// Convert snake_case sector to Title Case.
+/// The calendar events' dividend dates, when the response carries them.
+fn dividend_calendar(data: &YahooQuoteSummaryResponse) -> DividendCalendar {
+    let events = data
+        .quote_summary
+        .result
+        .first()
+        .and_then(|result| result.calendar_events.as_ref());
+    let seconds = |detail: Option<&YahooPriceDetail>| {
+        detail
+            .and_then(|d| d.raw)
+            .filter(|raw| raw.is_finite() && *raw > 0.0)
+            .map(|raw| raw as i64)
+    };
+    DividendCalendar {
+        ex_date: seconds(events.and_then(|e| e.ex_dividend_date.as_ref())),
+        payment_date: seconds(events.and_then(|e| e.dividend_date.as_ref())),
+    }
+}
+
 fn format_sector(sector: &str) -> String {
     sector
         .split('_')
@@ -1534,6 +1619,26 @@ mod tests {
             );
             assert_eq!(quotes[0].timestamp, original);
         }
+    }
+
+    #[test]
+    fn the_dividend_calendar_reads_the_announced_dates() {
+        let json = r#"{"quoteSummary":{"result":[{"calendarEvents":{
+            "exDividendDate":{"raw":1798675200,"fmt":"2026-12-31"},
+            "dividendDate":{"raw":1799971200,"fmt":"2027-01-15"},
+            "earnings":{}}}],"error":null}}"#;
+        let data: YahooQuoteSummaryResponse = serde_json::from_str(json).unwrap();
+        assert_eq!(
+            dividend_calendar(&data),
+            DividendCalendar {
+                ex_date: Some(1_798_675_200),
+                payment_date: Some(1_799_971_200),
+            }
+        );
+        // A company that pays nothing: no dates, not an error.
+        let json = r#"{"quoteSummary":{"result":[{"calendarEvents":{"earnings":{}}}]}}"#;
+        let data: YahooQuoteSummaryResponse = serde_json::from_str(json).unwrap();
+        assert_eq!(dividend_calendar(&data), DividendCalendar::default());
     }
 
     /// `summaryProfile.country` is a display name, and `AssetProfile::country`

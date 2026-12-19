@@ -27,6 +27,7 @@ use wealthfolio_core::{
 };
 
 use super::shared::parse_date_optional;
+use wealthfolio_spending::passive_income::PassiveIncomeForecast;
 
 #[derive(serde::Deserialize)]
 struct AccountsSimplePerfBody {
@@ -542,13 +543,13 @@ struct IncomeSummaryBody {
     filter: Option<wealthfolio_core::portfolios::AccountScope>,
 }
 
-/// POST /income/summary/query — typed scope query (all, portfolio, multi-account)
-async fn get_income_summary(
-    axum::Extension(state): axum::Extension<Arc<AppState>>,
-    Json(body): Json<IncomeSummaryBody>,
-) -> ApiResult<Json<Vec<IncomeSummary>>> {
-    let account_ids: Vec<String> = match &body.filter {
-        None => state
+/// The income-bearing accounts of `filter`, all the active ones without it.
+fn income_scope_account_ids(
+    state: &AppState,
+    filter: Option<&AccountScope>,
+) -> ApiResult<Vec<String>> {
+    match filter {
+        None => Ok(state
             .account_service
             .get_active_accounts()?
             .into_iter()
@@ -556,7 +557,7 @@ async fn get_income_summary(
                 account_supports_purpose(&account.account_type, AccountPurpose::Income)
             })
             .map(|account| account.id)
-            .collect(),
+            .collect()),
         Some(filter) => {
             let base = state
                 .base_currency
@@ -567,9 +568,17 @@ async fn get_income_summary(
                 .portfolio_service
                 .resolve_account_scope(filter, &base)
                 .map_err(crate::error::ApiError::from)?;
-            account_ids_for_purpose(&state, &resolved.account_ids, AccountPurpose::Income)?
+            account_ids_for_purpose(state, &resolved.account_ids, AccountPurpose::Income)
         }
-    };
+    }
+}
+
+/// POST /income/summary/query — typed scope query (all, portfolio, multi-account)
+async fn get_income_summary(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Json(body): Json<IncomeSummaryBody>,
+) -> ApiResult<Json<Vec<IncomeSummary>>> {
+    let account_ids = income_scope_account_ids(&state, body.filter.as_ref())?;
     if account_ids.is_empty() {
         return Ok(Json(Vec::new()));
     }
@@ -608,6 +617,22 @@ async fn get_realized_sales(
     Ok(Json(sales))
 }
 
+/// POST /income/forecast — the interest and dividends expected over the next twelve months.
+async fn get_income_forecast(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Json(body): Json<IncomeSummaryBody>,
+) -> ApiResult<Json<PassiveIncomeForecast>> {
+    let account_ids = income_scope_account_ids(&state, body.filter.as_ref())?;
+    let timezone = state.timezone()?;
+    let base_currency = state.base_currency()?;
+    Ok(Json(
+        state
+            .passive_income_service
+            .forecast(&account_ids, &timezone, &base_currency)
+            .await?,
+    ))
+}
+
 pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route(
@@ -620,6 +645,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/performance/realized-sales", post(get_realized_sales))
         .route("/income/summary", get(get_income_summary_for_account))
         .route("/income/summary/query", post(get_income_summary))
+        .route("/income/forecast", post(get_income_forecast))
 }
 
 #[cfg(test)]

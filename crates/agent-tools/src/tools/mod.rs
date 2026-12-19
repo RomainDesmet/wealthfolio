@@ -37,6 +37,7 @@ pub mod health;
 pub mod holdings;
 pub mod holdings_snapshots;
 pub mod income;
+pub mod income_forecast;
 pub mod net_worth;
 pub mod performance;
 pub mod portfolios;
@@ -308,6 +309,12 @@ pub fn activity_update_tools() -> Vec<Arc<dyn AgentTool>> {
         Arc::new(PrepareActivityDeletions),
         Arc::new(CommitActivityDeletions),
     ]
+}
+
+/// MCP-only income reads beyond the shared `get_income`: the interest and dividends
+/// expected over the next twelve months.
+pub fn income_forecast_tools() -> Vec<Arc<dyn AgentTool>> {
+    vec![Arc::new(income_forecast::GetIncomeForecast)]
 }
 
 /// The read-only Spending tools, shared by the in-app assistant and MCP.

@@ -154,6 +154,7 @@ pub struct AppState {
     pub spending_analytics_service: Arc<wealthfolio_spending::analytics::AnalyticsService>,
     pub spending_insight_service: Arc<wealthfolio_spending::insight::InsightService>,
     pub spending_treasury_service: Arc<wealthfolio_spending::treasury::TreasuryService>,
+    pub passive_income_service: Arc<wealthfolio_spending::passive_income::PassiveIncomeService>,
     pub data_export_service: Arc<wealthfolio_core::exports::DataExportService>,
     pub allocation_target_service: Arc<
         dyn wealthfolio_core::portfolio::allocation_targets::AllocationTargetServiceTrait
@@ -981,6 +982,19 @@ async fn initialize_profile_state(
             valuation_repository.clone(),
         ));
 
+    // Income: the interest and dividends expected over the next twelve months.
+    let passive_income_service = Arc::new(
+        wealthfolio_spending::passive_income::PassiveIncomeService::new(
+            activity_repository.clone(),
+            account_repo.clone(),
+            asset_repository.clone(),
+            snapshot_repository.clone(),
+            quote_service.clone(),
+            fx_service.clone(),
+            spending_treasury_service.clone(),
+        ),
+    );
+
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
     let spending_insight_repo: Arc<dyn wealthfolio_spending::budget::BudgetRepositoryTrait> =
         Arc::new(
@@ -1098,6 +1112,7 @@ async fn initialize_profile_state(
         spending_analytics_service.clone(),
         spending_insight_service.clone(),
         spending_settings_service.clone(),
+        passive_income_service.clone(),
         snapshot_service.clone(),
         lots_repository.clone(),
         custom_provider_service.clone(),
@@ -1302,6 +1317,7 @@ async fn initialize_profile_state(
         spending_analytics_service,
         spending_insight_service,
         spending_treasury_service,
+        passive_income_service,
         data_export_service,
         allocation_target_service,
         drift_service,

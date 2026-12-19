@@ -57,6 +57,8 @@ export function ForecastCard({ forecast, accounts, currency }: ForecastCardProps
   const shownOperations = showAll ? operations : operations.slice(0, SHOWN_OPERATIONS);
   const dismissed = forecast.recurrences.filter((recurrence) => dismissedIds.has(recurrence.id));
   const cadenceOf = new Map(forecast.recurrences.map((r) => [r.id, r.cadence]));
+  // Only interest recurs without the bank's wording: named here, never by its type code.
+  const labelOf = (label: string) => label || t("treasury:forecast.unlabelledInterest");
 
   const dismiss = (id: string) => updateSettings.mutate({ dismissRecurrences: [id] });
   const restore = (id: string) => updateSettings.mutate({ restoreRecurrences: [id] });
@@ -213,8 +215,8 @@ export function ForecastCard({ forecast, accounts, currency }: ForecastCardProps
                         {formatDay(operation.date)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate" title={operation.label}>
-                          {operation.label}
+                        <span className="block truncate" title={labelOf(operation.label)}>
+                          {labelOf(operation.label)}
                         </span>
                         <span className="text-muted-foreground block truncate text-xs">
                           {names.get(operation.accountId) ?? operation.accountId}
@@ -228,7 +230,9 @@ export function ForecastCard({ forecast, accounts, currency }: ForecastCardProps
                       <button
                         type="button"
                         className="text-muted-foreground hover:text-foreground hover:bg-muted rounded p-1 opacity-60 transition group-hover:opacity-100"
-                        aria-label={t("treasury:forecast.dismiss", { label: operation.label })}
+                        aria-label={t("treasury:forecast.dismiss", {
+                          label: labelOf(operation.label),
+                        })}
                         title={t("treasury:forecast.dismissTitle")}
                         onClick={() => dismiss(operation.recurrenceId)}
                       >
@@ -266,7 +270,7 @@ export function ForecastCard({ forecast, accounts, currency }: ForecastCardProps
                     {dismissed.map((recurrence) => (
                       <li key={recurrence.id} className="flex items-center gap-2">
                         <span className="text-muted-foreground min-w-0 flex-1 truncate line-through">
-                          {recurrence.label}
+                          {labelOf(recurrence.label)}
                         </span>
                         <SignedAmount
                           value={recurrence.amount}

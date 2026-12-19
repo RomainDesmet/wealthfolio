@@ -39,10 +39,10 @@ use crate::secrets::SecretStore;
 use wealthfolio_market_data::{
     mic_to_currency, mic_to_exchange_name, yahoo_equity_provider_symbol_to_canonical,
     yahoo_exchange_to_mic, yahoo_suffix_to_mic, AlphaVantageProvider, AmfiProvider,
-    AssetProfile as MarketAssetProfile, BoerseFrankfurtProvider, DividendEvent, ExchangeMap,
-    FinnhubProvider, FixtureProvider, MarketDataAppProvider, MetalPriceApiProvider, MoexProvider,
-    OpenFigiProvider, ProviderId, ProviderRegistry, Quote as MarketQuote, QuoteContext,
-    QuoteIdentifiers, ResolverChain, SearchResult as MarketSearchResult, SplitEvent,
+    AssetProfile as MarketAssetProfile, BoerseFrankfurtProvider, DividendCalendar, DividendEvent,
+    ExchangeMap, FinnhubProvider, FixtureProvider, MarketDataAppProvider, MetalPriceApiProvider,
+    MoexProvider, OpenFigiProvider, ProviderId, ProviderRegistry, Quote as MarketQuote,
+    QuoteContext, QuoteIdentifiers, ResolverChain, SearchResult as MarketSearchResult, SplitEvent,
     UsTreasuryCalcProvider, YahooProvider,
 };
 
@@ -591,6 +591,17 @@ impl MarketDataClient {
             .await
             .map_err(MarketDataClientError::from)?;
         Ok(dividends)
+    }
+
+    /// The next cash dividend the company has announced, as far as the providers know.
+    pub async fn fetch_dividend_calendar(&self, asset: &Asset) -> Result<DividendCalendar> {
+        let context = self.build_quote_context(asset)?;
+        let calendar = self
+            .registry
+            .fetch_dividend_calendar(&context)
+            .await
+            .map_err(MarketDataClientError::from)?;
+        Ok(calendar)
     }
 
     /// Fetch historical quotes for multiple assets.

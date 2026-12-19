@@ -161,6 +161,14 @@ pub trait AgentEnvironment: Send + Sync {
         None
     }
 
+    /// Get the passive income forecast: the interest and dividends expected over the
+    /// next twelve months. `None` where the host has none.
+    fn passive_income_service(
+        &self,
+    ) -> Option<Arc<wealthfolio_spending::passive_income::PassiveIncomeService>> {
+        None
+    }
+
     /// The FX service: exchange rates, and the currency pairs a holdings
     /// snapshot registers. The default has none, as for
     /// [`Self::snapshot_service`].
