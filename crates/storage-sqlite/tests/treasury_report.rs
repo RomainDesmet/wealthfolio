@@ -589,6 +589,7 @@ async fn each_account_has_its_level_and_balances_and_the_user_can_set_the_level(
                 [("cash-savings".to_string(), Some(LiquidityLevel::Locked))].into(),
             ),
             low_balance_threshold: Some(Some(250.0)),
+            dismissed_recurrences: None,
         })
         .await
         .unwrap();
@@ -602,12 +603,50 @@ async fn each_account_has_its_level_and_balances_and_the_user_can_set_the_level(
         .update_settings(TreasurySettingsUpdate {
             liquidity_levels: Some([("cash-savings".to_string(), None)].into()),
             low_balance_threshold: Some(None),
+            dismissed_recurrences: None,
         })
         .await
         .unwrap();
     assert!(settings.liquidity_levels.is_empty());
     assert_eq!(settings.low_balance_threshold, None);
     assert_eq!(f.treasury.settings().await.unwrap(), settings);
+}
+
+#[tokio::test]
+async fn the_forecast_starts_from_today_and_keeps_the_dismissed_recurrences() {
+    let f = fixture().await;
+    let report = f.treasury(None).await;
+    let forecast = &report.forecast;
+    assert_eq!(forecast.dates.len(), 91);
+    assert_eq!(forecast.dates[0], forecast.start_date);
+    // The fixture's history ended months ago: no rhythm is still running.
+    assert!(forecast.recurrences.is_empty() && forecast.operations.is_empty());
+    let starts: Vec<(&str, f64)> = forecast
+        .accounts
+        .iter()
+        .map(|a| (a.account_id.as_str(), a.expected[0]))
+        .collect();
+    let closings: Vec<(&str, f64)> = report
+        .accounts
+        .iter()
+        .map(|a| (a.id.as_str(), a.closing_balance))
+        .collect();
+    assert_eq!(starts, closings);
+
+    let dismissed: std::collections::BTreeSet<String> = ["0123abcd".to_string()].into();
+    let settings = f
+        .treasury
+        .update_settings(TreasurySettingsUpdate {
+            dismissed_recurrences: Some(dismissed.clone()),
+            ..Default::default()
+        })
+        .await
+        .unwrap();
+    assert_eq!(settings.dismissed_recurrences, dismissed);
+    assert_eq!(
+        f.treasury.settings().await.unwrap().dismissed_recurrences,
+        dismissed
+    );
 }
 
 #[tokio::test]

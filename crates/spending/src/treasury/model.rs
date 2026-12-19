@@ -112,6 +112,87 @@ pub struct TreasuryReport {
     /// Interest, fees and taxes of the retained accounts, per calendar year the period
     /// touches and per account; accounts with none of them are left out.
     pub charges: Vec<TreasuryYearCharges>,
+    /// The next weeks from today, whatever the period: recurring operations and drift.
+    pub forecast: TreasuryForecast,
+}
+
+/// The balance of the retained accounts over the next weeks: a projection, with its range.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryForecast {
+    /// "YYYY-MM-DD", today: the first day of `dates`.
+    pub start_date: String,
+    /// One per day, today first.
+    pub dates: Vec<String>,
+    /// The everyday accounts together (current accounts and cards; all the accounts when
+    /// none is one), with the range.
+    pub everyday: TreasuryForecastPath,
+    /// Each account's expected path, to warn before one goes under zero.
+    pub accounts: Vec<TreasuryAccountForecast>,
+    /// Every rhythm found, dismissed ones included (flagged).
+    pub recurrences: Vec<TreasuryRecurrence>,
+    /// The expected occurrences of the rhythms not dismissed, soonest first.
+    pub operations: Vec<TreasuryExpectedOperation>,
+}
+
+/// A projected balance, aligned with the forecast's `dates`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryForecastPath {
+    pub account_ids: Vec<String>,
+    /// Today's balance, plus the expected recurring operations, plus the median change of
+    /// everything else over as many days in the past year.
+    pub expected: Vec<f64>,
+    /// The same with the 10th and 90th percentiles of those past changes: eight windows in
+    /// ten of the past year stayed between `low` and `high`.
+    pub low: Vec<f64>,
+    pub high: Vec<f64>,
+    /// False when the history is too short for a range (`low` and `high` then equal
+    /// `expected`, which only carries the recurring operations).
+    pub ranged: bool,
+    /// The first day `low` is under zero, when today's balance is not.
+    pub possibly_below_zero: Option<String>,
+}
+
+/// One account's expected path, aligned with the forecast's `dates`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryAccountForecast {
+    pub account_id: String,
+    pub expected: Vec<f64>,
+    /// The first day the expected balance is under zero; never for a card or an account
+    /// already under zero.
+    pub first_below_zero: Option<String>,
+}
+
+/// An operation that comes back at a steady rhythm.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryRecurrence {
+    /// Stable while the account, direction and label words stay the same.
+    pub id: String,
+    pub account_id: String,
+    pub label: String,
+    pub cadence: super::recurring::RecurrenceCadence,
+    /// The median amount, signed, in the base currency.
+    pub amount: f64,
+    pub min_amount: f64,
+    pub max_amount: f64,
+    pub occurrences: u32,
+    pub last_date: String,
+    pub next_date: String,
+    pub dismissed: bool,
+}
+
+/// One expected occurrence of a recurring operation.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryExpectedOperation {
+    pub date: String,
+    pub recurrence_id: String,
+    pub account_id: String,
+    pub label: String,
+    pub amount: f64,
 }
 
 /// How readily an account's cash can be spent.
@@ -230,6 +311,9 @@ pub struct TreasurySettings {
     /// only the days under zero.
     #[serde(default)]
     pub low_balance_threshold: Option<f64>,
+    /// Recurring operations found wrongly, left out of the forecast.
+    #[serde(default)]
+    pub dismissed_recurrences: std::collections::BTreeSet<String>,
 }
 
 /// A change to the treasury settings; absent fields are kept.
@@ -242,6 +326,9 @@ pub struct TreasurySettingsUpdate {
     /// `Some(None)` clears the threshold.
     #[serde(default, deserialize_with = "present")]
     pub low_balance_threshold: Option<Option<f64>>,
+    /// Replaces the dismissed recurring operations.
+    #[serde(default)]
+    pub dismissed_recurrences: Option<std::collections::BTreeSet<String>>,
 }
 
 /// A field that is present, `null` included: `Some(None)` for `null`.

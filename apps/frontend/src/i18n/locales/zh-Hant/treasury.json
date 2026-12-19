@@ -128,5 +128,35 @@
     "total": "合計",
     "hint": "按公曆年，針對選定帳戶。實際利率是事實而非承諾利率：當年利息除以當年平均餘額。"
   },
+  "forecast": {
+    "title": "餘額預測",
+    "horizon": "預測期間",
+    "daysShort": "{{days}}天",
+    "summaryPrefix_one": "{{count}}天後，日常資金約為",
+    "summaryPrefix_other": "{{count}}天後，日常資金約為",
+    "between": "— 大概在",
+    "and": "至",
+    "expected": "預期餘額",
+    "range": "可能區間",
+    "operations": "預期交易",
+    "noOperations": "此期間內未發現定期交易。",
+    "cadence": {
+      "weekly": "每週",
+      "monthly": "每月",
+      "yearly": "每年"
+    },
+    "dismiss": "將「{{label}}」移出預測",
+    "dismissTitle": "不是定期交易：移出",
+    "showAll_one": "顯示全部 {{count}} 筆",
+    "showAll_other": "顯示全部 {{count}} 筆",
+    "showFewer": "收合",
+    "dismissed_one": "已移出 {{count}} 筆交易",
+    "dismissed_other": "已移出 {{count}} 筆交易",
+    "restore": "還原",
+    "honesty": "這是估計而非確定：歷史中找到的定期交易（相同摘要、相近金額、每週、每月或每年的節奏），加上其餘交易在過去一年中同樣天數內的通常變化。色帶表示同樣長度的期間中十次有八次落在的範圍。",
+    "alertExpected": "如果常規交易重複，{{account}} 可能在 {{date}} 左右低於零。",
+    "alertPossible": "在可能區間的低端，日常資金可能在 {{date}} 左右低於零。",
+    "noRange": "歷史不足一個月：暫無區間，只計入定期交易。"
+  },
   "loadError": "無法載入現金資料。"
 }

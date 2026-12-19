@@ -128,5 +128,35 @@
     "total": "Total",
     "hint": "By calendar year, on the selected accounts. The observed rate is a fact, not a promised rate: the year's interest divided by the year's average balance."
   },
+  "forecast": {
+    "title": "Balance forecast",
+    "horizon": "Forecast horizon",
+    "daysShort": "{{days}} d",
+    "summaryPrefix_one": "In {{count}} day, everyday money would be around",
+    "summaryPrefix_other": "In {{count}} days, everyday money would be around",
+    "between": "— likely between",
+    "and": "and",
+    "expected": "Expected balance",
+    "range": "Likely range",
+    "operations": "Expected operations",
+    "noOperations": "No regular operation found over this horizon.",
+    "cadence": {
+      "weekly": "every week",
+      "monthly": "every month",
+      "yearly": "every year"
+    },
+    "dismiss": "Leave “{{label}}” out of the forecast",
+    "dismissTitle": "Not a regular operation: leave it out",
+    "showAll_one": "Show all {{count}}",
+    "showAll_other": "Show all {{count}}",
+    "showFewer": "Show fewer",
+    "dismissed_one": "{{count}} operation left out",
+    "dismissed_other": "{{count}} operations left out",
+    "restore": "Restore",
+    "honesty": "An estimate, not a certainty: the regular operations found in the history (same label, close amount, weekly, monthly or yearly rhythm), plus how everything else usually moved over as many days in the past year. The band is where eight periods in ten of the same length stayed.",
+    "alertExpected": "{{account}} could go below zero around {{date}} if the usual operations repeat.",
+    "alertPossible": "Everyday money might go below zero around {{date}} at the low end of the likely range.",
+    "noRange": "Less than a month of history: no range yet, only the regular operations."
+  },
   "loadError": "Couldn't load the treasury."
 }

@@ -134,8 +134,81 @@ function fixture(): TreasuryReport {
         partial: false,
       },
     ],
+    forecast: {
+      startDate: "2025-08-01",
+      dates: forecastDates,
+      everyday: {
+        accountIds: ["checking"],
+        expected: forecastDates.map((_, i) => 2100 - 60 * i),
+        low: forecastDates.map((_, i) => 2100 - 60 * i - i),
+        high: forecastDates.map((_, i) => 2100 - 60 * i + i),
+        ranged: true,
+        possiblyBelowZero: forecastDates[34],
+      },
+      accounts: [
+        {
+          accountId: "checking",
+          expected: forecastDates.map((_, i) => 2100 - 60 * i),
+          firstBelowZero: forecastDates[35],
+        },
+        {
+          accountId: "savings",
+          expected: forecastDates.map(() => 73),
+          firstBelowZero: null,
+        },
+      ],
+      recurrences: [
+        {
+          id: "rent",
+          accountId: "checking",
+          label: "Rent",
+          cadence: "monthly",
+          amount: -800,
+          minAmount: -800,
+          maxAmount: -800,
+          occurrences: 12,
+          lastDate: "2025-07-05",
+          nextDate: "2025-08-05",
+          dismissed: false,
+        },
+        {
+          id: "gym",
+          accountId: "checking",
+          label: "Gym",
+          cadence: "weekly",
+          amount: -12,
+          minAmount: -12,
+          maxAmount: -12,
+          occurrences: 8,
+          lastDate: "2025-07-28",
+          nextDate: "2025-08-04",
+          dismissed: true,
+        },
+      ],
+      operations: [
+        {
+          date: "2025-08-05",
+          recurrenceId: "rent",
+          accountId: "checking",
+          label: "Rent",
+          amount: -800,
+        },
+        {
+          date: "2025-10-05",
+          recurrenceId: "rent",
+          accountId: "checking",
+          label: "Rent",
+          amount: -800,
+        },
+      ],
+    },
   };
 }
+
+/** 91 days from 1 August 2025. */
+const forecastDates = Array.from({ length: 91 }, (_, i) =>
+  new Date(Date.UTC(2025, 7, 1 + i)).toISOString().slice(0, 10),
+);
 
 vi.mock("@/lib/settings-provider", () => ({
   useSettingsContext: () => ({ settings: { baseCurrency: "EUR", timezone: "Europe/Paris" } }),
@@ -159,7 +232,11 @@ vi.mock("../hooks/use-treasury-report", () => ({
 }));
 vi.mock("../hooks/use-treasury-settings", () => ({
   useTreasurySettings: () => ({
-    settings: { liquidityLevels: {}, lowBalanceThreshold: mocks.threshold },
+    settings: {
+      liquidityLevels: {},
+      lowBalanceThreshold: mocks.threshold,
+      dismissedRecurrences: ["gym"],
+    },
   }),
   useUpdateTreasurySettings: () => ({ mutate: mocks.saveSettings }),
 }));
@@ -349,10 +426,46 @@ describe("TreasuryTabContent", () => {
       "treasury-liquidity",
       "treasury-transfers",
       "treasury-charges",
+      "treasury-forecast",
     ]) {
       expect(screen.getByTestId(id)).not.toHaveTextContent("€");
     }
     expect(screen.getByTestId("treasury-charges")).not.toHaveTextContent("%");
+  });
+
+  it("projects the everyday money with its likely range and the expected operations", () => {
+    setup();
+    const forecast = screen.getByTestId("treasury-forecast");
+    expect(screen.getByTestId("treasury-forecast-summary")).toHaveTextContent(
+      /In 30 days, everyday money would be around €300\.00 — likely between €270\.00 and €330\.00/,
+    );
+    const operations = screen.getByTestId("treasury-forecast-operations");
+    expect(within(operations).getAllByRole("listitem")).toHaveLength(1);
+    expect(operations).toHaveTextContent("Rent");
+    expect(operations).toHaveTextContent("every month");
+    expect(operations).toHaveTextContent("−€800.00");
+    expect(forecast).toHaveTextContent("An estimate, not a certainty");
+
+    fireEvent.click(screen.getByRole("button", { name: "90 d" }));
+    expect(within(operations).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("dismisses a wrongly found recurring operation, and restores it", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Leave “Rent” out of the forecast" }));
+    expect(mocks.saveSettings).toHaveBeenLastCalledWith({ dismissedRecurrences: ["gym", "rent"] });
+
+    fireEvent.click(screen.getByRole("button", { name: "1 operation left out" }));
+    expect(screen.getByTestId("treasury-forecast-dismissed")).toHaveTextContent("Gym");
+    fireEvent.click(screen.getByRole("button", { name: "Restore" }));
+    expect(mocks.saveSettings).toHaveBeenLastCalledWith({ dismissedRecurrences: [] });
+  });
+
+  it("warns when an account is expected under zero, as a possibility", () => {
+    setup();
+    expect(screen.getByTestId("treasury-forecast-alerts")).toHaveTextContent(
+      /Checking could go below zero around September 5 if the usual operations repeat/,
+    );
   });
 
   it("points to the spending settings when no account is tracked", () => {

@@ -128,5 +128,35 @@
     "total": "Summe",
     "hint": "Nach Kalenderjahr, für die gewählten Konten. Der beobachtete Satz ist eine Feststellung, kein zugesagter Satz: die Zinsen des Jahres geteilt durch den durchschnittlichen Saldo des Jahres."
   },
+  "forecast": {
+    "title": "Saldoprognose",
+    "horizon": "Prognosezeitraum",
+    "daysShort": "{{days}} T",
+    "summaryPrefix_one": "In {{count}} Tag läge das Alltagsgeld bei etwa",
+    "summaryPrefix_other": "In {{count}} Tagen läge das Alltagsgeld bei etwa",
+    "between": "– wahrscheinlich zwischen",
+    "and": "und",
+    "expected": "Erwarteter Saldo",
+    "range": "Wahrscheinliche Spanne",
+    "operations": "Erwartete Buchungen",
+    "noOperations": "Keine regelmäßige Buchung in diesem Zeitraum gefunden.",
+    "cadence": {
+      "weekly": "jede Woche",
+      "monthly": "jeden Monat",
+      "yearly": "jedes Jahr"
+    },
+    "dismiss": "„{{label}}“ aus der Prognose nehmen",
+    "dismissTitle": "Keine regelmäßige Buchung: herausnehmen",
+    "showAll_one": "Alle {{count}} anzeigen",
+    "showAll_other": "Alle {{count}} anzeigen",
+    "showFewer": "Weniger anzeigen",
+    "dismissed_one": "{{count}} Buchung herausgenommen",
+    "dismissed_other": "{{count}} Buchungen herausgenommen",
+    "restore": "Wiederherstellen",
+    "honesty": "Eine Schätzung, keine Gewissheit: die im Verlauf gefundenen regelmäßigen Buchungen (gleicher Text, ähnlicher Betrag, wöchentlicher, monatlicher oder jährlicher Rhythmus) plus die übliche Entwicklung aller übrigen über ebenso viele Tage im vergangenen Jahr. Das Band zeigt, wo acht von zehn gleich langen Zeiträumen blieben.",
+    "alertExpected": "{{account}} könnte um den {{date}} unter null fallen, wenn sich die üblichen Buchungen wiederholen.",
+    "alertPossible": "Das Alltagsgeld könnte um den {{date}} am unteren Ende der Spanne unter null fallen.",
+    "noRange": "Weniger als ein Monat Verlauf: noch keine Spanne, nur die regelmäßigen Buchungen."
+  },
   "loadError": "Liquidität konnte nicht geladen werden."
 }

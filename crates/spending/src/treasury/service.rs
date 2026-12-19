@@ -18,9 +18,11 @@ use wealthfolio_core::utils::time_utils::{
 use super::levels::deduce_level;
 use super::model::{
     LiquidityLevel, TreasuryAccount, TreasuryCounterpart, TreasuryDailyBalance, TreasuryFlows,
-    TreasuryMonth, TreasuryReport, TreasuryRequest, TreasuryReserve, TreasuryReservePoint,
-    TreasurySettings, TreasurySettingsUpdate, TreasuryTransfer, TreasuryYearCharges,
+    TreasuryForecast, TreasuryMonth, TreasuryReport, TreasuryRequest, TreasuryReserve,
+    TreasuryReservePoint, TreasurySettings, TreasurySettingsUpdate, TreasuryTransfer,
+    TreasuryYearCharges,
 };
+use super::recurring::{self, Movement, StartingBalance};
 use crate::activity_allocations::{group_assignments, group_splits};
 use crate::activity_assignments::ActivityTaxonomyAssignmentRepositoryTrait;
 use crate::activity_classification::{
@@ -53,6 +55,9 @@ pub struct TreasuryService {
 
 const SETTING_KEY_LIQUIDITY_LEVELS: &str = "treasury.liquidity_levels";
 const SETTING_KEY_LOW_BALANCE_THRESHOLD: &str = "treasury.low_balance_threshold";
+const SETTING_KEY_DISMISSED_RECURRENCES: &str = "treasury.dismissed_recurrences";
+/// The history the forecast looks for rhythms in: two years, so a yearly one shows twice.
+const RECURRENCE_HISTORY_MONTHS: i32 = 25;
 /// The reserve's average spans at most this many complete months.
 const RESERVE_MONTHS: u32 = 12;
 
@@ -104,6 +109,18 @@ impl TreasuryService {
         {
             settings.low_balance_threshold = serde_json::from_str(&json).unwrap_or(None);
         }
+        if let Some(json) = self
+            .settings_repo
+            .get_setting(SETTING_KEY_DISMISSED_RECURRENCES)
+            .await?
+        {
+            match serde_json::from_str(&json) {
+                Ok(dismissed) => settings.dismissed_recurrences = dismissed,
+                Err(error) => {
+                    log::warn!("Ignoring unreadable {SETTING_KEY_DISMISSED_RECURRENCES}: {error}")
+                }
+            }
+        }
         Ok(settings)
     }
 
@@ -129,6 +146,13 @@ impl TreasuryService {
             values.push((
                 SETTING_KEY_LOW_BALANCE_THRESHOLD.to_string(),
                 serde_json::to_string(&threshold)?,
+            ));
+        }
+        if let Some(dismissed) = patch.dismissed_recurrences {
+            settings.dismissed_recurrences = dismissed;
+            values.push((
+                SETTING_KEY_DISMISSED_RECURRENCES.to_string(),
+                serde_json::to_string(&settings.dismissed_recurrences)?,
             ));
         }
         if !values.is_empty() {
@@ -168,6 +192,7 @@ impl TreasuryService {
             transfers: vec![],
             transfer_accounts: vec![],
             charges: vec![],
+            forecast: TreasuryForecast::default(),
         };
 
         let settings = self.settings.get().await?;
@@ -554,6 +579,46 @@ impl TreasuryService {
                 });
             }
         }
+
+        // The forecast starts today whatever the period: each account's posted cash
+        // movements of the last two years, in the base currency at the report's rate.
+        let since = add_months(month_start(today), -RECURRENCE_HISTORY_MONTHS);
+        let movements: Vec<Movement> = dated
+            .iter()
+            .filter(|(_, day)| *day >= since && *day <= today)
+            .filter_map(|(activity, day)| {
+                let (_, book) = books.iter().find(|(id, _)| *id == activity.account_id)?;
+                let amount = net_amount(activity, &account_types) * book.rate;
+                Some(Movement {
+                    account_id: activity.account_id.clone(),
+                    day: *day,
+                    amount: decimal_to_f64(amount),
+                    label: activity.notes.clone().unwrap_or_default(),
+                })
+            })
+            .collect();
+        let starting: Vec<StartingBalance> = books
+            .iter()
+            .map(|(account_id, book)| {
+                // As in `accounts`: an account no level fits counts as available now.
+                let level = account_by_id
+                    .get(account_id)
+                    .and_then(|account| level_of(account))
+                    .unwrap_or(LiquidityLevel::Immediate);
+                StartingBalance {
+                    account_id: account_id.to_string(),
+                    balance: decimal_to_f64(book.on(today)),
+                    is_card: level == LiquidityLevel::Card,
+                    is_everyday: matches!(level, LiquidityLevel::Immediate | LiquidityLevel::Card),
+                }
+            })
+            .collect();
+        report.forecast = recurring::project(
+            &movements,
+            &starting,
+            &treasury_settings.dismissed_recurrences,
+            today,
+        );
 
         report.account_ids = retained;
         report.calculation_quality = quality;

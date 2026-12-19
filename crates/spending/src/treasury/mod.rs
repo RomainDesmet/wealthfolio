@@ -2,16 +2,21 @@
 //! month, explained by the spending report's own flows: income, spending, saving, and what
 //! the spending figures leave out on purpose. Also how many months of spending the cash
 //! covers, where it sits (current account, savings, locked savings, cards), the transfers
-//! between the user's own accounts, and the interest, fees and taxes the accounts bore.
+//! between the user's own accounts, the interest, fees and taxes the accounts bore, and
+//! a forecast of the next weeks from the recurring operations found in the history.
 //! Powers the dashboard's Treasury tab.
 
 pub mod levels;
 pub mod model;
+pub mod recurring;
 pub mod service;
 
 pub use model::{
-    LiquidityLevel, TreasuryAccount, TreasuryCounterpart, TreasuryDailyBalance, TreasuryFlows,
-    TreasuryMonth, TreasuryReport, TreasuryRequest, TreasuryReserve, TreasuryReservePoint,
-    TreasurySettings, TreasurySettingsUpdate, TreasuryTransfer, TreasuryYearCharges,
+    LiquidityLevel, TreasuryAccount, TreasuryAccountForecast, TreasuryCounterpart,
+    TreasuryDailyBalance, TreasuryExpectedOperation, TreasuryFlows, TreasuryForecast,
+    TreasuryForecastPath, TreasuryMonth, TreasuryRecurrence, TreasuryReport, TreasuryRequest,
+    TreasuryReserve, TreasuryReservePoint, TreasurySettings, TreasurySettingsUpdate,
+    TreasuryTransfer, TreasuryYearCharges,
 };
+pub use recurring::RecurrenceCadence;
 pub use service::TreasuryService;

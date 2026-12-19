@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type { TreasuryAccount, TreasuryCounterpart, TreasuryTransfer } from "../types";
+import type {
+  TreasuryAccount,
+  TreasuryCounterpart,
+  TreasuryForecast,
+  TreasuryTransfer,
+} from "../types";
+import { forecastAlerts, forecastPoints } from "./forecast";
 import { accountColors, everydayBalances, levelTotals, orderAccounts } from "./levels";
 import { monthLowPoints, typicalMonth } from "./low-points";
 import { transferMonths, transferPairs } from "./transfers";
@@ -146,5 +152,61 @@ describe("transfers", () => {
       { fromAccountId: "passbook", toAccountId: "pea", amount: 500, count: 1 },
       { fromAccountId: "current", toAccountId: "passbook", amount: 350, count: 2 },
     ]);
+  });
+});
+
+describe("forecast", () => {
+  const accounts = [
+    account("current", "immediate", [400]),
+    account("card", "card", [-100]),
+    account("passbook", "savings", [5000]),
+  ];
+  const forecast = (
+    belowZero: Record<string, string | null>,
+    possiblyBelowZero: string | null,
+  ): TreasuryForecast => ({
+    startDate: "2026-12-01",
+    dates: ["2026-12-01", "2026-12-02", "2026-12-03"],
+    everyday: {
+      accountIds: ["current", "card"],
+      expected: [300, 250, 200],
+      low: [300, 150, 50],
+      high: [300, 350, 400],
+      ranged: true,
+      possiblyBelowZero,
+    },
+    accounts: Object.entries(belowZero).map(([accountId, firstBelowZero]) => ({
+      accountId,
+      expected: [0, 0, 0],
+      firstBelowZero,
+    })),
+    recurrences: [],
+    operations: [],
+  });
+
+  it("reads the everyday path over the chosen horizon", () => {
+    expect(forecastPoints(forecast({}, null), 1)).toEqual([
+      { date: "2026-12-01", expected: 300, low: 300, high: 300 },
+      { date: "2026-12-02", expected: 250, low: 150, high: 350 },
+    ]);
+  });
+
+  it("warns about the accounts expected under zero, soonest first, never a card", () => {
+    const alerts = forecastAlerts(
+      forecast({ passbook: "2026-12-03", current: "2026-12-02", card: "2026-12-02" }, "2026-12-02"),
+      accounts,
+    );
+    // The everyday money's low end adds nothing when an account already warns.
+    expect(alerts).toEqual([
+      { accountId: "current", name: "current", date: "2026-12-02", expected: true },
+      { accountId: "passbook", name: "passbook", date: "2026-12-03", expected: true },
+    ]);
+  });
+
+  it("falls back on the everyday money's low end when no account is expected under zero", () => {
+    expect(forecastAlerts(forecast({ current: null }, "2026-12-03"), accounts)).toEqual([
+      { accountId: null, name: null, date: "2026-12-03", expected: false },
+    ]);
+    expect(forecastAlerts(forecast({ current: null }, null), accounts)).toEqual([]);
   });
 });

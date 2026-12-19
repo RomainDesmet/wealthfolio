@@ -131,5 +131,38 @@
     "total": "Total",
     "hint": "Por ano civil, nas contas escolhidas. A taxa observada é um facto, não uma taxa prometida: os juros do ano divididos pelo saldo médio do ano."
   },
+  "forecast": {
+    "title": "Previsão de saldo",
+    "horizon": "Horizonte da previsão",
+    "daysShort": "{{days}} d",
+    "summaryPrefix_one": "Daqui a {{count}} dia, o dinheiro do dia a dia rondaria",
+    "summaryPrefix_many": "Daqui a {{count}} dias, o dinheiro do dia a dia rondaria",
+    "summaryPrefix_other": "Daqui a {{count}} dias, o dinheiro do dia a dia rondaria",
+    "between": "— provavelmente entre",
+    "and": "e",
+    "expected": "Saldo esperado",
+    "range": "Intervalo provável",
+    "operations": "Operações esperadas",
+    "noOperations": "Nenhuma operação regular encontrada neste horizonte.",
+    "cadence": {
+      "weekly": "toda semana",
+      "monthly": "todo mês",
+      "yearly": "todo ano"
+    },
+    "dismiss": "Retirar “{{label}}” da previsão",
+    "dismissTitle": "Não é uma operação regular: retirá-la",
+    "showAll_one": "Ver as {{count}}",
+    "showAll_many": "Ver as {{count}}",
+    "showAll_other": "Ver as {{count}}",
+    "showFewer": "Ver menos",
+    "dismissed_one": "{{count}} operação retirada",
+    "dismissed_many": "{{count}} operações retiradas",
+    "dismissed_other": "{{count}} operações retiradas",
+    "restore": "Restaurar",
+    "honesty": "Uma estimativa, não uma certeza: as operações regulares encontradas no histórico (mesma descrição, valor próximo, ritmo semanal, mensal ou anual), mais a forma como o resto costumou variar no mesmo número de dias no último ano. A faixa mostra onde ficaram oito em cada dez períodos de igual duração.",
+    "alertExpected": "{{account}} poderá ficar abaixo de zero por volta de {{date}} se as operações habituais se repetirem.",
+    "alertPossible": "O dinheiro do dia a dia poderá ficar abaixo de zero por volta de {{date}} na parte baixa do intervalo provável.",
+    "noRange": "Menos de um mês de histórico: ainda sem intervalo, apenas as operações regulares."
+  },
   "loadError": "Não foi possível carregar a tesouraria."
 }

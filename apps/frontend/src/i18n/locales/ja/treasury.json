@@ -128,5 +128,35 @@
     "total": "合計",
     "hint": "暦年ごと、選択した口座が対象です。実績利率は約束された利率ではなく事実です：その年の利息をその年の平均残高で割った値。"
   },
+  "forecast": {
+    "title": "残高の見通し",
+    "horizon": "見通しの期間",
+    "daysShort": "{{days}}日",
+    "summaryPrefix_one": "{{count}}日後、日常のお金はおよそ",
+    "summaryPrefix_other": "{{count}}日後、日常のお金はおよそ",
+    "between": "— おそらく",
+    "and": "〜",
+    "expected": "予想残高",
+    "range": "見込みの幅",
+    "operations": "予定される取引",
+    "noOperations": "この期間に定期的な取引は見つかりませんでした。",
+    "cadence": {
+      "weekly": "毎週",
+      "monthly": "毎月",
+      "yearly": "毎年"
+    },
+    "dismiss": "「{{label}}」を見通しから外す",
+    "dismissTitle": "定期的な取引ではない：外す",
+    "showAll_one": "{{count}}件すべて表示",
+    "showAll_other": "{{count}}件すべて表示",
+    "showFewer": "表示を減らす",
+    "dismissed_one": "{{count}}件の取引を除外中",
+    "dismissed_other": "{{count}}件の取引を除外中",
+    "restore": "元に戻す",
+    "honesty": "確実ではなく推定です：履歴から見つかった定期的な取引（同じ摘要、近い金額、毎週・毎月・毎年のリズム）に、それ以外が過去1年の同じ日数でふだんどう動いたかを加えたものです。帯は、同じ長さの期間の10回中8回がとどまった範囲です。",
+    "alertExpected": "いつもの取引が繰り返されると、{{account}}は{{date}}ごろにマイナスになる可能性があります。",
+    "alertPossible": "見込みの幅の下限では、日常のお金が{{date}}ごろにマイナスになるおそれがあります。",
+    "noRange": "履歴が1か月未満のため、まだ幅はなく、定期的な取引だけです。"
+  },
   "loadError": "キャッシュを読み込めませんでした。"
 }

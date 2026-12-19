@@ -27,7 +27,10 @@ import {
   type ReconciliationLine,
 } from "../lib/reconciliation";
 import type { TreasuryRequest } from "../types";
+import { forecastAlerts } from "../lib/forecast";
 import { ChargesCard } from "./charges-card";
+import { ForecastAlerts } from "./forecast-alert";
+import { ForecastCard } from "./forecast-card";
 import { LiquidityCard } from "./liquidity-card";
 import { LowPointsCard } from "./low-points-card";
 import { ReconciliationList } from "./reconciliation-list";
@@ -236,7 +239,10 @@ export default function TreasuryTabContent() {
             </div>
           ) : (
             <div className="flex flex-col gap-8">
-              {/* At a glance: how long the cash lasts, and what moved it. */}
+              {report && report.accountIds.length > 0 && (
+                <ForecastAlerts alerts={forecastAlerts(report.forecast, report.accounts)} />
+              )}
+              {/* At a glance: how long the cash lasts, and what moved it; where it heads comes next. */}
               <div className="grid gap-6 @min-[53rem]:grid-cols-2 @min-[53rem]:items-start @min-[53rem]:gap-x-12">
                 <div className="min-w-0 space-y-6">
                   {isLoading || !report ? (
@@ -290,6 +296,11 @@ export default function TreasuryTabContent() {
                 <Skeleton className="h-80 w-full rounded-lg" />
               ) : report.accountIds.length > 0 ? (
                 <>
+                  <ForecastCard
+                    forecast={report.forecast}
+                    accounts={report.accounts}
+                    currency={currency}
+                  />
                   <LiquidityCard
                     accounts={report.accounts}
                     days={report.dailyBalances}

@@ -131,5 +131,38 @@
     "total": "Totale",
     "hint": "Per anno solare, sui conti scelti. Il tasso osservato è un dato, non un tasso promesso: gli interessi dell'anno divisi per il saldo medio dell'anno."
   },
+  "forecast": {
+    "title": "Previsione del saldo",
+    "horizon": "Orizzonte della previsione",
+    "daysShort": "{{days}} g",
+    "summaryPrefix_one": "Tra {{count}} giorno, il denaro di tutti i giorni sarebbe intorno a",
+    "summaryPrefix_many": "Tra {{count}} giorni, il denaro di tutti i giorni sarebbe intorno a",
+    "summaryPrefix_other": "Tra {{count}} giorni, il denaro di tutti i giorni sarebbe intorno a",
+    "between": "— probabilmente tra",
+    "and": "e",
+    "expected": "Saldo atteso",
+    "range": "Intervallo probabile",
+    "operations": "Operazioni attese",
+    "noOperations": "Nessuna operazione regolare trovata in questo orizzonte.",
+    "cadence": {
+      "weekly": "ogni settimana",
+      "monthly": "ogni mese",
+      "yearly": "ogni anno"
+    },
+    "dismiss": "Escludi «{{label}}» dalla previsione",
+    "dismissTitle": "Non è un'operazione regolare: escluderla",
+    "showAll_one": "Mostra tutte le {{count}}",
+    "showAll_many": "Mostra tutte le {{count}}",
+    "showAll_other": "Mostra tutte le {{count}}",
+    "showFewer": "Mostra meno",
+    "dismissed_one": "{{count}} operazione esclusa",
+    "dismissed_many": "{{count}} operazioni escluse",
+    "dismissed_other": "{{count}} operazioni escluse",
+    "restore": "Ripristina",
+    "honesty": "Una stima, non una certezza: le operazioni regolari trovate nello storico (stessa descrizione, importo simile, ritmo settimanale, mensile o annuale), più come si è mosso di solito il resto sullo stesso numero di giorni nell'ultimo anno. La banda mostra dove sono rimasti otto periodi su dieci della stessa durata.",
+    "alertExpected": "{{account}} potrebbe scendere sotto zero verso il {{date}} se le operazioni abituali si ripetono.",
+    "alertPossible": "Il denaro di tutti i giorni potrebbe scendere sotto zero verso il {{date}} nella parte bassa dell'intervallo probabile.",
+    "noRange": "Meno di un mese di storico: ancora nessun intervallo, solo le operazioni regolari."
+  },
   "loadError": "Impossibile caricare la liquidità."
 }

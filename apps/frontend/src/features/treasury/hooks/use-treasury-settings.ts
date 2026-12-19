@@ -5,7 +5,11 @@ import { QueryKeys } from "@/lib/query-keys";
 import { getTreasurySettings, updateTreasurySettings } from "../adapters";
 import type { TreasurySettings, TreasurySettingsUpdate } from "../types";
 
-const EMPTY: TreasurySettings = { liquidityLevels: {}, lowBalanceThreshold: null };
+const EMPTY: TreasurySettings = {
+  liquidityLevels: {},
+  lowBalanceThreshold: null,
+  dismissedRecurrences: [],
+};
 
 export function useTreasurySettings() {
   const query = useQuery<TreasurySettings, Error>({

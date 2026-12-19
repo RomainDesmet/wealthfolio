@@ -131,5 +131,38 @@
     "total": "Total",
     "hint": "Par année civile, sur les comptes retenus. Le taux constaté est un constat, pas un taux promis : les intérêts de l'année divisés par le solde moyen de l'année."
   },
+  "forecast": {
+    "title": "Prévision de solde",
+    "horizon": "Horizon de la prévision",
+    "daysShort": "{{days}} j",
+    "summaryPrefix_one": "Dans {{count}} jour, l'argent du quotidien serait autour de",
+    "summaryPrefix_many": "Dans {{count}} jours, l'argent du quotidien serait autour de",
+    "summaryPrefix_other": "Dans {{count}} jours, l'argent du quotidien serait autour de",
+    "between": "— probablement entre",
+    "and": "et",
+    "expected": "Solde attendu",
+    "range": "Fourchette probable",
+    "operations": "Opérations attendues",
+    "noOperations": "Aucune opération régulière repérée sur cet horizon.",
+    "cadence": {
+      "weekly": "chaque semaine",
+      "monthly": "chaque mois",
+      "yearly": "chaque année"
+    },
+    "dismiss": "Écarter « {{label}} » de la prévision",
+    "dismissTitle": "Pas une opération régulière : l'écarter",
+    "showAll_one": "Voir les {{count}}",
+    "showAll_many": "Voir les {{count}}",
+    "showAll_other": "Voir les {{count}}",
+    "showFewer": "Voir moins",
+    "dismissed_one": "{{count}} opération écartée",
+    "dismissed_many": "{{count}} opérations écartées",
+    "dismissed_other": "{{count}} opérations écartées",
+    "restore": "Rétablir",
+    "honesty": "Une estimation, pas une certitude : les opérations régulières repérées dans l'historique (même libellé, montant proche, rythme hebdomadaire, mensuel ou annuel), plus la façon dont le reste a d'habitude bougé sur autant de jours au cours de l'année passée. La bande montre où sont restées huit périodes sur dix de même durée.",
+    "alertExpected": "{{account}} pourrait passer sous zéro vers le {{date}} si les opérations habituelles se répètent.",
+    "alertPossible": "L'argent du quotidien risque de passer sous zéro vers le {{date}} dans le bas de la fourchette probable.",
+    "noRange": "Moins d'un mois d'historique : pas encore de fourchette, seulement les opérations régulières."
+  },
   "loadError": "Impossible de charger la trésorerie."
 }

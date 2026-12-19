@@ -131,5 +131,38 @@
     "total": "Total",
     "hint": "Por año natural, en las cuentas elegidas. El tipo observado es un dato, no un tipo prometido: los intereses del año divididos por el saldo medio del año."
   },
+  "forecast": {
+    "title": "Previsión de saldo",
+    "horizon": "Horizonte de la previsión",
+    "daysShort": "{{days}} d",
+    "summaryPrefix_one": "Dentro de {{count}} día, el dinero del día a día rondaría",
+    "summaryPrefix_many": "Dentro de {{count}} días, el dinero del día a día rondaría",
+    "summaryPrefix_other": "Dentro de {{count}} días, el dinero del día a día rondaría",
+    "between": "— probablemente entre",
+    "and": "y",
+    "expected": "Saldo esperado",
+    "range": "Rango probable",
+    "operations": "Operaciones esperadas",
+    "noOperations": "No se ha encontrado ninguna operación periódica en este horizonte.",
+    "cadence": {
+      "weekly": "cada semana",
+      "monthly": "cada mes",
+      "yearly": "cada año"
+    },
+    "dismiss": "Quitar «{{label}}» de la previsión",
+    "dismissTitle": "No es una operación periódica: quitarla",
+    "showAll_one": "Ver las {{count}}",
+    "showAll_many": "Ver las {{count}}",
+    "showAll_other": "Ver las {{count}}",
+    "showFewer": "Ver menos",
+    "dismissed_one": "{{count}} operación quitada",
+    "dismissed_many": "{{count}} operaciones quitadas",
+    "dismissed_other": "{{count}} operaciones quitadas",
+    "restore": "Restablecer",
+    "honesty": "Una estimación, no una certeza: las operaciones periódicas encontradas en el historial (mismo concepto, importe parecido, ritmo semanal, mensual o anual), más cómo se movió habitualmente el resto en los mismos días durante el último año. La banda muestra dónde se quedaron ocho de cada diez periodos de igual duración.",
+    "alertExpected": "{{account}} podría quedar por debajo de cero hacia el {{date}} si se repiten las operaciones habituales.",
+    "alertPossible": "El dinero del día a día podría quedar por debajo de cero hacia el {{date}} en la parte baja del rango probable.",
+    "noRange": "Menos de un mes de historial: todavía sin rango, solo las operaciones periódicas."
+  },
   "loadError": "No se pudo cargar la tesorería."
 }

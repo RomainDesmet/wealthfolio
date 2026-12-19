@@ -66,6 +66,8 @@ export interface TreasuryReport {
   transferAccounts: TreasuryCounterpart[];
   /** Interest, fees and taxes per calendar year the period touches, per account. */
   charges: TreasuryYearCharges[];
+  /** The next weeks from today, whatever the period. */
+  forecast: TreasuryForecast;
 }
 
 /** How readily an account's cash can be spent. */
@@ -148,10 +150,75 @@ export interface TreasurySettings {
   liquidityLevels: Record<string, LiquidityLevel>;
   /** In the base currency; null counts only the days under zero. */
   lowBalanceThreshold: number | null;
+  /** Recurring operations found wrongly, left out of the forecast. */
+  dismissedRecurrences: string[];
 }
 
 export interface TreasurySettingsUpdate {
   /** Account id → level; null returns the account to its deduced level. */
   liquidityLevels?: Record<string, LiquidityLevel | null>;
   lowBalanceThreshold?: number | null;
+  /** Replaces the dismissed recurring operations. */
+  dismissedRecurrences?: string[];
+}
+
+export type RecurrenceCadence = "weekly" | "monthly" | "yearly";
+
+/** The balance of the retained accounts over the next weeks: a projection, with its range. */
+export interface TreasuryForecast {
+  /** YYYY-MM-DD, today: the first of `dates`. */
+  startDate: string;
+  /** One per day, today first. */
+  dates: string[];
+  /** The everyday accounts together (all the accounts when none is one), with the range. */
+  everyday: TreasuryForecastPath;
+  /** Each account's expected path, for the warnings. */
+  accounts: TreasuryAccountForecast[];
+  /** Every rhythm found, dismissed ones included. */
+  recurrences: TreasuryRecurrence[];
+  /** The expected occurrences of the rhythms not dismissed, soonest first. */
+  operations: TreasuryExpectedOperation[];
+}
+
+/** A projected balance, aligned with the forecast's dates. */
+export interface TreasuryForecastPath {
+  accountIds: string[];
+  expected: number[];
+  /** Eight windows in ten of the past year stayed between `low` and `high`. */
+  low: number[];
+  high: number[];
+  /** False when the history is too short for a range. */
+  ranged: boolean;
+  /** First day the range's low end is under zero. */
+  possiblyBelowZero: string | null;
+}
+
+export interface TreasuryAccountForecast {
+  accountId: string;
+  expected: number[];
+  /** First day the expected balance is under zero (never for a card). */
+  firstBelowZero: string | null;
+}
+
+export interface TreasuryRecurrence {
+  id: string;
+  accountId: string;
+  label: string;
+  cadence: RecurrenceCadence;
+  /** Median amount, signed. */
+  amount: number;
+  minAmount: number;
+  maxAmount: number;
+  occurrences: number;
+  lastDate: string;
+  nextDate: string;
+  dismissed: boolean;
+}
+
+export interface TreasuryExpectedOperation {
+  date: string;
+  recurrenceId: string;
+  accountId: string;
+  label: string;
+  amount: number;
 }
