@@ -52,5 +52,81 @@
   "empty": {
     "noAccounts": "尚未跟踪任何支出账户：现金视图使用相同的账户。"
   },
+  "reserve": {
+    "title": "储备月数",
+    "value": "可覆盖 {{months}} 个月的支出",
+    "noAverage": "历史记录还不够：储备至少需要一个完整月份的支出。",
+    "explainPrefix": "余额",
+    "explainMiddle": "除以月均支出",
+    "explainSuffix": "（{{from}} 至 {{to}}，仅完整月份，最多十二个月；支出与“支出”标签页相同）。",
+    "cash": "余额",
+    "average": "月均支出",
+    "months": "{{months}} 个月"
+  },
+  "levels": {
+    "immediate": "即时",
+    "savings": "可支取储蓄",
+    "locked": "锁定储蓄",
+    "card": "信用卡"
+  },
+  "liquidity": {
+    "title": "可用还是储蓄",
+    "total": "合计",
+    "levelOf": "{{account}} 的级别",
+    "automatic": "自动",
+    "deduced": "自动（{{level}}）",
+    "hint": "每个账户的级别根据类型和名称推断；如有需要可更正，您的选择会被保存。这里只显示为支出跟踪的账户。",
+    "auto": "自动"
+  },
+  "lowPoints": {
+    "title": "低点",
+    "scope": "针对日常资金：活期账户减去信用卡欠款。",
+    "scopeAll": "针对所有选定账户：其中没有活期账户或信用卡。",
+    "lowestOfPeriod": "最低",
+    "daysBelowZero": "低于零的天数",
+    "days_one": "{{count}} 天",
+    "days_other": "{{count}} 天",
+    "threshold": "提醒阈值",
+    "lowest": "最低余额",
+    "on": "日期",
+    "daysBelowThreshold": "低于阈值的天数",
+    "profile": {
+      "title": "典型月份",
+      "tooShort": "典型月份至少需要两个在期间内开始的月份。",
+      "summary_one": "在 {{count}} 个月中，余额约在 {{deepest}} 日最低，约在 {{highest}} 日最高。",
+      "summary_other": "在 {{count}} 个月中，余额约在 {{deepest}} 日最低，约在 {{highest}} 日最高。",
+      "average": "平均变化",
+      "day": "每月 {{day}} 日",
+      "range": "中间一半的月份",
+      "months": "计入月数",
+      "hint": "每一天相对上月末余额的变化，按期间内各月取平均；一半的月份落在色带内。"
+    }
+  },
+  "transfers": {
+    "title": "账户间的资金流动",
+    "empty": "此期间您的账户之间没有转账。",
+    "series": {
+      "toSavings": "转入可支取储蓄",
+      "toLocked": "转入锁定储蓄",
+      "toInvestments": "转入投资",
+      "back": "转回日常资金"
+    },
+    "pairs": "账户到账户",
+    "count_one": "{{count}} 笔转账",
+    "count_other": "{{count}} 笔转账",
+    "hint": "您两个账户之间已配对的转账，其中至少一个账户在此选中。投资指证券、养老和加密货币账户。"
+  },
+  "charges": {
+    "title": "利息与费用",
+    "empty": "这些年份这些账户没有利息、费用或税款。",
+    "partial": "（进行中）",
+    "interest": "利息",
+    "rate": "实际利率",
+    "rateTitle": "利息除以账户当年的平均余额，未年化。",
+    "fees": "费用",
+    "taxes": "税款",
+    "total": "合计",
+    "hint": "按公历年，针对选定账户。实际利率是事实而非承诺利率：当年利息除以当年平均余额。"
+  },
   "loadError": "无法加载现金数据。"
 }

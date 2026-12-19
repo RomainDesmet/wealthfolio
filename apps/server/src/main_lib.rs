@@ -529,7 +529,9 @@ async fn initialize_profile_state(
         ),
     );
     let spending_settings_service = Arc::new(
-        wealthfolio_spending::settings::SpendingSettingsService::new(spending_settings_repo),
+        wealthfolio_spending::settings::SpendingSettingsService::new(
+            spending_settings_repo.clone(),
+        ),
     );
 
     let activity_assignments_repo: Arc<
@@ -946,6 +948,7 @@ async fn initialize_profile_state(
             analytics_assignment_repo.clone(),
             activity_splits_repo.clone(),
             spending_settings_service.clone(),
+            spending_settings_repo.clone(),
             taxonomy_service.clone(),
             fx_service.clone(),
             valuation_repository.clone(),

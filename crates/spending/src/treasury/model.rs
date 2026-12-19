@@ -101,4 +101,154 @@ pub struct TreasuryReport {
     pub months: Vec<TreasuryMonth>,
     /// One point per day from `start_date` to `end_date`, or to today when the period runs on.
     pub daily_balances: Vec<TreasuryDailyBalance>,
+    /// The retained accounts, in the settings' order, each with its own day-end balances.
+    pub accounts: Vec<TreasuryAccount>,
+    /// How many months of spending the cash covers, and how that moved.
+    pub reserve: TreasuryReserve,
+    /// Transfers between the user's own accounts with at least one leg retained, by month.
+    pub transfers: Vec<TreasuryTransfer>,
+    /// Every account a transfer reaches, retained or not.
+    pub transfer_accounts: Vec<TreasuryCounterpart>,
+    /// Interest, fees and taxes of the retained accounts, per calendar year the period
+    /// touches and per account; accounts with none of them are left out.
+    pub charges: Vec<TreasuryYearCharges>,
+}
+
+/// How readily an account's cash can be spent.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[serde(rename_all = "camelCase")]
+pub enum LiquidityLevel {
+    /// A current account: spendable right away.
+    Immediate,
+    /// Savings that can be withdrawn at any time (a passbook account).
+    Savings,
+    /// Savings locked until a term or an event (a home savings plan).
+    Locked,
+    /// A credit card: its balance is owed, so it counts against the cash.
+    Card,
+}
+
+/// A retained account and its balances.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryAccount {
+    pub id: String,
+    pub name: String,
+    pub account_type: String,
+    pub group: Option<String>,
+    pub currency: String,
+    pub level: LiquidityLevel,
+    /// Whether `level` was set by the user rather than deduced from the account.
+    pub level_is_set: bool,
+    /// Day-end balances in the report currency, one per `TreasuryReport::daily_balances` day.
+    pub balances: Vec<f64>,
+    pub closing_balance: f64,
+}
+
+/// The cash divided by the average monthly spending, the Spending tab's own figure for the
+/// same accounts.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryReserve {
+    /// At the period's end; `None` when there is no spending to divide by.
+    pub months_covered: Option<f64>,
+    pub cash: f64,
+    pub average_monthly_spending: f64,
+    /// "YYYY-MM", the first and last complete months the average is taken over.
+    pub average_from: Option<String>,
+    pub average_to: Option<String>,
+    pub average_months: u32,
+    /// One point per month of the period, at the month's end (or today), oldest first.
+    pub history: Vec<TreasuryReservePoint>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryReservePoint {
+    /// "YYYY-MM"
+    pub month: String,
+    /// "YYYY-MM-DD", the day the cash is taken.
+    pub date: String,
+    pub cash: f64,
+    pub average_monthly_spending: f64,
+    pub months_covered: Option<f64>,
+}
+
+/// The transfers from one account to another in a month, in the report currency.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryTransfer {
+    /// "YYYY-MM"
+    pub month: String,
+    pub from_account_id: String,
+    pub to_account_id: String,
+    pub amount: f64,
+    pub count: u32,
+}
+
+/// An account a transfer reaches.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryCounterpart {
+    pub id: String,
+    pub name: String,
+    pub account_type: String,
+    /// `None` for accounts that do not hold cash for spending (investments, crypto).
+    pub level: Option<LiquidityLevel>,
+    pub retained: bool,
+}
+
+/// One account's interest, fees and taxes over a calendar year, in the report currency.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasuryYearCharges {
+    pub year: i32,
+    pub account_id: String,
+    /// Interest received (credit-card interest is a fee, not income).
+    pub interest: f64,
+    /// The average day-end balance over the year's days with a balance, up to today.
+    pub average_balance: f64,
+    /// `interest / average_balance`, as observed, not annualised; `None` without a
+    /// positive average balance.
+    pub effective_rate: Option<f64>,
+    /// Fees and card interest paid.
+    pub fees: f64,
+    /// Taxes withheld.
+    pub taxes: f64,
+    /// Whether the year runs on past today.
+    pub partial: bool,
+}
+
+/// The user's treasury choices, kept in the app settings.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasurySettings {
+    /// Account id → level, where the deduction from the account was wrong.
+    #[serde(default)]
+    pub liquidity_levels: std::collections::BTreeMap<String, LiquidityLevel>,
+    /// The balance under which a day counts as low, in the base currency; `None` counts
+    /// only the days under zero.
+    #[serde(default)]
+    pub low_balance_threshold: Option<f64>,
+}
+
+/// A change to the treasury settings; absent fields are kept.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TreasurySettingsUpdate {
+    /// Account id → level; `None` returns the account to its deduced level.
+    #[serde(default)]
+    pub liquidity_levels: Option<std::collections::BTreeMap<String, Option<LiquidityLevel>>>,
+    /// `Some(None)` clears the threshold.
+    #[serde(default, deserialize_with = "present")]
+    pub low_balance_threshold: Option<Option<f64>>,
+}
+
+/// A field that is present, `null` included: `Some(None)` for `null`.
+fn present<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Option::<T>::deserialize(deserializer).map(Some)
 }

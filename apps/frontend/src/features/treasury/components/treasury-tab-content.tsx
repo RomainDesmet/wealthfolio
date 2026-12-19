@@ -27,19 +27,25 @@ import {
   type ReconciliationLine,
 } from "../lib/reconciliation";
 import type { TreasuryRequest } from "../types";
+import { ChargesCard } from "./charges-card";
+import { LiquidityCard } from "./liquidity-card";
+import { LowPointsCard } from "./low-points-card";
 import { ReconciliationList } from "./reconciliation-list";
+import { ReserveCard } from "./reserve-card";
 import { SignedAmount } from "./signed-amount";
 import { TreasuryBalanceChart } from "./treasury-balance-chart";
 import { TreasuryMonthsTable } from "./treasury-months-table";
+import { TransfersCard } from "./transfers-card";
 
 // Same destination as the Spending tab's cash-flow figures.
 const CASHFLOW_HREF = "/insights?tab=spending&stage=where#cashflow";
 
 /**
  * The dashboard's Treasury tab: the real balance of the accounts tracked for
- * spending over the shared period, and what moved it month by month — the
- * Spending tab's own income, spending and saving, then what those leave out
- * and what no activity explains.
+ * spending over the shared period and how many months of spending it covers;
+ * what moved it — the Spending tab's own income, spending and saving, what those
+ * leave out and what no activity explains; where the cash sits, how low it gets,
+ * what moves between the user's own accounts, and the interest, fees and taxes.
  */
 export default function TreasuryTabContent() {
   const { t } = useTranslation();
@@ -229,71 +235,107 @@ export default function TreasuryTabContent() {
               </Link>
             </div>
           ) : (
-            <div className="flex flex-col gap-6 @min-[53rem]:grid @min-[53rem]:grid-cols-[minmax(0,2fr)_minmax(24rem,1fr)] @min-[53rem]:gap-20">
-              <div className="order-2 @min-[53rem]:order-none">
-                <DashboardCard title={t("treasury:months.title")} subtitle={period.label}>
+            <div className="flex flex-col gap-8">
+              {/* At a glance: how long the cash lasts, and what moved it. */}
+              <div className="grid gap-6 @min-[53rem]:grid-cols-2 @min-[53rem]:items-start @min-[53rem]:gap-x-12">
+                <div className="min-w-0 space-y-6">
                   {isLoading || !report ? (
-                    <Skeleton className="h-65 w-full rounded-lg" />
-                  ) : report.months.length === 0 ? (
-                    <p className="text-muted-foreground py-6 text-center text-sm">
-                      {t("treasury:chart.empty")}
-                    </p>
-                  ) : (
-                    <TreasuryMonthsTable
-                      months={report.months}
-                      totals={report.flows}
-                      openingBalance={report.openingBalance}
-                      closingBalance={report.closingBalance}
-                      currency={currency}
-                      expandedMonth={expandedMonth}
-                      onToggleMonth={(month) =>
-                        setExpandedMonth((open) => (open === month ? null : month))
-                      }
-                      hrefFor={hrefFor}
-                      monthHref={monthHref}
-                    />
-                  )}
-                </DashboardCard>
+                    <Skeleton className="h-48 w-full rounded-lg" />
+                  ) : report.accountIds.length > 0 ? (
+                    <ReserveCard reserve={report.reserve} currency={currency} />
+                  ) : null}
+                </div>
+                <div className="min-w-0">
+                  <DashboardCard title={t("treasury:reconciliation.title")}>
+                    {isLoading || !report || !flows ? (
+                      <Skeleton className="h-56 w-full rounded-lg" />
+                    ) : (
+                      <>
+                        <ReconciliationList
+                          flows={flows}
+                          openingBalance={report.openingBalance}
+                          closingBalance={report.closingBalance}
+                          startDate={report.startDate}
+                          endDate={report.endDate}
+                          currency={currency}
+                          hrefFor={(line) => hrefFor(line, report.startDate, report.endDate)}
+                        />
+                        {isNoticeableUnexplained(flows.unexplained) && (
+                          <p
+                            className="border-warning-subtle-border bg-warning-subtle text-warning-subtle-foreground mt-3 rounded-md border px-3 py-2 text-xs leading-snug"
+                            data-testid="treasury-unexplained-notice"
+                          >
+                            {t("treasury:reconciliation.unexplainedNotice")}
+                          </p>
+                        )}
+                        <p className="text-muted-foreground mt-3 text-xs leading-snug">
+                          {t("treasury:reconciliation.sameAsSpending")}
+                          {showCategoryNote &&
+                            ` ${t("treasury:reconciliation.categoryFilterNote")}`}
+                        </p>
+                        {missingFxCurrencies.length > 0 && (
+                          <p className="text-muted-foreground mt-2 text-xs leading-snug">
+                            {t("treasury:reconciliation.missingFx", {
+                              currencies: missingFxCurrencies.join(", "),
+                            })}
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </DashboardCard>
+                </div>
               </div>
 
-              <div className="order-1 space-y-6 @min-[53rem]:order-none">
-                <DashboardCard title={t("treasury:reconciliation.title")}>
-                  {isLoading || !report || !flows ? (
-                    <Skeleton className="h-56 w-full rounded-lg" />
-                  ) : (
-                    <>
-                      <ReconciliationList
-                        flows={flows}
-                        openingBalance={report.openingBalance}
-                        closingBalance={report.closingBalance}
-                        startDate={report.startDate}
-                        endDate={report.endDate}
-                        currency={currency}
-                        hrefFor={(line) => hrefFor(line, report.startDate, report.endDate)}
-                      />
-                      {isNoticeableUnexplained(flows.unexplained) && (
-                        <p
-                          className="border-warning-subtle-border bg-warning-subtle text-warning-subtle-foreground mt-3 rounded-md border px-3 py-2 text-xs leading-snug"
-                          data-testid="treasury-unexplained-notice"
-                        >
-                          {t("treasury:reconciliation.unexplainedNotice")}
-                        </p>
-                      )}
-                      <p className="text-muted-foreground mt-3 text-xs leading-snug">
-                        {t("treasury:reconciliation.sameAsSpending")}
-                        {showCategoryNote && ` ${t("treasury:reconciliation.categoryFilterNote")}`}
-                      </p>
-                      {missingFxCurrencies.length > 0 && (
-                        <p className="text-muted-foreground mt-2 text-xs leading-snug">
-                          {t("treasury:reconciliation.missingFx", {
-                            currencies: missingFxCurrencies.join(", "),
-                          })}
-                        </p>
-                      )}
-                    </>
-                  )}
-                </DashboardCard>
-              </div>
+              {isLoading || !report ? (
+                <Skeleton className="h-80 w-full rounded-lg" />
+              ) : report.accountIds.length > 0 ? (
+                <>
+                  <LiquidityCard
+                    accounts={report.accounts}
+                    days={report.dailyBalances}
+                    currency={currency}
+                  />
+                  <LowPointsCard
+                    accounts={report.accounts}
+                    days={report.dailyBalances}
+                    currency={currency}
+                  />
+                  <TransfersCard
+                    transfers={report.transfers}
+                    accounts={report.transferAccounts}
+                    months={report.months}
+                    currency={currency}
+                  />
+                  <ChargesCard
+                    charges={report.charges}
+                    accounts={report.accounts}
+                    currency={currency}
+                  />
+                </>
+              ) : null}
+              <DashboardCard title={t("treasury:months.title")} subtitle={period.label}>
+                {isLoading || !report ? (
+                  <Skeleton className="h-65 w-full rounded-lg" />
+                ) : report.months.length === 0 ? (
+                  <p className="text-muted-foreground py-6 text-center text-sm">
+                    {t("treasury:chart.empty")}
+                  </p>
+                ) : (
+                  <TreasuryMonthsTable
+                    months={report.months}
+                    totals={report.flows}
+                    openingBalance={report.openingBalance}
+                    closingBalance={report.closingBalance}
+                    currency={currency}
+                    expandedMonth={expandedMonth}
+                    onToggleMonth={(month) =>
+                      setExpandedMonth((open) => (open === month ? null : month))
+                    }
+                    hrefFor={hrefFor}
+                    monthHref={monthHref}
+                  />
+                )}
+              </DashboardCard>
             </div>
           )}
         </div>

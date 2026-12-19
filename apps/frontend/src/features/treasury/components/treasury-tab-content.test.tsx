@@ -12,6 +12,8 @@ const mocks = vi.hoisted(() => ({
   report: undefined as unknown,
   trackedAccountIds: ["checking", "savings"] as string[],
   viewFilter: { accountIds: null as string[] | null, categoryIds: null as string[] | null },
+  threshold: null as number | null,
+  saveSettings: vi.fn(),
 }));
 
 const NONE: TreasuryFlows = {
@@ -76,6 +78,62 @@ function fixture(): TreasuryReport {
       { date: "2025-06-01", balance: 1000 },
       { date: "2025-07-31", balance: 2173 },
     ],
+    accounts: [
+      {
+        id: "checking",
+        name: "Checking",
+        accountType: "CASH",
+        currency: "EUR",
+        level: "immediate",
+        levelIsSet: false,
+        balances: [-50, 2100],
+        closingBalance: 2100,
+      },
+      {
+        id: "savings",
+        name: "Passbook",
+        accountType: "CASH",
+        currency: "EUR",
+        level: "savings",
+        levelIsSet: false,
+        balances: [1050, 73],
+        closingBalance: 73,
+      },
+    ],
+    reserve: {
+      monthsCovered: 7.4,
+      cash: 2173,
+      averageMonthlySpending: 293.65,
+      averageFrom: "2024-08",
+      averageTo: "2025-07",
+      averageMonths: 12,
+      history: [],
+    },
+    transfers: [
+      {
+        month: "2025-06",
+        fromAccountId: "checking",
+        toAccountId: "savings",
+        amount: 500,
+        count: 2,
+      },
+    ],
+    transferAccounts: [
+      { id: "checking", name: "Checking", accountType: "CASH", level: "immediate", retained: true },
+      { id: "savings", name: "Passbook", accountType: "CASH", level: "savings", retained: true },
+    ],
+    charges: [
+      {
+        year: 2025,
+        accountId: "savings",
+        interest: 3,
+        averageBalance: 100,
+        effectiveRate: 0.03,
+        fees: 0,
+        taxes: 0.9,
+        partial: false,
+      },
+    ],
   };
 }
 
@@ -98,6 +156,12 @@ vi.mock("../hooks/use-treasury-report", () => ({
     mocks.requests.push(request);
     return { data: mocks.report, isLoading: false, isError: false, refetch: vi.fn() };
   },
+}));
+vi.mock("../hooks/use-treasury-settings", () => ({
+  useTreasurySettings: () => ({
+    settings: { liquidityLevels: {}, lowBalanceThreshold: mocks.threshold },
+  }),
+  useUpdateTreasurySettings: () => ({ mutate: mocks.saveSettings }),
 }));
 vi.mock("@/pages/dashboard/balance", () => ({
   default: ({ targetValue }: { targetValue: number }) => (
@@ -142,6 +206,8 @@ beforeEach(() => {
   mocks.report = fixture();
   mocks.trackedAccountIds = ["checking", "savings"];
   mocks.viewFilter = { accountIds: null, categoryIds: null };
+  mocks.threshold = null;
+  mocks.saveSettings = vi.fn();
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
 });
@@ -221,6 +287,72 @@ describe("TreasuryTabContent", () => {
     localStorage.setItem("privacy-settings", "true");
     setup();
     expect(screen.getByTestId("treasury-line-spending")).not.toHaveTextContent("€");
+  });
+
+  it("says how many months of spending the cash covers, and over which months", () => {
+    setup();
+    const reserve = screen.getByTestId("treasury-reserve");
+    expect(reserve).toHaveTextContent("7.4 months of spending covered");
+    expect(reserve).toHaveTextContent("€2,173.00");
+    expect(reserve).toHaveTextContent("€293.65");
+    expect(reserve).toHaveTextContent("from August 2024 to July 2025");
+  });
+
+  it("splits the cash by how readily it can be spent, each account's level deduced", () => {
+    setup();
+    expect(screen.getByTestId("treasury-level-immediate")).toHaveTextContent("€2,100.00");
+    expect(screen.getByTestId("treasury-level-savings")).toHaveTextContent("€73.00");
+    expect(screen.queryByTestId("treasury-level-locked")).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Level of Passbook" })).toHaveTextContent(
+      /Accessible savings\s*· auto/,
+    );
+  });
+
+  it("counts the everyday days below zero and below the threshold", () => {
+    mocks.threshold = 500;
+    setup();
+    expect(screen.getByTestId("treasury-days-below-zero")).toHaveTextContent("1 day");
+    expect(screen.getByTestId("treasury-days-below-threshold")).toHaveTextContent("1 day");
+  });
+
+  it("saves the threshold, and clears it when emptied", () => {
+    setup();
+    const input = within(screen.getByTestId("treasury-low-points")).getByRole("textbox");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "300" } });
+    fireEvent.blur(input);
+    expect(mocks.saveSettings).toHaveBeenLastCalledWith({ lowBalanceThreshold: 300 });
+  });
+
+  it("lists the transfers between the user's own accounts", () => {
+    setup();
+    const transfers = screen.getByTestId("treasury-transfers");
+    expect(transfers).toHaveTextContent("To accessible savings");
+    expect(transfers).toHaveTextContent("Checking → Passbook");
+    expect(transfers).toHaveTextContent("2 transfers");
+  });
+
+  it("shows the interest with its observed rate, and the taxes", () => {
+    setup();
+    const charges = screen.getByTestId("treasury-charges");
+    expect(charges).toHaveTextContent("Passbook");
+    expect(charges).toHaveTextContent("€3.00");
+    expect(charges).toHaveTextContent("3.00%");
+    expect(charges).toHaveTextContent("€0.90");
+  });
+
+  it("hides the new sections' amounts with the balances too", () => {
+    localStorage.setItem("privacy-settings", "true");
+    setup();
+    for (const id of [
+      "treasury-reserve",
+      "treasury-liquidity",
+      "treasury-transfers",
+      "treasury-charges",
+    ]) {
+      expect(screen.getByTestId(id)).not.toHaveTextContent("€");
+    }
+    expect(screen.getByTestId("treasury-charges")).not.toHaveTextContent("%");
   });
 
   it("points to the spending settings when no account is tracked", () => {

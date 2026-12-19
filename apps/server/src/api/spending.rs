@@ -32,7 +32,9 @@ use wealthfolio_spending::refund_links::{
     RefundLink, RefundLinkCandidate, RefundLinkCandidatesRequest,
 };
 use wealthfolio_spending::settings::{SpendingSettings, SpendingSettingsUpdate};
-use wealthfolio_spending::treasury::{TreasuryReport, TreasuryRequest};
+use wealthfolio_spending::treasury::{
+    TreasuryReport, TreasuryRequest, TreasurySettings, TreasurySettingsUpdate,
+};
 
 const MAX_BULK_CATEGORY_ASSIGNMENTS: usize = 1_000;
 
@@ -818,6 +820,24 @@ async fn get_treasury_report(
     ))
 }
 
+async fn get_treasury_settings(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+) -> ApiResult<Json<TreasurySettings>> {
+    Ok(Json(state.spending_treasury_service.settings().await?))
+}
+
+async fn update_treasury_settings(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Json(payload): Json<TreasurySettingsUpdate>,
+) -> ApiResult<Json<TreasurySettings>> {
+    Ok(Json(
+        state
+            .spending_treasury_service
+            .update_settings(payload)
+            .await?,
+    ))
+}
+
 async fn get_spending_insight(
     axum::Extension(state): axum::Extension<Arc<AppState>>,
     Json(payload): Json<SpendingInsightRequest>,
@@ -991,6 +1011,8 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/spending/budget/copy", post(copy_budget_targets))
         .route("/spending/report", post(get_spending_report))
         .route("/spending/treasury", post(get_treasury_report))
+        .route("/spending/treasury/settings", get(get_treasury_settings))
+        .route("/spending/treasury/settings", put(update_treasury_settings))
         .route("/spending/insight", post(get_spending_insight))
         .route(
             "/spending/event-spending-summaries",

@@ -1,13 +1,13 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
 use anyhow::Result;
 use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc};
 use rust_decimal::Decimal;
 use wealthfolio_core::accounts::{
-    account_supports_purpose, AccountPurpose, AccountRepositoryTrait,
+    account_supports_purpose, account_types, Account, AccountPurpose, AccountRepositoryTrait,
 };
-use wealthfolio_core::activities::{Activity, ActivityRepositoryTrait};
+use wealthfolio_core::activities::{Activity, ActivityRepositoryTrait, TransferPairResolution};
 use wealthfolio_core::fx::FxServiceTrait;
 use wealthfolio_core::portfolio::valuation::{ValuationRepositoryTrait, ValuationStatus};
 use wealthfolio_core::taxonomies::TaxonomyServiceTrait;
@@ -15,8 +15,11 @@ use wealthfolio_core::utils::time_utils::{
     activity_date_in_user_timezone, parse_user_timezone_or_default, user_today,
 };
 
+use super::levels::deduce_level;
 use super::model::{
-    TreasuryDailyBalance, TreasuryFlows, TreasuryMonth, TreasuryReport, TreasuryRequest,
+    LiquidityLevel, TreasuryAccount, TreasuryCounterpart, TreasuryDailyBalance, TreasuryFlows,
+    TreasuryMonth, TreasuryReport, TreasuryRequest, TreasuryReserve, TreasuryReservePoint,
+    TreasurySettings, TreasurySettingsUpdate, TreasuryTransfer, TreasuryYearCharges,
 };
 use crate::activity_allocations::{group_assignments, group_splits};
 use crate::activity_assignments::ActivityTaxonomyAssignmentRepositoryTrait;
@@ -27,7 +30,7 @@ use crate::activity_classification::{
 use crate::activity_splits::ActivitySplitRepositoryTrait;
 use crate::budget::service::category_meta;
 use crate::category_exclusions::{excluded_spending_native, ExclusionIndex};
-use crate::settings::SpendingSettingsService;
+use crate::settings::{SpendingSettingsRepositoryTrait, SpendingSettingsService};
 use crate::CalculationQuality;
 
 const SPENDING_TAXONOMY: &str = "spending_categories";
@@ -42,10 +45,16 @@ pub struct TreasuryService {
     assignment_repo: Arc<dyn ActivityTaxonomyAssignmentRepositoryTrait>,
     split_repo: Arc<dyn ActivitySplitRepositoryTrait>,
     settings: Arc<SpendingSettingsService>,
+    settings_repo: Arc<dyn SpendingSettingsRepositoryTrait>,
     taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
     fx_service: Arc<dyn FxServiceTrait>,
     valuation_repo: Arc<dyn ValuationRepositoryTrait>,
 }
+
+const SETTING_KEY_LIQUIDITY_LEVELS: &str = "treasury.liquidity_levels";
+const SETTING_KEY_LOW_BALANCE_THRESHOLD: &str = "treasury.low_balance_threshold";
+/// The reserve's average spans at most this many complete months.
+const RESERVE_MONTHS: u32 = 12;
 
 impl TreasuryService {
     #[allow(clippy::too_many_arguments)]
@@ -55,6 +64,7 @@ impl TreasuryService {
         assignment_repo: Arc<dyn ActivityTaxonomyAssignmentRepositoryTrait>,
         split_repo: Arc<dyn ActivitySplitRepositoryTrait>,
         settings: Arc<SpendingSettingsService>,
+        settings_repo: Arc<dyn SpendingSettingsRepositoryTrait>,
         taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
         fx_service: Arc<dyn FxServiceTrait>,
         valuation_repo: Arc<dyn ValuationRepositoryTrait>,
@@ -65,10 +75,66 @@ impl TreasuryService {
             assignment_repo,
             split_repo,
             settings,
+            settings_repo,
             taxonomy_service,
             fx_service,
             valuation_repo,
         }
+    }
+
+    /// The user's treasury choices; unreadable values fall back to their defaults.
+    pub async fn settings(&self) -> Result<TreasurySettings> {
+        let mut settings = TreasurySettings::default();
+        if let Some(json) = self
+            .settings_repo
+            .get_setting(SETTING_KEY_LIQUIDITY_LEVELS)
+            .await?
+        {
+            match serde_json::from_str(&json) {
+                Ok(levels) => settings.liquidity_levels = levels,
+                Err(error) => {
+                    log::warn!("Ignoring unreadable {SETTING_KEY_LIQUIDITY_LEVELS}: {error}")
+                }
+            }
+        }
+        if let Some(json) = self
+            .settings_repo
+            .get_setting(SETTING_KEY_LOW_BALANCE_THRESHOLD)
+            .await?
+        {
+            settings.low_balance_threshold = serde_json::from_str(&json).unwrap_or(None);
+        }
+        Ok(settings)
+    }
+
+    /// Applies `patch` and returns the settings it leaves.
+    pub async fn update_settings(&self, patch: TreasurySettingsUpdate) -> Result<TreasurySettings> {
+        let mut settings = self.settings().await?;
+        let mut values = Vec::new();
+        if let Some(levels) = patch.liquidity_levels {
+            for (account_id, level) in levels {
+                match level {
+                    Some(level) => settings.liquidity_levels.insert(account_id, level),
+                    None => settings.liquidity_levels.remove(&account_id),
+                };
+            }
+            values.push((
+                SETTING_KEY_LIQUIDITY_LEVELS.to_string(),
+                serde_json::to_string(&settings.liquidity_levels)?,
+            ));
+        }
+        if let Some(threshold) = patch.low_balance_threshold {
+            let threshold = threshold.filter(|value| value.is_finite());
+            settings.low_balance_threshold = threshold;
+            values.push((
+                SETTING_KEY_LOW_BALANCE_THRESHOLD.to_string(),
+                serde_json::to_string(&threshold)?,
+            ));
+        }
+        if !values.is_empty() {
+            self.settings_repo.set_settings(values).await?;
+        }
+        Ok(settings)
     }
 
     /// The report for [start_date, end_date]. `timezone` (IANA name, may be empty) decides
@@ -84,6 +150,7 @@ impl TreasuryService {
         let end = DateTime::parse_from_rfc3339(&req.end_date)?.with_timezone(&Utc);
         let first_day = activity_date_in_user_timezone(start, timezone);
         let last_day = activity_date_in_user_timezone(end, timezone).max(first_day);
+        let today = user_today(parse_user_timezone_or_default(timezone));
         let windows = month_windows(first_day, last_day);
         let mut report = TreasuryReport {
             base_currency: base_currency.to_string(),
@@ -96,12 +163,18 @@ impl TreasuryService {
             flows: TreasuryFlows::default(),
             months: vec![],
             daily_balances: vec![],
+            accounts: vec![],
+            reserve: TreasuryReserve::default(),
+            transfers: vec![],
+            transfer_accounts: vec![],
+            charges: vec![],
         };
 
         let settings = self.settings.get().await?;
         if !settings.enabled || settings.account_ids.is_empty() {
             return Ok(report);
         }
+        let treasury_settings = self.settings().await?;
         let accounts = self
             .account_repo
             .list(None, Some(false), Some(&settings.account_ids))
@@ -111,10 +184,8 @@ impl TreasuryService {
             .filter(|a| account_supports_purpose(&a.account_type, AccountPurpose::Spending))
             .map(|a| (a.id.clone(), a.account_type.clone()))
             .collect();
-        let account_currencies: HashMap<&str, &str> = accounts
-            .iter()
-            .map(|a| (a.id.as_str(), a.currency.as_str()))
-            .collect();
+        let account_by_id: HashMap<&str, &Account> =
+            accounts.iter().map(|a| (a.id.as_str(), a)).collect();
         // The settings' order, so the report lists accounts as the settings do.
         let spending_accounts: Vec<String> = settings
             .account_ids
@@ -135,6 +206,19 @@ impl TreasuryService {
             return Ok(report);
         }
         let retained_set: HashSet<&str> = retained.iter().map(String::as_str).collect();
+        let level_of = |account: &Account| -> Option<LiquidityLevel> {
+            treasury_settings
+                .liquidity_levels
+                .get(&account.id)
+                .copied()
+                .or_else(|| {
+                    deduce_level(
+                        &account.account_type,
+                        account.group.as_deref(),
+                        &account.name,
+                    )
+                })
+        };
 
         // Transfer pairing needs every spending account's history, as in the spending
         // report: a leg whose counterpart is out of the window is still internal.
@@ -149,15 +233,21 @@ impl TreasuryService {
             self.activity_repo.as_ref(),
             self.account_repo.as_ref(),
         )?;
-        let window: Vec<&Activity> = activities
+        // The retained accounts' activities with their local day, oldest history first.
+        let dated: Vec<(&Activity, NaiveDate)> = activities
             .iter()
-            .filter(|a| {
-                retained_set.contains(a.account_id.as_str())
-                    && a.activity_date >= start
-                    && a.activity_date <= end
-            })
+            .filter(|a| retained_set.contains(a.account_id.as_str()))
+            .map(|a| (a, activity_date_in_user_timezone(a.activity_date, timezone)))
             .collect();
-        let ids: Vec<String> = window.iter().map(|a| a.id.clone()).collect();
+        let data_start = dated.iter().map(|(_, day)| *day).min();
+        // The reserve's first point averages the twelve months before the period's first.
+        let history_start = add_months(month_start(first_day), -(RESERVE_MONTHS as i32));
+        let scanned: Vec<(&Activity, NaiveDate)> = dated
+            .iter()
+            .filter(|(_, day)| *day >= history_start && *day <= last_day)
+            .copied()
+            .collect();
+        let ids: Vec<String> = scanned.iter().map(|(a, _)| a.id.clone()).collect();
         let assignments = group_assignments(self.assignment_repo.list_for_activities(&ids).await?);
         let splits = group_splits(self.split_repo.list_for_activities(&ids).await?);
         let spending_categories = self
@@ -177,14 +267,13 @@ impl TreasuryService {
         let fx_as_of = end.date_naive();
         let mut quality = CalculationQuality::default();
         let mut month_sums = vec![FlowSums::default(); windows.len()];
-        for activity in window {
+        // The Spending figure of every month since `history_start`, for the reserve.
+        let mut monthly_spending: BTreeMap<NaiveDate, Decimal> = BTreeMap::new();
+        for (activity, day) in &scanned {
             let Some(account_type) = account_types.get(&activity.account_id) else {
                 continue;
             };
-            let day = activity_date_in_user_timezone(activity.activity_date, timezone);
-            let Some(index) = month_index(first_day, day).filter(|i| *i < windows.len()) else {
-                continue;
-            };
+            let in_window = activity.activity_date >= start && activity.activity_date <= end;
             let classification =
                 classify_activity_for_aggregation(activity, account_type, &neutral_groups);
             let amount = activity_abs_amount(activity);
@@ -206,35 +295,44 @@ impl TreasuryService {
             if native.is_zero() {
                 continue;
             }
-            match native.convert(fx, &activity.currency, base_currency, fx_as_of) {
-                Some(converted) => month_sums[index].add(&converted),
-                None => quality.record_missing(&activity.currency),
+            let Some(converted) = native.convert(fx, &activity.currency, base_currency, fx_as_of)
+            else {
+                if in_window {
+                    quality.record_missing(&activity.currency);
+                }
+                continue;
+            };
+            *monthly_spending.entry(month_start(*day)).or_default() += converted.spending;
+            if in_window {
+                if let Some(index) = month_index(first_day, *day).filter(|i| *i < windows.len()) {
+                    month_sums[index].add(&converted);
+                }
             }
         }
 
-        let mut books = Vec::with_capacity(retained.len());
+        let mut books: Vec<(&str, BalanceBook)> = Vec::with_capacity(retained.len());
         for account_id in &retained {
             let days: Vec<(NaiveDate, Decimal)> = self
                 .valuation_repo
-                .get_daily_cash_balances(account_id, None, Some(last_day))
+                .get_daily_cash_balances(account_id, None, Some(last_day.max(today)))
                 .map_err(|e| anyhow::anyhow!(e.to_string()))?
                 .into_iter()
                 .filter(|cash| cash.value_status != ValuationStatus::Unavailable)
                 .map(|cash| (cash.valuation_date, cash.cash_balance))
                 .collect();
-            let currency = account_currencies
+            let currency = account_by_id
                 .get(account_id.as_str())
-                .copied()
+                .map(|a| a.currency.as_str())
                 .unwrap_or(base_currency);
             match crate::fx::convert(fx, Decimal::ONE, currency, base_currency, fx_as_of) {
-                Some(rate) => books.push(BalanceBook { days, rate }),
+                Some(rate) => books.push((account_id.as_str(), BalanceBook { days, rate })),
                 None if days.iter().any(|(_, cash)| !cash.is_zero()) => {
                     quality.record_missing(currency)
                 }
                 None => {}
             }
         }
-        let balance_on = |day: NaiveDate| -> Decimal { books.iter().map(|b| b.on(day)).sum() };
+        let balance_on = |day: NaiveDate| -> Decimal { books.iter().map(|(_, b)| b.on(day)).sum() };
 
         let mut totals = FlowSums::default();
         for ((from, to), sums) in windows.iter().zip(month_sums) {
@@ -242,7 +340,7 @@ impl TreasuryService {
             let closing = balance_on(*to);
             totals.add(&sums);
             report.months.push(TreasuryMonth {
-                month: format!("{:04}-{:02}", from.year(), from.month()),
+                month: month_key(*from),
                 start_date: from.to_string(),
                 end_date: to.to_string(),
                 opening_balance: decimal_to_f64(opening),
@@ -256,19 +354,358 @@ impl TreasuryService {
         report.closing_balance = decimal_to_f64(closing);
         report.flows = totals.finish(closing - opening);
 
-        let today = user_today(parse_user_timezone_or_default(timezone));
-        let mut day = first_day;
-        while day <= last_day.min(today) {
-            report.daily_balances.push(TreasuryDailyBalance {
+        let days: Vec<NaiveDate> = first_day
+            .iter_days()
+            .take_while(|day| *day <= last_day.min(today))
+            .collect();
+        report.daily_balances = days
+            .iter()
+            .map(|day| TreasuryDailyBalance {
                 date: day.to_string(),
-                balance: decimal_to_f64(balance_on(day)),
-            });
-            day += Duration::days(1);
+                balance: decimal_to_f64(balance_on(*day)),
+            })
+            .collect();
+        let closing_day = last_day.min(today);
+        report.accounts = retained
+            .iter()
+            .filter_map(|id| account_by_id.get(id.as_str()))
+            .map(|account| {
+                let book = books
+                    .iter()
+                    .find(|(id, _)| *id == account.id)
+                    .map(|(_, b)| b);
+                let on = |day: NaiveDate| book.map(|b| b.on(day)).unwrap_or_default();
+                TreasuryAccount {
+                    id: account.id.clone(),
+                    name: account.name.clone(),
+                    account_type: account.account_type.clone(),
+                    group: account.group.clone(),
+                    currency: account.currency.clone(),
+                    level: level_of(account).unwrap_or(LiquidityLevel::Immediate),
+                    level_is_set: treasury_settings.liquidity_levels.contains_key(&account.id),
+                    balances: days.iter().map(|day| decimal_to_f64(on(*day))).collect(),
+                    closing_balance: decimal_to_f64(on(closing_day)),
+                }
+            })
+            .collect();
+
+        // The reserve: cash over the Spending tab's average monthly spending.
+        let reserve_at = |day: NaiveDate| -> (Decimal, Option<ReserveAverage>) {
+            (
+                balance_on(day),
+                reserve_average(&monthly_spending, data_start, day),
+            )
+        };
+        report.reserve = {
+            let (cash, average) = reserve_at(closing_day);
+            let mut reserve = reserve_figures(cash, average.as_ref());
+            reserve.history = windows
+                .iter()
+                .filter(|(from, _)| *from <= today)
+                .map(|(from, to)| {
+                    let day = (*to).min(today);
+                    let (cash, average) = reserve_at(day);
+                    let figures = reserve_figures(cash, average.as_ref());
+                    TreasuryReservePoint {
+                        month: month_key(*from),
+                        date: day.to_string(),
+                        cash: figures.cash,
+                        average_monthly_spending: figures.average_monthly_spending,
+                        months_covered: figures.months_covered,
+                    }
+                })
+                .collect();
+            reserve
+        };
+
+        // Transfers between the user's own accounts, at least one leg retained.
+        let groups: Vec<String> = dated
+            .iter()
+            .filter(|(a, day)| {
+                *day >= first_day
+                    && *day <= last_day
+                    && matches!(a.effective_type(), "TRANSFER_IN" | "TRANSFER_OUT")
+            })
+            .filter_map(|(a, _)| a.source_group_id.clone())
+            .collect::<HashSet<_>>()
+            .into_iter()
+            .collect();
+        let legs = self
+            .activity_repo
+            .get_activities_by_source_group_ids(&groups)
+            .map_err(|e| anyhow::anyhow!(e.to_string()))?;
+        let pairs = TransferPairResolution::from_activities(&legs);
+        let mut transfer_sums: BTreeMap<(String, String, String), (Decimal, u32)> = BTreeMap::new();
+        let mut reached: HashSet<String> = HashSet::new();
+        for pair in pairs.pairs() {
+            let (out, into) = (&pair.transfer_out, &pair.transfer_in);
+            // The retained leg dates the transfer; the outgoing one when both are.
+            let dating = if retained_set.contains(out.account_id.as_str()) {
+                out
+            } else if retained_set.contains(into.account_id.as_str()) {
+                into
+            } else {
+                continue;
+            };
+            let day = activity_date_in_user_timezone(dating.activity_date, timezone);
+            if day < first_day || day > last_day || !dating.is_posted() {
+                continue;
+            }
+            let Some(amount) = crate::fx::convert(
+                fx,
+                activity_abs_amount(dating),
+                &dating.currency,
+                base_currency,
+                fx_as_of,
+            ) else {
+                quality.record_missing(&dating.currency);
+                continue;
+            };
+            let entry = transfer_sums
+                .entry((
+                    month_key(day),
+                    out.account_id.clone(),
+                    into.account_id.clone(),
+                ))
+                .or_default();
+            entry.0 += amount;
+            entry.1 += 1;
+            reached.insert(out.account_id.clone());
+            reached.insert(into.account_id.clone());
         }
+        report.transfers = transfer_sums
+            .into_iter()
+            .map(|((month, from, to), (amount, count))| TreasuryTransfer {
+                month,
+                from_account_id: from,
+                to_account_id: to,
+                amount: decimal_to_f64(amount),
+                count,
+            })
+            .collect();
+        if !reached.is_empty() {
+            let mut counterparts = self
+                .account_repo
+                .list(None, None, Some(&reached.into_iter().collect::<Vec<_>>()))
+                .map_err(|e| anyhow::anyhow!(e.to_string()))?;
+            counterparts.sort_by(|a, b| a.name.cmp(&b.name));
+            report.transfer_accounts = counterparts
+                .iter()
+                .map(|account| TreasuryCounterpart {
+                    id: account.id.clone(),
+                    name: account.name.clone(),
+                    account_type: account.account_type.clone(),
+                    level: level_of(account),
+                    retained: retained_set.contains(account.id.as_str()),
+                })
+                .collect();
+        }
+
+        // Interest, fees and taxes, per calendar year the period touches.
+        let mut charges: BTreeMap<(i32, String), ChargeSums> = BTreeMap::new();
+        for (activity, day) in &dated {
+            if day.year() < first_day.year()
+                || day.year() > last_day.year()
+                || *day > today
+                || !activity.is_posted()
+            {
+                continue;
+            }
+            let Some(account_type) = account_types.get(&activity.account_id) else {
+                continue;
+            };
+            let native = ChargeSums::of_activity(
+                activity,
+                account_type,
+                net_amount(activity, &account_types),
+            );
+            if native.is_zero() {
+                continue;
+            }
+            match native.convert(fx, &activity.currency, base_currency, fx_as_of) {
+                Some(converted) => charges
+                    .entry((day.year(), activity.account_id.clone()))
+                    .or_default()
+                    .add(&converted),
+                None => quality.record_missing(&activity.currency),
+            }
+        }
+        for year in first_day.year()..=last_day.year() {
+            for account_id in &retained {
+                let Some(sums) = charges.get(&(year, account_id.clone())) else {
+                    continue;
+                };
+                let year_end = NaiveDate::from_ymd_opt(year, 12, 31).unwrap_or(last_day);
+                let average = books
+                    .iter()
+                    .find(|(id, _)| id == account_id)
+                    .and_then(|(_, book)| book.average(year_start(year), year_end.min(today)))
+                    .unwrap_or_default();
+                report.charges.push(TreasuryYearCharges {
+                    year,
+                    account_id: account_id.clone(),
+                    interest: decimal_to_f64(sums.interest),
+                    average_balance: decimal_to_f64(average),
+                    effective_rate: (average > Decimal::ZERO)
+                        .then(|| decimal_to_f64(sums.interest / average)),
+                    fees: decimal_to_f64(sums.fees),
+                    taxes: decimal_to_f64(sums.taxes),
+                    partial: year_end > today,
+                });
+            }
+        }
+
         report.account_ids = retained;
         report.calculation_quality = quality;
         Ok(report)
     }
+}
+
+/// Interest received, fees and taxes paid, while they are summed.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+struct ChargeSums {
+    interest: Decimal,
+    fees: Decimal,
+    taxes: Decimal,
+}
+
+impl ChargeSums {
+    /// One posted activity's interest, fees and taxes, in its own currency. `cash` is its
+    /// signed effect on the account's cash. A standalone fee or tax is its cash; another
+    /// activity's fee and tax fields are included in its amount, and only told apart here.
+    fn of_activity(activity: &Activity, account_type: &str, cash: Decimal) -> Self {
+        let fee_field = activity.fee.unwrap_or_default().abs();
+        let tax_field = activity.tax.unwrap_or_default().abs();
+        match activity.effective_type() {
+            // A card's interest is charged, not earned.
+            "INTEREST" if account_type == account_types::CREDIT_CARD => Self {
+                fees: -cash,
+                taxes: tax_field,
+                ..Self::default()
+            },
+            "INTEREST" => Self {
+                interest: cash,
+                taxes: tax_field,
+                fees: fee_field,
+            },
+            "FEE" => Self {
+                fees: -cash,
+                taxes: tax_field,
+                ..Self::default()
+            },
+            "TAX" => Self {
+                taxes: -cash,
+                fees: fee_field,
+                ..Self::default()
+            },
+            _ => Self {
+                fees: fee_field,
+                taxes: tax_field,
+                ..Self::default()
+            },
+        }
+    }
+
+    fn is_zero(&self) -> bool {
+        *self == Self::default()
+    }
+
+    fn convert(
+        &self,
+        fx: &dyn FxServiceTrait,
+        from: &str,
+        to: &str,
+        as_of: NaiveDate,
+    ) -> Option<Self> {
+        let convert = |amount: Decimal| {
+            if amount.is_zero() {
+                Some(amount)
+            } else {
+                crate::fx::convert(fx, amount, from, to, as_of)
+            }
+        };
+        Some(Self {
+            interest: convert(self.interest)?,
+            fees: convert(self.fees)?,
+            taxes: convert(self.taxes)?,
+        })
+    }
+
+    fn add(&mut self, other: &Self) {
+        self.interest += other.interest;
+        self.fees += other.fees;
+        self.taxes += other.taxes;
+    }
+}
+
+/// The Spending tab's average monthly spending over the complete months before a day.
+#[derive(Debug, Clone, PartialEq)]
+struct ReserveAverage {
+    monthly: Decimal,
+    from: NaiveDate,
+    to: NaiveDate,
+    months: u32,
+}
+
+/// The average over the (at most) twelve complete months that end on or before `day` —
+/// its own month when `day` is that month's last day — and start no earlier than the
+/// accounts' history. `None` before a first complete month.
+fn reserve_average(
+    monthly_spending: &BTreeMap<NaiveDate, Decimal>,
+    data_start: Option<NaiveDate>,
+    day: NaiveDate,
+) -> Option<ReserveAverage> {
+    let data_start = month_start(data_start?);
+    let next_day = day + Duration::days(1);
+    let last = if next_day.month() != day.month() {
+        month_start(day)
+    } else {
+        add_months(month_start(day), -1)
+    };
+    let first = add_months(last, -(RESERVE_MONTHS as i32 - 1)).max(data_start);
+    if last < first {
+        return None;
+    }
+    let months = month_index(first, last)? as u32 + 1;
+    let total: Decimal = monthly_spending.range(first..=last).map(|(_, v)| *v).sum();
+    Some(ReserveAverage {
+        monthly: total / Decimal::from(months),
+        from: first,
+        to: last,
+        months,
+    })
+}
+
+fn reserve_figures(cash: Decimal, average: Option<&ReserveAverage>) -> TreasuryReserve {
+    let monthly = average.map(|a| a.monthly).unwrap_or_default();
+    TreasuryReserve {
+        months_covered: (monthly > Decimal::ZERO).then(|| decimal_to_f64(cash / monthly)),
+        cash: decimal_to_f64(cash),
+        average_monthly_spending: decimal_to_f64(monthly),
+        average_from: average.map(|a| month_key(a.from)),
+        average_to: average.map(|a| month_key(a.to)),
+        average_months: average.map(|a| a.months).unwrap_or(0),
+        history: vec![],
+    }
+}
+
+fn month_key(day: NaiveDate) -> String {
+    format!("{:04}-{:02}", day.year(), day.month())
+}
+
+fn month_start(day: NaiveDate) -> NaiveDate {
+    day.with_day(1).unwrap_or(day)
+}
+
+fn year_start(year: i32) -> NaiveDate {
+    NaiveDate::from_ymd_opt(year, 1, 1).unwrap_or(NaiveDate::MIN)
+}
+
+/// The first of the month `months` away from `first_of_month`'s.
+fn add_months(first_of_month: NaiveDate, months: i32) -> NaiveDate {
+    let index = first_of_month.year() * 12 + first_of_month.month0() as i32 + months;
+    NaiveDate::from_ymd_opt(index.div_euclid(12), index.rem_euclid(12) as u32 + 1, 1)
+        .unwrap_or(first_of_month)
 }
 
 /// The calendar months from `first` to `last`, each clipped to them.
@@ -313,6 +750,21 @@ impl BalanceBook {
             .checked_sub(1)
             .map(|i| self.days[i].1 * self.rate)
             .unwrap_or(Decimal::ZERO)
+    }
+
+    /// The mean day-end cash over `from..=to`, from the account's first valuation on;
+    /// `None` when no day of the range has one.
+    fn average(&self, from: NaiveDate, to: NaiveDate) -> Option<Decimal> {
+        let first = self.days.first()?.0.max(from);
+        if first > to {
+            return None;
+        }
+        let days: Vec<Decimal> = first
+            .iter_days()
+            .take_while(|day| *day <= to)
+            .map(|day| self.on(day))
+            .collect();
+        Some(days.iter().sum::<Decimal>() / Decimal::from(days.len()))
     }
 }
 
@@ -588,5 +1040,135 @@ mod tests {
         let flows = sums.finish(dec(650));
         assert_eq!(flows.unexplained, -45.0);
         assert_eq!(sums.finish(dec(695)).unexplained, 0.0);
+    }
+
+    #[test]
+    fn months_step_across_years() {
+        assert_eq!(add_months(date(2026, 1, 1), -1), date(2025, 12, 1));
+        assert_eq!(add_months(date(2026, 1, 1), -12), date(2025, 1, 1));
+        assert_eq!(add_months(date(2025, 11, 1), 3), date(2026, 2, 1));
+    }
+
+    #[test]
+    fn the_reserve_averages_the_complete_months_before_the_day() {
+        let spending: BTreeMap<NaiveDate, Decimal> = (1..=12)
+            .map(|m| (date(2025, m, 1), dec(100 * m as i64)))
+            .chain([(date(2026, 1, 1), dec(5000))])
+            .collect();
+        // Mid-January: January is not over, so February to December 2025 and nothing
+        // before the history's start.
+        let mid_january =
+            reserve_average(&spending, Some(date(2025, 2, 10)), date(2026, 1, 15)).unwrap();
+        assert_eq!(
+            (mid_january.from, mid_january.to),
+            (date(2025, 2, 1), date(2025, 12, 1))
+        );
+        assert_eq!(mid_january.months, 11);
+        assert_eq!(
+            mid_january.monthly,
+            dec((2..=12).map(|m| 100 * m).sum::<i64>()) / dec(11)
+        );
+        // On the 31st, January counts, and the window slides to twelve months.
+        let end_of_january =
+            reserve_average(&spending, Some(date(2024, 6, 1)), date(2026, 1, 31)).unwrap();
+        assert_eq!(
+            (end_of_january.from, end_of_january.to),
+            (date(2025, 2, 1), date(2026, 1, 1))
+        );
+        assert_eq!(end_of_january.months, 12);
+        // No complete month yet.
+        assert_eq!(
+            reserve_average(&spending, Some(date(2026, 1, 3)), date(2026, 1, 20)),
+            None
+        );
+        assert_eq!(reserve_average(&spending, None, date(2026, 1, 20)), None);
+    }
+
+    #[test]
+    fn the_reserve_is_the_cash_over_the_average_spending() {
+        let average = ReserveAverage {
+            monthly: dec(500),
+            from: date(2025, 1, 1),
+            to: date(2025, 12, 1),
+            months: 12,
+        };
+        let reserve = reserve_figures(dec(3700), Some(&average));
+        assert_eq!(reserve.months_covered, Some(7.4));
+        assert_eq!(reserve.average_from.as_deref(), Some("2025-01"));
+        assert_eq!(reserve.average_to.as_deref(), Some("2025-12"));
+        assert_eq!(reserve_figures(dec(3700), None).months_covered, None);
+    }
+
+    #[test]
+    fn the_average_balance_starts_with_the_account_history() {
+        let book = BalanceBook {
+            days: vec![(date(2026, 1, 11), dec(100)), (date(2026, 1, 21), dec(200))],
+            rate: Decimal::ONE,
+        };
+        // 10 days at 100 and 11 at 200, from the 11th to the 31st.
+        assert_eq!(
+            book.average(date(2026, 1, 1), date(2026, 1, 31)),
+            Some(dec(3200) / dec(21))
+        );
+        assert_eq!(book.average(date(2025, 1, 1), date(2025, 12, 31)), None);
+    }
+
+    fn activity(kind: &str, fee: Option<i64>, tax: Option<i64>) -> Activity {
+        Activity {
+            id: "a".to_string(),
+            account_id: "account".to_string(),
+            asset_id: None,
+            activity_type: kind.to_string(),
+            activity_type_override: None,
+            source_type: None,
+            subtype: None,
+            status: wealthfolio_core::activities::ActivityStatus::Posted,
+            activity_date: Utc::now(),
+            settlement_date: None,
+            quantity: None,
+            unit_price: None,
+            amount: None,
+            fee: fee.map(dec),
+            tax: tax.map(dec),
+            currency: "EUR".to_string(),
+            fx_rate: None,
+            notes: None,
+            metadata: None,
+            source_system: None,
+            source_record_id: None,
+            source_group_id: None,
+            idempotency_key: None,
+            import_run_id: None,
+            is_user_modified: false,
+            needs_review: false,
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn interest_fees_and_taxes_come_from_their_activities_and_fields() {
+        let interest =
+            ChargeSums::of_activity(&activity("INTEREST", None, Some(3)), "CASH", dec(12));
+        assert_eq!(
+            (interest.interest, interest.fees, interest.taxes),
+            (dec(12), dec(0), dec(3))
+        );
+        let card_interest =
+            ChargeSums::of_activity(&activity("INTEREST", None, None), "CREDIT_CARD", dec(-9));
+        assert_eq!(
+            (card_interest.interest, card_interest.fees),
+            (dec(0), dec(9))
+        );
+        let fee = ChargeSums::of_activity(&activity("FEE", None, None), "CASH", dec(-4));
+        assert_eq!(fee.fees, dec(4));
+        let tax = ChargeSums::of_activity(&activity("TAX", None, None), "CASH", dec(-30));
+        assert_eq!(tax.taxes, dec(30));
+        let withdrawal =
+            ChargeSums::of_activity(&activity("WITHDRAWAL", Some(2), None), "CASH", dec(-100));
+        assert_eq!((withdrawal.fees, withdrawal.taxes), (dec(2), dec(0)));
+        assert!(
+            ChargeSums::of_activity(&activity("DEPOSIT", None, None), "CASH", dec(50)).is_zero()
+        );
     }
 }

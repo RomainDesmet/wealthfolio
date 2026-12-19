@@ -52,5 +52,84 @@
   "empty": {
     "noAccounts": "Nessun conto è ancora monitorato per le spese: la liquidità segue gli stessi conti."
   },
+  "reserve": {
+    "title": "Mesi di riserva",
+    "value": "{{months}} mesi di spese coperti",
+    "noAverage": "Storico ancora insufficiente: la riserva richiede almeno un mese completo di spese.",
+    "explainPrefix": "Un saldo di",
+    "explainMiddle": "diviso per una spesa mensile media di",
+    "explainSuffix": "da {{from}} a {{to}} (solo mesi completi, al massimo dodici; le stesse spese della scheda Spese).",
+    "cash": "Saldo",
+    "average": "Spesa mensile media",
+    "months": "{{months}} mesi"
+  },
+  "levels": {
+    "immediate": "Immediato",
+    "savings": "Risparmio disponibile",
+    "locked": "Risparmio vincolato",
+    "card": "Carte di credito"
+  },
+  "liquidity": {
+    "title": "Disponibile o risparmiato",
+    "total": "Totale",
+    "levelOf": "Livello di {{account}}",
+    "automatic": "Automatico",
+    "deduced": "Automatico ({{level}})",
+    "hint": "Il livello di ogni conto è dedotto dal tipo e dal nome; correggilo se serve, la scelta viene conservata. Compaiono solo i conti seguiti per le spese.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Punti bassi",
+    "scope": "Sul denaro di tutti i giorni: conti correnti, meno ciò che devono le carte.",
+    "scopeAll": "Su tutti i conti scelti: nessuno è un conto corrente o una carta.",
+    "lowestOfPeriod": "Il più basso",
+    "daysBelowZero": "Giorni sotto zero",
+    "days_one": "{{count}} giorno",
+    "days_many": "{{count}} giorni",
+    "days_other": "{{count}} giorni",
+    "threshold": "Soglia di allerta",
+    "lowest": "Saldo più basso",
+    "on": "Il",
+    "daysBelowThreshold": "Giorni sotto la soglia",
+    "profile": {
+      "title": "Un mese tipo",
+      "tooShort": "Un mese tipo richiede almeno due mesi che iniziano nel periodo.",
+      "summary_one": "Su {{count}} mese, il saldo è più basso verso il {{deepest}} e più alto verso il {{highest}}.",
+      "summary_many": "Su {{count}} mesi, il saldo è più basso verso il {{deepest}} e più alto verso il {{highest}}.",
+      "summary_other": "Su {{count}} mesi, il saldo è più basso verso il {{deepest}} e più alto verso il {{highest}}.",
+      "average": "Scarto medio",
+      "day": "Il {{day}} del mese",
+      "range": "La metà centrale dei mesi",
+      "months": "Mesi contati",
+      "hint": "Ogni giorno, lo scarto dal saldo di fine mese precedente, in media sui mesi del periodo; metà dei mesi cade nella fascia."
+    }
+  },
+  "transfers": {
+    "title": "Flussi tra i tuoi conti",
+    "empty": "Nessun bonifico tra i tuoi conti in questo periodo.",
+    "series": {
+      "toSavings": "Verso il risparmio disponibile",
+      "toLocked": "Verso il risparmio vincolato",
+      "toInvestments": "Verso gli investimenti",
+      "back": "Ritorno al quotidiano"
+    },
+    "pairs": "Da conto a conto",
+    "count_one": "{{count}} bonifico",
+    "count_many": "{{count}} bonifici",
+    "count_other": "{{count}} bonifici",
+    "hint": "Bonifici abbinati tra due dei tuoi conti, almeno uno scelto qui. Gli investimenti sono conti titoli, previdenza e cripto."
+  },
+  "charges": {
+    "title": "Interessi e commissioni",
+    "empty": "Né interessi, né commissioni, né imposte su questi conti in questi anni.",
+    "partial": "(in corso)",
+    "interest": "Interessi",
+    "rate": "Tasso osservato",
+    "rateTitle": "Interessi divisi per il saldo medio del conto nell'anno, non annualizzati.",
+    "fees": "Commissioni",
+    "taxes": "Imposte",
+    "total": "Totale",
+    "hint": "Per anno solare, sui conti scelti. Il tasso osservato è un dato, non un tasso promesso: gli interessi dell'anno divisi per il saldo medio dell'anno."
+  },
   "loadError": "Impossibile caricare la liquidità."
 }

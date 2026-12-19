@@ -52,5 +52,81 @@
   "empty": {
     "noAccounts": "Noch kein Konto wird für Ausgaben erfasst: Die Liquidität folgt denselben Konten."
   },
+  "reserve": {
+    "title": "Monate Reserve",
+    "value": "{{months}} Monate Ausgaben gedeckt",
+    "noAverage": "Noch nicht genug Verlauf: Die Reserve braucht mindestens einen vollen Monat Ausgaben.",
+    "explainPrefix": "Ein Saldo von",
+    "explainMiddle": "geteilt durch durchschnittliche Monatsausgaben von",
+    "explainSuffix": "von {{from}} bis {{to}} (nur volle Monate, höchstens zwölf; dieselben Ausgaben wie im Tab Ausgaben).",
+    "cash": "Saldo",
+    "average": "Durchschnittliche Monatsausgaben",
+    "months": "{{months}} Monate"
+  },
+  "levels": {
+    "immediate": "Sofort",
+    "savings": "Verfügbares Sparen",
+    "locked": "Gebundenes Sparen",
+    "card": "Kreditkarten"
+  },
+  "liquidity": {
+    "title": "Verfügbar oder gespart",
+    "total": "Summe",
+    "levelOf": "Stufe von {{account}}",
+    "automatic": "Automatisch",
+    "deduced": "Automatisch ({{level}})",
+    "hint": "Die Stufe jedes Kontos wird aus Typ und Name abgeleitet; korrigieren Sie sie bei Bedarf, Ihre Wahl bleibt erhalten. Nur die für Ausgaben verfolgten Konten erscheinen hier.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Tiefpunkte",
+    "scope": "Für das Alltagsgeld: Girokonten, abzüglich dessen, was die Karten schulden.",
+    "scopeAll": "Für alle gewählten Konten: keines ist ein Girokonto oder eine Karte.",
+    "lowestOfPeriod": "Tiefster Stand",
+    "daysBelowZero": "Tage unter null",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "threshold": "Warnschwelle",
+    "lowest": "Tiefster Saldo",
+    "on": "Am",
+    "daysBelowThreshold": "Tage unter der Schwelle",
+    "profile": {
+      "title": "Ein typischer Monat",
+      "tooShort": "Ein typischer Monat braucht mindestens zwei Monate, die im Zeitraum beginnen.",
+      "summary_one": "Über {{count}} Monat ist der Saldo um den {{deepest}}. am tiefsten und um den {{highest}}. am höchsten.",
+      "summary_other": "Über {{count}} Monate ist der Saldo um den {{deepest}}. am tiefsten und um den {{highest}}. am höchsten.",
+      "average": "Mittlere Abweichung",
+      "day": "Der {{day}}. des Monats",
+      "range": "Mittlere Hälfte der Monate",
+      "months": "Gezählte Monate",
+      "hint": "Für jeden Tag die Abweichung vom Saldo am Ende des Vormonats, gemittelt über die Monate des Zeitraums; die Hälfte der Monate liegt im Band."
+    }
+  },
+  "transfers": {
+    "title": "Flüsse zwischen Ihren Konten",
+    "empty": "Keine Überweisungen zwischen Ihren Konten in diesem Zeitraum.",
+    "series": {
+      "toSavings": "Zum verfügbaren Sparen",
+      "toLocked": "Zum gebundenen Sparen",
+      "toInvestments": "Zu den Anlagen",
+      "back": "Zurück ins Alltagsgeld"
+    },
+    "pairs": "Von Konto zu Konto",
+    "count_one": "{{count}} Überweisung",
+    "count_other": "{{count}} Überweisungen",
+    "hint": "Zugeordnete Überweisungen zwischen zwei Ihrer Konten, mindestens eines davon hier gewählt. Anlagen sind Depot-, Vorsorge- und Kryptokonten."
+  },
+  "charges": {
+    "title": "Zinsen und Gebühren",
+    "empty": "Keine Zinsen, Gebühren oder Steuern auf diesen Konten in diesen Jahren.",
+    "partial": "(bisher)",
+    "interest": "Zinsen",
+    "rate": "Beobachteter Satz",
+    "rateTitle": "Zinsen geteilt durch den durchschnittlichen Saldo des Kontos im Jahr, nicht annualisiert.",
+    "fees": "Gebühren",
+    "taxes": "Steuern",
+    "total": "Summe",
+    "hint": "Nach Kalenderjahr, für die gewählten Konten. Der beobachtete Satz ist eine Feststellung, kein zugesagter Satz: die Zinsen des Jahres geteilt durch den durchschnittlichen Saldo des Jahres."
+  },
   "loadError": "Liquidität konnte nicht geladen werden."
 }

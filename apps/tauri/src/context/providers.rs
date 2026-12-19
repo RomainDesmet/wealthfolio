@@ -205,7 +205,9 @@ async fn build_context(
         ),
     );
     let spending_settings_service = Arc::new(
-        wealthfolio_spending::settings::SpendingSettingsService::new(spending_settings_repo),
+        wealthfolio_spending::settings::SpendingSettingsService::new(
+            spending_settings_repo.clone(),
+        ),
     );
 
     // Spending: activity_taxonomy_assignments adapter (built before activity_service so we can pass
@@ -428,17 +430,17 @@ async fn build_context(
         ));
 
     // Spending: the tracked accounts' cash balance, explained month by month (Treasury tab).
-    let spending_treasury_service =
-        Arc::new(wealthfolio_spending::treasury::TreasuryService::new(
-            activity_repository.clone(),
-            account_repository.clone(),
-            analytics_assignment_repo.clone(),
-            activity_splits_repo.clone(),
-            spending_settings_service.clone(),
-            taxonomy_service.clone(),
-            fx_service.clone(),
-            valuation_repository.clone(),
-        ));
+    let spending_treasury_service = Arc::new(wealthfolio_spending::treasury::TreasuryService::new(
+        activity_repository.clone(),
+        account_repository.clone(),
+        analytics_assignment_repo.clone(),
+        activity_splits_repo.clone(),
+        spending_settings_service.clone(),
+        spending_settings_repo.clone(),
+        taxonomy_service.clone(),
+        fx_service.clone(),
+        valuation_repository.clone(),
+    ));
 
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
     let spending_insight_repo: Arc<dyn wealthfolio_spending::budget::BudgetRepositoryTrait> =

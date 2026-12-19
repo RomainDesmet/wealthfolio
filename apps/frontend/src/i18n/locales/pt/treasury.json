@@ -52,5 +52,84 @@
   "empty": {
     "noAccounts": "Nenhuma conta é acompanhada para gastos ainda: a tesouraria segue as mesmas contas."
   },
+  "reserve": {
+    "title": "Meses de reserva",
+    "value": "{{months}} meses de despesas cobertos",
+    "noAverage": "Ainda não há histórico suficiente: a reserva precisa de pelo menos um mês completo de despesas.",
+    "explainPrefix": "Um saldo de",
+    "explainMiddle": "dividido por uma despesa mensal média de",
+    "explainSuffix": "de {{from}} a {{to}} (apenas meses completos, no máximo doze; as mesmas despesas da aba Despesas).",
+    "cash": "Saldo",
+    "average": "Despesa mensal média",
+    "months": "{{months}} meses"
+  },
+  "levels": {
+    "immediate": "Imediato",
+    "savings": "Poupança disponível",
+    "locked": "Poupança bloqueada",
+    "card": "Cartões de crédito"
+  },
+  "liquidity": {
+    "title": "Disponível ou poupado",
+    "total": "Total",
+    "levelOf": "Nível de {{account}}",
+    "automatic": "Automático",
+    "deduced": "Automático ({{level}})",
+    "hint": "O nível de cada conta é deduzido do tipo e do nome; corrija se precisar, a sua escolha é guardada. Só aparecem as contas acompanhadas para despesas.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Pontos baixos",
+    "scope": "Sobre o dinheiro do dia a dia: contas correntes, menos o que os cartões devem.",
+    "scopeAll": "Sobre todas as contas escolhidas: nenhuma é conta corrente nem cartão.",
+    "lowestOfPeriod": "O mais baixo",
+    "daysBelowZero": "Dias abaixo de zero",
+    "days_one": "{{count}} dia",
+    "days_many": "{{count}} dias",
+    "days_other": "{{count}} dias",
+    "threshold": "Limite de alerta",
+    "lowest": "Saldo mais baixo",
+    "on": "Em",
+    "daysBelowThreshold": "Dias abaixo do limite",
+    "profile": {
+      "title": "Um mês típico",
+      "tooShort": "Um mês típico precisa de pelo menos dois meses que comecem dentro do período.",
+      "summary_one": "Em {{count}} mês, o saldo fica mais baixo por volta do dia {{deepest}} e mais alto por volta do dia {{highest}}.",
+      "summary_many": "Em {{count}} meses, o saldo fica mais baixo por volta do dia {{deepest}} e mais alto por volta do dia {{highest}}.",
+      "summary_other": "Em {{count}} meses, o saldo fica mais baixo por volta do dia {{deepest}} e mais alto por volta do dia {{highest}}.",
+      "average": "Variação média",
+      "day": "Dia {{day}} do mês",
+      "range": "A metade central dos meses",
+      "months": "Meses contados",
+      "hint": "Cada dia, a diferença em relação ao saldo do fim do mês anterior, em média nos meses do período; metade dos meses fica dentro da faixa."
+    }
+  },
+  "transfers": {
+    "title": "Fluxos entre as suas contas",
+    "empty": "Nenhuma transferência entre as suas contas neste período.",
+    "series": {
+      "toSavings": "Para a poupança disponível",
+      "toLocked": "Para a poupança bloqueada",
+      "toInvestments": "Para os investimentos",
+      "back": "De volta ao dia a dia"
+    },
+    "pairs": "De conta para conta",
+    "count_one": "{{count}} transferência",
+    "count_many": "{{count}} transferências",
+    "count_other": "{{count}} transferências",
+    "hint": "Transferências emparelhadas entre duas das suas contas, pelo menos uma escolhida aqui. Os investimentos são contas de títulos, reforma e cripto."
+  },
+  "charges": {
+    "title": "Juros e taxas",
+    "empty": "Nem juros, nem taxas, nem impostos nestas contas nestes anos.",
+    "partial": "(em curso)",
+    "interest": "Juros",
+    "rate": "Taxa observada",
+    "rateTitle": "Juros divididos pelo saldo médio da conta no ano, sem anualizar.",
+    "fees": "Taxas e encargos",
+    "taxes": "Impostos",
+    "total": "Total",
+    "hint": "Por ano civil, nas contas escolhidas. A taxa observada é um facto, não uma taxa prometida: os juros do ano divididos pelo saldo médio do ano."
+  },
   "loadError": "Não foi possível carregar a tesouraria."
 }

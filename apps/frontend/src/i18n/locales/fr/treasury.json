@@ -52,5 +52,84 @@
   "empty": {
     "noAccounts": "Aucun compte n'est encore suivi pour les dépenses : la trésorerie suit les mêmes comptes."
   },
+  "reserve": {
+    "title": "Mois de réserve",
+    "value": "{{months}} mois de dépenses couverts",
+    "noAverage": "Pas encore assez d'historique : il faut au moins un mois complet de dépenses.",
+    "explainPrefix": "Un solde de",
+    "explainMiddle": "divisé par une dépense mensuelle moyenne de",
+    "explainSuffix": "de {{from}} à {{to}} (des mois complets, douze au plus ; les mêmes dépenses que l'onglet Dépenses).",
+    "cash": "Solde",
+    "average": "Dépense mensuelle moyenne",
+    "months": "{{months}} mois"
+  },
+  "levels": {
+    "immediate": "Immédiat",
+    "savings": "Épargne disponible",
+    "locked": "Épargne bloquée",
+    "card": "Cartes de crédit"
+  },
+  "liquidity": {
+    "title": "Disponible ou épargne",
+    "total": "Total",
+    "levelOf": "Niveau de {{account}}",
+    "automatic": "Automatique",
+    "deduced": "Automatique ({{level}})",
+    "hint": "Le niveau de chaque compte est déduit de son type et de son nom ; corrigez-le au besoin, votre choix est gardé. Seuls les comptes suivis pour les dépenses figurent ici.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Points bas",
+    "scope": "Sur l'argent du quotidien : les comptes courants, moins ce que doivent les cartes.",
+    "scopeAll": "Sur tous les comptes retenus : aucun n'est un compte courant ou une carte.",
+    "lowestOfPeriod": "Le plus bas",
+    "daysBelowZero": "Jours sous zéro",
+    "days_one": "{{count}} jour",
+    "days_many": "{{count}} jours",
+    "days_other": "{{count}} jours",
+    "threshold": "Seuil d'alerte",
+    "lowest": "Solde le plus bas",
+    "on": "Le",
+    "daysBelowThreshold": "Jours sous le seuil",
+    "profile": {
+      "title": "Un mois type",
+      "tooShort": "Il faut au moins deux mois commencés dans la période pour dessiner un mois type.",
+      "summary_one": "Sur {{count}} mois, le solde est au plus bas vers le {{deepest}} et au plus haut vers le {{highest}}.",
+      "summary_many": "Sur {{count}} mois, le solde est au plus bas vers le {{deepest}} et au plus haut vers le {{highest}}.",
+      "summary_other": "Sur {{count}} mois, le solde est au plus bas vers le {{deepest}} et au plus haut vers le {{highest}}.",
+      "average": "Écart moyen",
+      "day": "Le {{day}} du mois",
+      "range": "La moitié des mois",
+      "months": "Mois comptés",
+      "hint": "Chaque jour, l'écart avec le solde de la fin du mois précédent, en moyenne sur les mois de la période ; la moitié des mois tombent dans la bande."
+    }
+  },
+  "transfers": {
+    "title": "Flux entre vos comptes",
+    "empty": "Aucun virement entre vos comptes sur cette période.",
+    "series": {
+      "toSavings": "Vers l'épargne disponible",
+      "toLocked": "Vers l'épargne bloquée",
+      "toInvestments": "Vers les placements",
+      "back": "Retour vers le quotidien"
+    },
+    "pairs": "De compte à compte",
+    "count_one": "{{count}} virement",
+    "count_many": "{{count}} virements",
+    "count_other": "{{count}} virements",
+    "hint": "Les virements rapprochés entre deux de vos comptes, dont l'un au moins est retenu ici. Les placements sont les comptes titres, PEA, retraite et crypto."
+  },
+  "charges": {
+    "title": "Intérêts et frais",
+    "empty": "Ni intérêts, ni frais, ni impôts sur ces comptes pour ces années.",
+    "partial": "(en cours)",
+    "interest": "Intérêts",
+    "rate": "Taux constaté",
+    "rateTitle": "Les intérêts divisés par le solde moyen du compte sur l'année, sans les annualiser.",
+    "fees": "Frais et agios",
+    "taxes": "Impôts",
+    "total": "Total",
+    "hint": "Par année civile, sur les comptes retenus. Le taux constaté est un constat, pas un taux promis : les intérêts de l'année divisés par le solde moyen de l'année."
+  },
   "loadError": "Impossible de charger la trésorerie."
 }

@@ -12,7 +12,8 @@ use wealthfolio_spending::analytics::{AnalyticsService, ReportRequest};
 use wealthfolio_spending::events::EventsService;
 use wealthfolio_spending::settings::{SpendingSettingsService, SpendingSettingsUpdate};
 use wealthfolio_spending::treasury::{
-    TreasuryFlows, TreasuryReport, TreasuryRequest, TreasuryService,
+    LiquidityLevel, TreasuryFlows, TreasuryReport, TreasuryRequest, TreasuryService,
+    TreasurySettingsUpdate, TreasuryTransfer,
 };
 use wealthfolio_storage_sqlite::accounts::AccountRepository;
 use wealthfolio_storage_sqlite::activities::ActivityRepository;
@@ -47,9 +48,11 @@ impl Fixture {
         access.run_migrations().unwrap();
         let pool = access.create_pool().unwrap();
         let writer = db::write_actor::spawn_writer((*pool).clone()).unwrap();
-        let settings = Arc::new(SpendingSettingsService::new(Arc::new(
-            SpendingSettingsRepository::new(pool.clone(), writer.clone()),
-        )));
+        let settings_repo = Arc::new(SpendingSettingsRepository::new(
+            pool.clone(),
+            writer.clone(),
+        ));
+        let settings = Arc::new(SpendingSettingsService::new(settings_repo.clone()));
         let activity_repo = Arc::new(ActivityRepository::new(pool.clone(), writer.clone()));
         let account_repo = Arc::new(AccountRepository::new(pool.clone(), writer.clone()));
         let assignment_repo = Arc::new(ActivityTaxonomyAssignmentRepository::new(
@@ -89,6 +92,7 @@ impl Fixture {
             assignment_repo,
             split_repo,
             settings.clone(),
+            settings_repo,
             taxonomy,
             fx,
             Arc::new(ValuationRepository::new(pool.clone(), writer.clone())),
@@ -493,4 +497,153 @@ async fn accounts_outside_the_spending_set_give_an_empty_report() {
     assert!(report.account_ids.is_empty());
     assert!(report.months.is_empty());
     assert!(report.daily_balances.is_empty());
+}
+
+#[tokio::test]
+async fn the_reserve_divides_the_cash_by_the_average_monthly_spending() {
+    let f = fixture().await;
+    let reserve = f.treasury(None).await.reserve;
+    // June and July are the only complete months of history: (80 + 40) / 2.
+    assert_eq!(reserve.average_monthly_spending, 60.0);
+    assert_eq!(reserve.average_months, 2);
+    assert_eq!(
+        (
+            reserve.average_from.as_deref(),
+            reserve.average_to.as_deref()
+        ),
+        (Some("2026-06"), Some("2026-07"))
+    );
+    assert_eq!(reserve.cash, 2175.0);
+    assert_eq!(reserve.months_covered, Some(2175.0 / 60.0));
+    let june = &reserve.history[0];
+    assert_eq!(
+        (june.month.as_str(), june.date.as_str()),
+        ("2026-06", "2026-06-30")
+    );
+    assert_eq!((june.cash, june.average_monthly_spending), (2120.0, 80.0));
+    assert_eq!(june.months_covered, Some(26.5));
+    assert_eq!(reserve.history.len(), 2);
+}
+
+#[tokio::test]
+async fn transfers_between_own_accounts_are_listed_by_month() {
+    let f = fixture().await;
+    let report = f.treasury(None).await;
+    let transfer = |month: &str, from: &str, to: &str, amount: f64| TreasuryTransfer {
+        month: month.into(),
+        from_account_id: from.into(),
+        to_account_id: to.into(),
+        amount,
+        count: 1,
+    };
+    assert_eq!(
+        report.transfers,
+        vec![
+            transfer("2026-06", "checking", "brokerage", 500.0),
+            transfer("2026-06", "checking", "cash-savings", 100.0),
+            transfer("2026-07", "brokerage", "checking", 50.0),
+        ]
+    );
+    let reached: Vec<(&str, Option<LiquidityLevel>, bool)> = report
+        .transfer_accounts
+        .iter()
+        .map(|a| (a.id.as_str(), a.level, a.retained))
+        .collect();
+    assert_eq!(
+        reached,
+        vec![
+            ("brokerage", None, false),
+            ("cash-savings", Some(LiquidityLevel::Savings), true),
+            ("checking", Some(LiquidityLevel::Immediate), true),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn each_account_has_its_level_and_balances_and_the_user_can_set_the_level() {
+    let f = fixture().await;
+    let report = f.treasury(None).await;
+    let levels: Vec<(&str, LiquidityLevel, bool)> = report
+        .accounts
+        .iter()
+        .map(|a| (a.id.as_str(), a.level, a.level_is_set))
+        .collect();
+    assert_eq!(
+        levels,
+        vec![
+            ("checking", LiquidityLevel::Immediate, false),
+            ("cash-savings", LiquidityLevel::Savings, false),
+        ]
+    );
+    // The accounts' balances add up to the total, day by day.
+    for (i, day) in report.daily_balances.iter().enumerate() {
+        let sum: f64 = report.accounts.iter().map(|a| a.balances[i]).sum();
+        assert_eq!(sum, day.balance, "{}", day.date);
+    }
+    assert_eq!(report.accounts[1].closing_balance, 100.0);
+
+    let settings = f
+        .treasury
+        .update_settings(TreasurySettingsUpdate {
+            liquidity_levels: Some(
+                [("cash-savings".to_string(), Some(LiquidityLevel::Locked))].into(),
+            ),
+            low_balance_threshold: Some(Some(250.0)),
+        })
+        .await
+        .unwrap();
+    assert_eq!(settings.low_balance_threshold, Some(250.0));
+    let report = f.treasury(None).await;
+    assert_eq!(report.accounts[1].level, LiquidityLevel::Locked);
+    assert!(report.accounts[1].level_is_set);
+
+    let settings = f
+        .treasury
+        .update_settings(TreasurySettingsUpdate {
+            liquidity_levels: Some([("cash-savings".to_string(), None)].into()),
+            low_balance_threshold: Some(None),
+        })
+        .await
+        .unwrap();
+    assert!(settings.liquidity_levels.is_empty());
+    assert_eq!(settings.low_balance_threshold, None);
+    assert_eq!(f.treasury.settings().await.unwrap(), settings);
+}
+
+#[tokio::test]
+async fn interest_fees_and_taxes_are_summed_by_year_and_account() {
+    let f = fixture().await;
+    f.activity(
+        "interest",
+        "cash-savings",
+        "INTEREST",
+        None,
+        "POSTED",
+        "2026-07-15T12:00:00Z",
+        "3",
+        "0",
+        None,
+        None,
+    );
+    f.activity(
+        "bank-fee",
+        "checking",
+        "FEE",
+        None,
+        "POSTED",
+        "2026-08-10T12:00:00Z",
+        "4",
+        "0",
+        None,
+        None,
+    );
+    let charges = f.treasury(None).await.charges;
+    let of = |account: &str| charges.iter().find(|c| c.account_id == account).unwrap();
+    // The meal's fee field counts too: 2 included in its amount, plus the standalone 4.
+    assert_eq!((of("checking").year, of("checking").fees), (2026, 6.0));
+    assert_eq!(of("checking").interest, 0.0);
+    let savings = of("cash-savings");
+    assert_eq!((savings.interest, savings.average_balance), (3.0, 100.0));
+    assert_eq!(savings.effective_rate, Some(0.03));
+    assert_eq!(charges.len(), 2);
 }

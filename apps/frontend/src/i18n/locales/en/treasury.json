@@ -52,5 +52,81 @@
   "empty": {
     "noAccounts": "No account is tracked for spending yet: Treasury follows the same accounts."
   },
+  "reserve": {
+    "title": "Months of reserve",
+    "value": "{{months}} months of spending covered",
+    "noAverage": "Not enough history yet: the reserve needs one complete month of spending.",
+    "explainPrefix": "A balance of",
+    "explainMiddle": "divided by an average monthly spending of",
+    "explainSuffix": "from {{from}} to {{to}} (complete months only, at most twelve; the same spending as the Spending tab).",
+    "cash": "Balance",
+    "average": "Average monthly spending",
+    "months": "{{months}} months"
+  },
+  "levels": {
+    "immediate": "Immediate",
+    "savings": "Accessible savings",
+    "locked": "Locked savings",
+    "card": "Credit cards"
+  },
+  "liquidity": {
+    "title": "Available or saved",
+    "total": "Total",
+    "levelOf": "Level of {{account}}",
+    "automatic": "Automatic",
+    "deduced": "Automatic ({{level}})",
+    "hint": "Each account's level is deduced from its type and name; correct it if needed, your choice is kept. Only the accounts tracked for spending appear here.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Low points",
+    "scope": "On everyday money: current accounts, less what the cards owe.",
+    "scopeAll": "On all the selected accounts: none of them is a current account or a card.",
+    "lowestOfPeriod": "Lowest",
+    "daysBelowZero": "Days below zero",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "threshold": "Alert threshold",
+    "lowest": "Lowest balance",
+    "on": "On",
+    "daysBelowThreshold": "Days below the threshold",
+    "profile": {
+      "title": "A typical month",
+      "tooShort": "A typical month needs at least two months that start within the period.",
+      "summary_one": "Over {{count}} month, the balance is lowest around day {{deepest}} and highest around day {{highest}}.",
+      "summary_other": "Over {{count}} months, the balance is lowest around day {{deepest}} and highest around day {{highest}}.",
+      "average": "Average change",
+      "day": "Day {{day}} of the month",
+      "range": "Middle half of months",
+      "months": "Months counted",
+      "hint": "Each day, the change from the balance at the end of the previous month, averaged over the period's months; half of the months fall within the band."
+    }
+  },
+  "transfers": {
+    "title": "Flows between your accounts",
+    "empty": "No transfers between your accounts in this period.",
+    "series": {
+      "toSavings": "To accessible savings",
+      "toLocked": "To locked savings",
+      "toInvestments": "To investments",
+      "back": "Back to everyday money"
+    },
+    "pairs": "Account to account",
+    "count_one": "{{count}} transfer",
+    "count_other": "{{count}} transfers",
+    "hint": "Matched transfers between two of your accounts, at least one of them selected here. Investments are brokerage, retirement and crypto accounts."
+  },
+  "charges": {
+    "title": "Interest and fees",
+    "empty": "No interest, fees or taxes on these accounts in these years.",
+    "partial": "(so far)",
+    "interest": "Interest",
+    "rate": "Observed rate",
+    "rateTitle": "Interest divided by the account's average balance over the year, not annualised.",
+    "fees": "Fees and charges",
+    "taxes": "Taxes",
+    "total": "Total",
+    "hint": "By calendar year, on the selected accounts. The observed rate is a fact, not a promised rate: the year's interest divided by the year's average balance."
+  },
   "loadError": "Couldn't load the treasury."
 }

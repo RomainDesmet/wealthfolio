@@ -52,5 +52,81 @@
   "empty": {
     "noAccounts": "支出用に追跡している口座がまだありません。キャッシュは同じ口座を対象にします。"
   },
+  "reserve": {
+    "title": "予備資金の月数",
+    "value": "支出{{months}}か月分をカバー",
+    "noAverage": "履歴がまだ足りません。少なくとも1か月分の完全な支出が必要です。",
+    "explainPrefix": "残高",
+    "explainMiddle": "を月平均支出",
+    "explainSuffix": "で割った値です（{{from}}〜{{to}}、完全な月のみ・最大12か月。支出は支出タブと同じ）。",
+    "cash": "残高",
+    "average": "月平均支出",
+    "months": "{{months}}か月"
+  },
+  "levels": {
+    "immediate": "即時",
+    "savings": "引き出せる貯蓄",
+    "locked": "拘束された貯蓄",
+    "card": "クレジットカード"
+  },
+  "liquidity": {
+    "title": "使えるお金と貯蓄",
+    "total": "合計",
+    "levelOf": "{{account}} の区分",
+    "automatic": "自動",
+    "deduced": "自動（{{level}}）",
+    "hint": "各口座の区分は種類と名前から推定します。必要なら修正してください。選択は保存されます。支出用に追跡している口座のみ表示されます。",
+    "auto": "自動"
+  },
+  "lowPoints": {
+    "title": "残高の底",
+    "scope": "日常のお金が対象です：普通預金から、カードの未払い分を差し引いた額。",
+    "scopeAll": "選択したすべての口座が対象です：普通預金やカードがありません。",
+    "lowestOfPeriod": "最低",
+    "daysBelowZero": "マイナスの日数",
+    "days_one": "{{count}}日",
+    "days_other": "{{count}}日",
+    "threshold": "警告しきい値",
+    "lowest": "最低残高",
+    "on": "日付",
+    "daysBelowThreshold": "しきい値を下回った日数",
+    "profile": {
+      "title": "典型的な1か月",
+      "tooShort": "典型的な1か月には、期間内に始まる月が少なくとも2か月必要です。",
+      "summary_one": "{{count}}か月の平均で、残高は{{deepest}}日ごろに最も低く、{{highest}}日ごろに最も高くなります。",
+      "summary_other": "{{count}}か月の平均で、残高は{{deepest}}日ごろに最も低く、{{highest}}日ごろに最も高くなります。",
+      "average": "平均の変化",
+      "day": "毎月{{day}}日",
+      "range": "中央の半分の月",
+      "months": "集計した月数",
+      "hint": "各日について、前月末の残高との差を期間内の月で平均したものです。半分の月が帯の中に入ります。"
+    }
+  },
+  "transfers": {
+    "title": "口座間の資金の流れ",
+    "empty": "この期間に口座間の振替はありません。",
+    "series": {
+      "toSavings": "引き出せる貯蓄へ",
+      "toLocked": "拘束された貯蓄へ",
+      "toInvestments": "投資へ",
+      "back": "日常のお金へ戻る"
+    },
+    "pairs": "口座から口座へ",
+    "count_one": "振替{{count}}件",
+    "count_other": "振替{{count}}件",
+    "hint": "ご自身の2つの口座間で照合された振替で、少なくとも一方がここで選択されています。投資とは証券・年金・暗号資産の口座です。"
+  },
+  "charges": {
+    "title": "利息と手数料",
+    "empty": "これらの年、これらの口座に利息・手数料・税金はありません。",
+    "partial": "（途中）",
+    "interest": "利息",
+    "rate": "実績利率",
+    "rateTitle": "利息を、その年の口座の平均残高で割った値（年率換算なし）。",
+    "fees": "手数料",
+    "taxes": "税金",
+    "total": "合計",
+    "hint": "暦年ごと、選択した口座が対象です。実績利率は約束された利率ではなく事実です：その年の利息をその年の平均残高で割った値。"
+  },
   "loadError": "キャッシュを読み込めませんでした。"
 }
