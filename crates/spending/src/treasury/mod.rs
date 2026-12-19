@@ -6,11 +6,13 @@
 //! a forecast of the next weeks from the recurring operations found in the history.
 //! Powers the dashboard's Treasury tab.
 
+pub mod goal_spending;
 pub mod levels;
 pub mod model;
 pub mod recurring;
 pub mod service;
 
+pub use goal_spending::TreasuryGoalSpending;
 pub use model::{
     LiquidityLevel, TreasuryAccount, TreasuryAccountForecast, TreasuryCounterpart,
     TreasuryDailyBalance, TreasuryExpectedOperation, TreasuryFlows, TreasuryForecast,

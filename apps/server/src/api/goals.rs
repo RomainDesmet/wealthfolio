@@ -14,7 +14,7 @@ use serde::Deserialize;
 use wealthfolio_core::{
     goals::{
         validate_retirement_plan, Goal, GoalFundingRule, GoalFundingRuleInput, GoalPlan,
-        GoalUpdate, NewGoal, SaveGoalPlan,
+        GoalUpdate, GoalsInsights, NewGoal, SaveGoalPlan,
     },
     planning::retirement::{normalize_retirement_plan_ages, RetirementPlan, RetirementTimingMode},
     planning::{compute_save_up_overview, validate_save_up_input, SaveUpInput, SaveUpOverview},
@@ -30,6 +30,14 @@ async fn get_goals(
 ) -> ApiResult<Json<Vec<Goal>>> {
     let goals = state.goal_service.get_goals()?;
     Ok(Json(goals))
+}
+
+/// Status, required return and next step of every active and achieved goal, with the
+/// monthly spending an emergency fund is sized on.
+async fn get_goals_insights(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+) -> ApiResult<Json<GoalsInsights>> {
+    Ok(Json(state.goal_service.compute_goals_insights().await?))
 }
 
 async fn get_goal(
@@ -515,6 +523,7 @@ async fn retirement_sequence_of_returns(
 pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route("/goals", get(get_goals).post(create_goal).put(update_goal))
+        .route("/goals/insights", get(get_goals_insights))
         .route("/goals/{id}", get(get_goal).delete(delete_goal))
         .route(
             "/goals/{id}/funding",

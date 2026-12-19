@@ -1,6 +1,7 @@
 //! Goal service and repository trait definitions.
 
 use crate::errors::Result;
+use crate::goals::goal_insights::{GoalsInsights, MonthlySpendingReference};
 use crate::goals::goals_model::{
     AccountValuationMap, Goal, GoalFundingRule, GoalFundingRuleInput, GoalPlan, GoalSummaryUpdate,
     GoalUpdate, NewGoal, PreparedRetirementSimulationInput, SaveGoalPlan,
@@ -91,4 +92,15 @@ pub trait GoalServiceTrait: Send + Sync {
         goal_id: &str,
         valuation_map: &AccountValuationMap,
     ) -> Result<SaveUpOverview>;
+
+    /// The Spending tab's average monthly spending, which sizes an emergency fund.
+    /// `None` without a spending source or a complete month of spending.
+    async fn monthly_spending_reference(&self) -> Result<Option<MonthlySpendingReference>> {
+        Ok(None)
+    }
+
+    /// Status, required return and next step of every active and achieved goal.
+    async fn compute_goals_insights(&self) -> Result<GoalsInsights> {
+        Ok(GoalsInsights::default())
+    }
 }

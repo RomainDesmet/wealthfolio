@@ -16,6 +16,10 @@ use chrono::{Datelike, Months, NaiveDate};
 use serde::{Deserialize, Serialize};
 
 use crate::errors::{Result, ValidationError};
+use crate::planning::goal_status::{
+    save_up_progress_status, solve_required_return, GoalProgressStatus, RequiredReturn,
+    RequiredReturnKind,
+};
 
 const MAX_SAVE_UP_AMOUNT: f64 = 1_000_000_000_000.0;
 const MAX_SAVE_UP_MONTHLY_CONTRIBUTION: f64 = 1_000_000_000.0;
@@ -61,6 +65,13 @@ pub struct SaveUpOverview {
     pub required_monthly_contribution: f64,
     pub projected_completion_date: Option<String>,
     pub trajectory: Vec<SaveUpTrajectoryPoint>,
+    /// Reached, ahead, on track or compromised: see `planning::goal_status`.
+    pub status: GoalProgressStatus,
+    /// Projected share of the target on the target date (the current share once the date
+    /// has passed); `None` without a target date.
+    pub projected_ratio: Option<f64>,
+    /// The annual return at which the planned contribution reaches the target on time.
+    pub required_annual_return: RequiredReturn,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -377,6 +388,41 @@ fn trajectory(
         .collect()
 }
 
+/// The annual return at which the current value and the planned contribution reach the
+/// target on the target date, read from the same simulation as the chart.
+fn required_annual_return(
+    input: &SaveUpInput,
+    as_of: NaiveDate,
+    target_date: Option<NaiveDate>,
+) -> RequiredReturn {
+    if input.target_amount.is_nan() || input.target_amount <= 0.0 {
+        return RequiredReturn::of(RequiredReturnKind::NotApplicable);
+    }
+    if input.current_value >= input.target_amount {
+        return RequiredReturn::of(RequiredReturnKind::AlreadyReached);
+    }
+    let Some(target_date) = target_date else {
+        return RequiredReturn::of(RequiredReturnKind::NoTargetDate);
+    };
+    if target_date <= as_of {
+        return RequiredReturn::of(RequiredReturnKind::PastDate);
+    }
+    let points = checkpoints(as_of, target_date, Some(target_date));
+    solve_required_return(|rate| {
+        simulate(
+            input.current_value,
+            input.monthly_contribution,
+            rate,
+            as_of,
+            &points,
+        )
+        .last()
+        .copied()
+        .unwrap_or(input.current_value)
+            >= input.target_amount
+    })
+}
+
 // ---------------------------------------------------------------------------
 // Main entry point
 // ---------------------------------------------------------------------------
@@ -468,6 +514,15 @@ pub fn compute_save_up_overview(input: &SaveUpInput, as_of: chrono::NaiveDate) -
     }
     .map(|d| d.format("%Y-%m-%d").to_string());
 
+    let (status, projected_ratio) = save_up_progress_status(
+        input.current_value,
+        input.target_amount,
+        target_date,
+        as_of,
+        projected_value,
+        projected_completion_date.is_some(),
+    );
+
     SaveUpOverview {
         current_value: input.current_value,
         target_amount: input.target_amount,
@@ -477,6 +532,9 @@ pub fn compute_save_up_overview(input: &SaveUpInput, as_of: chrono::NaiveDate) -
         required_monthly_contribution: required_monthly,
         projected_completion_date,
         trajectory,
+        status,
+        projected_ratio,
+        required_annual_return: required_annual_return(input, as_of, target_date),
     }
 }
 
@@ -861,6 +919,120 @@ mod tests {
         }
     }
 
+    fn with_rate(goal: &SaveUpInput, rate: f64) -> SaveUpInput {
+        SaveUpInput {
+            expected_annual_return: rate,
+            ..goal.clone()
+        }
+    }
+
+    #[test]
+    fn required_return_with_zero_contributions_matches_the_closed_form() {
+        // 10 000 must become 12 000 in exactly two years, nothing added.
+        let goal = input(10_000.0, 12_000.0, Some("2028-01-01"), 0.0, 0.03);
+        let overview = compute_save_up_overview(&goal, AS_OF);
+        assert_eq!(
+            overview.required_annual_return.kind,
+            RequiredReturnKind::Rate
+        );
+        let rate = overview.required_annual_return.annual_rate.unwrap();
+        let days = (date(2028, 1, 1) - AS_OF).num_days() as f64;
+        let expected = 1.2f64.powf(365.0 / days) - 1.0;
+        assert!(
+            (rate - expected).abs() < 1e-5,
+            "rate {rate}, expected {expected}"
+        );
+        // At that rate the projection reaches the target; just below, it does not.
+        let at = compute_save_up_overview(&with_rate(&goal, rate), AS_OF);
+        assert!(at.projected_value_at_target_date >= 12_000.0);
+        let below = compute_save_up_overview(&with_rate(&goal, rate - 1e-4), AS_OF);
+        assert!(below.projected_value_at_target_date < 12_000.0);
+    }
+
+    #[test]
+    fn required_return_for_reached_past_undated_and_untargeted_goals() {
+        let reached = compute_save_up_overview(
+            &input(12_000.0, 10_000.0, Some("2028-01-01"), 0.0, 0.03),
+            AS_OF,
+        );
+        assert_eq!(
+            reached.required_annual_return.kind,
+            RequiredReturnKind::AlreadyReached
+        );
+        assert_eq!(reached.status, GoalProgressStatus::Reached);
+
+        let past = compute_save_up_overview(
+            &input(400.0, 1_000.0, Some("2025-06-01"), 100.0, 0.05),
+            AS_OF,
+        );
+        assert_eq!(
+            past.required_annual_return.kind,
+            RequiredReturnKind::PastDate
+        );
+        assert_eq!(past.status, GoalProgressStatus::Compromised);
+        assert_eq!(past.projected_ratio, Some(0.4));
+
+        let undated = compute_save_up_overview(&input(400.0, 1_000.0, None, 100.0, 0.05), AS_OF);
+        assert_eq!(
+            undated.required_annual_return.kind,
+            RequiredReturnKind::NoTargetDate
+        );
+        assert_eq!(undated.status, GoalProgressStatus::OnTrack);
+
+        let untargeted =
+            compute_save_up_overview(&input(400.0, 0.0, Some("2028-01-01"), 100.0, 0.05), AS_OF);
+        assert_eq!(
+            untargeted.required_annual_return.kind,
+            RequiredReturnKind::NotApplicable
+        );
+        assert_eq!(untargeted.status, GoalProgressStatus::Undetermined);
+    }
+
+    #[test]
+    fn contributions_that_cover_the_target_need_a_negative_return() {
+        // About 24 contributions of 600 bring 14 400 toward a 20 000 target: the 8 000
+        // already saved can lose value and the goal is still reached.
+        let goal = input(8_000.0, 20_000.0, Some("2027-12-31"), 600.0, 0.02);
+        let overview = compute_save_up_overview(&goal, AS_OF);
+        let required = overview.required_annual_return;
+        assert_eq!(required.kind, RequiredReturnKind::ContributionsSuffice);
+        let rate = required.annual_rate.expect("a floor above -20 %");
+        assert!(rate < 0.0 && rate > -0.20, "rate {rate}");
+        let at = compute_save_up_overview(&with_rate(&goal, rate), AS_OF);
+        assert!(at.projected_value_at_target_date >= 20_000.0);
+    }
+
+    #[test]
+    fn unreachable_targets_are_impossible_without_more_contributions() {
+        let goal = input(1_000.0, 50_000.0, Some("2027-01-01"), 100.0, 0.05);
+        let overview = compute_save_up_overview(&goal, AS_OF);
+        assert_eq!(
+            overview.required_annual_return.kind,
+            RequiredReturnKind::Impossible
+        );
+        assert_eq!(overview.required_annual_return.annual_rate, None);
+        assert_eq!(overview.status, GoalProgressStatus::Compromised);
+        assert!(overview.required_monthly_contribution > 3_000.0);
+    }
+
+    #[test]
+    fn status_matches_the_health_and_marks_a_comfortable_margin_ahead() {
+        let ahead = compute_save_up_overview(
+            &input(80_000.0, 100_000.0, Some("2030-01-01"), 500.0, 0.07),
+            AS_OF,
+        );
+        assert_eq!(ahead.health, "on_track");
+        assert_eq!(ahead.status, GoalProgressStatus::Ahead);
+        assert!(ahead.projected_ratio.unwrap() >= 1.10);
+
+        let at_risk = compute_save_up_overview(
+            &input(10_000.0, 10_510.0, Some("2027-01-01"), 0.0, 0.05),
+            AS_OF,
+        );
+        assert_eq!(at_risk.health, "at_risk");
+        assert_eq!(at_risk.status, GoalProgressStatus::Compromised);
+    }
+
     proptest! {
         // Status, chart, completion date, required contribution and needed path read one path.
         #[test]
@@ -902,6 +1074,21 @@ mod tests {
                 for point in &overview.trajectory {
                     prop_assert_eq!(point.nominal >= point.needed, gap > 0.0);
                 }
+            }
+
+            // The status agrees with the health, and the required return with the projection.
+            prop_assert_eq!(
+                matches!(overview.status, GoalProgressStatus::OnTrack | GoalProgressStatus::Ahead | GoalProgressStatus::Reached),
+                overview.health == "on_track" || current >= target
+            );
+            if let (RequiredReturnKind::Rate, Some(rate)) =
+                (overview.required_annual_return.kind, overview.required_annual_return.annual_rate)
+            {
+                let at = compute_save_up_overview(
+                    &SaveUpInput { expected_annual_return: rate, ..goal.clone() },
+                    as_of,
+                );
+                prop_assert!(at.projected_value_at_target_date >= target);
             }
 
             let required = overview.required_monthly_contribution;

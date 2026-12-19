@@ -771,6 +771,29 @@ async fn initialize_profile_state(
         timezone.clone(),
     ));
 
+    // Spending: classification assignments (analytics, treasury).
+    let analytics_assignment_repo: Arc<
+        dyn wealthfolio_spending::activity_assignments::ActivityTaxonomyAssignmentRepositoryTrait,
+    > = Arc::new(
+        wealthfolio_storage_sqlite::spending::activity_assignments::ActivityTaxonomyAssignmentRepository::new(
+            pool.clone(),
+            writer.clone(),
+        ),
+    );
+    // Spending: the tracked accounts' cash balance, explained month by month (Treasury tab).
+    let spending_treasury_service =
+        Arc::new(wealthfolio_spending::treasury::TreasuryService::new(
+            activity_repository.clone(),
+            account_repo.clone(),
+            analytics_assignment_repo.clone(),
+            activity_splits_repo.clone(),
+            spending_settings_service.clone(),
+            spending_settings_repo.clone(),
+            taxonomy_service.clone(),
+            fx_service.clone(),
+            valuation_repository.clone(),
+        ));
+
     let goal_repository = Arc::new(GoalRepository::new(pool.clone(), writer.clone()));
     let goal_service = Arc::new(
         GoalService::new(goal_repository, account_service.clone())
@@ -781,7 +804,15 @@ async fn initialize_profile_state(
                 quotes: quote_service.clone(),
                 fx: fx_service.clone(),
                 base_currency: base_currency.clone(),
-            }),
+            })
+            // An emergency fund's target follows the Treasury tab's monthly spending.
+            .with_spending_source(Arc::new(
+                wealthfolio_spending::treasury::TreasuryGoalSpending::new(
+                    spending_treasury_service.clone(),
+                    timezone.clone(),
+                    base_currency.clone(),
+                ),
+            )),
     );
 
     let limits_repository = Arc::new(ContributionLimitRepository::new(
@@ -919,14 +950,6 @@ async fn initialize_profile_state(
     ));
 
     // Spending: analytics
-    let analytics_assignment_repo: Arc<
-        dyn wealthfolio_spending::activity_assignments::ActivityTaxonomyAssignmentRepositoryTrait,
-    > = Arc::new(
-        wealthfolio_storage_sqlite::spending::activity_assignments::ActivityTaxonomyAssignmentRepository::new(
-            pool.clone(),
-            writer.clone(),
-        ),
-    );
     let spending_analytics_service =
         Arc::new(wealthfolio_spending::analytics::AnalyticsService::new(
             activity_repository.clone(),
@@ -938,20 +961,6 @@ async fn initialize_profile_state(
             events_service.clone(),
             fx_service.clone(),
             activity_events_repo.clone(),
-        ));
-
-    // Spending: the tracked accounts' cash balance, explained month by month (Treasury tab).
-    let spending_treasury_service =
-        Arc::new(wealthfolio_spending::treasury::TreasuryService::new(
-            activity_repository.clone(),
-            account_repo.clone(),
-            analytics_assignment_repo.clone(),
-            activity_splits_repo.clone(),
-            spending_settings_service.clone(),
-            spending_settings_repo.clone(),
-            taxonomy_service.clone(),
-            fx_service.clone(),
-            valuation_repository.clone(),
         ));
 
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
