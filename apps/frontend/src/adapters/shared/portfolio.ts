@@ -11,6 +11,7 @@ import type {
   PerformanceSummaryProfile,
   PerformanceSummaryScope,
   PerformanceResult,
+  LookThroughExposure,
   PortfolioAllocations,
   SimplePerformanceResult,
   HoldingsSnapshotInput,
@@ -227,6 +228,13 @@ export const getPortfolioAllocations = async (
   filter: AccountScope,
 ): Promise<PortfolioAllocations> => {
   return invoke<PortfolioAllocations>("get_portfolio_allocations", { filter });
+};
+
+/** Country and sector exposure of the scope, looking inside funds. */
+export const getLookThroughExposure = async (
+  filter: AccountScope,
+): Promise<LookThroughExposure> => {
+  return invoke<LookThroughExposure>("get_look_through_exposure", { filter });
 };
 
 /**

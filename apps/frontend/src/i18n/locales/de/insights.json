@@ -35,7 +35,17 @@
       "breakdown": "Aufschlüsselung",
       "top_units": "Top {{count}} Elemente",
       "show_less": "Weniger anzeigen",
-      "show_all": "Alle anzeigen"
+      "show_all": "Alle anzeigen",
+      "lens_countries": "Länder",
+      "unit_countries": "Länder",
+      "contributors": "Positionen dahinter",
+      "contributors_more_one": "und {{count}} weitere",
+      "contributors_more_other": "und {{count}} weitere",
+      "look_through": "Blick in die Fonds: {{covered}} bekannt",
+      "not_covered_share": "Nicht abgedeckt {{share}}",
+      "crypto_share": "Krypto {{share}}",
+      "complete_compositions": "Zusammensetzungen ergänzen",
+      "manage_compositions": "Fondszusammensetzungen"
     },
     "rails": {
       "target_allocation": "Zielaufteilung",
@@ -155,7 +165,26 @@
     "holdings_count_other": "{{count}} Positionen",
     "other_holdings_one": "{{count}} weitere Position",
     "other_holdings_other": "{{count}} weitere Positionen",
-    "holdings_unavailable": "Das Positionsdiagramm erfordert positive Positionswerte und ein Portfolio ohne Short-Positionen."
+    "holdings_unavailable": "Das Positionsdiagramm erfordert positive Positionswerte und ein Portfolio ohne Short-Positionen.",
+    "score": {
+      "description": "Wie gleichmäßig die investierten Positionen verteilt sind (ohne Bargeld), lokal berechnet. Länder und Sektoren blicken in die Fonds und zählen nur den Teil mit bekannter Zusammensetzung.",
+      "equal_lines_one": "gleich gewichtete Position",
+      "equal_lines_other": "gleich gewichtete Positionen",
+      "sentence_one": "Bei {{count}} investierten Position (ohne Bargeld)",
+      "sentence_other": "Bei {{count}} investierten Positionen (ohne Bargeld)",
+      "top_ten": "Top 10 Positionen",
+      "top_ten_hint_one": "Anteil des investierten Werts in der größten Position ({{count}} insgesamt).",
+      "top_ten_hint_other": "Anteil des investierten Werts in den {{count}} größten Positionen.",
+      "countries": "Äquivalente Länder",
+      "sectors": "Äquivalente Sektoren",
+      "countries_total_one": "Verteilt auf {{count}} Land",
+      "countries_total_other": "Verteilt auf {{count}} Länder",
+      "sectors_total_one": "Verteilt auf {{count}} Sektor",
+      "sectors_total_other": "Verteilt auf {{count}} Sektoren",
+      "largest_of": "Größter Anteil: {{name}}, {{share}}",
+      "covered_part": "Gemessen an den {{share}} des investierten Werts mit bekannter Zusammensetzung",
+      "no_composition": "Noch keine Fondszusammensetzung: Import unter Einstellungen › Klassifizierungen › Fondsengagement."
+    }
   },
   "customize": {
     "edit": "Anpassen",

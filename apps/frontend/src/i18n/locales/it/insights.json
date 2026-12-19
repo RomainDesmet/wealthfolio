@@ -36,7 +36,18 @@
       "breakdown": "Ripartizione",
       "top_units": "Primi {{count}} elementi",
       "show_less": "Mostra meno",
-      "show_all": "Mostra tutto"
+      "show_all": "Mostra tutto",
+      "lens_countries": "Paesi",
+      "unit_countries": "paesi",
+      "contributors": "Posizioni che contribuiscono",
+      "contributors_more_one": "e {{count}} altra",
+      "contributors_more_many": "e altre {{count}}",
+      "contributors_more_other": "e altre {{count}}",
+      "look_through": "Fondi visti dall'interno: {{covered}} identificato",
+      "not_covered_share": "Non coperto {{share}}",
+      "crypto_share": "Cripto {{share}}",
+      "complete_compositions": "Completa le composizioni",
+      "manage_compositions": "Composizioni dei fondi"
     },
     "rails": {
       "target_allocation": "Allocazione obiettivo",
@@ -162,7 +173,31 @@
     "other_holdings_one": "{{count}} altra posizione",
     "other_holdings_many": "{{count}} altre posizioni",
     "other_holdings_other": "{{count}} altre posizioni",
-    "holdings_unavailable": "Il grafico delle posizioni richiede valori positivi e un portafoglio senza posizioni corte."
+    "holdings_unavailable": "Il grafico delle posizioni richiede valori positivi e un portafoglio senza posizioni corte.",
+    "score": {
+      "description": "Quanto sono ripartite le posizioni investite (liquidità esclusa), calcolato localmente. Paesi e settori guardano dentro i fondi e contano solo la parte di cui è nota la composizione.",
+      "equal_lines_one": "posizione di pari peso",
+      "equal_lines_many": "posizioni di pari peso",
+      "equal_lines_other": "posizioni di pari peso",
+      "sentence_one": "Su {{count}} posizione investita (liquidità esclusa)",
+      "sentence_many": "Su {{count}} posizioni investite (liquidità esclusa)",
+      "sentence_other": "Su {{count}} posizioni investite (liquidità esclusa)",
+      "top_ten": "Prime 10 posizioni",
+      "top_ten_hint_one": "Quota del valore investito nella posizione più grande ({{count}} in tutto).",
+      "top_ten_hint_many": "Quota del valore investito nelle {{count}} posizioni più grandi.",
+      "top_ten_hint_other": "Quota del valore investito nelle {{count}} posizioni più grandi.",
+      "countries": "Paesi equivalenti",
+      "sectors": "Settori equivalenti",
+      "countries_total_one": "Ripartito su {{count}} paese",
+      "countries_total_many": "Ripartito su {{count}} paesi",
+      "countries_total_other": "Ripartito su {{count}} paesi",
+      "sectors_total_one": "Ripartito su {{count}} settore",
+      "sectors_total_many": "Ripartito su {{count}} settori",
+      "sectors_total_other": "Ripartito su {{count}} settori",
+      "largest_of": "Il più grande: {{name}}, {{share}}",
+      "covered_part": "Misurato sul {{share}} del valore investito con composizione nota",
+      "no_composition": "Nessuna composizione di fondi per ora: importala in Impostazioni › Classificazioni › Esposizione dei fondi."
+    }
   },
   "customize": {
     "edit": "Personalizza",

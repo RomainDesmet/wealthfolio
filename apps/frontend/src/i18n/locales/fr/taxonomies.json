@@ -762,5 +762,7 @@
       "cat_income_tax_refund": "Remboursement d'impôt"
     }
   },
-  "unknown": "Inconnu"
+  "unknown": "Inconnu",
+  "crypto": "Crypto",
+  "not_covered": "Non couvert"
 }

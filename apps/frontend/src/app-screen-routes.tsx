@@ -38,6 +38,7 @@ import GeneralSettingsPage from "./pages/settings/general/general-page";
 import MarketDataImportPage from "./pages/settings/market-data/market-data-import-page";
 import MarketDataSettingsPage from "./pages/settings/market-data/market-data-settings";
 import TaxonomiesPage from "./pages/settings/taxonomies/taxonomies-page";
+import FundExposurePage from "./pages/settings/taxonomies/exposure/fund-exposure-page";
 import ConnectSettingsPage from "./pages/settings/wealthfolio-connect/connect-settings-page";
 import SpendingBudgetPage from "./features/spending/pages/spending-budget-page";
 import SpendingSettingsPage from "./pages/settings/spending/spending-settings-page";
@@ -146,6 +147,7 @@ export const AppScreenRoutes = memo(function AppScreenRoutes({ location }: AppSc
         <Route path="market-data/import" element={<MarketDataImportPage />} />
         <Route path="securities" element={<AssetsPage />} />
         <Route path="taxonomies" element={<TaxonomiesPage />} />
+        <Route path="taxonomies/exposure" element={<FundExposurePage />} />
         <Route path="connect" element={<ConnectSettingsPage />} />
         <Route path="ai-providers" element={<AiProvidersPage />} />
         <Route path="agent-access" element={<AgentAccessPage />} />

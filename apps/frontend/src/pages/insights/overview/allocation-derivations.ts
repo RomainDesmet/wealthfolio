@@ -6,6 +6,7 @@ import type {
   Holding,
 } from "@/lib/types";
 import { namedChildren } from "@/lib/allocation-children";
+import { CRYPTO_COLOR, UNCOVERED_COLOR } from "@/lib/exposure";
 import { chartSliceColor, type FormattingApi } from "@wealthfolio/ui";
 
 export const OTHER_COLOR = "var(--chart-stone)";
@@ -219,6 +220,47 @@ export interface BreakdownNode {
   color: string;
   depth: number;
   children?: BreakdownNode[];
+  /**
+   * A look-through row that is not a country or sector: the part of funds whose composition is
+   * not known, or crypto-assets. Kept out of "Other" and of the row count, listed last.
+   */
+  synthetic?: "uncovered" | "crypto";
+}
+
+/** Marks the "not covered" and crypto rows of a look-through lens and moves them last. */
+export function withSyntheticRows(nodes: BreakdownNode[]): BreakdownNode[] {
+  const real: BreakdownNode[] = [];
+  const synthetic: BreakdownNode[] = [];
+  nodes.forEach((node) => {
+    if (node.id === "__UNKNOWN__") {
+      synthetic.push({
+        ...node,
+        synthetic: "uncovered",
+        color: UNCOVERED_COLOR,
+        children: undefined,
+      });
+    } else if (node.id === "__CRYPTO__") {
+      synthetic.push({ ...node, synthetic: "crypto", color: CRYPTO_COLOR, children: undefined });
+    } else {
+      real.push(node);
+    }
+  });
+  // Real rows keep their palette order once the synthetic ones are out of the way.
+  const recoloured = real.map((node, index) => recolour(node, index));
+  return [...recoloured, ...synthetic];
+}
+
+function recolour(node: BreakdownNode, index: number): BreakdownNode {
+  const color = paletteColor(index);
+  return {
+    ...node,
+    color,
+    children: node.children?.map((child) => recolourBranch(child, color)),
+  };
+}
+
+function recolourBranch(node: BreakdownNode, color: string): BreakdownNode {
+  return { ...node, color, children: node.children?.map((child) => recolourBranch(child, color)) };
 }
 
 /**

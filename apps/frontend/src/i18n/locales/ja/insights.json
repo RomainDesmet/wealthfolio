@@ -35,7 +35,16 @@
       "breakdown": "内訳",
       "top_units": "上位 {{count}} 項目",
       "show_less": "折りたたむ",
-      "show_all": "すべて表示"
+      "show_all": "すべて表示",
+      "lens_countries": "国",
+      "unit_countries": "か国",
+      "contributors": "この割合を構成する銘柄",
+      "contributors_more_other": "ほか {{count}} 件",
+      "look_through": "ファンドの中身: {{covered}} を特定",
+      "not_covered_share": "未把握 {{share}}",
+      "crypto_share": "暗号資産 {{share}}",
+      "complete_compositions": "構成を補う",
+      "manage_compositions": "ファンドの構成"
     },
     "rails": {
       "target_allocation": "目標資産配分",
@@ -153,7 +162,21 @@
     "holdings_count_other": "{{count}} 銘柄",
     "other_holdings_one": "その他 {{count}} 銘柄",
     "other_holdings_other": "その他 {{count}} 銘柄",
-    "holdings_unavailable": "保有銘柄チャートには、正の評価額と空売りポジションのないポートフォリオが必要です。"
+    "holdings_unavailable": "保有銘柄チャートには、正の評価額と空売りポジションのないポートフォリオが必要です。",
+    "score": {
+      "description": "投資中の銘柄がどれだけ分散しているか（現金を除く、端末内で計算）。国とセクターはファンドの中身を見て、構成が分かっている部分だけを数えます。",
+      "equal_lines_other": "銘柄を均等に持つのと同等",
+      "sentence_other": "投資中の {{count}} 銘柄（現金を除く）",
+      "top_ten": "上位10銘柄",
+      "top_ten_hint_other": "上位 {{count}} 銘柄が投資額に占める割合。",
+      "countries": "実質的な国数",
+      "sectors": "実質的なセクター数",
+      "countries_total_other": "{{count}} か国に分散",
+      "sectors_total_other": "{{count}} セクターに分散",
+      "largest_of": "最大: {{name}}、{{share}}",
+      "covered_part": "構成が分かっている投資額 {{share}} を基に計算",
+      "no_composition": "ファンドの構成はまだありません。設定 › 分類 › ファンドのエクスポージャーで取り込めます。"
+    }
   },
   "customize": {
     "edit": "カスタマイズ",

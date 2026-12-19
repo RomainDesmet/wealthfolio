@@ -53,6 +53,7 @@ export const COMMANDS: CommandMap = {
   get_latest_valuations: { method: "GET", path: "/valuations/latest" },
   get_current_valuation: { method: "POST", path: "/valuations/current/query" },
   get_portfolio_allocations: { method: "POST", path: "/allocations/query" },
+  get_look_through_exposure: { method: "POST", path: "/allocations/exposure/query" },
   get_holdings_by_allocation: { method: "POST", path: "/allocations/holdings/query" },
   // Snapshot management
   get_snapshots: { method: "GET", path: "/snapshots" },
@@ -641,6 +642,11 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
       } else {
         body = JSON.stringify({ filter: p.filter });
       }
+      break;
+    }
+    case "get_look_through_exposure": {
+      const p = payload as { filter: unknown };
+      body = JSON.stringify({ filter: p.filter });
       break;
     }
     case "get_holdings_by_allocation": {

@@ -762,5 +762,7 @@
       "cat_income_tax_refund": "税金の還付"
     }
   },
-  "unknown": "不明"
+  "unknown": "不明",
+  "crypto": "暗号資産",
+  "not_covered": "未把握"
 }
