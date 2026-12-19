@@ -136,10 +136,10 @@ export const newGoalSchema = z.object({
   id: z.guid().optional(),
   goalType: z.enum([
     "retirement",
-    "education",
-    "wedding",
-    "home",
     "emergency_fund",
+    "home",
+    "education",
+    "project",
     "custom_save_up",
   ]),
   title: z.string(),

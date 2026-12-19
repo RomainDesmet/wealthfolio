@@ -92,6 +92,8 @@
         "refresh_all_goal_summaries",
         "get_retirement_overview",
         "get_save_up_overview",
+        "get_goals_insights",
+        "get_goal_defaults",
         "preview_save_up_overview",
         "calculate_retirement_projection",
         "run_retirement_monte_carlo",

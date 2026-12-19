@@ -13,8 +13,8 @@ use axum::{
 use serde::Deserialize;
 use wealthfolio_core::{
     goals::{
-        validate_retirement_plan, Goal, GoalFundingRule, GoalFundingRuleInput, GoalPlan,
-        GoalUpdate, NewGoal, SaveGoalPlan,
+        validate_retirement_plan, Goal, GoalDefaults, GoalFundingRule, GoalFundingRuleInput,
+        GoalPlan, GoalUpdate, GoalsInsights, NewGoal, SaveGoalPlan,
     },
     planning::retirement::{normalize_retirement_plan_ages, RetirementPlan, RetirementTimingMode},
     planning::{compute_save_up_overview, validate_save_up_input, SaveUpInput, SaveUpOverview},
@@ -30,6 +30,22 @@ async fn get_goals(
 ) -> ApiResult<Json<Vec<Goal>>> {
     let goals = state.goal_service.get_goals()?;
     Ok(Json(goals))
+}
+
+/// Status, required return and next step of every active and achieved goal, with the
+/// monthly spending an emergency fund is sized on.
+async fn get_goals_insights(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+) -> ApiResult<Json<GoalsInsights>> {
+    Ok(Json(state.goal_service.compute_goals_insights().await?))
+}
+
+/// What a new goal starts from: the average monthly spending and each savings type's
+/// default return. Light: computes no goal.
+async fn get_goal_defaults(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+) -> ApiResult<Json<GoalDefaults>> {
+    Ok(Json(state.goal_service.goal_defaults().await))
 }
 
 async fn get_goal(
@@ -286,7 +302,6 @@ struct RetirementMonteCarloRequest {
     plan: RetirementPlan,
     current_portfolio: f64,
     n_sims: Option<u32>,
-    seed: Option<u64>,
     goal_id: Option<String>,
     planner_mode: Option<RetirementTimingMode>,
 }
@@ -391,7 +406,8 @@ async fn retirement_monte_carlo(
             current_portfolio,
             n,
             planner_mode,
-            req.seed,
+            // The plan's own seed: the goal's status draws the same markets.
+            None,
         )
     })
     .await?;
@@ -515,6 +531,8 @@ async fn retirement_sequence_of_returns(
 pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route("/goals", get(get_goals).post(create_goal).put(update_goal))
+        .route("/goals/insights", get(get_goals_insights))
+        .route("/goals/defaults", get(get_goal_defaults))
         .route("/goals/{id}", get(get_goal).delete(delete_goal))
         .route(
             "/goals/{id}/funding",

@@ -161,7 +161,10 @@ it("keeps Save disabled after Escape or when the typed share becomes invalid", a
 
 it("enables Save while typing a share that clears another goal's overage", async () => {
   const goals = data.goals;
-  data.goals = [...goals, { id: "car", goalType: "car", title: "Car", statusLifecycle: "active" }];
+  data.goals = [
+    ...goals,
+    { id: "car", goalType: "project", title: "Car", statusLifecycle: "active" },
+  ];
   data.otherFunding = { car: [{ goalId: "car", accountId: "acct-1", sharePercent: 50 }] };
   const save = vi.spyOn(data.mutations.saveFundingMutation, "mutate");
   save.mockClear();

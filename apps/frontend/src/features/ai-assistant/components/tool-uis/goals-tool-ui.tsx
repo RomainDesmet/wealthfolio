@@ -1,4 +1,6 @@
+import { GoalStatusChip } from "@/features/goals/insights/goal-status-chip";
 import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
+import type { GoalProgressStatus } from "@/lib/types";
 import { Alert, AlertDescription, AlertTitle } from "@wealthfolio/ui/components/ui/alert";
 import { useSettingsContext } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
@@ -41,6 +43,20 @@ interface GoalDto {
   progressPercent: number;
   deadline?: string | null;
   isAchieved: boolean;
+  /** « Atteint », « En avance »…, when the tool could compute it. */
+  status?: GoalProgressStatus | null;
+}
+
+const GOAL_STATUSES: readonly GoalProgressStatus[] = [
+  "reached",
+  "ahead",
+  "on_track",
+  "compromised",
+  "undetermined",
+];
+
+function parseGoalStatus(value: unknown): GoalProgressStatus | null {
+  return GOAL_STATUSES.find((status) => status === value) ?? null;
 }
 
 interface GetGoalsResult {
@@ -131,6 +147,7 @@ function normalizeGoalsResult(candidate: Record<string, unknown>): GetGoalsResul
       deadline:
         (item.deadline as string | undefined) ?? (item.Deadline as string | undefined) ?? null,
       isAchieved: Boolean(item.isAchieved ?? item.is_achieved ?? item.IsAchieved ?? false),
+      status: parseGoalStatus(item.status),
     }));
 
   return {
@@ -280,12 +297,15 @@ function GoalCard({
             {goal.title || t("ai:goals.untitled")}
           </span>
         </div>
-        <Badge
-          variant={goal.isAchieved ? "default" : "secondary"}
-          className={cn("text-xs", goal.isAchieved && "bg-success text-success-foreground")}
-        >
-          {formatting.formatPercent(goal.progressPercent / 100, { digits: 0 })}
-        </Badge>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {goal.status && <GoalStatusChip status={goal.status} className="text-xs" />}
+          <Badge
+            variant={goal.isAchieved ? "default" : "secondary"}
+            className={cn("text-xs", goal.isAchieved && "bg-success text-success-foreground")}
+          >
+            {formatting.formatPercent(goal.progressPercent / 100, { digits: 0 })}
+          </Badge>
+        </div>
       </div>
 
       {/* Progress Bar */}

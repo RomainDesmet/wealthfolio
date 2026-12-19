@@ -41,7 +41,7 @@ describe("buildGoalMilestones", () => {
   it("keeps active savings goals with a date in the chart's range, in date order", () => {
     const milestones = buildGoalMilestones(
       [
-        goal({ id: "car", goalType: "car", targetDate: "2030-01-01" }),
+        goal({ id: "car", goalType: "project", targetDate: "2030-01-01" }),
         goal({ id: "home", targetDate: "2029-01-23", statusHealth: "off_track" }),
         goal({ id: "fire", goalType: "retirement", targetDate: "2051-10-29" }),
         goal({ id: "achieved", statusLifecycle: "achieved" }),

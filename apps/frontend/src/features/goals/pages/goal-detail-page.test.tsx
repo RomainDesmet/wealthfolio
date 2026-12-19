@@ -30,6 +30,12 @@ vi.mock("../hooks/use-goal-detail", () => ({
   useRetirementOverview: () => ({}),
   useSaveUpOverview: () => ({ data: mocks.saveUpOverview }),
 }));
+vi.mock("@/hooks/use-balance-privacy", () => ({
+  useBalancePrivacy: () => ({ isBalanceHidden: false }),
+}));
+vi.mock("../hooks/use-goal-insights", () => ({
+  useGoalsInsights: () => ({ data: undefined }),
+}));
 vi.mock("../hooks/use-goals", () => ({
   useGoalMutations: () => ({ deleteMutation: mocks.useDeleteGoal() }),
   useGoals: () => ({ goals: [] }),
@@ -124,6 +130,10 @@ it("exports the save-up projection only once the goal has one", async () => {
     targetAmount: 5000,
     progress: 0.2,
     health: "on_track",
+    status: "on_track",
+    projectedRatio: 1.04,
+    requiredAnnualReturn: { kind: "contributions_suffice", annualRate: -0.01 },
+    expectedAnnualReturn: 0.02,
     projectedValueAtTargetDate: 5200,
     requiredMonthlyContribution: 300,
     projectedCompletionDate: "2027-06-30",
