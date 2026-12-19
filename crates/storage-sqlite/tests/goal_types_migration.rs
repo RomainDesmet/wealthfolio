@@ -1,5 +1,6 @@
 //! The French goal types migration: car and wedding goals become projects, keep their
-//! picture and move their updated_at; the down migration restores exactly what changed.
+//! picture and move their updated_at, and nothing else is left in the database; the down
+//! migration turns the projects carrying a car or wedding picture back.
 #![allow(clippy::unwrap_used, reason = "test code")]
 
 use diesel::connection::SimpleConnection;
@@ -79,7 +80,19 @@ fn car_and_wedding_goals_become_projects_and_move_for_sync() {
 }
 
 #[test]
-fn down_restores_only_what_up_changed() {
+fn up_leaves_no_table_behind() {
+    let mut conn = database();
+    conn.batch_execute(UP).unwrap();
+    let tables: i64 = diesel::select(diesel::dsl::sql::<diesel::sql_types::BigInt>(
+        "(SELECT COUNT(*) FROM sqlite_master WHERE type = 'table')",
+    ))
+    .get_result(&mut conn)
+    .unwrap();
+    assert_eq!(tables, 1);
+}
+
+#[test]
+fn down_turns_the_car_and_wedding_pictures_back_into_their_types() {
     let mut conn = database();
     conn.batch_execute(UP).unwrap();
     conn.batch_execute(DOWN).unwrap();
@@ -87,18 +100,11 @@ fn down_restores_only_what_up_changed() {
         summary(&rows(&mut conn)),
         [
             ("a-car", "car", Some("car"), true),
-            // The wedding had no cover image: it has none again.
-            ("b-wedding", "wedding", None, true),
+            ("b-wedding", "wedding", Some("wedding"), true),
             ("c-custom", "custom_save_up", Some("custom_save_up"), false),
             // A project from before the migration stays a project.
             ("d-project", "project", Some("project"), false),
             ("e-retirement", "retirement", None, false),
         ]
     );
-    let undo_left: i64 = diesel::select(diesel::dsl::sql::<diesel::sql_types::BigInt>(
-        "(SELECT COUNT(*) FROM sqlite_master WHERE name = 'goal_types_projet_undo')",
-    ))
-    .get_result(&mut conn)
-    .unwrap();
-    assert_eq!(undo_left, 0);
 }
