@@ -106,6 +106,19 @@ it.each(["internal_error", "future_error", undefined])(
   },
 );
 
+it("asks the server for the badge's alerts without a computation", async () => {
+  installProfileSession({ profileId: "test", scopeId: "scope-test" });
+  const fetch = vi.fn().mockImplementation(async () => new Response("{}", { status: 200 }));
+  vi.stubGlobal("fetch", fetch);
+  await invoke("get_alerts", { cached: true });
+  await invoke("get_alerts", { refresh: true });
+  await invoke("get_alerts", { refresh: false });
+  const urls = fetch.mock.calls.map(([url]) => String(url));
+  expect(urls[0]).toMatch(/\/health\/alerts\?cached=true$/);
+  expect(urls[1]).toMatch(/\/health\/alerts\?refresh=true$/);
+  expect(urls[2]).toMatch(/\/health\/alerts$/);
+});
+
 describe("toBase64", () => {
   it.each([0, 1, 2, 3, 256, 32767, 32768, 32769, 65535, 65536, 65537])(
     "encodes %i bytes with correct padding across chunk boundaries",

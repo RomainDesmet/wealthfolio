@@ -694,6 +694,30 @@ held today. It needs `holdings:read`. Like `get_income`, it reads every account
 the income page includes: MCP tokens carry scopes only, with no per-account
 restriction.
 
+### MCP-only Alerts
+
+```text
+get_alerts                         -- the Health Center's alerts, as the Santé page shows them
+```
+
+The alerts read figures other screens already compute: the Treasury forecast (an
+account already under zero or going under it, or the everyday accounts under a
+threshold, today or within the horizon), the spending report (a category's last
+complete month far above its median month), the spending accounts' debits as the
+report counts them (a recent debit far above its account's usual large debits,
+in the account's currency), the savings goals' insights (status Compromised;
+retirement goals are left out so the page never starts their simulation), the
+envelopes' versements ceilings (PEA, PEA-PME with the shared PEA + PEA-PME
+ceiling, PEL; balance ceilings such as a Livret A never alert), the stocks and
+crypto-assets held directly (one above a share of the portfolio; funds and ETFs
+never count as one line), and the accounts' update rhythm. They are computed on
+demand and kept a few minutes, or until the data they read changes;
+`refresh: true` computes them again, and dismissed alerts are left out unless
+`includeDismissed` is true. Nothing is scheduled and nothing is sent anywhere.
+Because an alert can name an account, a category, a goal, an envelope or a
+holding, the tool needs `health:read`, `accounts:read`, `holdings:read`,
+`spending:read` and `financial-planning:read` together.
+
 ### MCP-only Financial Profile
 
 ```text
@@ -1140,7 +1164,9 @@ performance:read         get_performance, get_financial_profile (also
 activities:read          search_activities, get_import_mapping,
                          find_transfer_matches
 financial-planning:read  get_goals
-health:read              get_health_status
+health:read              get_health_status, get_alerts (with accounts:read,
+                         holdings:read, spending:read and
+                         financial-planning:read)
 classification:read      list_asset_taxonomies, get_asset_taxonomy_assignments
 spending:read            get_spending_context, search_spending_transactions,
                          list_transaction_categories, list_categorization_context,

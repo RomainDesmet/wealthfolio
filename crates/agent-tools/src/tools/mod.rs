@@ -11,6 +11,7 @@ pub mod activities;
 pub mod activity_deletions;
 pub mod activity_import;
 pub mod activity_updates;
+pub mod alerts;
 pub mod allocation;
 pub mod allocation_drift;
 pub mod allocation_targets;
@@ -321,6 +322,11 @@ pub fn activity_update_tools() -> Vec<Arc<dyn AgentTool>> {
 /// expected over the next twelve months.
 pub fn income_forecast_tools() -> Vec<Arc<dyn AgentTool>> {
     vec![Arc::new(income_forecast::GetIncomeForecast)]
+}
+
+/// MCP-only read of the Health Center's alerts.
+pub fn alert_tools() -> Vec<Arc<dyn AgentTool>> {
+    vec![Arc::new(alerts::GetAlerts)]
 }
 
 /// MCP-only: the Overview's financial profile and the Liabilities tab's debt ratio.

@@ -17,6 +17,9 @@ vi.mock("@/hooks/use-portfolio-allocations", () => ({
 vi.mock("@/hooks/use-health", () => ({
   useHealthStatus: () => ({ data: undefined, isLoading: false }),
 }));
+vi.mock("@/features/alerts/hooks/use-alerts", () => ({
+  useAlertsBadge: () => ({ data: undefined }),
+}));
 vi.mock("@/hooks/use-platform", () => ({ useIsMobileViewport: () => false }));
 vi.mock("@/lib/net-worth-category-label", () => ({
   getNetWorthCategoryLabel: (_t: unknown, _category: string, name: string) => name,

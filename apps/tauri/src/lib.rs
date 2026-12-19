@@ -789,6 +789,11 @@ pub fn run() {
             commands::custom_provider::delete_custom_provider,
             commands::custom_provider::test_custom_provider_source,
             // Health commands
+            commands::alerts::get_alerts,
+            commands::alerts::dismiss_alert,
+            commands::alerts::restore_alert,
+            commands::alerts::get_alert_settings,
+            commands::alerts::update_alert_settings,
             commands::health::get_health_status,
             commands::health::run_health_checks,
             commands::health::dismiss_health_issue,

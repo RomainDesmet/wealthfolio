@@ -76,6 +76,7 @@ pub struct ServerAiEnvironment {
     spending_insight_service: Arc<dyn wealthfolio_spending::insight::InsightServiceTrait>,
     spending_settings_service: Arc<wealthfolio_spending::settings::SpendingSettingsService>,
     passive_income_service: Arc<wealthfolio_spending::passive_income::PassiveIncomeService>,
+    alerts_service: Arc<wealthfolio_spending::alerts::AlertsService>,
     financial_profile_service:
         Arc<wealthfolio_spending::financial_profile::FinancialProfileService>,
     // Read by the health checks and the holdings snapshot tools.
@@ -126,6 +127,7 @@ impl ServerAiEnvironment {
         spending_insight_service: Arc<dyn wealthfolio_spending::insight::InsightServiceTrait>,
         spending_settings_service: Arc<wealthfolio_spending::settings::SpendingSettingsService>,
         passive_income_service: Arc<wealthfolio_spending::passive_income::PassiveIncomeService>,
+        alerts_service: Arc<wealthfolio_spending::alerts::AlertsService>,
         financial_profile_service: Arc<
             wealthfolio_spending::financial_profile::FinancialProfileService,
         >,
@@ -171,6 +173,7 @@ impl ServerAiEnvironment {
             spending_insight_service,
             spending_settings_service,
             passive_income_service,
+            alerts_service,
             financial_profile_service,
             snapshot_service,
             lot_repository,
@@ -215,6 +218,10 @@ impl AgentEnvironment for ServerAiEnvironment {
         &self,
     ) -> Option<Arc<wealthfolio_spending::passive_income::PassiveIncomeService>> {
         Some(self.passive_income_service.clone())
+    }
+
+    fn alerts_service(&self) -> Option<Arc<wealthfolio_spending::alerts::AlertsService>> {
+        Some(self.alerts_service.clone())
     }
 
     fn financial_profile_service(

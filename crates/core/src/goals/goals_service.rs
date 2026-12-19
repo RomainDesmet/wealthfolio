@@ -2815,6 +2815,26 @@ mod tests {
         );
     }
 
+    #[tokio::test]
+    async fn savings_insights_leave_retirement_goals_out() {
+        let mut retirement = test_goal("active", Some(1_000.0));
+        retirement.id = "goal-2".into();
+        retirement.goal_type = crate::goals::goal_insights::GOAL_TYPE_RETIREMENT.into();
+        let repo = Arc::new(MockGoalRepository::new(vec![
+            test_goal("active", Some(1_000.0)),
+            retirement,
+        ]));
+        let service = GoalService::new(repo, Arc::new(MockAccountService::default()));
+        let as_of = chrono::NaiveDate::from_ymd_opt(2026, 6, 1).unwrap();
+        // No retirement simulation runs: the retirement goal is never looked at.
+        let insights =
+            crate::goals::goal_insights::compute_savings_goals_insights(&service, as_of, None)
+                .await
+                .unwrap();
+        let ids: Vec<_> = insights.goals.iter().map(|g| g.goal_id.as_str()).collect();
+        assert_eq!(ids, ["goal-1"]);
+    }
+
     /// Counts the Treasury reports the goals ask for.
     struct CountingSpending(std::sync::atomic::AtomicUsize);
 
@@ -2831,6 +2851,31 @@ mod tests {
         goal.id = id.into();
         goal.goal_type = GOAL_TYPE_EMERGENCY_FUND.into();
         goal
+    }
+
+    #[tokio::test]
+    async fn the_alerts_goal_read_takes_the_spending_it_is_given() {
+        // The alerts read the Treasury report once for every check: the goals never read
+        // their own, and an emergency fund is sized by the spending given.
+        let repo = Arc::new(MockGoalRepository::new(vec![emergency_fund("goal-1")]));
+        let counter = Arc::new(CountingSpending(Default::default()));
+        let service = local_service(repo).with_spending_source(counter.clone());
+        let as_of = chrono::NaiveDate::from_ymd_opt(2026, 6, 1).unwrap();
+        let spending = MonthlySpendingReference {
+            average_monthly_spending: 1_500.0,
+            average_from: None,
+            average_to: None,
+            currency: "EUR".into(),
+        };
+        let insights = crate::goals::goal_insights::compute_savings_goals_insights(
+            &service,
+            as_of,
+            Some(spending),
+        )
+        .await
+        .unwrap();
+        assert_eq!(insights.goals[0].target_amount, Some(9_000.0));
+        assert_eq!(counter.0.load(std::sync::atomic::Ordering::SeqCst), 0);
     }
 
     #[tokio::test]

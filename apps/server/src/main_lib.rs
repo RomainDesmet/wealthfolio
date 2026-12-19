@@ -155,6 +155,7 @@ pub struct AppState {
     pub spending_insight_service: Arc<wealthfolio_spending::insight::InsightService>,
     pub spending_treasury_service: Arc<wealthfolio_spending::treasury::TreasuryService>,
     pub passive_income_service: Arc<wealthfolio_spending::passive_income::PassiveIncomeService>,
+    pub alerts_service: Arc<wealthfolio_spending::alerts::AlertsService>,
     pub financial_profile_service:
         Arc<wealthfolio_spending::financial_profile::FinancialProfileService>,
     pub data_export_service: Arc<wealthfolio_core::exports::DataExportService>,
@@ -507,7 +508,15 @@ async fn initialize_profile_state(
     let result: anyhow::Result<Arc<AppState>> = async {
     // Domain event sink - two-phase initialization to handle circular dependencies
     // Phase 1: Create the sink (can receive events immediately, buffers until worker starts)
-    let domain_event_sink = Arc::new(WebDomainEventSink::new());
+    let web_event_sink = Arc::new(WebDomainEventSink::new());
+    // The alerts' cache ends with every change their data takes, events included.
+    let alerts_freshness = wealthfolio_spending::alerts::AlertsFreshness::new();
+    let domain_event_sink: Arc<dyn DomainEventSink> = Arc::new(
+        wealthfolio_spending::alerts::AlertsInvalidatingSink::new(
+            web_event_sink.clone(),
+            alerts_freshness.clone(),
+        ),
+    );
 
     let fx_repo = Arc::new(FxRepository::new(pool.clone(), writer.clone()));
     let fx_service =
@@ -1012,6 +1021,25 @@ async fn initialize_profile_state(
         ),
     );
 
+    // Health Center alerts: read from the figures the other screens compute.
+    let alerts_service = Arc::new(wealthfolio_spending::alerts::AlertsService::new(
+        wealthfolio_spending::alerts::AlertSources {
+            treasury: spending_treasury_service.clone(),
+            analytics: spending_analytics_service.clone(),
+            spending_settings: spending_settings_service.clone(),
+            settings_repo: spending_settings_repo.clone(),
+            taxonomy_service: taxonomy_service.clone(),
+            activity_repo: activity_repository.clone(),
+            account_repo: account_repo.clone(),
+            snapshot_repo: snapshot_repository.clone(),
+            goal_service: goal_service.clone(),
+            envelope_service: envelope_service.clone(),
+            portfolio_service: portfolio_service.clone(),
+            allocation_service: allocation_service.clone(),
+            freshness: alerts_freshness.clone(),
+        },
+    ));
+
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
     let spending_insight_repo: Arc<dyn wealthfolio_spending::budget::BudgetRepositoryTrait> =
         Arc::new(
@@ -1143,6 +1171,7 @@ async fn initialize_profile_state(
         spending_insight_service.clone(),
         spending_settings_service.clone(),
         passive_income_service.clone(),
+        alerts_service.clone(),
         financial_profile_service.clone(),
         snapshot_service.clone(),
         lots_repository.clone(),
@@ -1224,7 +1253,7 @@ async fn initialize_profile_state(
     }
 
     // Domain event sink - Phase 2: Start the worker now that all services are ready
-    workers.push(domain_event_sink.start_worker(
+    workers.push(web_event_sink.start_worker(
         settings_service.clone(),
         asset_service.clone(),
         connect_sync_service.clone(),
@@ -1349,6 +1378,7 @@ async fn initialize_profile_state(
         spending_insight_service,
         spending_treasury_service,
         passive_income_service,
+        alerts_service,
         financial_profile_service,
         data_export_service,
         allocation_target_service,

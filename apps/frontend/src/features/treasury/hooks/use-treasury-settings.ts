@@ -79,6 +79,8 @@ export function useUpdateTreasurySettings() {
       void queryClient.invalidateQueries({ queryKey: [QueryKeys.SPENDING_TREASURY] });
       // The debt ratio counts the income the settings choose; the profile reads the reserve.
       void queryClient.invalidateQueries({ queryKey: [QueryKeys.FINANCIAL_PROFILE] });
+      // The low-balance alert reads the levels and the threshold.
+      void queryClient.invalidateQueries({ queryKey: [QueryKeys.ALERTS] });
     },
   });
 }

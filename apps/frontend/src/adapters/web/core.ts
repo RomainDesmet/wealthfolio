@@ -324,6 +324,11 @@ export const COMMANDS: CommandMap = {
   execute_health_fix: { method: "POST", path: "/health/fix" },
   get_health_config: { method: "GET", path: "/health/config" },
   update_health_config: { method: "PUT", path: "/health/config" },
+  get_alerts: { method: "GET", path: "/health/alerts" },
+  dismiss_alert: { method: "POST", path: "/health/alerts/dismiss" },
+  restore_alert: { method: "POST", path: "/health/alerts/restore" },
+  get_alert_settings: { method: "GET", path: "/health/alerts/settings" },
+  update_alert_settings: { method: "PUT", path: "/health/alerts/settings" },
   // Addons
   list_installed_addons: { method: "GET", path: "/addons/installed" },
   install_addon_zip: { method: "POST", path: "/addons/install-zip" },
@@ -1885,6 +1890,26 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
     case "update_health_config": {
       const { config } = payload as { config: Record<string, unknown> };
       body = JSON.stringify(config);
+      break;
+    }
+    // Health Center alerts
+    case "get_alerts": {
+      const { refresh, cached } = (payload ?? {}) as { refresh?: boolean; cached?: boolean };
+      if (cached) url += "?cached=true";
+      else if (refresh) url += "?refresh=true";
+      break;
+    }
+    case "get_alert_settings":
+      break;
+    case "dismiss_alert":
+    case "restore_alert": {
+      const { alertId } = payload as { alertId: string };
+      body = JSON.stringify({ alertId });
+      break;
+    }
+    case "update_alert_settings": {
+      const { settings } = payload as { settings: Record<string, unknown> };
+      body = JSON.stringify(settings);
       break;
     }
     // Addons

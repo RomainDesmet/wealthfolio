@@ -34,6 +34,8 @@ export const QueryKeys = {
   PORTFOLIO_ALLOCATIONS: "portfolioAllocations",
   /** The Profile card and the debt ratio: `[FINANCIAL_PROFILE, "profile" | "debtRatio"]`. */
   FINANCIAL_PROFILE: "financialProfile",
+  /** The Health Center's alerts: `[ALERTS]` for the page, `[ALERTS, "badge"]` for the badge. */
+  ALERTS: "alerts",
   HOLDINGS_BY_ALLOCATION: "holdingsByAllocation",
   INCOME_SUMMARY: "incomeSummary",
   INCOME_FORECAST: "incomeForecast",

@@ -1,0 +1,158 @@
+{
+  "section": {
+    "heading": "Alertes",
+    "text": "Ce que montrent vos derniers chiffres : comptes, budgets et objectifs.",
+    "computed_at": "Calculées à {{time}}",
+    "cache_hint": "Gardées quelques minutes ; l'actualisation de la page les recalcule.",
+    "load_error": "Les alertes n'ont pas pu être chargées.",
+    "retry": "Réessayer",
+    "empty": "Aucune alerte pour le moment.",
+    "unavailable": "Non vérifié cette fois : {{checks}}.",
+    "data_heading": "Qualité des données"
+  },
+  "severity": {
+    "error": "Important",
+    "warning": "À surveiller",
+    "info": "Pour information"
+  },
+  "kind": {
+    "low_balance": "Trésorerie",
+    "unusual_spending": "Dépenses",
+    "large_debit": "Gros débit",
+    "goal_compromised": "Objectif",
+    "envelope_nearly_full": "Plafond",
+    "concentration": "Concentration",
+    "stale_account": "Mise à jour"
+  },
+  "link": {
+    "treasury": "Voir la prévision de trésorerie",
+    "spending": "Voir le rapport des dépenses",
+    "activity": "Voir l'opération",
+    "goal": "Voir l'objectif",
+    "envelope": "Voir les enveloppes",
+    "holding": "Voir la position",
+    "account": "Voir le compte"
+  },
+  "actions": {
+    "dismiss": "Marquer comme vue",
+    "restore": "Afficher de nouveau"
+  },
+  "dismissed": {
+    "toggle": "Alertes vues : {{n}}",
+    "hint": "Masquées tant que leur chiffre ne s'aggrave pas sensiblement."
+  },
+  "toast": {
+    "dismissed": "Alerte marquée comme vue",
+    "dismiss_failed": "L'alerte n'a pas pu être marquée comme vue",
+    "restored": "Alerte affichée de nouveau",
+    "restore_failed": "L'alerte n'a pas pu être affichée de nouveau",
+    "settings_saved": "Réglages des alertes enregistrés",
+    "settings_failed": "Les réglages des alertes n'ont pas pu être enregistrés"
+  },
+  "badge": {
+    "title": "Alertes",
+    "count": "{{label}} : {{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "Le compte {{subject}} passerait sous {{floor}} vers le {{date}}",
+        "detail": "Solde prévu au plus bas : {{amount}}"
+      },
+      "below_threshold": {
+        "title": "Vos comptes du quotidien passeraient sous {{floor}} vers le {{date}}",
+        "detail": "Solde prévu au plus bas : {{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "Vos comptes du quotidien pourraient passer sous {{floor}} vers le {{date}}",
+        "detail": "Bas de la fourchette prévue : {{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "Le compte {{subject}} est déjà sous {{floor}}",
+        "everyday_title": "Vos comptes du quotidien sont déjà sous {{floor}}",
+        "account_detail": "Solde aujourd'hui : {{amount}}",
+        "everyday_detail": "Solde aujourd'hui : {{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "Dépenses « {{subject}} » inhabituelles en {{month}}",
+      "detail": "{{amount}}, soit {{ratio}} × la médiane des 12 mois précédents ({{median}})"
+    },
+    "large_debit": {
+      "title": "Débit inhabituel de {{amount}} sur {{subject}}",
+      "detail": "{{date}} · {{ratio}} × les gros débits habituels du compte ({{usual}})"
+    },
+    "goal_compromised": {
+      "title": "Objectif « {{subject}} » : {{status}}",
+      "past_due": "La date cible est passée sans que l'objectif soit atteint",
+      "projected": "Projection à {{percent}} de la cible à sa date",
+      "pace": "Au rythme actuel, la cible n'est pas atteinte à sa date"
+    },
+    "envelope": {
+      "nearly_full_title": "{{subject}} : plafond de versements utilisé à {{percent}}",
+      "full_title": "{{subject}} : plafond de versements atteint",
+      "detail": "{{used}} versés sur {{limit}} · reste {{remaining}}",
+      "shared_nearly_full_title": "{{subject}} : plafond commun PEA + PEA-PME utilisé à {{percent}}",
+      "shared_full_title": "{{subject}} : plafond commun PEA + PEA-PME atteint"
+    },
+    "concentration": {
+      "title": "{{subject}} représente {{percent}} de vos placements",
+      "detail": "Au-delà du seuil de {{threshold}} · détenue en direct, hors fonds"
+    },
+    "stale_account": {
+      "title": "Le compte {{subject}} n'est plus mis à jour depuis {{days}} jours",
+      "detail": "Dernière mise à jour le {{date}}, alors qu'il l'est d'habitude chaque mois"
+    }
+  },
+  "settings": {
+    "open": "Réglages des alertes",
+    "title": "Réglages des alertes",
+    "description": "Choisissez les alertes affichées et leurs seuils. Les alertes restent dans l'application : rien n'est envoyé ailleurs.",
+    "defaults": "Valeurs par défaut",
+    "save": "Enregistrer",
+    "unit": {
+      "days": "jours",
+      "months": "mois"
+    },
+    "low_balance": {
+      "title": "Solde bas",
+      "description": "Un compte déjà sous zéro, ou la prévision de trésorerie qui passe sous zéro ou sous un seuil.",
+      "horizon": "Horizon",
+      "threshold": "Seuil des comptes du quotidien",
+      "threshold_hint": "Vide : le seuil de l'onglet Trésorerie."
+    },
+    "unusual_spending": {
+      "title": "Dépenses inhabituelles",
+      "description": "Les dépenses d'un mois complet dans une catégorie, comparées à leur médiane des 12 mois précédents.",
+      "ratio": "Rapport à la médiane",
+      "history": "Mois d'historique requis",
+      "min_excess": "Dépassement minimal",
+      "min_excess_hint": "Dans votre devise de référence."
+    },
+    "large_debit": {
+      "title": "Gros débit inhabituel",
+      "description": "Un débit nettement au-dessus des gros débits habituels du compte.",
+      "multiple": "Multiple de l'habituel",
+      "window": "Période récente"
+    },
+    "goal_compromised": {
+      "title": "Objectifs",
+      "description": "Un objectif d'épargne dont le statut passe à Compromis. Les objectifs de retraite ne sont pas inclus."
+    },
+    "envelope_nearly_full": {
+      "title": "Plafonds des enveloppes",
+      "description": "Une enveloppe dont le plafond de versements (PEA, PEA-PME, PEL) est presque atteint. Les livrets, plafonnés sur leur solde, ne sont pas inclus.",
+      "percent": "À partir de"
+    },
+    "concentration": {
+      "title": "Concentration",
+      "description": "Une action ou une crypto détenue en direct qui pèse lourd dans vos placements. Les fonds ne sont pas comptés.",
+      "percent": "Au-delà de"
+    },
+    "stale_account": {
+      "title": "Compte non mis à jour",
+      "description": "Un compte mis à jour d'habitude chaque mois qui ne montre rien de neuf.",
+      "days": "Après"
+    }
+  }
+}

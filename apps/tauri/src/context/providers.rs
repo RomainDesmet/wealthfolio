@@ -182,8 +182,13 @@ async fn build_context(
     // The worker will be started by the caller after the context is managed
     // Must be created before services that emit events
     let (domain_event_sink, event_receiver) = TauriDomainEventSink::new();
+    // The alerts' cache ends with every change their data takes, events included.
+    let alerts_freshness = wealthfolio_spending::alerts::AlertsFreshness::new();
     let domain_event_sink: Arc<dyn wealthfolio_core::events::DomainEventSink> =
-        Arc::new(domain_event_sink);
+        Arc::new(wealthfolio_spending::alerts::AlertsInvalidatingSink::new(
+            Arc::new(domain_event_sink),
+            alerts_freshness.clone(),
+        ));
 
     let fx_service =
         Arc::new(FxService::new(fx_repository.clone()).with_event_sink(domain_event_sink.clone()));
@@ -788,6 +793,25 @@ async fn build_context(
             .with_fx(fx_service.clone()),
     );
 
+    // Health Center alerts: read from the figures the other screens compute.
+    let alerts_service = Arc::new(wealthfolio_spending::alerts::AlertsService::new(
+        wealthfolio_spending::alerts::AlertSources {
+            treasury: spending_treasury_service.clone(),
+            analytics: spending_analytics_service.clone(),
+            spending_settings: spending_settings_service.clone(),
+            settings_repo: spending_settings_repo.clone(),
+            taxonomy_service: taxonomy_service.clone(),
+            activity_repo: activity_repository.clone(),
+            account_repo: account_repository.clone(),
+            snapshot_repo: snapshot_repository.clone(),
+            goal_service: goal_service.clone(),
+            envelope_service: envelope_service.clone(),
+            portfolio_service: portfolio_service.clone(),
+            allocation_service: allocation_service.clone(),
+            freshness: alerts_freshness.clone(),
+        },
+    ));
+
     // Create AI environment and chat service
     let portfolio_job_binding = super::ai_environment::PortfolioJobBinding::default();
     let ai_environment = Arc::new(TauriAiEnvironment::new(
@@ -820,6 +844,7 @@ async fn build_context(
         spending_insight_service.clone(),
         spending_settings_service.clone(),
         passive_income_service.clone(),
+        alerts_service.clone(),
         financial_profile_service.clone(),
         snapshot_service.clone(),
         lots_repository.clone(),
@@ -979,6 +1004,7 @@ async fn build_context(
             spending_insight_service,
             spending_treasury_service,
             passive_income_service,
+            alerts_service,
             financial_profile_service,
             data_export_service,
         },

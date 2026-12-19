@@ -33,6 +33,9 @@ use crate::events::EventsService;
 use crate::payees::{ActivityPayees, PayeeRepositoryTrait};
 use crate::settings::SpendingSettingsService;
 
+mod spending_debits;
+pub use spending_debits::SpendingDebit;
+
 const SPENDING_TAXONOMY: &str = "spending_categories";
 /// Sentinel category id used in spending_breakdown rows for activities that
 /// have no spending_categories assignment. Mirrors the insight pipeline's
