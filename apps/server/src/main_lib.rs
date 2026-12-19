@@ -155,6 +155,8 @@ pub struct AppState {
     pub spending_insight_service: Arc<wealthfolio_spending::insight::InsightService>,
     pub spending_treasury_service: Arc<wealthfolio_spending::treasury::TreasuryService>,
     pub passive_income_service: Arc<wealthfolio_spending::passive_income::PassiveIncomeService>,
+    pub financial_profile_service:
+        Arc<wealthfolio_spending::financial_profile::FinancialProfileService>,
     pub data_export_service: Arc<wealthfolio_core::exports::DataExportService>,
     pub allocation_target_service: Arc<
         dyn wealthfolio_core::portfolio::allocation_targets::AllocationTargetServiceTrait
@@ -1043,6 +1045,19 @@ async fn initialize_profile_state(
         .with_fx_registration(fx_service.clone(), base_currency.clone()),
     );
 
+    // Debt ratio and financial profile, read from the services behind their screens.
+    let financial_profile_service = Arc::new(
+        wealthfolio_spending::financial_profile::FinancialProfileService::new(
+            alternative_asset_service.clone(),
+            allocation_service.clone(),
+            holdings_service.clone(),
+            performance_service.clone(),
+            portfolio_service.clone(),
+            fx_service.clone(),
+            spending_treasury_service.clone(),
+        ),
+    );
+
     // Uploaded images of assets, platforms, accounts, goals and payees
     let entity_image_service: Arc<dyn EntityImageServiceTrait + Send + Sync> =
         Arc::new(EntityImageService::new(Arc::new(EntityImageRepository::new(
@@ -1128,6 +1143,7 @@ async fn initialize_profile_state(
         spending_insight_service.clone(),
         spending_settings_service.clone(),
         passive_income_service.clone(),
+        financial_profile_service.clone(),
         snapshot_service.clone(),
         lots_repository.clone(),
         custom_provider_service.clone(),
@@ -1333,6 +1349,7 @@ async fn initialize_profile_state(
         spending_insight_service,
         spending_treasury_service,
         passive_income_service,
+        financial_profile_service,
         data_export_service,
         allocation_target_service,
         drift_service,

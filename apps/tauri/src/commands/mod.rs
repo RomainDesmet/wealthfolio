@@ -20,6 +20,7 @@ pub mod entity_image;
 pub mod envelopes;
 pub mod envelopes_fiscal;
 pub mod error;
+pub mod financial_profile;
 pub mod fire;
 pub mod goal;
 pub mod health;

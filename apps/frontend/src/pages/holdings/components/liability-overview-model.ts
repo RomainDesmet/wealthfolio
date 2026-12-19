@@ -20,7 +20,10 @@ export interface LiabilityCardModel {
   scheduled: boolean;
   /** Terms in effect today, from the calculation that values the loan. */
   rate: number | null;
+  /** What each payment takes: principal and interest, with the taxes and insurance paid with it. */
   payment: number | null;
+  /** The taxes and insurance included in `payment`. */
+  escrow: number;
   frequency: LoanPaymentFrequency | null;
   /** When principal and accrued interest are settled. */
   payoffDate: string | null;
@@ -69,11 +72,19 @@ export function liabilityCardModel(
         : null,
     scheduled,
     rate: loan?.annualRate ?? null,
-    payment: scheduled ? (loan?.paymentAmount ?? null) : null,
+    payment:
+      scheduled && loan?.paymentAmount != null ? loan.paymentAmount + escrowOf(metadata) : null,
+    escrow: scheduled ? escrowOf(metadata) : 0,
     frequency: scheduled ? (loan?.frequency ?? null) : null,
     payoffDate: loan?.payoffDate ?? null,
     status,
   };
+}
+
+/** The taxes and insurance paid with each payment, as the loan engine reads them. */
+function escrowOf(metadata: Record<string, unknown>): number {
+  const escrow = Number(metadata.escrow_amount);
+  return Number.isFinite(escrow) && escrow > 0 ? escrow : 0;
 }
 
 export interface LiabilitySummary {
@@ -81,7 +92,8 @@ export interface LiabilitySummary {
   paidDown: number;
   /** Share repaid across liabilities with a known original amount. */
   overall: number | null;
-  /** Scheduled payments converted to a monthly amount. */
+  /** Scheduled payments, taxes and insurance included, converted to a monthly amount: the
+   * debt ratio's monthly payments. */
   monthly: number;
 }
 

@@ -727,6 +727,19 @@ async fn build_context(
         .with_fx_registration(fx_service.clone(), base_currency.clone()),
     );
 
+    // Debt ratio and financial profile, read from the services behind their screens.
+    let financial_profile_service = Arc::new(
+        wealthfolio_spending::financial_profile::FinancialProfileService::new(
+            alternative_asset_service.clone(),
+            allocation_service.clone(),
+            holdings_service.clone(),
+            performance_service.clone(),
+            portfolio_service.clone(),
+            fx_service.clone(),
+            spending_treasury_service.clone(),
+        ),
+    );
+
     let entity_image_service = Arc::new(EntityImageService::new(Arc::new(
         EntityImageRepository::new(pool.clone(), writer.clone()),
     )));
@@ -807,6 +820,7 @@ async fn build_context(
         spending_insight_service.clone(),
         spending_settings_service.clone(),
         passive_income_service.clone(),
+        financial_profile_service.clone(),
         snapshot_service.clone(),
         lots_repository.clone(),
         custom_provider_service.clone(),
@@ -965,6 +979,7 @@ async fn build_context(
             spending_insight_service,
             spending_treasury_service,
             passive_income_service,
+            financial_profile_service,
             data_export_service,
         },
         event_receiver,

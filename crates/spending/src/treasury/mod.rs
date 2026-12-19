@@ -6,6 +6,7 @@
 //! a forecast of the next weeks from the recurring operations found in the history.
 //! Powers the dashboard's Treasury tab.
 
+pub(crate) mod counted_income;
 pub mod goal_spending;
 pub mod levels;
 pub mod model;
@@ -16,9 +17,10 @@ pub use goal_spending::TreasuryGoalSpending;
 pub use model::{
     LiquidityLevel, TreasuryAccount, TreasuryAccountForecast, TreasuryCounterpart,
     TreasuryDailyBalance, TreasuryExpectedOperation, TreasuryFlows, TreasuryForecast,
-    TreasuryForecastPath, TreasuryMonth, TreasuryRecurrence, TreasuryReport, TreasuryRequest,
-    TreasuryReserve, TreasuryReservePoint, TreasurySettings, TreasurySettingsUpdate,
-    TreasuryTransfer, TreasuryYearCharges,
+    TreasuryForecastPath, TreasuryIncome, TreasuryIncomeAccount, TreasuryIncomeMonth,
+    TreasuryMonth, TreasuryRecurrence, TreasuryReport, TreasuryRequest, TreasuryReserve,
+    TreasuryReservePoint, TreasurySettings, TreasurySettingsUpdate, TreasuryTransfer,
+    TreasuryYearCharges,
 };
 pub use recurring::RecurrenceCadence;
 pub use service::TreasuryService;

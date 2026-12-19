@@ -9,6 +9,7 @@ const EMPTY: TreasurySettings = {
   liquidityLevels: {},
   lowBalanceThreshold: null,
   dismissedRecurrences: [],
+  debtRatioExcludedIncome: [],
 };
 
 export function useTreasurySettings() {
@@ -42,6 +43,9 @@ export function applyTreasurySettings(
         ? settings.lowBalanceThreshold
         : patch.lowBalanceThreshold,
     dismissedRecurrences: dismissed,
+    debtRatioExcludedIncome: patch.debtRatioExcludedIncome
+      ? [...new Set(patch.debtRatioExcludedIncome)].sort()
+      : settings.debtRatioExcludedIncome,
   };
 }
 
@@ -73,6 +77,8 @@ export function useUpdateTreasurySettings() {
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [QueryKeys.SPENDING_TREASURY] });
+      // The debt ratio counts the income the settings choose; the profile reads the reserve.
+      void queryClient.invalidateQueries({ queryKey: [QueryKeys.FINANCIAL_PROFILE] });
     },
   });
 }

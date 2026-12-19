@@ -76,6 +76,8 @@ pub struct ServerAiEnvironment {
     spending_insight_service: Arc<dyn wealthfolio_spending::insight::InsightServiceTrait>,
     spending_settings_service: Arc<wealthfolio_spending::settings::SpendingSettingsService>,
     passive_income_service: Arc<wealthfolio_spending::passive_income::PassiveIncomeService>,
+    financial_profile_service:
+        Arc<wealthfolio_spending::financial_profile::FinancialProfileService>,
     // Read by the health checks and the holdings snapshot tools.
     snapshot_service: Arc<dyn SnapshotServiceTrait + Send + Sync>,
     lot_repository: Arc<dyn LotRepositoryTrait + Send + Sync>,
@@ -124,6 +126,9 @@ impl ServerAiEnvironment {
         spending_insight_service: Arc<dyn wealthfolio_spending::insight::InsightServiceTrait>,
         spending_settings_service: Arc<wealthfolio_spending::settings::SpendingSettingsService>,
         passive_income_service: Arc<wealthfolio_spending::passive_income::PassiveIncomeService>,
+        financial_profile_service: Arc<
+            wealthfolio_spending::financial_profile::FinancialProfileService,
+        >,
         snapshot_service: Arc<dyn SnapshotServiceTrait + Send + Sync>,
         lot_repository: Arc<dyn LotRepositoryTrait + Send + Sync>,
         custom_provider_service: Arc<CustomProviderService>,
@@ -166,6 +171,7 @@ impl ServerAiEnvironment {
             spending_insight_service,
             spending_settings_service,
             passive_income_service,
+            financial_profile_service,
             snapshot_service,
             lot_repository,
             custom_provider_service,
@@ -209,6 +215,12 @@ impl AgentEnvironment for ServerAiEnvironment {
         &self,
     ) -> Option<Arc<wealthfolio_spending::passive_income::PassiveIncomeService>> {
         Some(self.passive_income_service.clone())
+    }
+
+    fn financial_profile_service(
+        &self,
+    ) -> Option<Arc<wealthfolio_spending::financial_profile::FinancialProfileService>> {
+        Some(self.financial_profile_service.clone())
     }
     fn base_currency(&self) -> String {
         self.base_currency

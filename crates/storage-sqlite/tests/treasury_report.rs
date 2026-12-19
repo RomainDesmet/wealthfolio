@@ -822,3 +822,102 @@ async fn a_missing_rate_is_noted_only_for_the_period() {
     let report = f.treasury(None).await;
     assert_eq!(report.calculation_quality.missing_fx_transactions, 0);
 }
+
+/// The debt ratio and the profile read the light report: its months and reserve must be the
+/// full report's, and its counted income the months' income without the categories left out.
+#[tokio::test]
+async fn the_light_report_matches_the_full_one_and_counts_the_income_chosen() {
+    let f = fixture().await;
+    // Health refunds paid into the current account in July, as income.
+    f.activity(
+        "health",
+        "checking",
+        "DEPOSIT",
+        None,
+        "POSTED",
+        "2026-07-10T12:00:00Z",
+        "70",
+        "0",
+        None,
+        None,
+    );
+    f.seed(
+        "INSERT INTO activity_taxonomy_assignments (id,activity_id,taxonomy_id,category_id,weight,source,created_at,updated_at)
+         VALUES ('asg-health','health','income_sources','cat_income_reimbursements',10000,'manual',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);",
+    );
+    let full = f.treasury(None).await;
+    let today = chrono::NaiveDate::from_ymd_opt(2026, 7, 31).unwrap();
+    let light = f
+        .treasury
+        .income_and_reserve(today, TIMEZONE, "EUR")
+        .await
+        .unwrap();
+    let keys: Vec<&str> = light.months.iter().map(|m| m.month.as_str()).collect();
+    assert_eq!(keys.len(), 13);
+    assert_eq!((keys[0], keys[12]), ("2025-07", "2026-07"));
+    for month in &full.months {
+        let same = light
+            .months
+            .iter()
+            .find(|m| m.month == month.month)
+            .unwrap();
+        assert_eq!(same.income, month.flows.income, "{}", month.month);
+        assert_eq!(same.counted_income, same.income, "{}", month.month);
+    }
+    let mut reserve = full.reserve.clone();
+    reserve.history.clear();
+    assert_eq!(light.reserve, reserve);
+    let names: Vec<&str> = light.accounts.iter().map(|a| a.name.as_str()).collect();
+    assert_eq!(names, ["Checking", "Cash savings"]);
+
+    // "Other income" left out, with its reimbursements: July counts the salary-free rest
+    // without the 70; June's salary has no category and still counts.
+    f.treasury
+        .update_settings(TreasurySettingsUpdate {
+            debt_ratio_excluded_income: Some(["cat_income_other".to_string()].into()),
+            ..TreasurySettingsUpdate::default()
+        })
+        .await
+        .unwrap();
+    let light = f
+        .treasury
+        .income_and_reserve(today, TIMEZONE, "EUR")
+        .await
+        .unwrap();
+    let month = |key: &str| {
+        light
+            .months
+            .iter()
+            .find(|m| m.month == key)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(
+        month("2026-07").income - month("2026-07").counted_income,
+        70.0
+    );
+    assert_eq!(month("2026-06").counted_income, 2000.0);
+    assert_eq!(light.excluded_income, ["cat_income_other"]);
+
+    // The income with no category left out as well: June's salary goes.
+    f.treasury
+        .update_settings(TreasurySettingsUpdate {
+            debt_ratio_excluded_income: Some(
+                [
+                    "cat_income_other".to_string(),
+                    "__uncategorized__".to_string(),
+                ]
+                .into(),
+            ),
+            ..TreasurySettingsUpdate::default()
+        })
+        .await
+        .unwrap();
+    let light = f
+        .treasury
+        .income_and_reserve(today, TIMEZONE, "EUR")
+        .await
+        .unwrap();
+    let june = light.months.iter().find(|m| m.month == "2026-06").unwrap();
+    assert_eq!((june.income, june.counted_income), (2000.0, 0.0));
+}

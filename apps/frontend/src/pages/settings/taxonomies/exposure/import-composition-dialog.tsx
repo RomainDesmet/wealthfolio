@@ -91,7 +91,6 @@ export function ImportCompositionDialog({
       return { result: null, error: errorMessage(error) };
     }
     // errorMessage only depends on t
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, text, t]);
 
   const result = mode === "file" ? fileResult : pasted.result;
@@ -133,7 +132,6 @@ export function ImportCompositionDialog({
   useEffect(() => {
     if (open) reset();
     // reset only sets state
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, assetId]);
 
   const close = (next: boolean) => onOpenChange(next);
