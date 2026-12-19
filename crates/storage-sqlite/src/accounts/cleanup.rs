@@ -6,7 +6,7 @@ use wealthfolio_spending::settings::{
 
 use crate::errors::StorageError;
 use crate::schema::{
-    allocation_target_constraints, allocation_targets, app_settings, contribution_limits,
+    account_envelopes, allocation_target_constraints, allocation_targets, app_settings,
     daily_account_valuation, holdings_snapshots, import_account_templates,
 };
 
@@ -50,24 +50,9 @@ pub(crate) fn delete_account_references(
     .execute(conn)
     .map_err(StorageError::from)?;
 
-    let limits = contribution_limits::table
-        .select((contribution_limits::id, contribution_limits::account_ids))
-        .load::<(String, Option<String>)>(conn)
+    diesel::delete(account_envelopes::table.find(account_id))
+        .execute(conn)
         .map_err(StorageError::from)?;
-    for (id, csv) in limits {
-        let Some(csv) = csv else { continue };
-        if csv.split(',').any(|value| value.trim() == account_id) {
-            let remaining = csv
-                .split(',')
-                .filter(|value| value.trim() != account_id)
-                .collect::<Vec<_>>()
-                .join(",");
-            diesel::update(contribution_limits::table.find(id))
-                .set(contribution_limits::account_ids.eq(remaining))
-                .execute(conn)
-                .map_err(StorageError::from)?;
-        }
-    }
 
     let value = app_settings::table
         .find(SETTING_KEY_ACCOUNT_IDS)

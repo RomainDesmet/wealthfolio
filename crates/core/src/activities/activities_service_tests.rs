@@ -1562,15 +1562,6 @@ pub(crate) mod tests {
             unimplemented!()
         }
 
-        fn get_contribution_activities(
-            &self,
-            _account_ids: &[String],
-            _start_date: chrono::DateTime<chrono::Utc>,
-            _end_date: chrono::DateTime<chrono::Utc>,
-        ) -> Result<Vec<crate::limits::ContributionActivity>> {
-            unimplemented!()
-        }
-
         fn search_activities(
             &self,
             _page: i64,

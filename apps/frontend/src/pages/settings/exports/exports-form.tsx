@@ -65,7 +65,7 @@ const GROUPS: { group: ExportDatasetGroup; datasets: ExportDataType[] }[] = [
       ExportDataType.SPENDING_EVENTS,
     ],
   },
-  { group: "planning", datasets: [ExportDataType.GOALS, ExportDataType.CONTRIBUTION_LIMITS] },
+  { group: "planning", datasets: [ExportDataType.GOALS, ExportDataType.ENVELOPES] },
   {
     group: "organization",
     datasets: [
@@ -96,7 +96,7 @@ const DATASET_ICONS: Record<ExportDataType, IconComponent> = {
   "spending-rules": Icons.Wand2,
   "spending-events": Icons.CalendarDots,
   goals: Icons.Goal,
-  "contribution-limits": Icons.Percent,
+  envelopes: Icons.Shield,
   portfolios: Icons.Briefcase,
   categories: Icons.Grid3x3,
   classifications: Icons.PieChart,

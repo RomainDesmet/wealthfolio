@@ -3069,7 +3069,6 @@ mod tests {
     };
     use crate::assets::QuoteMode;
     use crate::assets::{AssetRepositoryTrait, NewAsset, UpdateAssetProfile};
-    use crate::limits::ContributionActivity;
     use crate::quotes::store::ProviderSettingsStore;
     use crate::quotes::types::{AssetId, Day, QuoteSource};
     use crate::quotes::{
@@ -4148,15 +4147,6 @@ mod tests {
         }
 
         fn get_income_activities(&self) -> Result<Vec<Activity>> {
-            unimplemented!("unused in this test")
-        }
-
-        fn get_contribution_activities(
-            &self,
-            _account_ids: &[String],
-            _start_date: chrono::DateTime<chrono::Utc>,
-            _end_date: chrono::DateTime<chrono::Utc>,
-        ) -> Result<Vec<ContributionActivity>> {
             unimplemented!("unused in this test")
         }
 

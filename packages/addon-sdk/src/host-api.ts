@@ -28,8 +28,6 @@ import type {
   AlternativeAssetHolding,
   AllocationDrift,
   AllocationTarget,
-  ContributionLimit,
-  DepositsCalculation,
   ExchangeRate,
   ExchangeRateDateQuery,
   ExchangeRateDateResult,
@@ -41,7 +39,6 @@ import type {
   InternalTransferPairRequest,
   InternalTransferPairResponse,
   MarketDataProviderInfo,
-  NewContributionLimit,
   PerformanceResult,
   Quote,
   Settings,
@@ -603,39 +600,6 @@ export interface SpendingAPI {
 }
 
 /**
- * Contribution limits APIs
- */
-export interface ContributionLimitsAPI {
-  /**
-   * Get all contribution limits
-   * @returns Promise resolving to array of contribution limits
-   */
-  getAll(): Promise<ContributionLimit[]>;
-
-  /**
-   * Create a new contribution limit
-   * @param newLimit New contribution limit data
-   * @returns Promise resolving to created contribution limit
-   */
-  create(newLimit: NewContributionLimit): Promise<ContributionLimit>;
-
-  /**
-   * Update an existing contribution limit
-   * @param id Contribution limit identifier
-   * @param updatedLimit Updated contribution limit data
-   * @returns Promise resolving to updated contribution limit
-   */
-  update(id: string, updatedLimit: NewContributionLimit): Promise<ContributionLimit>;
-
-  /**
-   * Calculate deposits for a specific contribution limit
-   * @param limitId Contribution limit identifier
-   * @returns Promise resolving to deposits calculation
-   */
-  calculateDeposits(limitId: string): Promise<DepositsCalculation>;
-}
-
-/**
  * Goals management APIs
  */
 export interface GoalsAPI {
@@ -1085,9 +1049,6 @@ export interface HostAPI {
 
   /** Spend categorization operations */
   spending: SpendingAPI;
-
-  /** Contribution limits operations */
-  contributionLimits: ContributionLimitsAPI;
 
   /** Goals management operations */
   goals: GoalsAPI;

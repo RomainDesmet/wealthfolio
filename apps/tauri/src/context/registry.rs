@@ -5,8 +5,9 @@ use wealthfolio_core::{
     self, accounts, activities,
     addons::AddonService,
     assets::{self, AlternativeAssetServiceTrait, AssetLogoServiceTrait},
+    envelopes,
     events::DomainEventSink,
-    fx, goals, health, limits,
+    fx, goals, health,
     lots::LotRepositoryTrait,
     portfolio, portfolios, quotes, settings, taxonomies,
 };
@@ -57,7 +58,7 @@ pub struct ServiceContext {
     pub goal_service: Arc<dyn goals::GoalServiceTrait>,
     pub asset_service: Arc<dyn assets::AssetServiceTrait>,
     pub quote_service: Arc<dyn quotes::QuoteServiceTrait>,
-    pub limits_service: Arc<dyn limits::ContributionLimitServiceTrait>,
+    pub envelope_service: Arc<dyn envelopes::EnvelopeServiceTrait>,
     pub fx_service: Arc<dyn fx::FxServiceTrait>,
     pub performance_service: Arc<dyn portfolio::performance::PerformanceServiceTrait>,
     pub income_service: Arc<dyn portfolio::income::IncomeServiceTrait>,
@@ -201,8 +202,8 @@ impl ServiceContext {
         Arc::clone(&self.quote_service)
     }
 
-    pub fn limits_service(&self) -> Arc<dyn limits::ContributionLimitServiceTrait> {
-        Arc::clone(&self.limits_service)
+    pub fn envelope_service(&self) -> Arc<dyn envelopes::EnvelopeServiceTrait> {
+        Arc::clone(&self.envelope_service)
     }
 
     pub fn fx_service(&self) -> Arc<dyn fx::FxServiceTrait> {

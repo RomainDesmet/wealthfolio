@@ -19,11 +19,11 @@ use wealthfolio_core::{
     activities::{rebuild_pending_final_cash_accounts, run_final_cash_migration, ActivityService},
     addons::AddonService,
     assets::{AlternativeAssetService, AssetClassificationService, AssetLogoService, AssetService},
+    envelopes::{EnvelopeFiscalSources, EnvelopeService},
     events::DomainEvent,
     fx::{FxService, FxServiceTrait},
     goals::GoalService,
     health::HealthService,
-    limits::ContributionLimitService,
     portfolio::{
         allocation::AllocationService,
         allocation_targets::{AllocationTargetService, AllocationWorksheetService, DriftService},
@@ -49,10 +49,10 @@ use wealthfolio_storage_sqlite::{
     ai_chat::AiChatRepository,
     assets::{AlternativeAssetRepository, AssetLogoRepository, AssetRepository},
     db::{self, write_actor, WriteHandle, WriterTask},
+    envelopes::EnvelopeRepository,
     fx::FxRepository,
     goals::GoalRepository,
     health::HealthDismissalRepository,
-    limits::ContributionLimitRepository,
     market_data::{MarketDataRepository, QuoteSyncStateRepository},
     portfolio::{
         allocation_targets::AllocationTargetRepository, snapshot::SnapshotRepository,
@@ -163,10 +163,7 @@ async fn build_context(
     let asset_repository = Arc::new(AssetRepository::new(pool.clone(), writer.clone()));
     let goal_repo = Arc::new(GoalRepository::new(pool.clone(), writer.clone()));
     let market_data_repo = Arc::new(MarketDataRepository::new(pool.clone(), writer.clone()));
-    let limit_repository = Arc::new(ContributionLimitRepository::new(
-        pool.clone(),
-        writer.clone(),
-    ));
+    let envelope_repository = Arc::new(EnvelopeRepository::new(pool.clone(), writer.clone()));
     let fx_repository = Arc::new(FxRepository::new(pool.clone(), writer.clone()));
     let snapshot_repository = Arc::new(SnapshotRepository::new(pool.clone(), writer.clone()));
     let lots_repository = Arc::new(wealthfolio_storage_sqlite::lots::LotsRepository::new(
@@ -501,13 +498,6 @@ async fn build_context(
         asset_service.as_ref(),
     )
     .await?;
-    let limits_service = Arc::new(ContributionLimitService::new_with_timezone(
-        fx_service.clone(),
-        limit_repository.clone(),
-        activity_repository.clone(),
-        timezone.clone(),
-    ));
-
     let income_service = Arc::new(IncomeService::new_with_timezone(
         fx_service.clone(),
         activity_repository.clone(),
@@ -571,7 +561,6 @@ async fn build_context(
         lots_repository.clone(),
         timezone.clone(),
     ));
-
     let portfolio_coordinator = Arc::new(PortfolioCoordinator::new(CoordinatorDeps {
         base_currency: base_currency.clone(),
         timezone: timezone.clone(),
@@ -627,6 +616,26 @@ async fn build_context(
         )
         .with_lot_repository(lots_repository.clone())
         .with_projection_store(projection_store),
+    );
+
+    // After the holdings: latent tax and fees read the positions.
+    let envelope_service = Arc::new(
+        EnvelopeService::new(
+            envelope_repository.clone(),
+            account_service.clone(),
+            activity_repository.clone(),
+            valuation_service.clone(),
+            fx_service.clone(),
+            timezone.clone(),
+        )
+        .with_fiscal_sources(EnvelopeFiscalSources {
+            repository: envelope_repository,
+            holdings: holdings_service.clone(),
+            assets: asset_service.clone(),
+            quotes: quote_service.clone(),
+            asset_store: asset_repository.clone(),
+            base_currency: base_currency.clone(),
+        }),
     );
 
     let allocation_service = Arc::new(
@@ -762,7 +771,7 @@ async fn build_context(
         taxonomy_service.clone(),
         portfolio_service.clone(),
         net_worth_service.clone(),
-        limits_service.clone(),
+        envelope_service.clone(),
         cash_activity_service.clone(),
         activity_taxonomy_assignment_service.clone(),
         categorization_rules_service.clone(),
@@ -835,7 +844,7 @@ async fn build_context(
             net_worth: net_worth_service.clone(),
             portfolios: portfolio_service.clone(),
             goals: goal_service.clone(),
-            limits: limits_service.clone(),
+            envelopes: envelope_service.clone(),
             taxonomies: taxonomy_service.clone(),
             income: income_service.clone(),
             spending: Arc::new(
@@ -879,7 +888,7 @@ async fn build_context(
             asset_service,
             goal_service,
             quote_service,
-            limits_service,
+            envelope_service,
             fx_service,
             performance_service,
             income_service,

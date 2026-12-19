@@ -575,7 +575,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "Comptes",
-      "accountsDescription": "Détails des comptes, portefeuilles et soldes de trésorerie",
+      "accountsDescription": "Détails des comptes, enveloppes, portefeuilles et soldes de trésorerie",
       "holdingsLabel": "Positions",
       "holdingsDescription": "Positions, leurs valeurs et valeur nette",
       "transactionsLabel": "Transactions",
@@ -587,7 +587,7 @@
       "incomeLabel": "Revenus",
       "incomeDescription": "Résumé et répartition des revenus",
       "goalsLabel": "Objectifs",
-      "goalsDescription": "Objectifs d'investissement, progression et plafonds de cotisation",
+      "goalsDescription": "Objectifs d'investissement et progression",
       "allocationLabel": "Allocation",
       "allocationDescription": "Répartition de l'allocation du portefeuille",
       "classificationsLabel": "Classifications",

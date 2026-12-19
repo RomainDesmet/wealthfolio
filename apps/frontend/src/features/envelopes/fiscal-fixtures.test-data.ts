@@ -1,0 +1,177 @@
+// A made-up household for the « Fiscalité et frais » component tests.
+import type { AccountFiscal, FiscalOverview } from "./fiscal-types";
+
+const summary = (id: string, name: string) => ({
+  id,
+  name,
+  accountType: "SECURITIES",
+  currency: "EUR",
+  group: null,
+  isActive: true,
+});
+
+const projections = (cost10: number, cost20: number, cost30: number) => [
+  { years: 10, withoutFees: 16000, withFees: 16000 - cost10, cost: cost10 },
+  { years: 20, withoutFees: 26000, withFees: 26000 - cost20, cost: cost20 },
+  { years: 30, withoutFees: 42000, withFees: 42000 - cost30, cost: cost30 },
+];
+
+export const lifeInsurance: AccountFiscal = {
+  account: summary("av", "Life insurance A"),
+  envelopeType: "ASSURANCE_VIE",
+  seniority: {
+    since: "2020-03-15",
+    years: 6,
+    months: 9,
+    milestone: { years: 8, date: "2028-03-15", reached: false },
+  },
+  valuedOn: "2026-12-19",
+  value: 30000,
+  netContribution: 20000,
+  tax: {
+    regime: "GAIN_ON_WITHDRAWAL",
+    gain: 10000,
+    incomeTax: 1280,
+    socialCharges: 1720,
+    total: 3000,
+    incomeTaxPct: 12.8,
+    socialChargesPct: 17.2,
+    milestoneReached: false,
+    nextMilestone: {
+      years: 8,
+      date: "2028-03-15",
+      inYears: 1,
+      inMonths: 2,
+      decrease: 875,
+      taxAfter: 2125,
+    },
+    notes: ["FONDS_EUROS_CHARGED_YEARLY"],
+    rulesEffectiveFrom: "2026-01-01",
+    sourceUrls: ["https://www.service-public.gouv.fr/particuliers/vosdroits/F22414"],
+  },
+  netAfterTax: 27000,
+  fees: {
+    yearlyTotal: 240,
+    fundCharges: 60,
+    management: 180,
+    custody: 0,
+    effectiveRatePct: 0.8,
+    positionsKnownValue: 12000,
+    positionsUnknownValue: 0,
+    positionsUnknownCount: 0,
+    projections: projections(2400, 6100, 12300),
+    notes: ["ARBITRATION_NOT_COUNTED"],
+  },
+};
+
+export const pea: AccountFiscal = {
+  account: summary("pea", "Broker PEA"),
+  envelopeType: "PEA",
+  seniority: {
+    since: "2015-01-10",
+    years: 11,
+    months: 11,
+    milestone: { years: 5, date: "2020-01-10", reached: true },
+  },
+  valuedOn: "2026-12-19",
+  value: 11000,
+  netContribution: 9000,
+  tax: {
+    regime: "GAIN_ON_WITHDRAWAL",
+    gain: 2000,
+    incomeTax: 0,
+    socialCharges: 372,
+    total: 372,
+    incomeTaxPct: 0,
+    socialChargesPct: 18.6,
+    milestoneReached: true,
+    rulesEffectiveFrom: "2026-01-01",
+    sourceUrls: ["https://www.service-public.gouv.fr/particuliers/vosdroits/F22449"],
+  },
+  netAfterTax: 10628,
+  fees: {
+    yearlyTotal: 22,
+    fundCharges: 22,
+    management: 0,
+    custody: 0,
+    effectiveRatePct: 0.2,
+    positionsKnownValue: 11000,
+    positionsUnknownValue: 0,
+    positionsUnknownCount: 0,
+    projections: projections(250, 640, 1300),
+    notes: ["NO_ENVELOPE_FEES"],
+  },
+};
+
+export const per: AccountFiscal = {
+  account: summary("per", "Retirement plan"),
+  envelopeType: "PER",
+  valuedOn: "2026-12-19",
+  value: 5000,
+  netContribution: 4000,
+  tax: {
+    regime: "AT_EXIT_NOT_COMPUTED",
+    gain: null,
+    incomeTax: 0,
+    socialCharges: 0,
+    total: 0,
+    notes: ["AT_EXIT_NOT_COMPUTED"],
+  },
+  netAfterTax: 5000,
+};
+
+export const fiscalOverview: FiscalOverview = {
+  today: "2026-12-19",
+  currency: "EUR",
+  settings: { household: "SINGLE", assumedReturnPct: 5 },
+  accounts: [pea, lifeInsurance, per],
+  totals: {
+    value: 46000,
+    latentTax: 3372,
+    netAfterTax: 42628,
+    yearlyFees: 262,
+    projections: [
+      { years: 10, withoutFees: 75000, withFees: 72350, cost: 2650 },
+      { years: 20, withoutFees: 122000, withFees: 115260, cost: 6740 },
+      { years: 30, withoutFees: 199000, withFees: 185400, cost: 13600 },
+    ],
+    unknownChargesCount: 1,
+    unknownChargesValue: 3000,
+  },
+  feeLines: [
+    {
+      accountId: "av",
+      accountName: "Life insurance A",
+      assetId: "FUND-A",
+      name: "World equity fund",
+      symbol: "WEF",
+      value: 4000,
+      ongoingChargesPct: 1.5,
+      source: "PROVIDER",
+      yearlyCost: 60,
+    },
+    {
+      accountId: "pea",
+      accountName: "Broker PEA",
+      assetId: "ETF-B",
+      name: "Europe tracker",
+      symbol: "EUT",
+      value: 11000,
+      ongoingChargesPct: 0.2,
+      source: "USER",
+      yearlyCost: 22,
+    },
+    {
+      accountId: "av",
+      accountName: "Life insurance A",
+      assetId: "FUND-C",
+      name: "Mystery fund",
+      symbol: null,
+      value: 3000,
+      ongoingChargesPct: null,
+      yearlyCost: null,
+    },
+  ],
+  baseCurrency: "EUR",
+  latentTaxBase: 3372,
+};

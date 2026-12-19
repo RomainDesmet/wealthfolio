@@ -195,13 +195,6 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
     riskLevel: 'medium',
   },
   {
-    id: 'contribution-limits',
-    name: 'Contribution Limits',
-    description: 'Access to contribution limits and deposit calculations',
-    functions: ['getAll', 'create', 'update', 'calculateDeposits'],
-    riskLevel: 'medium',
-  },
-  {
     id: 'settings',
     name: 'Application Settings',
     description: 'Access to application settings and configuration',

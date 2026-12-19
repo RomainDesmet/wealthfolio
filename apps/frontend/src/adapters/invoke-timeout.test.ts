@@ -27,6 +27,8 @@ it.each([
   ["device_sync_trigger_cycle", 300_000],
   ["migrate_legacy_classifications", 300_000],
   ["reset_team_sync", 300_000],
+  ["get_envelope_fiscal_overview", 300_000],
+  ["read_provider_ongoing_charges", 300_000],
 ])("gives %s its production client deadline", (command, expected) => {
   expect(invokeTimeoutMs(command)).toBe(expected);
 });
@@ -61,4 +63,10 @@ it("keeps web command routes inside their shared client budgets", () => {
     const server = profiles[rule?.profile ?? "interactive"];
     expect(invokeTimeoutMs(command), `${command}: ${route.path}`).toBeGreaterThan(server.serverMs);
   }
+});
+
+it("gives the envelope tax routes, which read every account and the provider, the heavy server budget", () => {
+  const heavy = policy.rules.find((rule) => rule.profile === "heavy");
+  expect(heavy?.paths).toContain(COMMANDS.get_envelope_fiscal_overview.path);
+  expect(heavy?.paths).toContain(COMMANDS.read_provider_ongoing_charges.path);
 });

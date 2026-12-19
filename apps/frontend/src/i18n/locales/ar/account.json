@@ -48,14 +48,6 @@
   "cancel": "إلغاء",
   "cash_balance": "الرصيد النقدي",
   "choose_account_to_view": "اختر حسابًا لعرضه",
-  "contributed_amount": "لقد ساهمت بمبلغ",
-  "contribution": {
-    "left": "المتبقي <amount></amount>",
-    "limit_reached": "تم بلوغ الحد",
-    "over_by": "تجاوز بمقدار <amount></amount>",
-    "used": "تم استخدام <used></used> من <limit></limit>",
-    "year_limit": "حد {{group}} لعام {{year}}"
-  },
   "cost_basis": "أساس التكلفة",
   "danger_zone": "منطقة الخطر",
   "delete_account": "حذف الحساب",
@@ -85,8 +77,6 @@
   "is_active": "نشط",
   "is_default": "الحساب الافتراضي",
   "last_updated": "آخر تحديث: {{date}}",
-  "limit": "الحد",
-  "limit_is": "الحد هو",
   "max_drawdown": "أقصى انخفاض",
   "metric": {
     "annualized_irr": "معدل العائد الداخلي على أساس سنوي",
@@ -112,9 +102,7 @@
   "no_accounts": "لم يتم العثور على حسابات",
   "no_accounts_desc": "أنشئ حسابًا لبدء تتبع استثماراتك.",
   "no_accounts_found": "لم يتم العثور على حسابات.",
-  "no_limit_set": "لا يوجد حد للمساهمة محدد لهذا الحساب.",
   "not_available": "غير متاح",
-  "over_limit": "وهو يتجاوز",
   "performance": "الأداء",
   "period_pnl": "الأرباح والخسائر للفترة",
   "platform": "المنصة",
@@ -157,13 +145,10 @@
     "tab": "اللقطات",
     "update_title": "تحديث اللقطة"
   },
-  "so_far_in": "حتى الآن في",
   "switch_account": "تبديل الحساب",
   "switch_account_title": "تبديل الحساب",
   "time_weighted_return": "العائد المرجح زمنيًا",
   "to": "إلى",
-  "to_this_account_in": "إلى هذا الحساب في",
-  "total_contribution": "إجمالي مساهمتك في",
   "total_value": "القيمة الإجمالية",
   "twr_irr_require_transactions": "يتطلب TWR وIRR تتبع المعاملات.",
   "type_bank": "بنك",
@@ -173,6 +158,5 @@
   "unrealized_pnl": "الأرباح والخسائر غير المحققة",
   "update_holdings_desc": "تعديل المراكز والأرصدة النقدية لـ {{name}}",
   "update_holdings_title": "تحديث الحيازات",
-  "volatility": "التقلب",
-  "your_total_is": "إجماليك هو"
+  "volatility": "التقلب"
 }

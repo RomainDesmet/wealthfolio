@@ -674,6 +674,26 @@ pub struct ProviderProfile {
     pub dividend_yield: Option<f64>,
     pub week_52_high: Option<f64>,
     pub week_52_low: Option<f64>,
+    /// A fund's expense ratio, as a fraction per year (`0.0022` is 0,22 %).
+    #[serde(default)]
+    pub expense_ratio: Option<f64>,
+    /// How the expense ratio read went: a failed request is not « no ratio ».
+    #[serde(default, skip_serializing)]
+    pub expense_ratio_read: ExpenseRatioRead,
+}
+
+/// The outcome of reading a fund's expense ratio with its profile.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ExpenseRatioRead {
+    /// Not asked: the provider does not read it, or the asset is no fund.
+    #[default]
+    NotAsked,
+    /// The provider answered with a ratio.
+    Found,
+    /// The provider answered, without a ratio.
+    NotFound,
+    /// The request failed (network, rate limit, non-2xx, unreadable answer).
+    Failed,
 }
 
 /// Input model for creating a new asset.

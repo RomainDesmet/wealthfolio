@@ -1637,7 +1637,6 @@ mod tests {
         ActivityUpsert, BulkUpsertResult, ImportMapping, ImportTemplate, IncomeData, NewActivity,
         Sort,
     };
-    use wealthfolio_core::limits::ContributionActivity;
 
     use super::*;
     use crate::activity_assignments::NewActivityTaxonomyAssignment;
@@ -1834,15 +1833,6 @@ mod tests {
         }
 
         fn get_income_activities(&self) -> wealthfolio_core::Result<Vec<Activity>> {
-            unimplemented!()
-        }
-
-        fn get_contribution_activities(
-            &self,
-            _: &[String],
-            _: DateTime<Utc>,
-            _: DateTime<Utc>,
-        ) -> wealthfolio_core::Result<Vec<ContributionActivity>> {
             unimplemented!()
         }
 

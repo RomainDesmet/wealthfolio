@@ -60,9 +60,10 @@ export const QueryKeys = {
   EXCHANGE_RATE_SYMBOLS: "exchange_rate_symbols",
   QUOTE: "quote",
 
-  CONTRIBUTION_LIMITS: "contributionLimits",
-  CONTRIBUTION_LIMIT_PROGRESS: "contributionLimitProgress",
-  CONTRIBUTION_LIMIT_DETAILS: "contributionLimitDetails",
+  ACCOUNT_ENVELOPES: "accountEnvelopes",
+  ENVELOPE_RULES: "envelopeRules",
+  ENVELOPE_FISCAL: "envelopeFiscal",
+  ASSET_ONGOING_CHARGES: "assetOngoingCharges",
 
   ASSET_DATA: "asset_data",
   ASSETS: "assets",

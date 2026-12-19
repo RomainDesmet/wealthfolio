@@ -95,58 +95,6 @@
   "accounts_form_type_securities": "有價證券",
   "accounts_form_type_cash": "現金",
   "accounts_form_type_crypto": "加密資產",
-  "limits_description": "管理投入上限。",
-  "limits_add_button": "新增限額",
-  "limits_add_aria": "新增投入上限",
-  "limits_current_year": "目前年份（{{year}}）",
-  "limits_future_years": "未來年度",
-  "limits_previous_years": "歷年",
-  "limits_show_previous": "顯示",
-  "limits_projected_badge": "預測",
-  "limits_projected_description": "根據您 {{year}} 年的定期投入上限自動產生。新增它以自訂今年的金額。",
-  "limits_projected_add_button": "新增今年",
-  "limits_projected_add_aria": "新增 {{year}} 年的 {{group}} ({{accounts}})",
-  "limits_no_accounts_selected": "尚未選取帳戶",
-  "limits_choose_accounts": "選取帳戶",
-  "limits_accounts_more": "另外 {{number}} 個",
-  "limits_empty_title": "{{year}} 年尚未設定投入上限",
-  "limits_empty_description": "新增本年度的第一項投入上限。",
-  "limits_add_first": "新增投入上限",
-  "limits_completed": "已完成",
-  "limits_over_limit": "+{{amount}} 超出限額",
-  "limits_remaining": "剩餘 {{amount}}",
-  "limits_days_left": "剩餘 {{days}} 天",
-  "limits_operations_open": "開啟",
-  "limits_operations_edit": "編輯",
-  "limits_delete_title": "確定要刪除此投入上限嗎？",
-  "limits_delete_description": "此操作無法復原。",
-  "limits_form_update_title": "更新投入上限",
-  "limits_form_add_title": "新增投入上限",
-  "limits_form_add_description": "新增投入上限。",
-  "limits_form_group_name_label": "群組名稱",
-  "limits_form_group_name_placeholder": "例如 TFSA、401(k)、RRSP",
-  "limits_form_group_name_required": "群組名稱為必填欄位",
-  "limits_form_limit_amount_label": "限額金額",
-  "limits_form_limit_amount_placeholder": "例如 6,000.00",
-  "limits_form_limit_amount_number": "限額金額必須為正數。",
-  "limits_form_limit_amount_non_negative": "限額金額不能為負數。",
-  "limits_form_year_label": "年份",
-  "limits_form_year_placeholder": "例如 2024",
-  "limits_form_year_invalid": "年份無效",
-  "limits_form_start_date_label": "開始日期",
-  "limits_form_end_date_label": "結束日期",
-  "limits_form_date_description": "日期預設為所選年份的 1 月 1 日至 12 月 31 日",
-  "limits_form_recurring_label": "每年重複",
-  "limits_form_recurring_description": "在您新增或編輯該年度之前，自動顯示金額相同的未來年度預測上限。",
-  "limits_form_accounts_label": "計入的帳戶",
-  "limits_form_accounts_description": "這些帳戶的提撥會計入此限額。",
-  "limits_form_accounts_selected": "已選 {{selected}}/{{total}}",
-  "limits_form_accounts_search": "搜尋帳戶",
-  "limits_form_accounts_no_match": "沒有符合的帳戶。",
-  "limits_form_accounts_empty": "尚無可接收提撥的帳戶。",
-  "limits_form_updating": "正在更新……",
-  "limits_form_saving": "正在儲存……",
-  "limits_form_update_button": "更新",
   "addons_info_title": "擴充 Wealthfolio",
   "addons_info_description": "擴充功能可以為 Wealthfolio 加入新功能與自訂分析。",
   "addons_security_notice": "安全提醒：",
@@ -287,9 +235,9 @@
         "name": "目標",
         "description": "計畫設定、連結的帳戶與進度"
       },
-      "contribution-limits": {
-        "name": "投入上限",
-        "description": "上限及其適用的帳戶"
+      "envelopes": {
+        "name": "帳戶類型",
+        "description": "每個帳戶的類型、費用與上限使用情況"
       },
       "portfolios": {
         "name": "投資組合",
@@ -460,7 +408,7 @@
       "appearance": "外觀",
       "accounts": "帳戶",
       "portfolios": "投資組合",
-      "contribution_limits": "投入上限",
+      "envelopes": "帳戶類型",
       "spending": "支出追蹤",
       "securities": "有價證券",
       "classifications": "分類",
@@ -478,7 +426,7 @@
       "appearance": "主題、字型與選單列",
       "accounts": "投資與儲蓄帳戶",
       "portfolios": "自訂報表範圍",
-      "contribution_limits": "依年份與帳戶設定上限",
+      "envelopes": "PEA、assurance-vie、livret 及其上限",
       "spending": "啟用並選取支出帳戶",
       "securities": "管理有價證券資料",
       "classifications": "資產分類層級",
@@ -493,7 +441,7 @@
     }
   },
   "timezone_title": "時區",
-  "timezone_description": "選取日期、每日分組與年度投入界線使用的時區。",
+  "timezone_description": "選擇用於日期、每日分組與帳戶類型持有年限的時區。",
   "about_db_path": "資料庫路徑",
   "about_copy_db_path": "複製資料庫路徑",
   "about_copy_logs_dir": "複製記錄目錄",
@@ -571,9 +519,6 @@
     "mode_switch_keep_holdings": "保留持有部位",
     "mode_switch_confirm": "切換到交易"
   },
-  "limits": {
-    "day_left": "剩餘 {{days}} 天"
-  },
   "portfolios": {
     "description": "建立跨帳戶的命名報表範圍。",
     "add_aria": "新增投資組合",
@@ -603,7 +548,6 @@
     "saving": "儲存中…"
   },
   "accounts_form_type_credit_card": "信用卡",
-  "limits_limit_reached": "已達限額",
   "ai_providers_description": "設定 AI 供應商以取得投資組合分析。",
   "ai_providers_load_error": "載入 AI 供應商失敗",
   "connect_description": "透過我們的雲端服務連線券商帳戶。",
@@ -1434,7 +1378,7 @@
       },
       "financial_planning_read": {
         "label": "財務規劃（讀取）",
-        "description": "讀取目標、投入限額與規劃資料。"
+        "description": "讀取目標與規劃資料。"
       },
       "health_read": {
         "label": "健康度（讀取）",
@@ -1716,14 +1660,6 @@
       "updatingFailed": "無法更新此帳戶。",
       "deletingFailed": "無法刪除此帳戶。"
     },
-    "contribution": {
-      "added": "提撥額度新增成功。",
-      "updated": "提撥額度更新成功。",
-      "deleted": "提撥額度刪除成功。",
-      "addFailed": "無法新增此提撥額度。",
-      "updateFailed": "無法更新此提撥額度。",
-      "deleteFailed": "無法刪除此提撥額度。"
-    },
     "exchange": {
       "updatingFailed": "更新匯率時發生錯誤：{{error}}",
       "addingFailed": "新增匯率時發生錯誤：{{error}}",
@@ -1814,10 +1750,6 @@
       "spending_saveRule": "建立或更新自動分類規則",
       "spending_deleteRule": "刪除自動分類規則",
       "spending_rerunRules": "對交易重新套用分類規則",
-      "contributionLimits_getAll": "查看提撥額度",
-      "contributionLimits_create": "設定提撥額度",
-      "contributionLimits_update": "修改提撥額度",
-      "contributionLimits_calculateDeposits": "計算所需存款",
       "financial-planning_getAll": "查看財務目標",
       "financial-planning_create": "建立新目標",
       "financial-planning_update": "修改目標",
@@ -1903,10 +1835,6 @@
         "name": "財務規劃",
         "description": "存取財務目標及配置"
       },
-      "contribution-limits": {
-        "name": "提撥額度",
-        "description": "存取提撥額度及存款計算"
-      },
       "settings": {
         "name": "應用程式設定",
         "description": "存取應用程式設定及組態"
@@ -1933,32 +1861,317 @@
       }
     }
   },
-  "limits_detail": {
-    "back": "提撥限額",
-    "counted": "已計入提撥",
-    "annual_limit": "限額金額",
-    "remaining": "剩餘額度",
-    "used_percent": "已使用 {{percent}}",
-    "period_ends": "期間結束",
-    "over": "超出限額",
-    "activities": "提撥交易",
-    "group_counted": "提撥",
-    "group_not_counted": "未自動計入",
-    "group_not_counted_hint": "內部轉帳不會計入。如果資金來自您的帳戶之外，請編輯該活動並將其標示為外部。",
-    "edit_activity": "編輯活動",
-    "edit_activity_aria": "編輯{{activity}}",
-    "edit_activity_error": "無法開啟此活動。請再試一次。",
-    "count_activity": "將{{activity}}計入此限額",
-    "activity_unchanged": "僅變更此限額的使用量，不會變更帳戶交易。",
-    "save_success": "已儲存提撥處理方式。",
-    "save_error": "無法儲存提撥處理方式。",
-    "load_error": "無法載入此提撥限額。",
-    "no_activities": "此期間沒有提撥交易。",
-    "treatments": {
-      "counted": "已計入",
-      "excludedByUser": "您已排除",
-      "internalTransfer": "內部轉帳",
-      "notExternal": "未標記為外部"
+  "envelopes": {
+    "description": "每個帳戶的稅務帳戶類型：開戶日期、持有年限、費用及上限使用情況。",
+    "informative": "根據您的交易與估值、按當年規則計算的參考數字，不構成稅務或投資建議。",
+    "load_failed": "無法載入帳戶類型。",
+    "empty_title": "尚無帳戶",
+    "empty_description": "在「帳戶」中新增帳戶後即可為其設定帳戶類型。",
+    "opened_on": "開戶於 {{date}}",
+    "first_deposit_on": "首次存入於 {{date}}",
+    "opening_unknown": "未填寫開戶日期",
+    "operations": "{{account}} 的操作",
+    "types": {
+      "PEA": "PEA",
+      "PEA_PME": "PEA-PME",
+      "ASSURANCE_VIE": "Assurance-vie",
+      "PER": "PER",
+      "CTO": "CTO（證券帳戶）",
+      "LIVRET_A": "Livret A",
+      "LDDS": "LDDS",
+      "LEP": "LEP",
+      "LIVRET_JEUNE": "Livret Jeune",
+      "CEL": "CEL",
+      "PEL": "PEL",
+      "COMPTE_COURANT": "活期帳戶",
+      "COMPTE_A_TERME": "定期帳戶",
+      "CRYPTO_WALLET": "加密錢包",
+      "CRYPTO_PLATFORM": "加密平台",
+      "OTHER": "其他"
+    },
+    "to_confirm": {
+      "title": "待確認",
+      "description": "依每個帳戶的名稱或類型推測。確認前不會儲存任何內容。"
+    },
+    "suggestion": {
+      "from_name": "從名稱看像 {{type}}",
+      "from_type": "從帳戶類型看可能是 {{type}}",
+      "none": "未推測出帳戶類型",
+      "confirm": "核對並確認",
+      "choose": "設定帳戶類型"
+    },
+    "seniority": {
+      "years_other": "{{count}} 年",
+      "months_other": "{{count}} 個月",
+      "years_and_months": "{{years}}{{months}}",
+      "under_a_month": "不到一個月",
+      "milestone_upcoming_other": "{{date}} 滿 {{count}} 年",
+      "milestone_reached_other": "自 {{date}} 起滿 {{count}} 年"
+    },
+    "fees": {
+      "none": "未填寫費用",
+      "managementFeePct": "管理費 {{value}}/年",
+      "depositFeePct": "存入費 {{value}}",
+      "custodyFeePct": "保管費 {{value}}/年",
+      "custodyFeeAmount": "保管費 {{value}}/年",
+      "arbitrationFeePct": "轉換費 {{value}}",
+      "arbitrationFeeAmount": "轉換費每次 {{value}}"
+    },
+    "fill": {
+      "label_deposits": "存入額相對上限",
+      "label_balance": "餘額相對上限",
+      "label_combined": "PEA 與 PEA-PME 存入額，共同上限",
+      "percent": "已達上限的 {{percent}}",
+      "unknown": "暫時無法計算",
+      "used_of": "<used></used> / {{ceiling}}",
+      "ceiling_only": "上限 {{ceiling}}",
+      "remaining": "剩餘 <amount></amount>",
+      "above": "超出上限 <amount></amount>",
+      "baseline": "含紀錄之前申報的 <amount></amount>",
+      "shared_ceiling": "PEA 與 PEA-PME 共同上限：<used></used> / {{ceiling}}",
+      "valued_on": "{{date}} 的餘額",
+      "rule_of": "自 {{date}} 起生效的規則",
+      "source": "來源"
+    },
+    "notes": {
+      "OPENING_DATE_UNKNOWN": "未填寫開戶日期：所有已記錄的存入都計入。",
+      "NO_DEPOSITS_RECORDED": "尚無存入紀錄。",
+      "HOLDINGS_TRACKED": "此帳戶只記錄持倉，因此不記錄存入。申報存入累計後即可計算上限。",
+      "NO_VALUATION": "尚無估值。",
+      "INTEREST_CAN_EXCEED": "利息可使餘額超過上限，存入則不能。",
+      "CONVERSION_MISSING": "部分金額無法換算為歐元，已排除。",
+      "SHARED_CEILING_LIMITS": "PEA 與 PEA-PME 共同上限留下的餘量小於 PEA 自身上限：顯示的剩餘即為這一較小餘量。",
+      "SHARED_CEILING_UNMEASURED": "PEA 與 PEA-PME 共同上限中的另一個帳戶無法計量，因此共同餘量未知。",
+      "HOLDER_NEEDED": "多個 PEA 或 PEA-PME 帳戶可能共用此上限：請填寫每個帳戶的持有人，以便合併計算。"
+    },
+    "dialog": {
+      "title_new": "設定帳戶類型",
+      "title_edit": "編輯帳戶類型",
+      "type": "帳戶類型",
+      "opening_date": "開戶日期",
+      "opening_date_hint": "持有年限自此日起算（PEA 為 5 年，assurance-vie 為 8 年）。",
+      "first_deposit_date": "首次存入",
+      "first_deposit_date_hint": "僅在與開戶日期不同時填寫：8 年將自此日起算。",
+      "holder": "持有人",
+      "holder_hint": "選填。同一持有人的 PEA 與 PEA-PME 共用共同上限。",
+      "fees_title": "帳戶費用（選填）",
+      "managementFeePct": "管理費（每年 %）",
+      "depositFeePct": "存入費（%）",
+      "custodyFeePct": "保管費（每年 %）",
+      "custodyFeeAmount": "保管費（每年 {{currency}}）",
+      "arbitrationFeePct": "轉換費（%）",
+      "arbitrationFeeAmount": "轉換費（每次 {{currency}}）",
+      "baseline_title": "紀錄之前的存入（選填）",
+      "baseline_hint": "適用於從其他銀行轉入的計畫或較晚匯入的歷史：截至某日的存入累計。該日之後記錄的存入會累加。",
+      "baseline_amount": "存入累計（EUR）",
+      "baseline_as_of": "截至",
+      "baseline_both": "請同時填寫累計金額及其日期。",
+      "baseline_before_opening": "此日期早於開戶日期。",
+      "clear_date": "清除{{field}}",
+      "future_date": "此日期在未來。",
+      "first_before_opening": "首次存入不能早於開戶。",
+      "invalid_number": "請輸入不小於 0 的數字。",
+      "invalid_rate": "請輸入 0 到 100 之間的百分比。",
+      "confirm": "確認",
+      "saving": "正在儲存…",
+      "saved": "已儲存帳戶類型。",
+      "save_failed": "無法儲存帳戶類型。"
+    },
+    "remove": {
+      "action": "移除帳戶類型",
+      "title": "移除 {{account}} 的帳戶類型？",
+      "description": "帳戶及其交易保持不變。之後可以重新設定。",
+      "confirm": "移除",
+      "done": "已移除帳戶類型。",
+      "failed": "無法移除帳戶類型。"
+    },
+    "rules": {
+      "open": "年度規則",
+      "title": "年度規則",
+      "description": "依日期設定的上限、持有年限節點與稅率。每個日期自當天起適用，直到下一個日期。",
+      "effective_from": "生效日期",
+      "in_force": "生效中",
+      "new_date": "新日期",
+      "new_date_hint": "從目前顯示的規則開始：修改有變化的部分後儲存。",
+      "kinds": {
+        "DEPOSIT_CEILING": "存入上限",
+        "COMBINED_DEPOSIT_CEILING": "PEA + PEA-PME 共同上限",
+        "BALANCE_CEILING": "餘額上限",
+        "MILESTONE_YEARS": "持有年限節點",
+        "INCOME_TAX_PCT": "所得稅稅率",
+        "SOCIAL_CHARGES_PCT": "社會稅費稅率",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "節點後的所得稅稅率",
+        "YEARLY_ALLOWANCE_SINGLE": "年度免稅額（單身）",
+        "YEARLY_ALLOWANCE_COUPLE": "年度免稅額（夫妻）",
+        "REDUCED_RATE_PREMIUMS_CEILING": "適用優惠稅率的保費上限",
+        "YEARLY_SALES_EXEMPTION": "每年免稅出售額上限"
+      },
+      "value": "數值",
+      "years_unit": "年",
+      "source": "來源連結",
+      "source_placeholder": "https://…",
+      "remove_rule": "刪除此規則",
+      "add_type": "帳戶類型",
+      "add_kind": "規則",
+      "add_rule": "新增",
+      "invalid_value": "請輸入大於 0 的數值。",
+      "invalid_years": "請輸入不超過 99 的整數年數。",
+      "invalid_url": "連結必須以 http:// 或 https:// 開頭。",
+      "saved": "已儲存規則。",
+      "save_failed": "無法儲存規則。",
+      "delete_date": "刪除此日期",
+      "deleted": "已刪除此日期的規則。",
+      "delete_failed": "無法刪除此日期的規則。",
+      "invalid_rate": "請輸入 0 到 100 之間的稅率。"
+    },
+    "card": {
+      "title": "帳戶類型",
+      "none": "無帳戶類型",
+      "edit": "編輯帳戶類型",
+      "open_settings": "開啟帳戶類型設定"
+    },
+    "ongoing_charges": {
+      "title": "持續費用（TER）",
+      "per_year": "每年 {{rate}}",
+      "unknown": "未知",
+      "source": {
+        "USER": "手動輸入",
+        "PROVIDER": "資料來源"
+      },
+      "edit": "編輯持續費用",
+      "unit": "% / 年",
+      "invalid": "請輸入 0 到 20 % 之間的費率。",
+      "save": "儲存",
+      "cancel": "取消",
+      "use_provider": "使用資料來源的 {{rate}}",
+      "clear": "清除",
+      "save_failed": "無法儲存持續費用。",
+      "cost_on_position": "依您的持倉，每年約為：",
+      "provider_says": "資料來源提供 {{rate}}。",
+      "hint": "每年從基金淨值中扣除。用於 分析 › 帳戶類型。"
+    },
+    "fiscal": {
+      "load_failed": "無法載入稅費估算。",
+      "empty_title": "尚未設定帳戶類型",
+      "empty_description": "為每個帳戶設定類型（PEA、人壽保險、livret…），即可查看其潛在稅負與費用成本。",
+      "open_settings": "開啟帳戶類型設定",
+      "summary": {
+        "latent_tax": "潛在稅負",
+        "latent_tax_hint": "假如今天全部提領",
+        "net_after_tax": "稅後淨額",
+        "net_after_tax_hint": "總額 <value></value>",
+        "yearly_fees": "每年費用",
+        "yearly_fees_hint": "占價值的 {{rate}}",
+        "fee_cost": "{{years}} 年內費用的代價",
+        "fee_cost_hint": "假設年總報酬率為 {{rate}}，與無費用相比"
+      },
+      "controls": {
+        "assumed_return": "假設總報酬率",
+        "per_year_assumption": "% / 年（假設，並非預測）",
+        "horizon": "期間",
+        "years": "{{years}} 年",
+        "household": "家庭",
+        "household_hint": "人壽保險滿 8 年後的免稅額取決於此（單身或夫妻合併申報），並由家庭所有保單共享。",
+        "single": "單身",
+        "couple": "夫妻"
+      },
+      "no_envelope": "未設定類型",
+      "group_totals": "<value></value> · 潛在稅負 <tax></tax> · 費用 <fees></fees>/年",
+      "columns": {
+        "account": "帳戶",
+        "value": "價值",
+        "gain": "收益",
+        "latent_tax": "潛在稅負",
+        "net_after_tax": "稅後淨額",
+        "yearly_fees": "費用/年",
+        "fee_cost": "{{years}} 年費用"
+      },
+      "breakdown": {
+        "gain": "應稅收益",
+        "allowance": "免稅額",
+        "income_tax": "所得稅 {{rate}}",
+        "social_charges": "社會稅費 {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "基金持續費用",
+        "management": "管理費",
+        "custody": "保管費",
+        "deposit_last_year": "過去一年存入的手續費",
+        "cost_over": "{{years}} 年成本"
+      },
+      "milestone": {
+        "decrease": "{{duration}}後，潛在稅負將減少 <amount></amount>",
+        "no_change": "下一個節點在{{duration}}後：潛在稅負不變"
+      },
+      "at_exit": "退出時",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "開戶日期未知：按節點之前計算。",
+        "CLOSURE_BEFORE_MILESTONE": "在節點之前提領會關閉該計畫，收益需繳納所得稅。",
+        "ALLOWANCE_SHARED": "家庭年度免稅額由滿 8 年的人壽保險契約共享。",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "保費超過優惠稅率上限：部分收益按全額稅率課稅。",
+        "FONDS_EUROS_CHARGED_YEARLY": "歐元基金的社會附加稅已逐年扣繳：按其在合約中的占比估算的收益部分已扣除。",
+        "BASIS_UNKNOWN": "存入金額未知：無法計算收益。",
+        "TAXED_EACH_YEAR": "利息每年課稅：提領時無須再繳。",
+        "EXEMPT": "免繳所得稅與社會稅費。",
+        "AT_EXIT_NOT_COMPUTED": "PER：退出時依所作選擇課稅（已扣除的存入、年金或一次領取）；此處不做估算。",
+        "WITHIN_SALES_EXEMPTION": "加密資產出售額在年度免稅額度之內。",
+        "GLOBAL_PORTFOLIO_GAIN": "加密資產：收益依整個投資組合計算，即價值減去總購入成本。",
+        "ONLY_UNREALIZED_LEFT": "僅計未實現收益：股息與過往出售已在當年課稅。",
+        "NO_GAIN": "沒有收益：無須課稅。",
+        "RULES_MISSING": "該日期下此帳戶類型沒有稅務規則。",
+        "HOLDER_UNKNOWN": "請填寫持有人：夫妻情況下，此合約在15萬歐元保費上限中按單獨的被保險人計算。",
+        "LOSSES_OFFSET": "您同類其他帳戶的虧損抵銷此收益：按淨收益課稅，並在獲利帳戶之間分攤。"
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "部分基金的持續費用未知：按 0 計算。可在資產頁面填寫。",
+        "NO_ENVELOPE_FEES": "未填寫帳戶類型費用。",
+        "DEPOSIT_FEES_NOT_PROJECTED": "存入手續費取決於未來的存入：未納入預測。",
+        "ARBITRATION_NOT_COUNTED": "轉換費用未計入。"
+      },
+      "account_notes": {
+        "NO_VALUATION": "尚無估值。",
+        "CONVERSION_MISSING": "缺少兌歐元匯率：未計入。",
+        "HOLDINGS_TRACKED": "依持倉追蹤的帳戶：存入金額未知。",
+        "POSITIONS_UNAVAILABLE": "持倉無法取得：基金費用未計入。",
+        "BASIS_UNCERTAIN": "基數不確定：提領時的價值未知，收益按全部淨投入計算，可能偏高。",
+        "BASIS_PARTLY_UNKNOWN": "部分持倉的買入成本未知：無法計算收益。",
+        "CONVERTED_AT_TODAYS_RATE": "外幣帳戶：買入成本按今日匯率換算，而非按稅法所用的每次買入時匯率。"
+      },
+      "compare": {
+        "title": "各帳戶費用",
+        "description": "年度費用占各帳戶價值的比例。",
+        "none": "尚無已填寫或已知的費用。",
+        "row": "{{rate}} · <amount></amount>/年"
+      },
+      "lines": {
+        "title": "費用最高的持倉",
+        "description": "每年持續費用最高的基金，其次是費用仍未知的基金。",
+        "none": "沒有基金持倉。",
+        "per_year": "/年",
+        "unknown": "費用未知：請填寫"
+      },
+      "disclaimer": "估算，不考慮個人情況。",
+      "method": {
+        "gain": "潛在稅負：假如今天清空每個帳戶所需繳納的稅。收益 = 目前價值減去淨存入；證券帳戶或加密資產則為持倉的未實現收益。",
+        "fees": "費用：基金持續費用加上帳戶的管理費與保管費，按目前價值計算。預測依假設總報酬率複利計算，分別計入與不計入這些費用。"
+      },
+      "rules_of": "自 {{date}} 起生效的規則。",
+      "open_rules": "查看或編輯規則",
+      "sources": "官方來源（{{total}}）",
+      "card": {
+        "title": "稅費",
+        "open_tab": "詳情",
+        "fees": "費用",
+        "fee_cost": "{{years}} 年："
+      },
+      "net_worth": {
+        "before": "稅前",
+        "after": "扣除潛在稅負後",
+        "label": "扣除潛在稅負前後的淨資產",
+        "minus": "已扣除潛在稅負：",
+        "what": "潛在稅負？",
+        "tooltip": "假如今天清空每個帳戶所需繳納的稅，僅依目前價值計算。估算，不考慮個人情況；詳情見 分析 › 帳戶類型。 僅此金額變化：由於過去日期的稅額未知，圖表和期間變動仍為稅前。"
+      }
     }
   },
   "fund_exposure": {

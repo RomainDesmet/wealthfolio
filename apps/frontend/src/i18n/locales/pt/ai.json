@@ -575,7 +575,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "Contas",
-      "accountsDescription": "Detalhes de contas, carteiras e saldos em caixa",
+      "accountsDescription": "Detalhes de contas, envelopes, carteiras e saldos em caixa",
       "holdingsLabel": "Posições",
       "holdingsDescription": "Posições, seus valores e patrimônio líquido",
       "transactionsLabel": "Transações",
@@ -587,7 +587,7 @@
       "incomeLabel": "Rendimentos",
       "incomeDescription": "Resumo e detalhamento de rendimentos",
       "goalsLabel": "Metas",
-      "goalsDescription": "Metas de investimento, progresso e limites de aporte",
+      "goalsDescription": "Metas de investimento e progresso",
       "allocationLabel": "Alocação",
       "allocationDescription": "Detalhamento da alocação da carteira",
       "classificationsLabel": "Classificações",

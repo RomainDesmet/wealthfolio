@@ -327,13 +327,7 @@ pub fn detect_addon_permissions(addon_files: &[AddonFile]) -> Vec<AddonPermissio
                 "updateAllocations",
                 "getAllocations",
             ],
-            "Access to goals and contribution limits",
-        ),
-        (
-            "contribution-limits",
-            "contributionLimits",
-            vec!["getAll", "create", "update", "calculateDeposits"],
-            "Access to contribution limits and deposit calculations",
+            "Access to goals",
         ),
         (
             "currency",

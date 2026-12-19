@@ -29,7 +29,9 @@ use std::sync::Arc;
 use chrono::{DateTime, Utc};
 use log::{debug, info, warn};
 
-use crate::assets::{canonicalize_market_identity, Asset, InstrumentType, ProviderProfile};
+use crate::assets::{
+    canonicalize_market_identity, Asset, ExpenseRatioRead, InstrumentType, ProviderProfile,
+};
 use crate::errors::Result;
 use crate::quotes::constants::*;
 use crate::quotes::model::SymbolSearchResult;
@@ -935,6 +937,13 @@ impl MarketDataClient {
             dividend_yield: profile.dividend_yield,
             week_52_high: profile.week_52_high,
             week_52_low: profile.week_52_low,
+            expense_ratio: profile.expense_ratio,
+            expense_ratio_read: match profile.expense_ratio_read {
+                wealthfolio_market_data::ExpenseRatioRead::NotAsked => ExpenseRatioRead::NotAsked,
+                wealthfolio_market_data::ExpenseRatioRead::Found => ExpenseRatioRead::Found,
+                wealthfolio_market_data::ExpenseRatioRead::NotFound => ExpenseRatioRead::NotFound,
+                wealthfolio_market_data::ExpenseRatioRead::Failed => ExpenseRatioRead::Failed,
+            },
         }
     }
 }

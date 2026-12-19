@@ -95,58 +95,6 @@
   "accounts_form_type_securities": "증권",
   "accounts_form_type_cash": "현금",
   "accounts_form_type_crypto": "암호화폐",
-  "limits_description": "납입 한도를 관리하세요.",
-  "limits_add_button": "한도 추가",
-  "limits_add_aria": "납입 한도 추가",
-  "limits_current_year": "올해 ({{year}})",
-  "limits_future_years": "다가오는 연도",
-  "limits_previous_years": "이전 연도",
-  "limits_show_previous": "표시",
-  "limits_projected_badge": "예상",
-  "limits_projected_description": "{{year}}년 반복 한도에서 자동 생성되었습니다. 이 연도의 금액을 변경하려면 추가하세요.",
-  "limits_projected_add_button": "이 연도 추가",
-  "limits_projected_add_aria": "{{year}}년 {{group}} 추가 ({{accounts}})",
-  "limits_no_accounts_selected": "선택한 계좌 없음",
-  "limits_choose_accounts": "계좌 선택",
-  "limits_accounts_more": "+{{number}}개 더",
-  "limits_empty_title": "{{year}}년 납입 한도가 없습니다!",
-  "limits_empty_description": "올해에 대한 납입 한도가 없습니다. 납입 한도를 추가해 보세요.",
-  "limits_add_first": "납입 한도 추가",
-  "limits_completed": "완료",
-  "limits_over_limit": "한도를 {{amount}} 초과",
-  "limits_remaining": "{{amount}} 남음",
-  "limits_days_left": "{{days}}일 남음",
-  "limits_operations_open": "열기",
-  "limits_operations_edit": "수정",
-  "limits_delete_title": "이 납입 한도를 삭제하시겠습니까?",
-  "limits_delete_description": "이 작업은 되돌릴 수 없습니다.",
-  "limits_form_update_title": "납입 한도 수정",
-  "limits_form_add_title": "납입 한도 추가",
-  "limits_form_add_description": "새 납입 한도를 추가합니다.",
-  "limits_form_group_name_label": "그룹 이름",
-  "limits_form_group_name_placeholder": "예: TFSA, 401(k), RRSP",
-  "limits_form_group_name_required": "그룹 이름은 필수입니다",
-  "limits_form_limit_amount_label": "한도 금액",
-  "limits_form_limit_amount_placeholder": "예: 6,000.00",
-  "limits_form_limit_amount_number": "한도 금액은 양수여야 합니다.",
-  "limits_form_limit_amount_non_negative": "한도 금액은 음수가 될 수 없습니다.",
-  "limits_form_year_label": "연도",
-  "limits_form_year_placeholder": "예: 2024",
-  "limits_form_year_invalid": "유효하지 않은 연도입니다",
-  "limits_form_start_date_label": "시작일",
-  "limits_form_end_date_label": "종료일",
-  "limits_form_date_description": "기본값은 선택한 연도의 1월 1일부터 12월 31일까지입니다",
-  "limits_form_recurring_label": "매년 반복",
-  "limits_form_recurring_description": "해당 연도를 추가하거나 수정할 때까지 동일한 금액으로 향후 연도의 예상 한도를 자동으로 표시합니다.",
-  "limits_form_accounts_label": "포함할 계좌",
-  "limits_form_accounts_description": "이 계좌에 대한 납입액이 이 한도에 계산됩니다.",
-  "limits_form_accounts_selected": "{{total}}개 중 {{selected}}개 선택",
-  "limits_form_accounts_search": "계좌 검색",
-  "limits_form_accounts_no_match": "검색과 일치하는 계좌가 없습니다.",
-  "limits_form_accounts_empty": "아직 납입을 받을 수 있는 계좌가 없습니다.",
-  "limits_form_updating": "수정 중...",
-  "limits_form_saving": "저장 중...",
-  "limits_form_update_button": "수정",
   "addons_info_title": "🔌 애드온 및 확장 기능",
   "addons_info_description": "애드온을 사용하면 새로운 기능, 맞춤형 분석, 추가 기능으로 Wealthfolio를 확장하여 자산 관리 경험을 향상시킬 수 있습니다.",
   "addons_security_notice": "보안 안내:",
@@ -287,9 +235,9 @@
         "name": "목표",
         "description": "계획 설정, 연결된 계좌, 진행률"
       },
-      "contribution-limits": {
-        "name": "납입 한도",
-        "description": "한도와 적용되는 계좌"
+      "envelopes": {
+        "name": "계좌 유형",
+        "description": "각 계좌의 유형, 수수료, 한도 사용률"
       },
       "portfolios": {
         "name": "포트폴리오",
@@ -460,7 +408,7 @@
       "appearance": "테마",
       "accounts": "계좌",
       "portfolios": "포트폴리오",
-      "contribution_limits": "납입 한도",
+      "envelopes": "계좌 유형",
       "spending": "지출 트래커",
       "securities": "증권",
       "classifications": "분류 체계",
@@ -478,7 +426,7 @@
       "appearance": "테마, 글꼴, 메뉴 바",
       "accounts": "투자 및 저축 계좌",
       "portfolios": "이름이 지정된 리포팅 범위",
-      "contribution_limits": "연도 및 계좌별 한도",
+      "envelopes": "PEA, assurance-vie, livret과 그 한도",
       "spending": "활성화 및 지출 계좌 선택",
       "securities": "증권 정의 관리",
       "classifications": "자산 분류 계층 구조",
@@ -493,7 +441,7 @@
     }
   },
   "timezone_title": "시간대",
-  "timezone_description": "날짜, 일별 구간, 연간 납입 한도 기준에 사용할 시간대를 선택하세요.",
+  "timezone_description": "날짜, 일별 구간, 계좌 유형의 보유 기간에 사용할 시간대를 선택하세요.",
   "about_db_path": "데이터베이스 경로",
   "about_copy_db_path": "데이터베이스 경로 복사",
   "about_copy_logs_dir": "로그 디렉터리 복사",
@@ -571,9 +519,6 @@
     "mode_switch_keep_holdings": "보유 종목 유지",
     "mode_switch_confirm": "거래 모드로 전환"
   },
-  "limits": {
-    "day_left": "{{days}}일 남음"
-  },
   "portfolios": {
     "description": "여러 계좌에 걸친 이름이 지정된 리포팅 범위를 만드세요.",
     "add_aria": "포트폴리오 추가",
@@ -603,7 +548,6 @@
     "saving": "저장 중…"
   },
   "accounts_form_type_credit_card": "신용카드",
-  "limits_limit_reached": "한도 도달",
   "ai_providers_description": "포트폴리오 인사이트를 위한 AI 제공자를 구성하세요.",
   "ai_providers_load_error": "AI 제공자를 불러오지 못했습니다",
   "connect_description": "클라우드 서비스를 통해 증권사 계좌를 연결하세요.",
@@ -1417,7 +1361,7 @@
       },
       "financial_planning_read": {
         "label": "재무 계획 (읽기)",
-        "description": "목표, 납입 한도, 계획 데이터를 읽습니다."
+        "description": "목표와 계획 데이터를 읽습니다."
       },
       "health_read": {
         "label": "상태 (읽기)",
@@ -1692,14 +1636,6 @@
       "updatingFailed": "이 계좌를 업데이트하지 못했습니다.",
       "deletingFailed": "이 계좌를 삭제하지 못했습니다."
     },
-    "contribution": {
-      "added": "납입 한도를 추가했습니다.",
-      "updated": "납입 한도를 업데이트했습니다.",
-      "deleted": "납입 한도를 삭제했습니다.",
-      "addFailed": "이 납입 한도를 추가하지 못했습니다.",
-      "updateFailed": "이 납입 한도를 업데이트하지 못했습니다.",
-      "deleteFailed": "이 납입 한도를 삭제하지 못했습니다."
-    },
     "exchange": {
       "updatingFailed": "환율 업데이트 중 문제가 발생했습니다: {{error}}",
       "addingFailed": "환율 추가 중 문제가 발생했습니다: {{error}}",
@@ -1787,10 +1723,6 @@
       "spending_saveRule": "자동 분류 규칙 만들기 또는 업데이트",
       "spending_deleteRule": "자동 분류 규칙 삭제",
       "spending_rerunRules": "거래에 분류 규칙 다시 적용",
-      "contributionLimits_getAll": "납입 한도 보기",
-      "contributionLimits_create": "납입 한도 설정",
-      "contributionLimits_update": "납입 한도 수정",
-      "contributionLimits_calculateDeposits": "필요한 입금액 계산",
       "financial-planning_getAll": "재무 목표 보기",
       "financial-planning_create": "새 목표 만들기",
       "financial-planning_update": "목표 수정",
@@ -1876,10 +1808,6 @@
         "name": "재무 계획",
         "description": "재무 목표 및 배분에 접근"
       },
-      "contribution-limits": {
-        "name": "납입 한도",
-        "description": "납입 한도 및 입금 계산에 접근"
-      },
       "settings": {
         "name": "애플리케이션 설정",
         "description": "앱 설정 및 구성에 접근"
@@ -1906,32 +1834,317 @@
       }
     }
   },
-  "limits_detail": {
-    "back": "납입 한도",
-    "counted": "계산된 납입액",
-    "annual_limit": "한도 금액",
-    "remaining": "남은 한도",
-    "used_percent": "{{percent}} 사용",
-    "period_ends": "기간 종료",
-    "over": "한도 초과",
-    "activities": "납입 거래",
-    "group_counted": "납입",
-    "group_not_counted": "자동으로 계산되지 않음",
-    "group_not_counted_hint": "내부 이체는 계산되지 않습니다. 계좌 외부에서 들어온 돈이라면 활동을 편집하여 외부로 표시하세요.",
-    "edit_activity": "활동 편집",
-    "edit_activity_aria": "{{activity}} 편집",
-    "edit_activity_error": "이 활동을 열 수 없습니다. 다시 시도하세요.",
-    "count_activity": "{{activity}}을(를) 이 한도에 계산",
-    "activity_unchanged": "이 한도의 사용액만 변경됩니다. 계좌 거래는 변경되지 않습니다.",
-    "save_success": "납입 처리를 저장했습니다.",
-    "save_error": "납입 처리를 저장할 수 없습니다.",
-    "load_error": "이 납입 한도를 불러올 수 없습니다.",
-    "no_activities": "이 기간에 납입 거래가 없습니다.",
-    "treatments": {
-      "counted": "계산됨",
-      "excludedByUser": "직접 제외함",
-      "internalTransfer": "내부 이체",
-      "notExternal": "외부로 표시되지 않음"
+  "envelopes": {
+    "description": "각 계좌의 절세 계좌 유형: 개설일, 보유 기간, 수수료, 한도 사용률.",
+    "informative": "거래와 평가액을 바탕으로 연도 규칙에 따라 계산한 참고 수치입니다. 세무·투자 조언이 아닙니다.",
+    "load_failed": "계좌 유형을 불러오지 못했습니다.",
+    "empty_title": "아직 계좌가 없습니다",
+    "empty_description": "계좌에서 계좌를 추가하면 계좌 유형을 지정할 수 있습니다.",
+    "opened_on": "{{date}} 개설",
+    "first_deposit_on": "첫 납입 {{date}}",
+    "opening_unknown": "개설일 미입력",
+    "operations": "{{account}} 작업",
+    "types": {
+      "PEA": "PEA",
+      "PEA_PME": "PEA-PME",
+      "ASSURANCE_VIE": "Assurance-vie",
+      "PER": "PER",
+      "CTO": "CTO(증권 계좌)",
+      "LIVRET_A": "Livret A",
+      "LDDS": "LDDS",
+      "LEP": "LEP",
+      "LIVRET_JEUNE": "Livret Jeune",
+      "CEL": "CEL",
+      "PEL": "PEL",
+      "COMPTE_COURANT": "입출금 계좌",
+      "COMPTE_A_TERME": "정기예금 계좌",
+      "CRYPTO_WALLET": "암호화폐 지갑",
+      "CRYPTO_PLATFORM": "암호화폐 거래소",
+      "OTHER": "기타"
+    },
+    "to_confirm": {
+      "title": "확인 필요",
+      "description": "각 계좌의 이름이나 유형으로 추정했습니다. 확인하기 전에는 저장되지 않습니다."
+    },
+    "suggestion": {
+      "from_name": "이름으로 보아 {{type}}로 보입니다",
+      "from_type": "계좌 유형으로 보아 {{type}}일 수 있습니다",
+      "none": "추정된 계좌 유형 없음",
+      "confirm": "검토 후 확인",
+      "choose": "계좌 유형 지정"
+    },
+    "seniority": {
+      "years_other": "{{count}}년",
+      "months_other": "{{count}}개월",
+      "years_and_months": "{{years}} {{months}}",
+      "under_a_month": "1개월 미만",
+      "milestone_upcoming_other": "{{date}}에 {{count}}년",
+      "milestone_reached_other": "{{date}}부터 {{count}}년"
+    },
+    "fees": {
+      "none": "입력된 수수료 없음",
+      "managementFeePct": "운용 {{value}}/년",
+      "depositFeePct": "납입 시 {{value}}",
+      "custodyFeePct": "보관 {{value}}/년",
+      "custodyFeeAmount": "보관 {{value}}/년",
+      "arbitrationFeePct": "전환 {{value}}",
+      "arbitrationFeeAmount": "전환 1회 {{value}}"
+    },
+    "fill": {
+      "label_deposits": "한도 대비 납입액",
+      "label_balance": "한도 대비 잔액",
+      "label_combined": "PEA 및 PEA-PME 납입, 공동 한도",
+      "percent": "한도의 {{percent}} 도달",
+      "unknown": "아직 측정할 수 없음",
+      "used_of": "{{ceiling}} 중 <used></used>",
+      "ceiling_only": "한도 {{ceiling}}",
+      "remaining": "<amount></amount> 남음",
+      "above": "한도보다 <amount></amount> 초과",
+      "baseline": "기록 이전에 신고한 <amount></amount> 포함",
+      "shared_ceiling": "PEA와 PEA-PME 공동 한도: {{ceiling}} 중 <used></used>",
+      "valued_on": "{{date}} 기준 잔액",
+      "rule_of": "{{date}}부터 적용되는 규칙",
+      "source": "출처"
+    },
+    "notes": {
+      "OPENING_DATE_UNKNOWN": "개설일이 없어 기록된 모든 납입을 셉니다.",
+      "NO_DEPOSITS_RECORDED": "아직 기록된 납입이 없습니다.",
+      "HOLDINGS_TRACKED": "이 계좌는 보유 종목만 기록하므로 납입이 기록되지 않습니다. 납입 누계를 신고하면 한도를 측정할 수 있습니다.",
+      "NO_VALUATION": "아직 평가액이 없습니다.",
+      "INTEREST_CAN_EXCEED": "이자로 잔액이 한도를 넘을 수 있지만 납입으로는 넘을 수 없습니다.",
+      "CONVERSION_MISSING": "일부 금액을 유로로 환산하지 못해 제외했습니다.",
+      "SHARED_CEILING_LIMITS": "PEA와 PEA-PME 공동 한도의 여유가 PEA 자체 한도보다 작아, 표시된 남은 금액은 그 작은 여유입니다.",
+      "SHARED_CEILING_UNMEASURED": "PEA와 PEA-PME 공동 한도에 속한 다른 계좌를 측정할 수 없어 공동 여유를 알 수 없습니다.",
+      "HOLDER_NEEDED": "여러 PEA 또는 PEA-PME 계좌가 이 한도를 공유할 수 있습니다. 함께 계산하려면 각 계좌의 명의자를 입력하세요."
+    },
+    "dialog": {
+      "title_new": "계좌 유형 지정",
+      "title_edit": "계좌 유형 편집",
+      "type": "계좌 유형",
+      "opening_date": "개설일",
+      "opening_date_hint": "보유 기간은 이 날부터 셉니다(PEA 5년, assurance-vie 8년).",
+      "first_deposit_date": "첫 납입",
+      "first_deposit_date_hint": "개설일과 다를 때만 입력하세요. 8년은 이 날부터 셉니다.",
+      "holder": "명의자",
+      "holder_hint": "선택 사항. 같은 명의자의 PEA와 PEA-PME는 공동 한도를 함께 씁니다.",
+      "fees_title": "계좌 수수료(선택)",
+      "managementFeePct": "운용 수수료(연 %)",
+      "depositFeePct": "납입 수수료(%)",
+      "custodyFeePct": "보관 수수료(연 %)",
+      "custodyFeeAmount": "보관 수수료(연 {{currency}})",
+      "arbitrationFeePct": "전환 수수료(%)",
+      "arbitrationFeeAmount": "전환 수수료(1회 {{currency}})",
+      "baseline_title": "기록 이전 납입(선택)",
+      "baseline_hint": "다른 은행에서 이전한 상품이나 나중에 가져온 기록의 경우: 특정 날짜까지의 납입 누계. 그 이후 기록된 납입이 더해집니다.",
+      "baseline_amount": "납입 누계(EUR)",
+      "baseline_as_of": "기준일",
+      "baseline_both": "누계와 날짜를 모두 입력하세요.",
+      "baseline_before_opening": "이 날짜는 개설일보다 앞섭니다.",
+      "clear_date": "{{field}} 지우기",
+      "future_date": "미래 날짜입니다.",
+      "first_before_opening": "첫 납입은 개설일보다 앞설 수 없습니다.",
+      "invalid_number": "0 이상의 숫자를 입력하세요.",
+      "invalid_rate": "0~100 사이의 비율을 입력하세요.",
+      "confirm": "확인",
+      "saving": "저장 중…",
+      "saved": "계좌 유형을 저장했습니다.",
+      "save_failed": "계좌 유형을 저장하지 못했습니다."
+    },
+    "remove": {
+      "action": "계좌 유형 해제",
+      "title": "{{account}}의 계좌 유형을 해제할까요?",
+      "description": "계좌와 거래는 그대로 유지됩니다. 나중에 다시 지정할 수 있습니다.",
+      "confirm": "해제",
+      "done": "계좌 유형을 해제했습니다.",
+      "failed": "계좌 유형을 해제하지 못했습니다."
+    },
+    "rules": {
+      "open": "연도 규칙",
+      "title": "연도 규칙",
+      "description": "날짜별 한도, 보유 기간 기준과 세율. 각 날짜는 그날부터 다음 날짜까지 적용됩니다.",
+      "effective_from": "적용 시작일",
+      "in_force": "적용 중",
+      "new_date": "새 날짜",
+      "new_date_hint": "표시된 규칙에서 시작합니다. 달라지는 부분을 바꾼 뒤 저장하세요.",
+      "kinds": {
+        "DEPOSIT_CEILING": "납입 한도",
+        "COMBINED_DEPOSIT_CEILING": "PEA + PEA-PME 공동 한도",
+        "BALANCE_CEILING": "잔액 한도",
+        "MILESTONE_YEARS": "보유 기간 기준",
+        "INCOME_TAX_PCT": "소득세율",
+        "SOCIAL_CHARGES_PCT": "사회보장세율",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "기준 이후 소득세율",
+        "YEARLY_ALLOWANCE_SINGLE": "연간 공제액(1인)",
+        "YEARLY_ALLOWANCE_COUPLE": "연간 공제액(부부)",
+        "REDUCED_RATE_PREMIUMS_CEILING": "감면 세율이 적용되는 보험료 한도",
+        "YEARLY_SALES_EXEMPTION": "연간 비과세 매도 한도"
+      },
+      "value": "값",
+      "years_unit": "년",
+      "source": "출처 링크",
+      "source_placeholder": "https://…",
+      "remove_rule": "이 규칙 삭제",
+      "add_type": "계좌 유형",
+      "add_kind": "규칙",
+      "add_rule": "추가",
+      "invalid_value": "0보다 큰 값을 입력하세요.",
+      "invalid_years": "99 이하의 정수 연수를 입력하세요.",
+      "invalid_url": "링크는 http:// 또는 https://로 시작해야 합니다.",
+      "saved": "규칙을 저장했습니다.",
+      "save_failed": "규칙을 저장하지 못했습니다.",
+      "delete_date": "이 날짜 삭제",
+      "deleted": "이 날짜의 규칙을 삭제했습니다.",
+      "delete_failed": "이 날짜의 규칙을 삭제하지 못했습니다.",
+      "invalid_rate": "0에서 100 사이의 세율을 입력하세요."
+    },
+    "card": {
+      "title": "계좌 유형",
+      "none": "계좌 유형 없음",
+      "edit": "계좌 유형 편집",
+      "open_settings": "계좌 유형 설정 열기"
+    },
+    "ongoing_charges": {
+      "title": "운용 보수(TER)",
+      "per_year": "연 {{rate}}",
+      "unknown": "알 수 없음",
+      "source": {
+        "USER": "직접 입력",
+        "PROVIDER": "데이터 제공처"
+      },
+      "edit": "운용 보수 수정",
+      "unit": "% / 년",
+      "invalid": "0에서 20 % 사이의 비율을 입력하세요.",
+      "save": "저장",
+      "cancel": "취소",
+      "use_provider": "제공처의 {{rate}} 사용",
+      "clear": "지우기",
+      "save_failed": "운용 보수를 저장할 수 없습니다.",
+      "cost_on_position": "보유분 기준 연간 약:",
+      "provider_says": "제공처 값은 {{rate}}입니다.",
+      "hint": "매년 펀드 가치에서 차감됩니다. 인사이트 › 계좌 유형에서 사용됩니다."
+    },
+    "fiscal": {
+      "load_failed": "세금 및 비용 추정치를 불러올 수 없습니다.",
+      "empty_title": "아직 계좌 유형이 없습니다",
+      "empty_description": "각 계좌의 유형(PEA, 생명보험, livret…)을 설정하면 잠재 세금과 비용 부담을 볼 수 있습니다.",
+      "open_settings": "계좌 유형 설정 열기",
+      "summary": {
+        "latent_tax": "잠재 세금",
+        "latent_tax_hint": "오늘 전액을 인출한다면",
+        "net_after_tax": "세후 순액",
+        "net_after_tax_hint": "총액 <value></value>",
+        "yearly_fees": "연간 비용",
+        "yearly_fees_hint": "가치의 {{rate}}",
+        "fee_cost": "{{years}}년 동안 비용의 영향",
+        "fee_cost_hint": "가정한 연 총수익률 {{rate}} 기준, 비용이 없을 때와 비교"
+      },
+      "controls": {
+        "assumed_return": "가정 총수익률",
+        "per_year_assumption": "% / 년(가정이며 예측이 아님)",
+        "horizon": "기간",
+        "years": "{{years}}년",
+        "household": "가구",
+        "household_hint": "8년 이후 생명보험 공제액이 이에 따라 정해집니다(1인 또는 합산 신고 부부). 가구의 모든 계약이 나누어 씁니다.",
+        "single": "1인",
+        "couple": "부부"
+      },
+      "no_envelope": "유형 없음",
+      "group_totals": "<value></value> · 잠재 세금 <tax></tax> · 비용 <fees></fees>/년",
+      "columns": {
+        "account": "계좌",
+        "value": "가치",
+        "gain": "수익",
+        "latent_tax": "잠재 세금",
+        "net_after_tax": "세후 순액",
+        "yearly_fees": "비용/년",
+        "fee_cost": "{{years}}년 비용"
+      },
+      "breakdown": {
+        "gain": "과세 대상 수익",
+        "allowance": "공제",
+        "income_tax": "소득세 {{rate}}",
+        "social_charges": "사회보장세 {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "펀드 운용 보수",
+        "management": "관리 수수료",
+        "custody": "보관 수수료",
+        "deposit_last_year": "지난 1년 납입 수수료",
+        "cost_over": "{{years}}년 비용"
+      },
+      "milestone": {
+        "decrease": "{{duration}} 후 잠재 세금이 <amount></amount> 줄어듭니다",
+        "no_change": "다음 기준까지 {{duration}}: 잠재 세금은 변하지 않습니다"
+      },
+      "at_exit": "인출 시",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "개설일을 알 수 없음: 기준 이전으로 계산합니다.",
+        "CLOSURE_BEFORE_MILESTONE": "기준 이전에 인출하면 플랜이 해지되고 수익에 소득세가 부과됩니다.",
+        "ALLOWANCE_SHARED": "가구의 연간 공제액은 8년이 지난 생명보험 계약들이 나누어 씁니다.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "보험료가 감면 세율 한도를 넘음: 수익 일부에 일반 세율이 적용됩니다.",
+        "FONDS_EUROS_CHARGED_YEARLY": "유로 펀드의 사회보장세는 매년 징수되었습니다: 계약 내 비중으로 추정한 이익 지분을 제외합니다.",
+        "BASIS_UNKNOWN": "납입액을 알 수 없음: 수익을 계산할 수 없습니다.",
+        "TAXED_EACH_YEAR": "이자는 매년 과세됩니다: 인출 시 추가로 낼 세금은 없습니다.",
+        "EXEMPT": "소득세와 사회보장세가 면제됩니다.",
+        "AT_EXIT_NOT_COMPUTED": "PER: 인출 시 선택(공제받은 납입, 연금 또는 일시금)에 따라 과세되며 여기서는 추정하지 않습니다.",
+        "WITHIN_SALES_EXEMPTION": "암호자산 매도액이 연간 비과세 한도 안에 있습니다.",
+        "GLOBAL_PORTFOLIO_GAIN": "암호자산: 수익은 전체 포트폴리오 기준으로, 가치에서 총 취득가를 뺀 금액입니다.",
+        "ONLY_UNREALIZED_LEFT": "미실현 수익만: 배당과 과거 매도는 해당 연도에 과세되었습니다.",
+        "NO_GAIN": "수익 없음: 과세할 것이 없습니다.",
+        "RULES_MISSING": "이 날짜에 이 유형의 세금 규칙이 없습니다.",
+        "HOLDER_UNKNOWN": "계약자를 지정하세요: 부부의 경우 이 계약은 보험료 150,000 € 한도에서 별도의 피보험자로 계산됩니다.",
+        "LOSSES_OFFSET": "같은 종류의 다른 계좌 손실이 이 이익을 상계합니다: 세금은 순이익에 부과되며 이익이 난 계좌에 배분됩니다."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "일부 펀드의 운용 보수를 알 수 없습니다: 0으로 계산합니다. 자산 페이지에서 입력하세요.",
+        "NO_ENVELOPE_FEES": "입력된 유형 수수료가 없습니다.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "납입 수수료는 향후 납입에 따라 달라지므로 예측에 넣지 않습니다.",
+        "ARBITRATION_NOT_COUNTED": "전환 수수료는 포함하지 않습니다."
+      },
+      "account_notes": {
+        "NO_VALUATION": "아직 평가액이 없습니다.",
+        "CONVERSION_MISSING": "유로 환율이 없음: 포함하지 않습니다.",
+        "HOLDINGS_TRACKED": "보유 수량으로 관리하는 계좌: 납입액을 알 수 없습니다.",
+        "POSITIONS_UNAVAILABLE": "보유 종목을 가져올 수 없음: 펀드 비용을 포함하지 않습니다.",
+        "BASIS_UNCERTAIN": "불확실한 기준: 인출 시점의 가치를 알 수 없어 이익이 순납입액 전체로 계산되며 과대평가될 수 있습니다.",
+        "BASIS_PARTLY_UNKNOWN": "일부 보유 종목의 매입가를 알 수 없음: 이익을 계산할 수 없습니다.",
+        "CONVERTED_AT_TODAYS_RATE": "다른 통화 계좌: 매입가를 세금 계산처럼 매입 시점 환율이 아니라 오늘 환율로 환산합니다."
+      },
+      "compare": {
+        "title": "계좌별 비용",
+        "description": "각 계좌 가치 대비 연간 비용.",
+        "none": "아직 입력되었거나 알려진 비용이 없습니다.",
+        "row": "{{rate}} · <amount></amount>/년"
+      },
+      "lines": {
+        "title": "비용이 큰 종목",
+        "description": "운용 보수가 매년 가장 많이 드는 펀드, 그다음 아직 보수를 모르는 펀드.",
+        "none": "펀드 종목이 없습니다.",
+        "per_year": "/년",
+        "unknown": "보수 알 수 없음: 입력하세요"
+      },
+      "disclaimer": "추정치이며 개인 상황은 고려하지 않습니다.",
+      "method": {
+        "gain": "잠재 세금: 오늘 각 계좌를 비운다면 내야 할 세금. 수익 = 현재 가치 − 순납입액이며, 증권 계좌나 암호자산은 보유 종목의 미실현 수익입니다.",
+        "fees": "비용: 펀드 운용 보수에 유형의 관리·보관 수수료를 더해 현재 가치로 계산합니다. 예측은 가정 총수익률을 복리로, 이 비용이 있을 때와 없을 때를 계산합니다."
+      },
+      "rules_of": "{{date}}부터 적용되는 규칙.",
+      "open_rules": "규칙 보기 또는 수정",
+      "sources": "공식 출처({{total}})",
+      "card": {
+        "title": "세금과 비용",
+        "open_tab": "자세히",
+        "fees": "비용",
+        "fee_cost": "{{years}}년 동안:"
+      },
+      "net_worth": {
+        "before": "세전",
+        "after": "잠재 세금 차감 후",
+        "label": "잠재 세금 차감 전후 순자산",
+        "minus": "차감한 잠재 세금:",
+        "what": "잠재 세금이란?",
+        "tooltip": "오늘 각 계좌를 비운다면 내야 할 세금으로, 현재 가치만을 기준으로 합니다. 개인 상황을 고려하지 않은 추정치이며 자세한 내용은 인사이트 › 계좌 유형에 있습니다. 이 금액만 바뀝니다: 과거 날짜의 세금은 알 수 없으므로 차트와 기간 변동은 세전 그대로입니다."
+      }
     }
   },
   "fund_exposure": {
