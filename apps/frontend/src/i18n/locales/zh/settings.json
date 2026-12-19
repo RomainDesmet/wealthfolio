@@ -2082,7 +2082,7 @@
         "CLOSURE_BEFORE_MILESTONE": "在节点之前取款会关闭该计划，收益需缴纳所得税。",
         "ALLOWANCE_SHARED": "家庭年度免征额由满 8 年的人寿保险合同共享。",
         "PREMIUMS_ABOVE_REDUCED_CEILING": "保费超过优惠税率上限：部分收益按全额税率计税。",
-        "FONDS_EUROS_CHARGED_YEARLY": "欧元基金的社会税费每年征收：其中一部分可能已经缴纳。",
+        "FONDS_EUROS_CHARGED_YEARLY": "欧元基金的社会附加税已逐年扣缴：按其在合同中的占比估算的收益部分已扣除。",
         "BASIS_UNKNOWN": "存入金额未知：无法计算收益。",
         "TAXED_EACH_YEAR": "利息每年计税：取款时无需再缴。",
         "EXEMPT": "免缴所得税和社会税费。",
@@ -2091,7 +2091,9 @@
         "GLOBAL_PORTFOLIO_GAIN": "加密资产：收益按整个投资组合计算，即价值减去总购入成本。",
         "ONLY_UNREALIZED_LEFT": "仅计未实现收益：股息和过往出售已在当年计税。",
         "NO_GAIN": "没有收益：无需计税。",
-        "RULES_MISSING": "该日期下此账户类型没有税务规则。"
+        "RULES_MISSING": "该日期下此账户类型没有税务规则。",
+        "HOLDER_UNKNOWN": "请填写持有人：夫妻情况下，此合同在15万欧元保费上限中按单独的被保险人计算。",
+        "LOSSES_OFFSET": "您同类其他账户的亏损抵消此收益：按净收益征税，并在盈利账户之间分摊。"
       },
       "fee_notes": {
         "CHARGES_UNKNOWN_FOR_SOME": "部分基金的持续费用未知：按 0 计算。可在资产页面填写。",
@@ -2103,7 +2105,10 @@
         "NO_VALUATION": "尚无估值。",
         "CONVERSION_MISSING": "缺少兑欧元汇率：未计入。",
         "HOLDINGS_TRACKED": "按持仓跟踪的账户：存入金额未知。",
-        "POSITIONS_UNAVAILABLE": "持仓不可用：基金费用未计入。"
+        "POSITIONS_UNAVAILABLE": "持仓不可用：基金费用未计入。",
+        "BASIS_UNCERTAIN": "基数不确定：取款时的价值未知，收益按全部净投入计算，可能偏高。",
+        "BASIS_PARTLY_UNKNOWN": "部分持仓的买入成本未知：无法计算收益。",
+        "CONVERTED_AT_TODAYS_RATE": "外币账户：买入成本按今日汇率换算，而非按税法所用的每次买入时汇率。"
       },
       "compare": {
         "title": "各账户费用",
@@ -2138,7 +2143,7 @@
         "label": "扣除潜在税负前后的净资产",
         "minus": "已扣除潜在税负：",
         "what": "潜在税负？",
-        "tooltip": "假如今天清空每个账户所需缴纳的税，仅按当前价值计算。估算，不考虑个人情况；详情见 洞察 › 账户类型。"
+        "tooltip": "假如今天清空每个账户所需缴纳的税，仅按当前价值计算。估算，不考虑个人情况；详情见 洞察 › 账户类型。 仅此金额变化：由于过去日期的税额未知，图表和期间变动仍为税前。"
       }
     }
   }

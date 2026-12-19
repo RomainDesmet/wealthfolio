@@ -463,6 +463,7 @@ impl EtfProfileResponse {
             week_52_low: None,
             isin: None,
             expense_ratio: None,
+            expense_ratio_read: Default::default(),
         }
     }
 }
@@ -526,6 +527,7 @@ impl CompanyOverviewResponse {
             week_52_low: Self::parse_f64(&self.week_52_low),
             isin: None,
             expense_ratio: None,
+            expense_ratio_read: Default::default(),
         }
     }
 }

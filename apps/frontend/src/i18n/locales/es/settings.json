@@ -2169,7 +2169,7 @@
         "CLOSURE_BEFORE_MILESTONE": "Antes del umbral, un retiro cierra el plan y la plusvalía soporta el impuesto sobre la renta.",
         "ALLOWANCE_SHARED": "La reducción anual del hogar se reparte entre los seguros de vida de más de 8 años.",
         "PREMIUMS_ABOVE_REDUCED_CEILING": "Primas por encima del límite del tipo reducido: parte de la plusvalía tributa al tipo pleno.",
-        "FONDS_EUROS_CHARGED_YEARLY": "Las cargas sociales del fondo en euros se cobran cada año: puede que una parte ya esté pagada.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Las cargas sociales del fondo en euros se cobraron cada año: su parte de la plusvalía, estimada según su parte del contrato, se descuenta.",
         "BASIS_UNKNOWN": "Aportaciones desconocidas: no se puede calcular la plusvalía.",
         "TAXED_EACH_YEAR": "Los intereses tributan cada año: no se debe nada más al retirar.",
         "EXEMPT": "Exento del impuesto sobre la renta y de las cargas sociales.",
@@ -2178,7 +2178,9 @@
         "GLOBAL_PORTFOLIO_GAIN": "Cripto: la plusvalía es la de toda la cartera, valor menos precio total de adquisición.",
         "ONLY_UNREALIZED_LEFT": "Solo la plusvalía latente: dividendos y ventas pasadas tributaron en su año.",
         "NO_GAIN": "Sin plusvalía: nada que gravar.",
-        "RULES_MISSING": "Ninguna regla fiscal para este sobre en esta fecha."
+        "RULES_MISSING": "Ninguna regla fiscal para este sobre en esta fecha.",
+        "HOLDER_UNKNOWN": "Titular por indicar: en pareja, este contrato cuenta como un asegurado aparte para los 150 000 € de primas.",
+        "LOSSES_OFFSET": "Las minusvalías de sus otras cuentas del mismo tipo compensan esta plusvalía: el impuesto recae sobre la ganancia neta, repartida entre las cuentas con ganancia."
       },
       "fee_notes": {
         "CHARGES_UNKNOWN_FOR_SOME": "Los gastos corrientes de algunos fondos son desconocidos: cuentan como 0. Introdúzcalos en la página del activo.",
@@ -2190,7 +2192,10 @@
         "NO_VALUATION": "Todavía sin valoración.",
         "CONVERSION_MISSING": "Sin tipo de cambio al euro: no se cuenta.",
         "HOLDINGS_TRACKED": "Cuenta seguida por posiciones: aportaciones desconocidas.",
-        "POSITIONS_UNAVAILABLE": "Posiciones no disponibles: gastos de los fondos no contados."
+        "POSITIONS_UNAVAILABLE": "Posiciones no disponibles: gastos de los fondos no contados.",
+        "BASIS_UNCERTAIN": "Base incierta: se desconoce el valor en un retiro, la plusvalía cuenta todas las aportaciones netas y puede estar sobrestimada.",
+        "BASIS_PARTLY_UNKNOWN": "Precio de compra de algunas posiciones desconocido: no se puede calcular la plusvalía.",
+        "CONVERTED_AT_TODAYS_RATE": "Cuenta en otra divisa: el precio de compra se convierte al tipo de hoy, no al de cada compra como lo cuenta el impuesto."
       },
       "compare": {
         "title": "Gastos por cuenta",
@@ -2225,7 +2230,7 @@
         "label": "Patrimonio neto antes o después del impuesto latente",
         "minus": "Impuesto latente deducido:",
         "what": "¿Impuesto latente?",
-        "tooltip": "El impuesto que se debería si cada cuenta se vaciara hoy, solo sobre los valores actuales. Estimación sin situación personal; detalles en Análisis › Sobres."
+        "tooltip": "El impuesto que se debería si cada cuenta se vaciara hoy, solo sobre los valores actuales. Estimación sin situación personal; detalles en Análisis › Sobres. Solo cambia esta cifra: el gráfico y la variación del periodo siguen antes de impuestos, porque se desconoce el impuesto de fechas pasadas."
       }
     }
   }

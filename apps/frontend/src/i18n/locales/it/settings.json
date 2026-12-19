@@ -2169,7 +2169,7 @@
         "CLOSURE_BEFORE_MILESTONE": "Prima della soglia, un prelievo chiude il piano e la plusvalenza sconta l'imposta sul reddito.",
         "ALLOWANCE_SHARED": "La franchigia annua del nucleo è ripartita tra le assicurazioni vita con più di 8 anni.",
         "PREMIUMS_ABOVE_REDUCED_CEILING": "Premi oltre il tetto dell'aliquota ridotta: parte della plusvalenza prende l'aliquota piena.",
-        "FONDS_EUROS_CHARGED_YEARLY": "I contributi sociali del fondo in euro sono prelevati ogni anno: una parte può essere già pagata.",
+        "FONDS_EUROS_CHARGED_YEARLY": "I contributi sociali del fondo in euro sono stati prelevati ogni anno: la sua quota della plusvalenza, stimata dalla sua quota del contratto, è esclusa.",
         "BASIS_UNKNOWN": "Versamenti sconosciuti: la plusvalenza non si può calcolare.",
         "TAXED_EACH_YEAR": "Gli interessi sono tassati ogni anno: al prelievo non è dovuto altro.",
         "EXEMPT": "Esente da imposta sul reddito e contributi sociali.",
@@ -2178,7 +2178,9 @@
         "GLOBAL_PORTFOLIO_GAIN": "Cripto: la plusvalenza è quella dell'intero portafoglio, valore meno prezzo totale di acquisto.",
         "ONLY_UNREALIZED_LEFT": "Solo la plusvalenza latente: dividendi e vendite passate sono stati tassati nel loro anno.",
         "NO_GAIN": "Nessuna plusvalenza: niente da tassare.",
-        "RULES_MISSING": "Nessuna regola fiscale per questo involucro a questa data."
+        "RULES_MISSING": "Nessuna regola fiscale per questo involucro a questa data.",
+        "HOLDER_UNKNOWN": "Titolare da indicare: in coppia, questo contratto conta come un assicurato a parte per i 150.000 € di premi.",
+        "LOSSES_OFFSET": "Le minusvalenze degli altri conti dello stesso tipo compensano questa plusvalenza: l'imposta è sul guadagno netto, ripartito tra i conti in guadagno."
       },
       "fee_notes": {
         "CHARGES_UNKNOWN_FOR_SOME": "Le spese correnti di alcuni fondi sono sconosciute: contano come 0. Le inserisca nella pagina dell'asset.",
@@ -2190,7 +2192,10 @@
         "NO_VALUATION": "Ancora nessuna valutazione.",
         "CONVERSION_MISSING": "Nessun tasso di cambio verso l'euro: non contato.",
         "HOLDINGS_TRACKED": "Conto seguito per posizioni: versamenti sconosciuti.",
-        "POSITIONS_UNAVAILABLE": "Posizioni non disponibili: spese dei fondi non contate."
+        "POSITIONS_UNAVAILABLE": "Posizioni non disponibili: spese dei fondi non contate.",
+        "BASIS_UNCERTAIN": "Base incerta: il valore a un prelievo è ignoto, la plusvalenza conta tutti i versamenti netti e può essere sovrastimata.",
+        "BASIS_PARTLY_UNKNOWN": "Prezzo di carico di alcune posizioni ignoto: la plusvalenza non può essere calcolata.",
+        "CONVERTED_AT_TODAYS_RATE": "Conto in un'altra valuta: il prezzo di carico è convertito al cambio di oggi, non a quello di ogni acquisto come lo conta l'imposta."
       },
       "compare": {
         "title": "Spese per conto",
@@ -2225,7 +2230,7 @@
         "label": "Patrimonio netto prima o dopo l'imposta latente",
         "minus": "Imposta latente dedotta:",
         "what": "Imposta latente?",
-        "tooltip": "L'imposta che sarebbe dovuta se ogni conto fosse svuotato oggi, solo sui valori attuali. Stima senza situazione personale; dettagli in Analisi › Involucri."
+        "tooltip": "L'imposta che sarebbe dovuta se ogni conto fosse svuotato oggi, solo sui valori attuali. Stima senza situazione personale; dettagli in Analisi › Involucri. Cambia solo questo importo: il grafico e la variazione del periodo restano al lordo, l'imposta delle date passate non essendo nota."
       }
     }
   }

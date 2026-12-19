@@ -2169,7 +2169,7 @@
         "CLOSURE_BEFORE_MILESTONE": "Antes do marco, um levantamento encerra o plano e a mais-valia suporta o imposto sobre o rendimento.",
         "ALLOWANCE_SHARED": "A dedução anual do agregado é repartida pelos seguros de vida com mais de 8 anos.",
         "PREMIUMS_ABOVE_REDUCED_CEILING": "Prémios acima do limite da taxa reduzida: parte da mais-valia fica à taxa plena.",
-        "FONDS_EUROS_CHARGED_YEARLY": "As contribuições sociais do fundo em euros são cobradas todos os anos: parte pode já estar paga.",
+        "FONDS_EUROS_CHARGED_YEARLY": "As contribuições sociais do fundo em euros foram cobradas todos os anos: a sua parte da mais-valia, estimada pela sua parte do contrato, é excluída.",
         "BASIS_UNKNOWN": "Entregas desconhecidas: não é possível calcular a mais-valia.",
         "TAXED_EACH_YEAR": "Os juros são tributados todos os anos: nada mais é devido no levantamento.",
         "EXEMPT": "Isento de imposto sobre o rendimento e de contribuições sociais.",
@@ -2178,7 +2178,9 @@
         "GLOBAL_PORTFOLIO_GAIN": "Cripto: a mais-valia é a de toda a carteira, valor menos preço total de aquisição.",
         "ONLY_UNREALIZED_LEFT": "Apenas a mais-valia latente: dividendos e vendas passadas foram tributados no seu ano.",
         "NO_GAIN": "Sem mais-valia: nada a tributar.",
-        "RULES_MISSING": "Nenhuma regra fiscal para este envelope nesta data."
+        "RULES_MISSING": "Nenhuma regra fiscal para este envelope nesta data.",
+        "HOLDER_UNKNOWN": "Titular por indicar: em casal, este contrato conta como um segurado à parte para os 150 000 € de prémios.",
+        "LOSSES_OFFSET": "As menos-valias das suas outras contas do mesmo tipo compensam esta mais-valia: o imposto incide sobre o ganho líquido, repartido pelas contas em ganho."
       },
       "fee_notes": {
         "CHARGES_UNKNOWN_FOR_SOME": "Os encargos correntes de alguns fundos são desconhecidos: contam como 0. Introduza-os na página do ativo.",
@@ -2190,7 +2192,10 @@
         "NO_VALUATION": "Ainda sem avaliação.",
         "CONVERSION_MISSING": "Sem taxa de câmbio para o euro: não contada.",
         "HOLDINGS_TRACKED": "Conta seguida por posições: entregas desconhecidas.",
-        "POSITIONS_UNAVAILABLE": "Posições indisponíveis: encargos dos fundos não contados."
+        "POSITIONS_UNAVAILABLE": "Posições indisponíveis: encargos dos fundos não contados.",
+        "BASIS_UNCERTAIN": "Base incerta: o valor num levantamento é desconhecido, a mais-valia conta todas as entregas líquidas e pode estar sobrestimada.",
+        "BASIS_PARTLY_UNKNOWN": "Preço de compra de algumas posições desconhecido: a mais-valia não pode ser calculada.",
+        "CONVERTED_AT_TODAYS_RATE": "Conta noutra moeda: o preço de compra é convertido à taxa de hoje, não à de cada compra como o imposto a conta."
       },
       "compare": {
         "title": "Encargos por conta",
@@ -2225,7 +2230,7 @@
         "label": "Património líquido antes ou após o imposto latente",
         "minus": "Imposto latente deduzido:",
         "what": "Imposto latente?",
-        "tooltip": "O imposto que seria devido se cada conta fosse esvaziada hoje, apenas sobre os valores atuais. Estimativa sem situação pessoal; detalhes em Análises › Envelopes."
+        "tooltip": "O imposto que seria devido se cada conta fosse esvaziada hoje, apenas sobre os valores atuais. Estimativa sem situação pessoal; detalhes em Análises › Envelopes. Só este valor muda: o gráfico e a variação no período ficam antes de impostos, pois o imposto das datas passadas é desconhecido."
       }
     }
   }

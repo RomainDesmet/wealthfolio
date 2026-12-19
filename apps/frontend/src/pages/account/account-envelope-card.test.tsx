@@ -50,9 +50,16 @@ describe("AccountEnvelopeCard", () => {
       envelope: null,
       suggestion: { envelopeType: "ASSURANCE_VIE", confidence: "ACCOUNT_TYPE" },
     } satisfies AccountEnvelopeOverview);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     renderCard();
 
     expect(await screen.findByText("No envelope")).toBeInTheDocument();
+    // The settings link is a plain link: no Base UI warning about a button
+    // rendered as something else.
+    expect(consoleError.mock.calls.some((call) => String(call[0]).includes("nativeButton"))).toBe(
+      false,
+    );
+    consoleError.mockRestore();
     expect(screen.getByText("Guessed from its account type: Assurance-vie")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Review and confirm" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open the Envelopes settings" })).toHaveAttribute(

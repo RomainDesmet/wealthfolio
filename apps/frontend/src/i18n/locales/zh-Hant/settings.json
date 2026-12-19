@@ -2109,7 +2109,7 @@
         "CLOSURE_BEFORE_MILESTONE": "在節點之前提領會關閉該計畫，收益需繳納所得稅。",
         "ALLOWANCE_SHARED": "家庭年度免稅額由滿 8 年的人壽保險契約共享。",
         "PREMIUMS_ABOVE_REDUCED_CEILING": "保費超過優惠稅率上限：部分收益按全額稅率課稅。",
-        "FONDS_EUROS_CHARGED_YEARLY": "歐元基金的社會稅費每年徵收：其中一部分可能已經繳納。",
+        "FONDS_EUROS_CHARGED_YEARLY": "歐元基金的社會附加稅已逐年扣繳：按其在合約中的占比估算的收益部分已扣除。",
         "BASIS_UNKNOWN": "存入金額未知：無法計算收益。",
         "TAXED_EACH_YEAR": "利息每年課稅：提領時無須再繳。",
         "EXEMPT": "免繳所得稅與社會稅費。",
@@ -2118,7 +2118,9 @@
         "GLOBAL_PORTFOLIO_GAIN": "加密資產：收益依整個投資組合計算，即價值減去總購入成本。",
         "ONLY_UNREALIZED_LEFT": "僅計未實現收益：股息與過往出售已在當年課稅。",
         "NO_GAIN": "沒有收益：無須課稅。",
-        "RULES_MISSING": "該日期下此帳戶類型沒有稅務規則。"
+        "RULES_MISSING": "該日期下此帳戶類型沒有稅務規則。",
+        "HOLDER_UNKNOWN": "請填寫持有人：夫妻情況下，此合約在15萬歐元保費上限中按單獨的被保險人計算。",
+        "LOSSES_OFFSET": "您同類其他帳戶的虧損抵銷此收益：按淨收益課稅，並在獲利帳戶之間分攤。"
       },
       "fee_notes": {
         "CHARGES_UNKNOWN_FOR_SOME": "部分基金的持續費用未知：按 0 計算。可在資產頁面填寫。",
@@ -2130,7 +2132,10 @@
         "NO_VALUATION": "尚無估值。",
         "CONVERSION_MISSING": "缺少兌歐元匯率：未計入。",
         "HOLDINGS_TRACKED": "依持倉追蹤的帳戶：存入金額未知。",
-        "POSITIONS_UNAVAILABLE": "持倉無法取得：基金費用未計入。"
+        "POSITIONS_UNAVAILABLE": "持倉無法取得：基金費用未計入。",
+        "BASIS_UNCERTAIN": "基數不確定：提領時的價值未知，收益按全部淨投入計算，可能偏高。",
+        "BASIS_PARTLY_UNKNOWN": "部分持倉的買入成本未知：無法計算收益。",
+        "CONVERTED_AT_TODAYS_RATE": "外幣帳戶：買入成本按今日匯率換算，而非按稅法所用的每次買入時匯率。"
       },
       "compare": {
         "title": "各帳戶費用",
@@ -2165,7 +2170,7 @@
         "label": "扣除潛在稅負前後的淨資產",
         "minus": "已扣除潛在稅負：",
         "what": "潛在稅負？",
-        "tooltip": "假如今天清空每個帳戶所需繳納的稅，僅依目前價值計算。估算，不考慮個人情況；詳情見 分析 › 帳戶類型。"
+        "tooltip": "假如今天清空每個帳戶所需繳納的稅，僅依目前價值計算。估算，不考慮個人情況；詳情見 分析 › 帳戶類型。 僅此金額變化：由於過去日期的稅額未知，圖表和期間變動仍為稅前。"
       }
     }
   }

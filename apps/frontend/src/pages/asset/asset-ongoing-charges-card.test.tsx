@@ -35,7 +35,12 @@ function renderCard() {
 beforeEach(() => {
   for (const fn of Object.values(adapters)) fn.mockReset();
   resetProviderReads();
-  adapters.readProviderOngoingCharges.mockResolvedValue({ read: 0, notFound: 0, failed: 0 });
+  adapters.readProviderOngoingCharges.mockResolvedValue({
+    read: 0,
+    notFound: 0,
+    failed: 0,
+    left: 0,
+  });
 });
 
 describe("AssetOngoingChargesCard", () => {
@@ -64,7 +69,12 @@ describe("AssetOngoingChargesCard", () => {
     };
     const known = { ...unknown, providerPct: 0.2, effectivePct: 0.2, source: "PROVIDER" };
     adapters.getAssetOngoingCharges.mockResolvedValueOnce(unknown).mockResolvedValue(known);
-    adapters.readProviderOngoingCharges.mockResolvedValue({ read: 1, notFound: 0, failed: 0 });
+    adapters.readProviderOngoingCharges.mockResolvedValue({
+      read: 1,
+      notFound: 0,
+      failed: 0,
+      left: 0,
+    });
     renderCard();
 
     expect(await screen.findByText("0.20% per year")).toBeInTheDocument();

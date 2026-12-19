@@ -3,7 +3,10 @@ import { act, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import userEvent from "@testing-library/user-event";
+
 import { render, renderHook, screen } from "@/test/render";
+import { findTooltip } from "@/test/tooltip";
 
 import { fiscalOverview } from "./fiscal-fixtures.test-data";
 import { NetWorthTaxToggle } from "./net-worth-tax-toggle";
@@ -62,5 +65,13 @@ describe("NetWorthTaxToggle", () => {
     expect(screen.getByText("€3,372.00")).toBeInTheDocument();
     screen.getByRole("button", { name: "Before tax" }).click();
     expect(onChange).toHaveBeenCalledWith("BEFORE");
+  });
+
+  it("says the chart and the period's change stay before tax", async () => {
+    const user = userEvent.setup();
+    render(<NetWorthTaxToggle view="AFTER" onChange={vi.fn()} latentTax={3372} currency="EUR" />);
+    await user.hover(screen.getByText("Latent tax deducted:"));
+    const tooltip = await findTooltip();
+    expect(tooltip).toHaveTextContent("the chart and the change over the period stay before tax");
   });
 });

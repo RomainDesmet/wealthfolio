@@ -93,3 +93,6 @@ export function useRateInputText() {
       numberingSystem: "latn",
     }).format(value);
 }
+
+/** How many of the costliest lines the tab lists (the server sends them all). */
+export const FEE_LINES = 12;

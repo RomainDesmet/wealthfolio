@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fiscalOverview, lifeInsurance, pea } from "@/features/envelopes/fiscal-fixtures.test-data";
-import { render, screen, within } from "@/test/render";
+import { render, screen, waitFor, within } from "@/test/render";
 import { findTooltip } from "@/test/tooltip";
 
 import { groupFiscalByEnvelope } from "@/features/envelopes/fiscal-format";
@@ -38,7 +38,12 @@ beforeEach(() => {
   localStorage.removeItem("privacy-settings");
   for (const fn of Object.values(adapters)) fn.mockReset();
   resetProviderReads();
-  adapters.readProviderOngoingCharges.mockResolvedValue({ read: 0, notFound: 0, failed: 0 });
+  adapters.readProviderOngoingCharges.mockResolvedValue({
+    read: 0,
+    notFound: 0,
+    failed: 0,
+    left: 0,
+  });
   adapters.getEnvelopeFiscalOverview.mockResolvedValue(fiscalOverview);
   adapters.saveEnvelopeFiscalSettings.mockImplementation((settings: object) =>
     Promise.resolve(settings),
@@ -160,6 +165,44 @@ describe("EnvelopesFiscalPage", () => {
     await screen.findByText("Fees per year");
     expect(adapters.readProviderOngoingCharges).toHaveBeenCalledTimes(1);
     expect(adapters.readProviderOngoingCharges).toHaveBeenCalledWith(undefined);
+
+    unmount();
+    renderPage();
+    await screen.findByText("Fees per year");
+    expect(adapters.readProviderOngoingCharges).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists only the twelve costliest lines of all those the server sends", async () => {
+    const line = fiscalOverview.feeLines[0];
+    adapters.getEnvelopeFiscalOverview.mockResolvedValue({
+      ...fiscalOverview,
+      feeLines: Array.from({ length: 15 }, (_, n) => ({
+        ...line,
+        assetId: `FUND-${n}`,
+        name: `Fund ${n}`,
+      })),
+    });
+    renderPage();
+
+    const lines = (await screen.findByText("Costliest lines")).closest("div")!.parentElement!;
+    expect(within(lines).getAllByRole("listitem")).toHaveLength(12);
+    expect(within(lines).queryByText("Fund 12")).not.toBeInTheDocument();
+  });
+
+  it("does not ask the provider again in the session after a failed read", async () => {
+    adapters.getEnvelopeFiscalOverview.mockResolvedValue({
+      ...fiscalOverview,
+      accounts: [
+        { ...pea, fees: pea.fees && { ...pea.fees, positionsUnknownValue: 5000 } },
+        lifeInsurance,
+      ],
+    });
+    adapters.readProviderOngoingCharges.mockRejectedValue(new Error("timeout"));
+    const { unmount } = renderPage();
+    await screen.findByText("Fees per year");
+    await waitFor(() => expect(adapters.readProviderOngoingCharges).toHaveBeenCalledTimes(1));
+    // Let the rejection settle before the view opens again.
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     unmount();
     renderPage();

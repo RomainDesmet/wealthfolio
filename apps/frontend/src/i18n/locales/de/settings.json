@@ -2113,7 +2113,7 @@
         "CLOSURE_BEFORE_MILESTONE": "Vor der Schwelle schließt eine Entnahme den Plan, und der Gewinn unterliegt der Einkommensteuer.",
         "ALLOWANCE_SHARED": "Der jährliche Freibetrag des Haushalts wird auf die Lebensversicherungen über 8 Jahre aufgeteilt.",
         "PREMIUMS_ABOVE_REDUCED_CEILING": "Beiträge über der Grenze des ermäßigten Satzes: Ein Teil des Gewinns trägt den vollen Satz.",
-        "FONDS_EUROS_CHARGED_YEARLY": "Die Sozialabgaben auf den Euro-Fonds werden jährlich erhoben: Ein Teil ist womöglich schon bezahlt.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Die Sozialabgaben auf den Euro-Fonds wurden jährlich erhoben: Sein Anteil am Gewinn, geschätzt nach seinem Anteil am Vertrag, wird davon abgezogen.",
         "BASIS_UNKNOWN": "Einzahlungen unbekannt: Der Gewinn lässt sich nicht berechnen.",
         "TAXED_EACH_YEAR": "Zinsen werden jedes Jahr besteuert: Bei der Entnahme ist nichts weiter fällig.",
         "EXEMPT": "Frei von Einkommensteuer und Sozialabgaben.",
@@ -2122,7 +2122,9 @@
         "GLOBAL_PORTFOLIO_GAIN": "Krypto: Der Gewinn ist der des ganzen Portfolios, Wert minus gesamter Kaufpreis.",
         "ONLY_UNREALIZED_LEFT": "Nur der nicht realisierte Gewinn: Dividenden und frühere Verkäufe wurden in ihrem Jahr besteuert.",
         "NO_GAIN": "Kein Gewinn: nichts zu besteuern.",
-        "RULES_MISSING": "Keine Steuerregel für diese Hülle zu diesem Datum."
+        "RULES_MISSING": "Keine Steuerregel für diese Hülle zu diesem Datum.",
+        "HOLDER_UNKNOWN": "Inhaber angeben: Bei einem Paar zählt dieser Vertrag für die 150.000 € Beiträge als eigene versicherte Person.",
+        "LOSSES_OFFSET": "Verluste Ihrer anderen Konten derselben Art gleichen diesen Gewinn aus: Besteuert wird der Nettogewinn, verteilt auf die Konten im Gewinn."
       },
       "fee_notes": {
         "CHARGES_UNKNOWN_FOR_SOME": "Die laufenden Kosten einiger Fonds sind unbekannt: Sie zählen als 0. Erfassen Sie sie auf der Seite des Assets.",
@@ -2134,7 +2136,10 @@
         "NO_VALUATION": "Noch keine Bewertung.",
         "CONVERSION_MISSING": "Kein Wechselkurs zum Euro: nicht gezählt.",
         "HOLDINGS_TRACKED": "Über Positionen geführtes Konto: Einzahlungen unbekannt.",
-        "POSITIONS_UNAVAILABLE": "Positionen nicht verfügbar: Fondskosten nicht gezählt."
+        "POSITIONS_UNAVAILABLE": "Positionen nicht verfügbar: Fondskosten nicht gezählt.",
+        "BASIS_UNCERTAIN": "Unsichere Basis: Der Wert bei einer Entnahme ist unbekannt, der Gewinn zählt alle Nettoeinzahlungen und kann überschätzt sein.",
+        "BASIS_PARTLY_UNKNOWN": "Einstandspreis einiger Positionen unbekannt: Der Gewinn kann nicht berechnet werden.",
+        "CONVERTED_AT_TODAYS_RATE": "Konto in anderer Währung: Der Einstandspreis wird zum heutigen Kurs umgerechnet, nicht zum Kurs jedes Kaufs, wie die Steuer ihn zählt."
       },
       "compare": {
         "title": "Kosten nach Konto",
@@ -2169,7 +2174,7 @@
         "label": "Nettovermögen vor oder nach latenter Steuer",
         "minus": "Abgezogene latente Steuer:",
         "what": "Latente Steuer?",
-        "tooltip": "Die Steuer, die fällig wäre, wenn heute jedes Konto geleert würde, nur auf die aktuellen Werte. Schätzung ohne persönliche Situation; Details unter Einblicke › Hüllen."
+        "tooltip": "Die Steuer, die fällig wäre, wenn heute jedes Konto geleert würde, nur auf die aktuellen Werte. Schätzung ohne persönliche Situation; Details unter Einblicke › Hüllen. Nur dieser Betrag ändert sich: Diagramm und Veränderung im Zeitraum bleiben vor Steuer, da die Steuer vergangener Tage unbekannt ist."
       }
     }
   }

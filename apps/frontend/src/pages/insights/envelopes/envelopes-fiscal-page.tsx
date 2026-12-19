@@ -22,6 +22,7 @@ import {
 import {
   groupFiscalByEnvelope,
   hasUnknownCharges,
+  FEE_LINES,
   HELD_FUNDS_READ,
   NO_ENVELOPE,
   PROJECTION_HORIZONS,
@@ -87,7 +88,7 @@ export default function EnvelopesFiscalPage() {
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <FeeComparison accounts={data.accounts} currency={data.currency} />
-        <HeaviestLines lines={data.feeLines} currency={data.currency} />
+        <HeaviestLines lines={data.feeLines.slice(0, FEE_LINES)} currency={data.currency} />
       </div>
       <Footer overview={data} />
     </div>

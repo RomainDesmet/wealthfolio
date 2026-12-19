@@ -64,9 +64,9 @@ pub mod resolver;
 // Re-export all public types from models
 pub use models::{
     to_iso_alpha2, AssetKind, AssetProfile, BondProfile, BondQuoteMetadata, Coverage, Currency,
-    DividendEvent, InstrumentId, InstrumentKind, Mic, ProviderId, ProviderInstrument,
-    ProviderOverrides, ProviderSymbol, Quote, QuoteContext, QuoteIdentifiers, SearchResult,
-    SplitEvent,
+    DividendEvent, ExpenseRatioRead, InstrumentId, InstrumentKind, Mic, ProviderId,
+    ProviderInstrument, ProviderOverrides, ProviderSymbol, Quote, QuoteContext, QuoteIdentifiers,
+    SearchResult, SplitEvent,
 };
 
 // Re-export resolver types

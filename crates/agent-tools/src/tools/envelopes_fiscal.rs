@@ -45,6 +45,14 @@ pub struct GetEnvelopeTaxAndFeesOutput {
     pub note: &'static str,
 }
 
+/// A wrong assumed return is the caller's to fix; anything else failed here.
+fn tool_error(error: wealthfolio_core::Error) -> AgentToolError {
+    match error {
+        wealthfolio_core::Error::Validation(_) => AgentToolError::InvalidInput(error.to_string()),
+        other => AgentToolError::ExecutionFailed(other.to_string()),
+    }
+}
+
 /// Reads each account's latent tax and fees.
 pub struct GetEnvelopeTaxAndFees;
 
@@ -88,7 +96,7 @@ impl AgentTool for GetEnvelopeTaxAndFees {
             .envelope_service()
             .get_fiscal_overview(args.assumed_return_pct)
             .await
-            .map_err(|e| AgentToolError::InvalidInput(e.to_string()))?;
+            .map_err(tool_error)?;
         let mut accounts = overview.accounts;
         let mut fee_lines = overview.fee_lines;
         if let Some(id) = args
@@ -129,7 +137,7 @@ mod tests {
     use wealthfolio_core::envelopes::{
         build_fiscal_overview, AccountEnvelope, AccountEnvelopeOverview, AccountFiscalData,
         EnvelopeFacts, EnvelopeRule, EnvelopeRuleKind, EnvelopeRuleSet, EnvelopeServiceTrait,
-        EnvelopeType, FiscalInputs, FiscalOverview,
+        EnvelopeType, FiscalInputs, FiscalOverview, FundPosition,
     };
 
     fn day(y: i32, m: u32, d: u32) -> NaiveDate {
@@ -201,24 +209,38 @@ mod tests {
                 Decimal::new(186, 1),
             ),
         ];
-        let data = |value, net| AccountFiscalData {
+        let data = |value, net, positions| AccountFiscalData {
             valued_on: day(2026, 12, 19),
             value,
             positions_value: value,
             net_contribution: net,
+            withdrawal_basis: Some(net),
             cost_basis: Some(net),
-            positions: vec![],
-            custody_fee_amount: None,
-            versements_last_year: None,
+            positions,
+            ..Default::default()
         };
+        let fund = |id: String, pct: i64| FundPosition {
+            asset_id: id,
+            name: None,
+            symbol: None,
+            value: Decimal::from(1000),
+            ongoing_charges_pct: Some(Decimal::new(pct, 2)),
+            source: None,
+        };
+        // The PEA's funds all cost more than the compte-titres' one.
+        let pea_funds = (0..15).map(|n| fund(format!("pea-{n}"), 150)).collect();
         let mut by_account = HashMap::new();
         by_account.insert(
             "pea".to_string(),
-            data(Decimal::from(30000), Decimal::from(20000)),
+            data(Decimal::from(30000), Decimal::from(20000), pea_funds),
         );
         by_account.insert(
             "cto".to_string(),
-            data(Decimal::from(15000), Decimal::from(10000)),
+            data(
+                Decimal::from(15000),
+                Decimal::from(10000),
+                vec![fund("cto-fund".to_string(), 20)],
+            ),
         );
         let settings = wealthfolio_core::envelopes::FiscalSettings {
             assumed_return_pct: return_pct,
@@ -375,5 +397,38 @@ mod tests {
             .call(Arc::new(Env), json!({"household":"COUPLE"}))
             .await;
         assert!(unknown_field.is_err());
+    }
+
+    #[tokio::test]
+    async fn an_account_keeps_its_fee_lines_when_others_cost_more() {
+        let all = GetEnvelopeTaxAndFees
+            .call(Arc::new(Env), json!({}))
+            .await
+            .unwrap()
+            .content;
+        assert_eq!(all["feeLines"].as_array().unwrap().len(), FEE_LINES);
+        let cto = GetEnvelopeTaxAndFees
+            .call(Arc::new(Env), json!({"accountId":"cto"}))
+            .await
+            .unwrap()
+            .content;
+        let lines = cto["feeLines"].as_array().unwrap();
+        assert_eq!(lines.len(), 1);
+        assert_eq!(lines[0]["assetId"], "cto-fund");
+    }
+
+    #[test]
+    fn a_failure_of_the_app_is_not_a_wrong_input() {
+        use wealthfolio_core::errors::ValidationError;
+        assert!(matches!(
+            tool_error(wealthfolio_core::Error::Validation(
+                ValidationError::InvalidInput("assumed return".into())
+            )),
+            AgentToolError::InvalidInput(_)
+        ));
+        assert!(matches!(
+            tool_error(wealthfolio_core::Error::Asset("boom".into())),
+            AgentToolError::ExecutionFailed(_)
+        ));
     }
 }

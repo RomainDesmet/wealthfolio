@@ -795,6 +795,7 @@ async fn initialize_profile_state(
             holdings: holdings_service.clone(),
             assets: asset_service.clone(),
             quotes: quote_service.clone(),
+            asset_store: asset_repository.clone(),
             base_currency: base_currency.clone(),
         }));
 

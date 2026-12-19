@@ -540,6 +540,7 @@ impl FinnhubProvider {
             week_52_low: None,
             isin: None,
             expense_ratio: None,
+            expense_ratio_read: Default::default(),
         })
     }
 

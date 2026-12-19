@@ -189,9 +189,13 @@ pub struct TaxInput {
     /// What would be taxed if sold or withdrawn: the account's value
     /// (withdrawal regime) or its positions' market value (unrealised gains).
     pub taxable_value: Decimal,
-    /// What was put in: the net versements (withdrawal regime) or the
-    /// positions' cost basis (unrealised gains). `None` when unknown.
+    /// What was put in: the versements still in the envelope (withdrawal
+    /// regime) or the positions' cost basis (unrealised gains). `None` when
+    /// unknown.
     pub basis: Option<Decimal>,
+    /// Assurance-vie: the share of the contract in fonds euros, 0 to 1,
+    /// whose prélèvements sociaux were already taken year by year.
+    pub euro_fund_share: Option<Decimal>,
 }
 
 /// Why an estimate reads as it does. Informative only.
@@ -209,8 +213,16 @@ pub enum TaxNote {
     /// gain takes the income tax rate.
     PremiumsAboveReducedCeiling,
     /// Assurance-vie: prélèvements sociaux on the fonds en euros are already
-    /// taken every year; the estimate counts them on the whole gain.
+    /// taken every year; the estimate leaves out the fonds euros' share of
+    /// the gain, estimated from their share of the contract.
     FondsEurosChargedYearly,
+    /// Couple: the contract has no holder, so it is counted as its own
+    /// holder for the 150 000 € of premiums; set the holder.
+    HolderUnknown,
+    /// Losses on other compte-titres (or other crypto-actifs) offset this
+    /// account's gain: the tax is on the net gain, shared between the
+    /// accounts in gain.
+    LossesOffset,
     /// What was put in is unknown: nothing is computed.
     BasisUnknown,
     /// Interest is taxed every year as it is credited.
@@ -317,14 +329,51 @@ fn compute(ctx: &Context<'_>, reached_flags: &[Option<bool>]) -> Vec<LatentTax> 
     let inputs = ctx.inputs;
     let gain_of = |i: usize| inputs[i].basis.map(|basis| inputs[i].taxable_value - basis);
 
-    // Assurance-vie: premiums per insured person, for the reduced rate.
-    let mut premiums: HashMap<Option<&str>, Decimal> = HashMap::new();
+    // Assurance-vie: premiums per insured person, for the reduced rate. A
+    // contract without holder is the household's one person when single; in
+    // a couple it is counted as its own holder, never merged with the
+    // spouse's contracts under one ceiling.
+    let insured = |input: &TaxInput| -> String {
+        match (&input.holder_key, ctx.household) {
+            (Some(holder), _) => format!("holder:{holder}"),
+            (None, Household::Single) => String::new(),
+            (None, Household::Couple) => format!("account:{}", input.account_id),
+        }
+    };
+    let mut premiums: HashMap<String, Decimal> = HashMap::new();
     for input in inputs
         .iter()
         .filter(|input| input.envelope_type == EnvelopeType::AssuranceVie)
     {
         if let Some(basis) = input.basis.filter(|b| *b > Decimal::ZERO) {
-            *premiums.entry(input.holder_key.as_deref()).or_default() += basis;
+            *premiums.entry(insured(input)).or_default() += basis;
+        }
+    }
+
+    // Compte-titres together, and crypto-actifs together: the year's losses
+    // offset its gains. The net gain of each pool is taxed, shared between
+    // its accounts in gain by their gains.
+    let pool_of = |envelope_type: EnvelopeType| -> Option<u8> {
+        if is_crypto(envelope_type) {
+            Some(0)
+        } else if envelope_type == EnvelopeType::Cto {
+            Some(1)
+        } else {
+            None
+        }
+    };
+    let mut pool_net: HashMap<u8, Decimal> = HashMap::new();
+    let mut pool_gains: HashMap<u8, Decimal> = HashMap::new();
+    let mut pool_has_loss: HashMap<u8, bool> = HashMap::new();
+    for (i, input) in inputs.iter().enumerate() {
+        let (Some(pool), Some(gain)) = (pool_of(input.envelope_type), gain_of(i)) else {
+            continue;
+        };
+        *pool_net.entry(pool).or_default() += gain;
+        if gain > Decimal::ZERO {
+            *pool_gains.entry(pool).or_default() += gain;
+        } else if gain < Decimal::ZERO {
+            pool_has_loss.insert(pool, true);
         }
     }
     // One abattement for the household, shared by the contracts past their
@@ -426,11 +475,40 @@ fn compute(ctx: &Context<'_>, reached_flags: &[Option<bool>]) -> Vec<LatentTax> 
             {
                 tax.notes.push(TaxNote::ClosureBeforeMilestone);
             }
-            if input.envelope_type == EnvelopeType::AssuranceVie {
+            if input.envelope_type == EnvelopeType::AssuranceVie
+                && input
+                    .euro_fund_share
+                    .is_some_and(|share| share > Decimal::ZERO)
+            {
                 tax.notes.push(TaxNote::FondsEurosChargedYearly);
             }
             if gain <= Decimal::ZERO {
                 tax.notes.push(TaxNote::NoGain);
+                return tax;
+            }
+            if input.envelope_type == EnvelopeType::AssuranceVie
+                && input.holder_key.is_none()
+                && ctx.household == Household::Couple
+            {
+                tax.notes.push(TaxNote::HolderUnknown);
+            }
+            // The part of the gain taxed: the pool's net gain shared by gains.
+            let taxed_gain = match pool_of(input.envelope_type) {
+                Some(pool) => {
+                    let net = pool_net.get(&pool).copied().unwrap_or_default();
+                    let gains = pool_gains.get(&pool).copied().unwrap_or_default();
+                    if pool_has_loss.get(&pool).copied().unwrap_or(false) {
+                        tax.notes.push(TaxNote::LossesOffset);
+                    }
+                    if gains > Decimal::ZERO {
+                        net.max(Decimal::ZERO) * gain / gains
+                    } else {
+                        Decimal::ZERO
+                    }
+                }
+                None => gain,
+            };
+            if taxed_gain <= Decimal::ZERO {
                 return tax;
             }
             if is_crypto(input.envelope_type)
@@ -449,7 +527,7 @@ fn compute(ctx: &Context<'_>, reached_flags: &[Option<bool>]) -> Vec<LatentTax> 
                 // reduced-rate part first.
                 let share = match (
                     rates.reduced_rate_premiums_ceiling,
-                    premiums.get(&input.holder_key.as_deref()),
+                    premiums.get(&insured(input)),
                 ) {
                     (Some(ceiling), Some(total)) if *total > ceiling => ceiling / *total,
                     _ => Decimal::ONE,
@@ -474,10 +552,18 @@ fn compute(ctx: &Context<'_>, reached_flags: &[Option<bool>]) -> Vec<LatentTax> 
                 let full_left = (full_part - allowance_left).max(Decimal::ZERO);
                 pct(reduced_left, income_rate) + pct(full_left, income_pct)
             } else {
-                pct(gain, income_rate)
+                pct(taxed_gain, income_rate)
+            };
+            // Assurance-vie: the fonds euros' share of the gain already bore
+            // its prélèvements sociaux, year by year.
+            let social_base = match input.euro_fund_share {
+                Some(share) if input.envelope_type == EnvelopeType::AssuranceVie => {
+                    taxed_gain * (Decimal::ONE - share.clamp(Decimal::ZERO, Decimal::ONE))
+                }
+                _ => taxed_gain,
             };
             tax.income_tax = income_tax.round_dp(2);
-            tax.social_charges = pct(gain, social_pct).round_dp(2);
+            tax.social_charges = pct(social_base, social_pct).round_dp(2);
             tax.total = tax.income_tax + tax.social_charges;
             tax
         })

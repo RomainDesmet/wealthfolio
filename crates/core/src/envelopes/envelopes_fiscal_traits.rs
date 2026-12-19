@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use rust_decimal::Decimal;
 
 use super::envelopes_fiscal::FiscalSettings;
-use crate::assets::AssetServiceTrait;
+use crate::assets::{AssetRepositoryTrait, AssetServiceTrait};
 use crate::errors::Result;
 use crate::portfolio::holdings::HoldingsServiceTrait;
 use crate::quotes::QuoteServiceTrait;
@@ -32,5 +32,8 @@ pub struct EnvelopeFiscalSources {
     pub assets: Arc<dyn AssetServiceTrait>,
     /// Reads a fund's ongoing charges from the market data provider.
     pub quotes: Arc<dyn QuoteServiceTrait>,
+    /// Keeps the provider's ratio on the asset without a domain event: the
+    /// ratio plays no part in any valuation, so nothing is recalculated.
+    pub asset_store: Arc<dyn AssetRepositoryTrait>,
     pub base_currency: Arc<RwLock<String>>,
 }

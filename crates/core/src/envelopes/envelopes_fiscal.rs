@@ -87,7 +87,7 @@ impl AssetOngoingCharges {
 }
 
 /// An account's figures, read and converted to euros by the service.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct AccountFiscalData {
     pub valued_on: NaiveDate,
     /// Whole value: positions and cash.
@@ -95,8 +95,21 @@ pub struct AccountFiscalData {
     /// Market value of the positions alone.
     pub positions_value: Decimal,
     pub net_contribution: Decimal,
-    /// Cost basis of the positions; `None` when the app does not know it.
+    /// The versements still in the envelope once each withdrawal took out
+    /// its capital share ([`pro_rata_basis`]); `None` when the value at a
+    /// withdrawal is not known.
+    ///
+    /// [`pro_rata_basis`]: super::envelopes_compute::pro_rata_basis
+    pub withdrawal_basis: Option<Decimal>,
+    /// Cost basis of the positions; `None` when the app does not know it,
+    /// even in part.
     pub cost_basis: Option<Decimal>,
+    /// Part of the positions' cost basis is unknown.
+    pub cost_basis_partly_unknown: bool,
+    /// Assurance-vie: the fonds euros' share of the contract, 0 to 1.
+    pub euro_fund_share: Option<Decimal>,
+    /// The account is kept in another currency than the euro.
+    pub foreign_currency: bool,
     pub positions: Vec<FundPosition>,
     /// The fixed custody fee in euros.
     pub custody_fee_amount: Option<Decimal>,
@@ -115,6 +128,14 @@ pub enum FiscalNote {
     HoldingsTracked,
     /// The positions could not be read: fund charges are left out.
     PositionsUnavailable,
+    /// The value at a withdrawal is not known: the versements still in the
+    /// envelope are the net versements, which overstate the gain.
+    BasisUncertain,
+    /// Part of the positions' cost basis is unknown: no gain is estimated.
+    BasisPartlyUnknown,
+    /// Kept in another currency: the cost basis is converted at today's rate,
+    /// not at each purchase's, as the tax counts it.
+    ConvertedAtTodaysRate,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -200,7 +221,7 @@ pub struct FiscalInputs<'a> {
     pub positions_unavailable: &'a [String],
 }
 
-/// How many fee lines the tab lists.
+/// How many fee lines the tab and the assistant list, once filtered.
 pub const FEE_LINES: usize = 12;
 
 fn holder_key(holder: Option<&str>) -> Option<String> {
@@ -220,8 +241,8 @@ fn summary(account: &Account) -> EnvelopeAccountSummary {
     }
 }
 
-/// What was put in, for the envelope's regime: the net versements on a
-/// withdrawal, the positions' cost basis for unrealised gains.
+/// What was put in, for the envelope's regime: the versements still in the
+/// envelope on a withdrawal, the positions' cost basis for unrealised gains.
 fn tax_input(
     account: &Account,
     envelope: &AccountEnvelope,
@@ -230,7 +251,15 @@ fn tax_input(
 ) -> TaxInput {
     let regime = TaxRegime::of(envelope.facts.envelope_type);
     let (taxable_value, basis) = match regime {
-        TaxRegime::UnrealizedGains => (data.positions_value, data.cost_basis),
+        TaxRegime::UnrealizedGains => {
+            if data.cost_basis_partly_unknown {
+                notes.push(FiscalNote::BasisPartlyUnknown);
+            }
+            if data.foreign_currency && data.cost_basis.is_some() {
+                notes.push(FiscalNote::ConvertedAtTodaysRate);
+            }
+            (data.positions_value, data.cost_basis)
+        }
         _ => {
             // An account tracking holdings records no versement: its net
             // contribution of 0 says nothing.
@@ -239,7 +268,17 @@ fn tax_input(
             if unknown {
                 notes.push(FiscalNote::HoldingsTracked);
             }
-            (data.value, (!unknown).then_some(data.net_contribution))
+            let basis = match (regime, data.withdrawal_basis) {
+                (TaxRegime::GainOnWithdrawal, Some(basis)) => basis,
+                (TaxRegime::GainOnWithdrawal, None) => {
+                    if !unknown {
+                        notes.push(FiscalNote::BasisUncertain);
+                    }
+                    data.net_contribution.max(Decimal::ZERO)
+                }
+                _ => data.net_contribution,
+            };
+            (data.value, (!unknown).then_some(basis))
         }
     };
     TaxInput {
@@ -249,6 +288,7 @@ fn tax_input(
         seniority_start: envelope.facts.seniority_start(),
         taxable_value,
         basis,
+        euro_fund_share: data.euro_fund_share,
     }
 }
 
@@ -395,7 +435,6 @@ pub fn build_fiscal_overview(
         (None, Some(_)) => std::cmp::Ordering::Greater,
         (None, None) => b.position.value.cmp(&a.position.value),
     });
-    fee_lines.truncate(FEE_LINES);
 
     FiscalOverview {
         today: inputs.today,

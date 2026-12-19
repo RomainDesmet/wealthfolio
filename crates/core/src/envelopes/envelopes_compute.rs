@@ -13,6 +13,58 @@ use super::envelopes_model::{
 };
 use crate::accounts::account_types;
 
+/// One day of an account's history, after that day's flows: its net
+/// contribution and its value, in the account's currency.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BasisDay {
+    pub date: NaiveDate,
+    pub net_contribution: Decimal,
+    pub value: Decimal,
+}
+
+/// A withdrawal is valued on its day: further apart than this from the day
+/// before, its value is not known.
+const BASIS_GAP_DAYS: i64 = 7;
+
+/// What was put in and is still in the envelope, as the law counts it on a
+/// partial withdrawal (rachat partiel, retrait): each net versement adds to
+/// it; each net withdrawal takes out only its capital share, the withdrawal
+/// times the base over the value just before it, the rest being gain.
+/// 10 000 put in, worth 12 000, 6 000 withdrawn: the base falls by 5 000,
+/// not 6 000. Versements are converted with `to_euros` on their day (the
+/// share taken by a withdrawal does not depend on the currency). `None` when
+/// the value at a withdrawal is not known (no value, or a gap in the
+/// history), a versement cannot be converted, or the history is empty.
+pub fn pro_rata_basis(
+    days: &[BasisDay],
+    to_euros: &dyn Fn(Decimal, NaiveDate) -> Option<Decimal>,
+) -> Option<Decimal> {
+    let mut days = days.iter();
+    let first = days.next()?;
+    if first.net_contribution < Decimal::ZERO {
+        return None;
+    }
+    let mut basis = to_euros(first.net_contribution, first.date)?;
+    let mut previous = *first;
+    for day in days {
+        let flow = day.net_contribution - previous.net_contribution;
+        if flow > Decimal::ZERO {
+            basis += to_euros(flow, day.date)?;
+        } else if flow < Decimal::ZERO {
+            let withdrawn = -flow;
+            // The day's value is after the withdrawal: add it back.
+            let before = day.value + withdrawn;
+            if before <= Decimal::ZERO || (day.date - previous.date).num_days() > BASIS_GAP_DAYS {
+                return None;
+            }
+            let share = (withdrawn / before).min(Decimal::ONE);
+            basis -= basis * share;
+        }
+        previous = *day;
+    }
+    Some(basis.max(Decimal::ZERO))
+}
+
 /// `date` plus `months`, landing on the last day of the month when the day
 /// does not exist (29 February plus one year is 28 February), as French
 /// delays counted in months or years do.

@@ -97,6 +97,21 @@ async fn migration_seeds_the_rules_and_drops_contribution_limits() {
         value(EnvelopeType::AssuranceVie, EnvelopeRuleKind::MilestoneYears),
         Some(d("8"))
     );
+    // Prélèvements sociaux 2026: 18,6 % in general, 17,2 % for the
+    // assurance-vie, the PEL and the CEL (service-public F2329).
+    for (envelope_type, pct) in [
+        (EnvelopeType::Pea, "18.6"),
+        (EnvelopeType::Cto, "18.6"),
+        (EnvelopeType::AssuranceVie, "17.2"),
+        (EnvelopeType::Pel, "17.2"),
+        (EnvelopeType::Cel, "17.2"),
+    ] {
+        assert_eq!(
+            value(envelope_type, EnvelopeRuleKind::SocialChargesPct),
+            Some(d(pct)),
+            "{envelope_type:?}"
+        );
+    }
     // Ceilings and milestones; the tax rules seeded later are checked with them.
     assert!(rules
         .iter()

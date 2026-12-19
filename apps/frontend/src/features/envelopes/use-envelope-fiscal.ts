@@ -75,8 +75,9 @@ export function useProviderChargesRead(key: string | null, assetIds?: string[]) 
         void queryClient.invalidateQueries({ queryKey: [QueryKeys.ASSET_ONGOING_CHARGES] });
       })
       .catch(() => {
-        // Asked again the next time a view opens; the charges stay unknown meanwhile.
-        providerReadsAsked.delete(key);
+        // Not asked again this session: a read that timed out would start
+        // a new batch at every display. The server retries failed funds the
+        // next day; the charges stay unknown meanwhile.
       });
   }, [key, ids, queryClient]);
 }

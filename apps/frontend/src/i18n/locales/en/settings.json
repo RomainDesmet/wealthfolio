@@ -2113,7 +2113,7 @@
         "CLOSURE_BEFORE_MILESTONE": "Before the milestone, a withdrawal closes the plan and the gain bears income tax.",
         "ALLOWANCE_SHARED": "The household's yearly allowance is shared among the life-insurance contracts past 8 years.",
         "PREMIUMS_ABOVE_REDUCED_CEILING": "Premiums above the reduced-rate ceiling: part of the gain takes the full rate.",
-        "FONDS_EUROS_CHARGED_YEARLY": "Social charges on euro funds are taken every year: part of them may already be paid.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Social charges on the euro fund were taken every year: its share of the gain, estimated from its share of the contract, is left out of them.",
         "BASIS_UNKNOWN": "Payments unknown: the gain cannot be computed.",
         "TAXED_EACH_YEAR": "Interest is taxed every year: nothing more is due on withdrawal.",
         "EXEMPT": "Exempt from income tax and social charges.",
@@ -2122,7 +2122,9 @@
         "GLOBAL_PORTFOLIO_GAIN": "Crypto: the gain is the whole portfolio's, value minus total purchase price.",
         "ONLY_UNREALIZED_LEFT": "Only the unrealised gain: dividends and past sales were taxed in their year.",
         "NO_GAIN": "No gain: nothing to tax.",
-        "RULES_MISSING": "No tax rule for this envelope at this date."
+        "RULES_MISSING": "No tax rule for this envelope at this date.",
+        "HOLDER_UNKNOWN": "Holder to set: in a couple, this contract counts as its own insured person for the 150,000 € of premiums.",
+        "LOSSES_OFFSET": "Losses on your other accounts of the same kind offset this gain: the tax is on the net gain, shared between the accounts in gain."
       },
       "fee_notes": {
         "CHARGES_UNKNOWN_FOR_SOME": "Some funds' ongoing charges are unknown: they count as 0. Enter them on the asset page.",
@@ -2134,7 +2136,10 @@
         "NO_VALUATION": "No valuation yet.",
         "CONVERSION_MISSING": "No exchange rate to euros: not counted.",
         "HOLDINGS_TRACKED": "Holdings-tracked account: payments unknown.",
-        "POSITIONS_UNAVAILABLE": "Positions unavailable: fund charges not counted."
+        "POSITIONS_UNAVAILABLE": "Positions unavailable: fund charges not counted.",
+        "BASIS_UNCERTAIN": "Uncertain basis: the value at a withdrawal is unknown, so the gain counts all the net versements and may be overstated.",
+        "BASIS_PARTLY_UNKNOWN": "Purchase price of some positions unknown: the gain cannot be computed.",
+        "CONVERTED_AT_TODAYS_RATE": "Account in another currency: the purchase price is converted at today's rate, not at each purchase's as the tax counts it."
       },
       "compare": {
         "title": "Fees by account",
@@ -2169,7 +2174,7 @@
         "label": "Net worth before or after latent tax",
         "minus": "Latent tax deducted:",
         "what": "Latent tax?",
-        "tooltip": "The tax that would be due if every account were emptied today, on current values only. Estimate, outside any personal situation; details in Insights › Envelopes."
+        "tooltip": "The tax that would be due if every account were emptied today, on current values only. Estimate, outside any personal situation; details in Insights › Envelopes. Only this figure changes: the chart and the change over the period stay before tax, past dates' tax being unknown."
       }
     }
   }

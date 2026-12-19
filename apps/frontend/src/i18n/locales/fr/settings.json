@@ -2169,7 +2169,7 @@
         "CLOSURE_BEFORE_MILESTONE": "Avant le palier, un retrait clôt le plan et la plus-value supporte l'impôt sur le revenu.",
         "ALLOWANCE_SHARED": "L'abattement annuel du foyer est partagé entre les contrats d'assurance-vie de plus de 8 ans.",
         "PREMIUMS_ABOVE_REDUCED_CEILING": "Primes au-delà du plafond du taux réduit : une part de la plus-value prend le taux plein.",
-        "FONDS_EUROS_CHARGED_YEARLY": "Les prélèvements sociaux du fonds en euros sont pris chaque année : une partie est peut-être déjà payée.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Les prélèvements sociaux du fonds en euros ont été pris chaque année : sa part de la plus-value, estimée d'après sa part du contrat, en est retirée.",
         "BASIS_UNKNOWN": "Versements inconnus : la plus-value ne peut pas être calculée.",
         "TAXED_EACH_YEAR": "Les intérêts sont imposés chaque année : rien de plus n'est dû au retrait.",
         "EXEMPT": "Exonéré d'impôt sur le revenu et de prélèvements sociaux.",
@@ -2178,7 +2178,9 @@
         "GLOBAL_PORTFOLIO_GAIN": "Crypto-actifs : la plus-value est celle du portefeuille entier, valeur moins prix total d'acquisition.",
         "ONLY_UNREALIZED_LEFT": "Seule la plus-value latente : dividendes et ventes passées ont été imposés dans leur année.",
         "NO_GAIN": "Pas de plus-value : rien à imposer.",
-        "RULES_MISSING": "Aucune règle fiscale pour cette enveloppe à cette date."
+        "RULES_MISSING": "Aucune règle fiscale pour cette enveloppe à cette date.",
+        "HOLDER_UNKNOWN": "Titulaire à renseigner : en couple, ce contrat compte comme un assuré à part pour les 150 000 € de primes.",
+        "LOSSES_OFFSET": "Les moins-values de vos autres comptes du même type compensent cette plus-value : l'impôt porte sur le gain net, réparti entre les comptes en gain."
       },
       "fee_notes": {
         "CHARGES_UNKNOWN_FOR_SOME": "Les frais courants de certains fonds sont inconnus : ils comptent pour 0. Saisissez-les sur la fiche de l'actif.",
@@ -2190,7 +2192,10 @@
         "NO_VALUATION": "Pas encore de valorisation.",
         "CONVERSION_MISSING": "Pas de taux de change vers l'euro : non compté.",
         "HOLDINGS_TRACKED": "Compte suivi par positions : versements inconnus.",
-        "POSITIONS_UNAVAILABLE": "Positions indisponibles : frais des fonds non comptés."
+        "POSITIONS_UNAVAILABLE": "Positions indisponibles : frais des fonds non comptés.",
+        "BASIS_UNCERTAIN": "Base incertaine : la valeur lors d'un retrait est inconnue, la plus-value compte tous les versements nets et peut être surestimée.",
+        "BASIS_PARTLY_UNKNOWN": "Prix de revient de certaines positions inconnu : la plus-value ne peut pas être calculée.",
+        "CONVERTED_AT_TODAYS_RATE": "Compte dans une autre devise : le prix de revient est converti au cours du jour, et non à celui de chaque achat comme le compte l'impôt."
       },
       "compare": {
         "title": "Frais par compte",
@@ -2225,7 +2230,7 @@
         "label": "Valeur nette avant ou après impôt latent",
         "minus": "Impôt latent déduit :",
         "what": "Impôt latent ?",
-        "tooltip": "L'impôt qui serait dû si chaque compte était vidé aujourd'hui, sur les valeurs actuelles seulement. Estimation, hors situation personnelle ; détails dans Analyses › Enveloppes."
+        "tooltip": "L'impôt qui serait dû si chaque compte était vidé aujourd'hui, sur les valeurs actuelles seulement. Estimation, hors situation personnelle ; détails dans Analyses › Enveloppes. Seul ce montant change : le graphique et la variation sur la période restent avant impôt, l'impôt des dates passées n'étant pas connu."
       }
     }
   }

@@ -15,7 +15,8 @@ mod envelopes_tax;
 mod envelopes_traits;
 
 pub use envelopes_compute::{
-    add_months_clamped, remaining, seniority, suggest_envelope, versements, whole_months_between,
+    add_months_clamped, pro_rata_basis, remaining, seniority, suggest_envelope, versements,
+    whole_months_between, BasisDay,
 };
 pub use envelopes_fees::{
     estimate_fees, project, ChargesSource, FeeEstimate, FeeInput, FeeNote, FeeProjection,
@@ -26,8 +27,9 @@ pub use envelopes_fiscal::{
     FiscalInputs, FiscalNote, FiscalOverview, FiscalSettings, FiscalTotals, FEE_LINES,
 };
 pub use envelopes_fiscal_provider::{
-    needs_provider_charges, with_provider_charges, ProviderChargesRead, PROVIDER_FUNDS_PER_CALL,
-    PROVIDER_RECHECK_DAYS,
+    needs_provider_charges, provider_queue, read_provider_queue, with_provider_charges,
+    ProviderAnswer, ProviderChargesRead, ProviderReadBudget, PROVIDER_RECHECK_DAYS,
+    PROVIDER_RETRY_DAYS,
 };
 pub use envelopes_fiscal_service::provider_ongoing_charges_pct;
 pub use envelopes_fiscal_traits::{EnvelopeFiscalRepositoryTrait, EnvelopeFiscalSources};

@@ -7,8 +7,10 @@ use chrono::{NaiveDate, Utc};
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
 
+use super::envelopes_fiscal_service::{basis_status_known, is_euro_fund};
 use super::*;
 use crate::accounts::{Account, TrackingMode};
+use crate::portfolio::economic_events::BasisStatus;
 
 fn day(y: i32, m: u32, d: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(y, m, d).unwrap()
@@ -51,7 +53,7 @@ fn rules() -> Vec<EnvelopeRule> {
         rule(LivretA, IncomeTaxPct, dec!(0)),
         rule(LivretA, SocialChargesPct, dec!(0)),
         rule(Pel, IncomeTaxPct, dec!(12.8)),
-        rule(Pel, SocialChargesPct, dec!(18.6)),
+        rule(Pel, SocialChargesPct, dec!(17.2)),
     ];
     for crypto in [CryptoWallet, CryptoPlatform] {
         rules.push(rule(crypto, IncomeTaxPct, dec!(12.8)));
@@ -75,6 +77,7 @@ fn input(
         seniority_start: start,
         taxable_value,
         basis,
+        euro_fund_share: None,
     }
 }
 
@@ -223,7 +226,123 @@ fn assurance_vie_after_eight_years_takes_the_allowance_then_the_reduced_rate() {
     // Social charges on the whole gain: the allowance is for income tax only.
     assert_eq!(tax.social_charges, dec!(1720.00));
     assert_eq!(tax.total, dec!(2125.00));
+    // No fonds euros in it: nothing was charged year by year.
+    assert!(!tax.notes.contains(&TaxNote::FondsEurosChargedYearly));
+}
+
+#[test]
+fn assurance_vie_leaves_out_the_social_charges_already_taken_on_the_fonds_euros() {
+    let tax = &taxes(
+        &[TaxInput {
+            euro_fund_share: Some(dec!(0.4)),
+            ..input(
+                "av",
+                EnvelopeType::AssuranceVie,
+                Some(day(2015, 1, 10)),
+                dec!(60000),
+                Some(dec!(50000)),
+            )
+        }],
+        Household::Single,
+    )[0];
+    // 60 % of the 10 000 gain is on units of account: 6 000 x 17,2 %.
+    assert_eq!(tax.social_charges, dec!(1032.00));
+    assert_eq!(tax.income_tax, dec!(405.00));
     assert!(tax.notes.contains(&TaxNote::FondsEurosChargedYearly));
+}
+
+#[test]
+fn in_a_couple_contracts_without_holder_are_not_merged_under_one_ceiling() {
+    let contract = |id: &str| {
+        input(
+            id,
+            EnvelopeType::AssuranceVie,
+            Some(day(2012, 5, 1)),
+            dec!(120000),
+            Some(dec!(100000)),
+        )
+    };
+    let result = taxes(&[contract("av1"), contract("av2")], Household::Couple);
+    for tax in &result {
+        // 100 000 of premiums each, under 150 000: all at the reduced rate.
+        assert_eq!(tax.reduced_rate_share, Some(dec!(1)));
+        assert!(!tax.notes.contains(&TaxNote::PremiumsAboveReducedCeiling));
+        assert!(tax.notes.contains(&TaxNote::HolderUnknown));
+    }
+    // One person: both contracts are theirs, over the ceiling together.
+    let single = taxes(&[contract("av1"), contract("av2")], Household::Single);
+    assert_eq!(single[0].reduced_rate_share, Some(dec!(0.75)));
+    assert!(!single[0].notes.contains(&TaxNote::HolderUnknown));
+}
+
+#[test]
+fn losses_on_a_compte_titres_offset_the_gains_on_the_others() {
+    let result = taxes(
+        &[
+            input(
+                "gain",
+                EnvelopeType::Cto,
+                None,
+                dec!(11000),
+                Some(dec!(10000)),
+            ),
+            input(
+                "loss",
+                EnvelopeType::Cto,
+                None,
+                dec!(4400),
+                Some(dec!(5000)),
+            ),
+            input(
+                "other",
+                EnvelopeType::Cto,
+                None,
+                dec!(1300),
+                Some(dec!(1000)),
+            ),
+        ],
+        Household::Single,
+    );
+    // 1 000 + 300 - 600 = 700 net, shared 1 000 / 300 between the gains.
+    assert_eq!(result[0].income_tax, dec!(68.92)); // 538,46 x 12,8 %
+    assert_eq!(result[0].social_charges, dec!(100.15)); // 538,46 x 18,6 %
+    assert_eq!(result[1].total, Decimal::ZERO);
+    assert_eq!(result[2].income_tax, dec!(20.68)); // 161,54 x 12,8 %
+    let total: Decimal = result.iter().map(|t| t.total).sum();
+    // 700 x 31,4 %, give or take the cents of the shares.
+    assert!((total - dec!(219.80)).abs() <= dec!(0.02), "{total}");
+    assert!(result[0].notes.contains(&TaxNote::LossesOffset));
+    // The gain shown stays the account's own.
+    assert_eq!(result[0].gain, Some(dec!(1000.00)));
+}
+
+#[test]
+fn crypto_losses_offset_crypto_gains_but_not_the_compte_titres() {
+    let result = taxes(
+        &[
+            input(
+                "wallet",
+                EnvelopeType::CryptoWallet,
+                None,
+                dec!(3000),
+                Some(dec!(1000)),
+            ),
+            input(
+                "platform",
+                EnvelopeType::CryptoPlatform,
+                None,
+                dec!(500),
+                Some(dec!(3000)),
+            ),
+            input("cto", EnvelopeType::Cto, None, dec!(2000), Some(dec!(1000))),
+        ],
+        Household::Single,
+    );
+    // Crypto: 2 000 - 2 500 = a net loss, nothing to pay.
+    assert_eq!(result[0].total, Decimal::ZERO);
+    assert_eq!(result[1].total, Decimal::ZERO);
+    // The compte-titres keeps its 1 000 gain: 314.
+    assert_eq!(result[2].total, dec!(314.00));
 }
 
 #[test]
@@ -788,11 +907,156 @@ fn data(value: Decimal, net: Decimal, positions: Vec<FundPosition>) -> AccountFi
         value,
         positions_value: positions.iter().map(|p| p.value).sum(),
         net_contribution: net,
+        withdrawal_basis: Some(net),
         cost_basis: Some(net),
         positions,
-        custody_fee_amount: None,
-        versements_last_year: None,
+        ..Default::default()
     }
+}
+
+fn one_account_overview(envelope_type: EnvelopeType, data: AccountFiscalData) -> AccountFiscal {
+    let accounts = vec![account("a", TrackingMode::Transactions)];
+    let envelopes = vec![envelope("a", envelope_type, day(2010, 1, 1))];
+    let by_account = HashMap::from([("a".to_string(), data)]);
+    let rules = rules();
+    build_fiscal_overview(
+        &FiscalInputs {
+            accounts: &accounts,
+            envelopes: &envelopes,
+            rules: &rules,
+            today: today(),
+            settings: FiscalSettings::default(),
+            data: &by_account,
+            unconverted: &[],
+            positions_unavailable: &[],
+        },
+        "EUR",
+        &|euros| Some(euros),
+    )
+    .accounts
+    .remove(0)
+}
+
+fn basis_day(date: NaiveDate, net: Decimal, value: Decimal) -> BasisDay {
+    BasisDay {
+        date,
+        net_contribution: net,
+        value,
+    }
+}
+
+#[test]
+fn a_partial_withdrawal_takes_out_only_its_capital_share() {
+    let same = |amount: Decimal, _: NaiveDate| Some(amount);
+    // 10 000 put in, worth 12 000, then 6 000 withdrawn: half the value.
+    let days = [
+        basis_day(day(2020, 1, 1), dec!(10000), dec!(10000)),
+        basis_day(day(2020, 1, 2), dec!(10000), dec!(12000)),
+        basis_day(day(2020, 1, 3), dec!(4000), dec!(6000)),
+    ];
+    assert_eq!(pro_rata_basis(&days, &same), Some(dec!(5000)));
+    // A later versement adds in full.
+    let mut more = days.to_vec();
+    more.push(basis_day(day(2020, 1, 4), dec!(5000), dec!(7000)));
+    assert_eq!(pro_rata_basis(&more, &same), Some(dec!(6000)));
+    // Withdrawing more than was put in never makes the base negative.
+    let gains_out = [
+        basis_day(day(2020, 1, 1), dec!(1000), dec!(1000)),
+        basis_day(day(2020, 1, 2), dec!(1000), dec!(3000)),
+        basis_day(day(2020, 1, 3), dec!(-1000), dec!(1000)),
+    ];
+    // 2 000 of the 3 000 withdrawn: two thirds of the base go, 333,33 stay.
+    assert_eq!(
+        pro_rata_basis(&gains_out, &same).map(|basis| basis.round_dp(2)),
+        Some(dec!(333.33))
+    );
+    // Versements converted on their day.
+    let twice = |amount: Decimal, _: NaiveDate| Some(amount * dec!(2));
+    assert_eq!(pro_rata_basis(&days, &twice), Some(dec!(10000)));
+}
+
+#[test]
+fn the_base_is_uncertain_when_the_value_at_a_withdrawal_is_unknown() {
+    let same = |amount: Decimal, _: NaiveDate| Some(amount);
+    let gap = [
+        basis_day(day(2020, 1, 1), dec!(10000), dec!(10000)),
+        basis_day(day(2020, 3, 1), dec!(4000), dec!(6000)),
+    ];
+    assert_eq!(pro_rata_basis(&gap, &same), None);
+    let no_rate = |_: Decimal, _: NaiveDate| None;
+    assert_eq!(
+        pro_rata_basis(&[basis_day(day(2020, 1, 1), dec!(10), dec!(10))], &no_rate),
+        None
+    );
+    assert_eq!(pro_rata_basis(&[], &same), None);
+}
+
+#[test]
+fn the_tax_counts_the_gain_on_the_versements_still_in_the_envelope() {
+    // 10 000 in, 6 000 out when worth 12 000, now worth 6 000.
+    let pea = one_account_overview(
+        EnvelopeType::Pea,
+        AccountFiscalData {
+            withdrawal_basis: Some(dec!(5000)),
+            ..data(dec!(6000), dec!(4000), vec![])
+        },
+    );
+    let tax = pea.tax.unwrap();
+    assert_eq!(tax.gain, Some(dec!(1000.00)));
+    assert!(!pea.notes.contains(&FiscalNote::BasisUncertain));
+
+    // Unknown value at a withdrawal: the net versements, never below 0, and
+    // a word.
+    let uncertain = one_account_overview(
+        EnvelopeType::Pea,
+        AccountFiscalData {
+            withdrawal_basis: None,
+            ..data(dec!(6000), dec!(-2000), vec![])
+        },
+    );
+    assert_eq!(uncertain.tax.unwrap().gain, Some(dec!(6000.00)));
+    assert!(uncertain.notes.contains(&FiscalNote::BasisUncertain));
+}
+
+#[test]
+fn a_cost_basis_known_in_part_is_no_basis_and_says_so() {
+    let cto = one_account_overview(
+        EnvelopeType::Cto,
+        AccountFiscalData {
+            cost_basis: None,
+            cost_basis_partly_unknown: true,
+            ..data(dec!(5000), dec!(3000), vec![fund("f", dec!(5000), None)])
+        },
+    );
+    let tax = cto.tax.unwrap();
+    assert!(tax.notes.contains(&TaxNote::BasisUnknown));
+    assert_eq!(tax.total, Decimal::ZERO);
+    assert!(cto.notes.contains(&FiscalNote::BasisPartlyUnknown));
+    assert!(!basis_status_known(BasisStatus::PartialUnknown, true));
+    assert!(!basis_status_known(BasisStatus::Unknown, true));
+    assert!(basis_status_known(BasisStatus::Complete, true));
+    assert!(basis_status_known(BasisStatus::Unknown, false));
+}
+
+#[test]
+fn a_foreign_currency_cost_basis_says_it_is_at_todays_rate() {
+    let cto = one_account_overview(
+        EnvelopeType::Cto,
+        AccountFiscalData {
+            foreign_currency: true,
+            ..data(dec!(5000), dec!(3000), vec![fund("f", dec!(5000), None)])
+        },
+    );
+    assert!(cto.notes.contains(&FiscalNote::ConvertedAtTodaysRate));
+}
+
+#[test]
+fn fonds_euros_are_told_by_their_name() {
+    assert!(is_euro_fund(Some("Fonds Euro Nouvelle Génération")));
+    assert!(is_euro_fund(Some("Mon fonds en euros")));
+    assert!(is_euro_fund(Some("Actif général")));
+    assert!(!is_euro_fund(Some("MSCI World EUR")));
+    assert!(!is_euro_fund(None));
 }
 
 fn fund(id: &str, value: Decimal, pct: Option<Decimal>) -> FundPosition {

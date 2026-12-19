@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { Button, Icons, Skeleton } from "@wealthfolio/ui";
+import { Button, Icons, Skeleton, buttonVariants } from "@wealthfolio/ui";
 import { Card, CardContent } from "@wealthfolio/ui/components/ui/card";
 
 import { AccountFiscalSection } from "@/features/envelopes/account-fiscal-section";
@@ -57,14 +57,13 @@ export function AccountEnvelopeCard({ accountId, today }: { accountId: string; t
               >
                 <Icons.Pencil className="size-4" />
               </Button>
-              <Button
-                variant="ghost"
-                size="icon-xs"
+              <Link
+                to="/settings/envelopes"
                 aria-label={t("settings:envelopes.card.open_settings")}
-                render={<Link to="/settings/envelopes" />}
+                className={buttonVariants({ variant: "ghost", size: "icon-xs" })}
               >
                 <Icons.ArrowUpRight className="size-4" />
-              </Button>
+              </Link>
             </div>
           </div>
 

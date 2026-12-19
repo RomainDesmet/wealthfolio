@@ -22,7 +22,8 @@ CREATE TABLE envelope_settings (
 -- The 2026 tax figures, checked in December 2026 on the official pages
 -- given with each rule. Rates in percent, amounts in euros. Prélèvements
 -- sociaux: 18,6 % since the LFSS 2026 (CSG 10,6 %), except assurance-vie,
--- which stays at 17,2 %. A PER takes no rule: taxed at exit, by choices.
+-- PEL and CEL, which stay at 17,2 % (F2329, « Revenus de 2026 »). A PER
+-- takes no rule: taxed at exit, by choices.
 INSERT INTO envelope_rules (envelope_type, kind, value, effective_from, source_url) VALUES
     ('PEA', 'INCOME_TAX_PCT', '12.8', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F22449'),
     ('PEA', 'SOCIAL_CHARGES_PCT', '18.6', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2329'),
@@ -47,9 +48,9 @@ INSERT INTO envelope_rules (envelope_type, kind, value, effective_from, source_u
     ('LIVRET_JEUNE', 'INCOME_TAX_PCT', '0', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2613'),
     ('LIVRET_JEUNE', 'SOCIAL_CHARGES_PCT', '0', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2613'),
     ('CEL', 'INCOME_TAX_PCT', '12.8', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F16136'),
-    ('CEL', 'SOCIAL_CHARGES_PCT', '18.6', '2026-01-01', 'https://www.impots.gouv.fr/particulier/les-revenus-mobiliers'),
+    ('CEL', 'SOCIAL_CHARGES_PCT', '17.2', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2329'),
     ('PEL', 'INCOME_TAX_PCT', '12.8', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F16140'),
-    ('PEL', 'SOCIAL_CHARGES_PCT', '18.6', '2026-01-01', 'https://www.impots.gouv.fr/particulier/les-revenus-mobiliers'),
+    ('PEL', 'SOCIAL_CHARGES_PCT', '17.2', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2329'),
     ('COMPTE_A_TERME', 'INCOME_TAX_PCT', '12.8', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2613'),
     ('COMPTE_A_TERME', 'SOCIAL_CHARGES_PCT', '18.6', '2026-01-01', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2329'),
     ('CRYPTO_WALLET', 'INCOME_TAX_PCT', '12.8', '2026-01-01', 'https://www.impots.gouv.fr/particulier/les-cessions-mobilieres'),

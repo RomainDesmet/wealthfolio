@@ -31,7 +31,9 @@ export type TaxNote =
   | "GLOBAL_PORTFOLIO_GAIN"
   | "ONLY_UNREALIZED_LEFT"
   | "NO_GAIN"
-  | "RULES_MISSING";
+  | "RULES_MISSING"
+  | "HOLDER_UNKNOWN"
+  | "LOSSES_OFFSET";
 
 export interface MilestoneChange {
   years: number;
@@ -102,7 +104,10 @@ export type FiscalNote =
   | "NO_VALUATION"
   | "CONVERSION_MISSING"
   | "HOLDINGS_TRACKED"
-  | "POSITIONS_UNAVAILABLE";
+  | "POSITIONS_UNAVAILABLE"
+  | "BASIS_UNCERTAIN"
+  | "BASIS_PARTLY_UNKNOWN"
+  | "CONVERTED_AT_TODAYS_RATE";
 
 export interface AccountFiscal {
   account: EnvelopeAccountSummary;
@@ -158,4 +163,6 @@ export interface ProviderChargesRead {
   read: number;
   notFound: number;
   failed: number;
+  /** Funds left for a later read, the time budget being spent. */
+  left: number;
 }

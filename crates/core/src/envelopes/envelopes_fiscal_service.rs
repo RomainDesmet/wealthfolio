@@ -9,16 +9,17 @@ use chrono::{Duration, TimeZone, Utc};
 use log::warn;
 use rust_decimal::Decimal;
 
-use super::envelopes_compute::versements;
+use super::envelopes_compute::{pro_rata_basis, versements, BasisDay};
 use super::envelopes_fees::FundPosition;
 use super::envelopes_fiscal::{
     build_fiscal_overview, AccountFiscalData, AssetOngoingCharges, FiscalInputs, FiscalOverview,
     FiscalSettings,
 };
 use super::envelopes_fiscal_traits::EnvelopeFiscalSources;
-use super::envelopes_model::RULES_CURRENCY;
+use super::envelopes_model::{EnvelopeType, RULES_CURRENCY};
 use super::envelopes_overview::can_hold_envelope;
 use super::envelopes_service::EnvelopeService;
+use super::envelopes_tax::TaxRegime;
 use super::envelopes_traits::EnvelopeServiceTrait;
 use crate::accounts::Account;
 use crate::assets::{Asset, InstrumentType};
@@ -46,6 +47,30 @@ pub fn provider_ongoing_charges_pct(asset: &Asset) -> Option<Decimal> {
     };
     (fraction >= Decimal::ZERO && fraction < Decimal::ONE)
         .then(|| (fraction * Decimal::from(100)).round_dp(4).normalize())
+}
+
+/// Whether a valuation's cost basis can be trusted: unknown even in part,
+/// the gain would be counted on the whole value of the positions it lacks.
+pub(super) fn basis_status_known(status: BasisStatus, has_positions: bool) -> bool {
+    !has_positions || !matches!(status, BasisStatus::Unknown | BasisStatus::PartialUnknown)
+}
+
+/// Whether a position of an assurance-vie is its fonds euros (or its actif
+/// général), by its name: the app has no other mark for it.
+pub(super) fn is_euro_fund(name: Option<&str>) -> bool {
+    let Some(name) = name else {
+        return false;
+    };
+    let name = name.to_lowercase();
+    [
+        "fonds euro",
+        "fonds en euro",
+        "fond euro",
+        "fonds €",
+        "actif général",
+    ]
+    .iter()
+    .any(|mark| name.contains(mark))
 }
 
 /// Whether a position is a fund whose ongoing charges matter: not a stock,
@@ -88,6 +113,34 @@ fn validate_pct(pct: Option<Decimal>) -> Result<()> {
 }
 
 impl EnvelopeService {
+    /// The versements still in the account once each withdrawal took out its
+    /// capital share, from its daily history, in euros. `None` when the
+    /// history cannot tell (no value at a withdrawal, a missing rate).
+    fn withdrawal_basis(&self, account_id: &str, currency: &str) -> Option<Decimal> {
+        let history = match self
+            .valuation_service
+            .get_historical_valuations(account_id, None, None)
+        {
+            Ok(history) => history,
+            Err(error) => {
+                warn!("Envelope tax: no history for an account: {error}");
+                return None;
+            }
+        };
+        let mut days: Vec<BasisDay> = history
+            .iter()
+            .map(|day| BasisDay {
+                date: day.valuation_date,
+                net_contribution: day.net_contribution,
+                value: day.total_value,
+            })
+            .collect();
+        days.sort_by_key(|day| day.date);
+        pro_rata_basis(&days, &|amount, date| {
+            self.to_euros(amount, currency, Some(date))
+        })
+    }
+
     /// Latent tax and fees need the positions, the assets and a place to
     /// keep the ongoing charges entered.
     pub fn with_fiscal_sources(mut self, sources: EnvelopeFiscalSources) -> Self {
@@ -230,19 +283,30 @@ impl EnvelopeService {
                 unconverted.push(account.id.clone());
                 continue;
             };
-            let basis_unknown = valuation.basis_status == BasisStatus::Unknown
-                && !valuation.investment_market_value.is_zero();
-            let cost_basis = if basis_unknown {
-                None
-            } else {
+            let has_positions = !valuation.investment_market_value.is_zero();
+            let cost_basis_partly_unknown =
+                has_positions && valuation.basis_status == BasisStatus::PartialUnknown;
+            let cost_basis = if basis_status_known(valuation.basis_status, has_positions) {
                 euros(valuation.cost_basis)
+            } else {
+                None
             };
             let envelope = envelopes.iter().find(|e| e.account_id == account.id);
+            let envelope_type = envelope.map(|e| e.facts.envelope_type);
+            // Taxed on a withdrawal: the versements still in the envelope,
+            // each withdrawal having taken out its capital share only.
+            let withdrawal_basis = match envelope_type {
+                Some(kind) if TaxRegime::of(kind) == TaxRegime::GainOnWithdrawal => {
+                    self.withdrawal_basis(&account.id, currency)
+                }
+                _ => None,
+            };
             let custody_fee_amount = envelope
                 .and_then(|e| e.facts.fees.custody_fee_amount)
                 .and_then(|amount| self.to_euros(amount, &account.currency, None));
 
             let mut positions = Vec::new();
+            let mut euro_fund_value = Decimal::ZERO;
             if !valuation.investment_market_value.is_zero() {
                 match sources
                     .holdings
@@ -251,6 +315,23 @@ impl EnvelopeService {
                 {
                     Ok(holdings) => {
                         for holding in holdings {
+                            let in_euros = || {
+                                holding.market_value.base.and_then(|base| {
+                                    if base_currency.eq_ignore_ascii_case(RULES_CURRENCY) {
+                                        Some(base)
+                                    } else {
+                                        self.to_euros(base, &base_currency, None)
+                                    }
+                                })
+                            };
+                            if envelope_type == Some(EnvelopeType::AssuranceVie)
+                                && holding.holding_type != HoldingType::Cash
+                                && is_euro_fund(
+                                    holding.instrument.as_ref().and_then(|i| i.name.as_deref()),
+                                )
+                            {
+                                euro_fund_value += in_euros().unwrap_or_default();
+                            }
                             if holding.holding_type != HoldingType::Security {
                                 continue;
                             }
@@ -271,14 +352,7 @@ impl EnvelopeService {
                             {
                                 continue;
                             }
-                            let value = holding.market_value.base.and_then(|base| {
-                                if base_currency.eq_ignore_ascii_case(RULES_CURRENCY) {
-                                    Some(base)
-                                } else {
-                                    self.to_euros(base, &base_currency, None)
-                                }
-                            });
-                            let Some(value) = value else {
+                            let Some(value) = in_euros() else {
                                 continue;
                             };
                             let charges = AssetOngoingCharges::new(
@@ -305,6 +379,14 @@ impl EnvelopeService {
                     }
                 }
             }
+            // Assurance-vie: the cash of the contract is its fonds euros,
+            // with the positions named so.
+            let euro_fund_share = (envelope_type == Some(EnvelopeType::AssuranceVie)
+                && value > Decimal::ZERO)
+                .then(|| {
+                    let cash = euros(valuation.cash_balance).unwrap_or_default();
+                    ((cash.max(Decimal::ZERO) + euro_fund_value) / value).min(Decimal::ONE)
+                });
             data.insert(
                 account.id.clone(),
                 AccountFiscalData {
@@ -312,7 +394,11 @@ impl EnvelopeService {
                     value,
                     positions_value,
                     net_contribution,
+                    withdrawal_basis,
                     cost_basis,
+                    cost_basis_partly_unknown,
+                    euro_fund_share,
+                    foreign_currency: !currency.eq_ignore_ascii_case(RULES_CURRENCY),
                     positions,
                     custody_fee_amount,
                     versements_last_year: versements_last_year.get(&account.id).copied(),
