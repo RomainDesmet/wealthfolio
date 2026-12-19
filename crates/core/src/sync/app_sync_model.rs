@@ -100,6 +100,10 @@ pub const APP_SYNC_TABLES: &[&str] = &[
 /// at the app's own version: an older one would drop what it lacks.
 /// Version 9 is this fork's: the contribution limits are gone (envelopes
 /// replace them) and `asset_taxonomy_assignments` carries `as_of`.
+///
+/// This fork's snapshot shape differs from upstream's: no `contribution_limits`,
+/// assignments carry `as_of`, and the envelope tables are not synced.
+/// Wealthfolio Connect sync is not supported in this fork.
 pub const SNAPSHOT_SCHEMA_VERSION: i32 = 9;
 
 /// Longest entity id the sync relay accepts.
