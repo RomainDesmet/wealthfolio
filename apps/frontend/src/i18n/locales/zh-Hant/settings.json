@@ -1922,11 +1922,15 @@
       "choose": "設定帳戶類型"
     },
     "seniority": {
+      "years_one": "{{count}} 年",
       "years_other": "{{count}} 年",
+      "months_one": "{{count}} 個月",
       "months_other": "{{count}} 個月",
       "years_and_months": "{{years}}{{months}}",
       "under_a_month": "不到一個月",
+      "milestone_upcoming_one": "{{date}} 滿 {{count}} 年",
       "milestone_upcoming_other": "{{date}} 滿 {{count}} 年",
+      "milestone_reached_one": "自 {{date}} 起滿 {{count}} 年",
       "milestone_reached_other": "自 {{date}} 起滿 {{count}} 年"
     },
     "fees": {
