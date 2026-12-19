@@ -155,6 +155,9 @@ export function ImportCompositionDialog({
 
   const save = async () => {
     if (!asset || !plans || selected.length === 0) return;
+    // Countries and sectors are two classifications, saved one after the other: when the second
+    // fails, the first is saved all the same. Say so, and leave only the failed one ticked.
+    const saved: CompositionDimension[] = [];
     try {
       for (const dimension of selected) {
         const plan = plans[dimension];
@@ -163,13 +166,23 @@ export function ImportCompositionDialog({
           taxonomyId: plan.taxonomyId,
           assignments: plan.assignments,
         });
+        saved.push(dimension);
       }
       toast.success(t("settings:fund_exposure.import.saved", { name: asset.name || asset.symbol }));
       close(false);
     } catch (saveError) {
-      toast.error(t("settings:fund_exposure.import.save_failed"), {
-        description: saveError instanceof Error ? saveError.message : String(saveError),
-      });
+      const description = saveError instanceof Error ? saveError.message : String(saveError);
+      if (saved.length > 0) {
+        setSkipped((previous) => new Set([...previous, ...saved]));
+        toast.error(
+          t("settings:fund_exposure.import.save_partial", {
+            saved: saved.map((dimension) => t(`settings:fund_exposure.${dimension}`)).join(", "),
+          }),
+          { description },
+        );
+      } else {
+        toast.error(t("settings:fund_exposure.import.save_failed"), { description });
+      }
     }
   };
 

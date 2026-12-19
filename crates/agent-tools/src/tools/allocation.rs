@@ -435,6 +435,7 @@ mod look_through_tests {
             categories: 1,
             sources: vec!["import".to_string()],
             as_of: as_of.and_then(|(y, m, d)| chrono::NaiveDate::from_ymd_opt(y, m, d)),
+            auto_ignored: false,
         }
     }
 

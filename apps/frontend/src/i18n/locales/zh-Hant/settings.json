@@ -2020,7 +2020,10 @@
       "recognised": "已辨識 {{share}}",
       "more_other": "另有 {{count}} 項",
       "unmatched": "未辨識，維持未涵蓋：{{share}}（{{names}}）",
-      "excluded": "已排除現金與衍生性商品：{{share}}"
-    }
+      "excluded": "已排除現金與衍生性商品：{{share}}",
+      "save_partial": "已儲存：{{saved}}。其餘部分未能儲存，仍保持勾選，請重試。"
+    },
+    "to_import": "待匯入",
+    "auto_country_ignored": "資料提供者把基金歸入單一國家，通常是其註冊地：這不是它的持股。請匯入其成分。"
   }
 }

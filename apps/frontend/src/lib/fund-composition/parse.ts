@@ -301,22 +301,42 @@ function toBreakdown(
   };
 }
 
-/** Weights are percentages unless they look like fractions adding up to about one. */
-function weightScale(values: number[], headerSaysPercent: boolean): number {
-  if (headerSaysPercent) return 1;
+/**
+ * Weights are percentages unless they are fractions adding up to about one. The sum decides,
+ * not the header: a spreadsheet cell formatted as "5.66 %" under a "Weight (%)" header stores
+ * 0.0566.
+ */
+function weightScale(values: number[]): number {
   const sum = values.reduce((total, value) => total + Math.max(value, 0), 0);
   return sum > 0 && sum <= 1.5 ? 100 : 1;
+}
+
+/** "Total", "Sous-total", "Sum"…: a line that adds the others up, not a weight. */
+export function isTotalLabel(raw: string): boolean {
+  return /^(total|totaux|sous total|subtotal|sub total|grand total|sum|somme|summe|gesamt|insgesamt|totale)\b/.test(
+    normalizeName(raw),
+  );
+}
+
+/**
+ * A line whose value is the sum of the lines above it, the whole table (about 100 %, or 1 as a
+ * fraction): an unlabelled total. Only a whole table: "Japan 5, Canada 5, France 10" must keep
+ * France.
+ */
+function isRunningTotal(value: number, sum: number, rows: number): boolean {
+  const whole = Math.abs(sum - 100) <= 1 || Math.abs(sum - 1) <= 0.01;
+  return rows >= 2 && whole && Math.abs(value - sum) <= sum * 0.005;
 }
 
 function parseHoldings(rows: Grid, header: Header): CompositionParseResult | null {
   const { columns } = header;
   const weightColumn = columns.weight!;
-  const headerCell = rows[header.row][weightColumn] ?? "";
   const countryLines: RawLine[] = [];
   const sectorLines: RawLine[] = [];
   const weights: number[] = [];
   let lines = 0;
   let latestDate: string | null = null;
+  let sum = 0;
   for (let row = header.row + 1; row < rows.length; row += 1) {
     const cells = rows[row];
     const value = parseWeight(cells[weightColumn] ?? "");
@@ -324,11 +344,18 @@ function parseHoldings(rows: Grid, header: Header): CompositionParseResult | nul
     const assetClass = columns.assetClass !== undefined ? (cells[columns.assetClass] ?? "") : "";
     const sector = columns.sector !== undefined ? (cells[columns.sector] ?? "") : "";
     const country = columns.country !== undefined ? (cells[columns.country] ?? "") : "";
-    if (!sector.trim() && !country.trim()) continue;
+    const name = columns.name !== undefined ? (cells[columns.name] ?? "") : "";
+    // A cash or derivative line is not a country nor a sector exposure, whatever it says, and
+    // it may say nothing: it is still left out, not counted as uncovered.
+    const cashLine = isCashOrDerivative(assetClass) || isCashOrDerivative(sector);
+    if (!cashLine && !sector.trim() && !country.trim()) continue;
+    // A total line ("Total;100") would double every weight.
+    if ([country, sector, name, assetClass].some(isTotalLabel)) continue;
+    const recognised = !!resolveCountryCode(country) || !!resolveSectorId(sector);
+    if (!cashLine && !recognised && isRunningTotal(value, sum, lines)) continue;
+    sum += Math.max(value, 0);
     lines += 1;
     weights.push(value);
-    // A cash or derivative line is not a country nor a sector exposure, whatever it says.
-    const cashLine = isCashOrDerivative(assetClass) || isCashOrDerivative(sector);
     if (columns.country !== undefined) {
       countryLines.push({ label: cashLine ? "cash" : country || "?", value });
     }
@@ -342,7 +369,7 @@ function parseHoldings(rows: Grid, header: Header): CompositionParseResult | nul
     }
   }
   if (lines === 0) return null;
-  const scale = weightScale(weights, /%/.test(headerCell));
+  const scale = weightScale(weights);
   return {
     shape: "holdings",
     countries: toBreakdown(countryLines, resolveCountryCode, scale, "countries"),
@@ -352,30 +379,81 @@ function parseHoldings(rows: Grid, header: Header): CompositionParseResult | nul
   };
 }
 
-const PERCENT_AT_END = /([-+]?\d[\d\s  .,]*)\s*%?\s*$/;
+const NUMBER_TOKEN = /^[-+]?\d[\d.,]*%?$/;
+const FILLER_TOKEN = /^(%|-|–|—|n\/a|na)$/i;
+
+/**
+ * Name and weight of a breakdown line. The weight is the first number after the name: a table
+ * with a fund and an index column ("États-Unis 70,0 % 68,5 %") gives the fund's.
+ */
+export function splitBreakdownLine(
+  line: string,
+): { label: string; raw: string; percent: boolean } | null {
+  const tokens = line
+    .replace(/[;|\t]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  for (let index = 1; index < tokens.length; index += 1) {
+    if (!NUMBER_TOKEN.test(tokens[index])) continue;
+    const rest = tokens.slice(index + 1);
+    if (!rest.every((token) => NUMBER_TOKEN.test(token) || FILLER_TOKEN.test(token))) continue;
+    const label = tokens
+      .slice(0, index)
+      .join(" ")
+      .replace(/[\s:,-]+$/, "")
+      .trim();
+    if (!label || !/[a-zA-ZÀ-ɏ]/.test(label)) return null;
+    return {
+      label,
+      raw: tokens[index],
+      percent: tokens[index].endsWith("%") || rest[0] === "%",
+    };
+  }
+  return null;
+}
+
+/** Table headings of a product page: group 1 for countries, group 2 for sectors. */
+const SECTION_HEADING =
+  /\b(?:(pays|countr\w*|geograph\w*|land|lander|pais(?:es)?|paes[ei]|regions?)|(secteur\w*|sector\w*|sektor\w*|settor\w*|industr\w*|branche\w*))\b/;
 
 /**
  * A breakdown as text: one "name  percentage" per line (tabs, spaces or a separator between),
  * the way a product page's tables copy. Each name is sorted into countries or sectors.
  */
-/** Table headings of a product page: group 1 for countries, group 2 for sectors. */
-const SECTION_HEADING =
-  /\b(?:(pays|countr\w*|geograph\w*|land|lander|pais(?:es)?|paes[ei]|regions?)|(secteur\w*|sector\w*|sektor\w*|settor\w*|industr\w*|branche\w*))\b/;
-
 function parseBreakdownLines(rawLines: string[]): CompositionParseResult {
   const countryLines: RawLine[] = [];
   const sectorLines: RawLine[] = [];
   const unknown: RawLine[] = [];
   // Unrecognised lines ("Others") belong to the table they are listed in: the section a heading
-  // or the previous recognised line set, else the next recognised line's.
+  // or the previous recognised line set, else the next recognised line's. After a title that
+  // is neither ("Top 10 holdings"), they belong to no table and are left out.
   let section = null as CompositionDimension | null;
+  let detached = false;
   let pending: RawLine[] = [];
+  // Sum of the current table, to spot an unlabelled total line.
+  let tableSum = 0;
+  let tableRows = 0;
   const place = (dimension: CompositionDimension, rows: RawLine[]) =>
     (dimension === "countries" ? countryLines : sectorLines).push(...rows);
   const enter = (dimension: CompositionDimension) => {
+    if (section !== dimension && section !== null) {
+      tableSum = 0;
+      tableRows = 0;
+    }
     section = dimension;
+    detached = false;
     place(dimension, pending);
     pending = [];
+  };
+  const startTable = (dimension: CompositionDimension | null) => {
+    tableSum = 0;
+    tableRows = 0;
+    if (dimension) {
+      enter(dimension);
+    } else {
+      section = null;
+      detached = true;
+    }
   };
   let asOf: string | null = null;
   let lines = 0;
@@ -384,39 +462,48 @@ function parseBreakdownLines(rawLines: string[]): CompositionParseResult {
     const line = rawLine.replace(/\t+/g, " ").trim();
     if (!line) continue;
     const heading = SECTION_HEADING.exec(normalizeName(line));
+    const headingDimension = heading ? (heading[1] ? "countries" : "sectors") : null;
     // A heading that carries the composition date ("… au 30/11/2026") is not a weight.
     const date = findDate(line);
     if (date) {
       asOf ??= date;
-      if (heading) enter(heading[1] ? "countries" : "sectors");
+      if (headingDimension) startTable(headingDimension);
       continue;
     }
-    const match = PERCENT_AT_END.exec(line);
-    const label = match
-      ? line
-          .slice(0, match.index)
-          .replace(/[\s:;|,-]+$/, "")
-          .trim()
-      : "";
-    const value = match ? parseWeight(match[1]) : null;
-    if (!match || value === null || !label || !/[a-zA-ZÀ-ɏ]/.test(label)) {
-      if (heading) enter(heading[1] ? "countries" : "sectors");
+    const split = splitBreakdownLine(line);
+    const value = split ? parseWeight(split.raw) : null;
+    if (!split || value === null) {
+      // A title: a known table's heading, or another one that closes the current table.
+      if (/[a-zA-ZÀ-ɏ]/.test(line)) startTable(headingDimension);
       continue;
     }
-    if (/%\s*$/.test(line)) sawPercent = true;
+    const { label } = split;
+    // Two letters are a country code only where countries are listed or as a last resort:
+    // "IT 23,5 %" in a sector table is information technology, not Italy.
+    const twoLetters = /^[A-Za-z]{2}$/.test(label);
+    const sectorId = resolveSectorId(label);
+    const countryCode =
+      twoLetters && section !== "countries" && sectorId ? null : resolveCountryCode(label);
+    if (isTotalLabel(label)) continue;
+    if (!countryCode && !sectorId && isRunningTotal(value, tableSum, tableRows)) continue;
+    if (split.percent) sawPercent = true;
     lines += 1;
+    tableSum += Math.max(value, 0);
+    tableRows += 1;
     if (isCashOrDerivative(label)) {
       // Counts against both tables: a factsheet lists cash once.
       countryLines.push({ label, value });
       sectorLines.push({ label, value });
-    } else if (resolveCountryCode(label)) {
+    } else if (countryCode) {
       if (section !== "countries") enter("countries");
       countryLines.push({ label, value });
-    } else if (resolveSectorId(label)) {
+    } else if (sectorId) {
       if (section !== "sectors") enter("sectors");
       sectorLines.push({ label, value });
     } else if (section) {
       place(section, [{ label, value }]);
+    } else if (detached) {
+      lines -= 1;
     } else {
       pending.push({ label, value });
     }

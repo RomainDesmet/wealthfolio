@@ -2086,7 +2086,10 @@
       "more_many": "+ {{count}} outros",
       "more_other": "+ {{count}} outros",
       "unmatched": "Não reconhecido, não coberto: {{share}} ({{names}})",
-      "excluded": "Caixa e derivados postos de parte: {{share}}"
-    }
+      "excluded": "Caixa e derivados postos de parte: {{share}}",
+      "save_partial": "Guardado: {{saved}}. O resto não pôde ser guardado; continua marcado, tente novamente."
+    },
+    "to_import": "a importar",
+    "auto_country_ignored": "O fornecedor de dados atribui um fundo a um único país, muitas vezes o seu domicílio: não é o que ele detém. Importe a sua composição."
   }
 }

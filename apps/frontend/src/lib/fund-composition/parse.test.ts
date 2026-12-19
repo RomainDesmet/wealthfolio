@@ -321,3 +321,118 @@ describe("basis points", () => {
     ]);
   });
 });
+
+describe("review fixes", () => {
+  it("skips a total line instead of halving every weight", () => {
+    const file = parseCompositionText(
+      ["Pays;Poids (%)", "États-Unis;70", "Japon;30", "Total;100", ""].join("\n"),
+    );
+    expect(weightOf(file.countries, "US")).toBeCloseTo(70, 5);
+    expect(weightOf(file.countries, "JP")).toBeCloseTo(30, 5);
+    expect(file.countries.unmatched).toEqual([]);
+
+    const pasted = parseCompositionText(
+      ["Répartition par pays", "États-Unis 70,00 %", "Japon 30,00 %", "Total 100,00 %"].join("\n"),
+    );
+    expect(weightOf(pasted.countries, "US")).toBeCloseTo(70, 5);
+    expect(pasted.countries.unmatched).toEqual([]);
+
+    // An unlabelled total row ("Ensemble"), the whole table's sum, is not a weight either.
+    const unlabelled = parseCompositionText(
+      ["Pays", "États-Unis 70 %", "Japon 30 %", "Ensemble 100 %"].join("\n"),
+    );
+    expect(weightOf(unlabelled.countries, "US")).toBeCloseTo(70, 5);
+    // A row equal to the rows above it inside the table stays: France is 10 %.
+    const small = parseCompositionText(
+      ["Pays", "Japon 5 %", "Canada 5 %", "France 10 %"].join("\n"),
+    );
+    expect(weightOf(small.countries, "FR")).toBeCloseTo(10, 5);
+  });
+
+  it("leaves a top-ten list pasted below the country table out of it", () => {
+    const result = parseCompositionText(
+      [
+        "Répartition par pays",
+        "États-Unis 70 %",
+        "Japon 30 %",
+        "",
+        "Top 10 positions",
+        "Alpha Corp 5 %",
+        "Beta Inc 4 %",
+      ].join("\n"),
+    );
+    expect(weightOf(result.countries, "US")).toBeCloseTo(70, 5);
+    expect(result.countries.unmatched).toEqual([]);
+  });
+
+  it("reads percent-formatted spreadsheet cells under a '%' header", async () => {
+    // Excel stores "70.00 %" as 0.7, whatever the header says.
+    const bytes = await buildXlsx([
+      {
+        name: "Holdings",
+        rows: [
+          ["Name", "Country", "Sector", "Weight (%)"],
+          ["Alpha", "United States", "Financials", 0.7],
+          ["Beta", "Japan", "Energy", 0.3],
+        ],
+      },
+    ]);
+    const result = await parseCompositionFile(bytes);
+    expect(weightOf(result.countries, "US")).toBeCloseTo(70, 5);
+    expect(weightOf(result.sectors, "10")).toBeCloseTo(30, 5);
+  });
+
+  it("recognises Hong Kong and Macao as issuers print them", () => {
+    expect(resolveCountryCode("Hong Kong")).toBe("HK");
+    expect(resolveCountryCode("Hongkong")).toBe("HK");
+    expect(resolveCountryCode("Macao")).toBe("MO");
+    expect(resolveCountryCode("Macau")).toBe("MO");
+  });
+
+  it("picks the separator the table's rows agree on, not a comma header", async () => {
+    const csv = [
+      "Export, fonds exemple, part A, EUR, 28/11/2026",
+      "Pays;Secteur;Poids",
+      "États-Unis;Finance;62,5",
+      "Japon;Énergie;37,5",
+    ].join("\n");
+    const result = await parseCompositionFile(encode(csv));
+    expect(weightOf(result.countries, "US")).toBeCloseTo(62.5, 5);
+    expect(weightOf(result.countries, "JP")).toBeCloseTo(37.5, 5);
+  });
+
+  it("takes the fund's column of a fund/index table", () => {
+    const result = parseCompositionText(
+      ["Pays Fonds Indice", "États-Unis 70,0 % 68,5 %", "Japon 30,0 % 31,5 %"].join("\n"),
+    );
+    expect(weightOf(result.countries, "US")).toBeCloseTo(70, 5);
+    expect(weightOf(result.countries, "JP")).toBeCloseTo(30, 5);
+    const bare = parseCompositionText(["États-Unis 70,0 68,5", "Japon 30,0 31,5"].join("\n"));
+    expect(weightOf(bare.countries, "US")).toBeCloseTo(70, 5);
+  });
+
+  it("leaves out a cash line that names no country nor sector", () => {
+    const result = parseCompositionText(
+      [
+        "Name;Country;Sector;Asset Class;Weight (%)",
+        "Alpha;United States;Financials;Equity;90",
+        "Euro cash;;;Cash;10",
+        "Beta;;;;",
+        "",
+      ].join("\n"),
+    );
+    expect(result.countries.excludedPercent).toBeCloseTo(10, 5);
+    expect(weightOf(result.countries, "US")).toBeCloseTo(100, 5);
+  });
+
+  it("reads 'IT' in a sector table as information technology, not Italy", () => {
+    const result = parseCompositionText(
+      ["Répartition sectorielle", "IT 23,5 %", "Santé 76,5 %"].join("\n"),
+    );
+    expect(weightOf(result.sectors, "45")).toBeCloseTo(23.5, 5);
+    expect(result.countries.weights).toEqual([]);
+    // Among countries, IT is Italy.
+    const countries = parseCompositionText(["Pays", "IT 40 %", "FR 60 %"].join("\n"));
+    expect(weightOf(countries.countries, "IT")).toBeCloseTo(40, 5);
+  });
+});

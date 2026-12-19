@@ -39,9 +39,16 @@ const COUNTRY_ALIASES: Record<string, string> = {
   "coree du sud": "KR",
   "taiwan province of china": "TW",
   "chinese taipei": "TW",
+  "hong kong": "HK",
+  hongkong: "HK",
   "hong kong sar": "HK",
   "hong kong sar china": "HK",
+  "hong kong china": "HK",
   macau: "MO",
+  macao: "MO",
+  "macao sar": "MO",
+  "macau sar": "MO",
+  "macao sar china": "MO",
   "russian federation": "RU",
   "czech republic": "CZ",
   "republique tcheque": "CZ",
@@ -75,13 +82,18 @@ function buildCountryIndex(): Map<string, string> {
       codes.push(String.fromCharCode(first, second));
     }
   }
+  // Long names ("Hong Kong SAR China") and the short ones issuers print ("Hong Kong").
+  const lists: Intl.DisplayNames[] = [];
   for (const locale of NAME_LOCALES) {
-    let names: Intl.DisplayNames;
-    try {
-      names = new Intl.DisplayNames([locale], { type: "region", fallback: "none" });
-    } catch {
-      continue;
+    for (const style of ["long", "short"] as const) {
+      try {
+        lists.push(new Intl.DisplayNames([locale], { type: "region", style, fallback: "none" }));
+      } catch {
+        // A platform without this locale or style: the others still name the regions.
+      }
     }
+  }
+  for (const names of lists) {
     for (const code of codes) {
       if (NOT_COUNTRIES.has(code)) continue;
       let name: string | undefined;
@@ -184,6 +196,7 @@ const SECTOR_NAMES: Record<string, string[]> = {
   ],
   "45": [
     "information technology",
+    "it",
     "technology",
     "tech",
     "technologies de l information",

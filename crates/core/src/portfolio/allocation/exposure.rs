@@ -25,6 +25,7 @@ use super::{
 const REGIONS: &str = "regions";
 const SECTORS: &str = "industries_gics";
 const INSTRUMENT_TYPE: &str = "instrument_type";
+const AUTO_SOURCE: &str = "AUTO";
 
 /// Value of one category while it is being summed, with its contributors by asset.
 #[derive(Default)]
@@ -43,8 +44,9 @@ struct AssetLine {
 }
 
 impl AllocationService {
-    /// Builds the look-through exposure of `holdings` (cash is left out: it has no country nor
-    /// sector and the percentages refer to the invested value).
+    /// Builds the look-through exposure of `holdings`. Only securities count: cash has no country
+    /// nor sector, and alternative assets (property, vehicles, liabilities…) are no investment
+    /// the percentages could refer to.
     pub(super) fn compute_look_through_exposure(
         &self,
         holdings: &[Holding],
@@ -52,7 +54,7 @@ impl AllocationService {
     ) -> Result<LookThroughExposure> {
         let invested: Vec<&Holding> = holdings
             .iter()
-            .filter(|holding| holding.holding_type != HoldingType::Cash)
+            .filter(|holding| holding.holding_type == HoldingType::Security)
             .collect();
         let total_value: Decimal = invested
             .iter()
@@ -63,7 +65,7 @@ impl AllocationService {
             })?;
 
         let invested_owned: Vec<Holding> = invested.iter().map(|h| (*h).clone()).collect();
-        let assignments_by_asset = self.collect_assignments_by_asset(&invested_owned)?;
+        let mut assignments_by_asset = self.collect_assignments_by_asset(&invested_owned)?;
         let taxonomies = self.taxonomy_service.get_taxonomies_with_categories()?;
         let categories_of = |id: &str| -> &[Category] {
             taxonomies
@@ -97,6 +99,29 @@ impl AllocationService {
                 });
         }
 
+        // The provider gives a fund one country, its own (often its domicile): that is not what
+        // the fund holds. A fund whose countries are all automatic is not covered until its
+        // composition is imported.
+        let mut auto_country_ignored: BTreeSet<String> = BTreeSet::new();
+        for (asset_id, line) in &assets {
+            if line.kind != ExposureAssetKind::Fund {
+                continue;
+            }
+            let Some(assignments) = assignments_by_asset.get_mut(asset_id) else {
+                continue;
+            };
+            let mut regions = assignments
+                .iter()
+                .filter(|assignment| assignment.taxonomy_id == REGIONS)
+                .peekable();
+            if regions.peek().is_some()
+                && regions.all(|assignment| assignment.source == AUTO_SOURCE)
+            {
+                assignments.retain(|assignment| assignment.taxonomy_id != REGIONS);
+                auto_country_ignored.insert(asset_id.clone());
+            }
+        }
+
         let countries = self.breakdown(
             &invested_owned,
             REGIONS,
@@ -121,7 +146,10 @@ impl AllocationService {
             .map(|(asset_id, line)| {
                 let assignments = assignments_by_asset.get(&asset_id);
                 AssetExposure {
-                    countries: coverage(assignments, REGIONS),
+                    countries: ExposureCoverage {
+                        auto_ignored: auto_country_ignored.contains(&asset_id),
+                        ..coverage(assignments, REGIONS)
+                    },
                     sectors: coverage(assignments, SECTORS),
                     asset_id,
                     symbol: line.symbol,
@@ -356,5 +384,6 @@ fn coverage(
         categories: rows.len(),
         sources: sources.into_iter().collect(),
         as_of: rows.iter().filter_map(|assignment| assignment.as_of).min(),
+        auto_ignored: false,
     }
 }

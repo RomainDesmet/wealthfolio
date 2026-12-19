@@ -247,6 +247,8 @@ function CoverageChip({ label, coverage }: { label: string; coverage: ExposureCo
   const stale = isStaleComposition(coverage.asOf);
   const state =
     coverage.covered >= COMPLETE ? "complete" : coverage.covered > 0 ? "partial" : "missing";
+  // A fund only filed under its domicile by the data provider: its composition is to import.
+  const toImport = state === "missing" && !!coverage.autoIgnored;
   const age = compositionAgeDays(coverage.asOf);
 
   return (
@@ -261,7 +263,9 @@ function CoverageChip({ label, coverage }: { label: string; coverage: ExposureCo
               state === "complete" && stale && "border-warning/40 bg-warning/10 text-warning",
               state === "partial" && "border-warning/40 bg-warning/10 text-warning",
               state === "missing" &&
+                !toImport &&
                 "text-muted-foreground border-muted-foreground/40 border-dashed",
+              toImport && "border-warning/40 text-warning border-dashed",
             )}
           />
         }
@@ -275,6 +279,7 @@ function CoverageChip({ label, coverage }: { label: string; coverage: ExposureCo
         ) : null}
         {label}
         {state === "partial" && ` ${numbers.formatPercent(coverage.covered, { digits: 0 })}`}
+        {toImport && ` · ${t("settings:fund_exposure.to_import")}`}
       </TooltipTrigger>
       <TooltipContent className="max-w-64 space-y-0.5">
         <div className="font-semibold">
@@ -285,6 +290,7 @@ function CoverageChip({ label, coverage }: { label: string; coverage: ExposureCo
                 count: coverage.categories,
               })}
         </div>
+        {toImport && <div>{t("settings:fund_exposure.auto_country_ignored")}</div>}
         {coverage.sources.length > 0 && (
           <div>{coverage.sources.map((source) => sourceLabel(t, source)).join(", ")}</div>
         )}

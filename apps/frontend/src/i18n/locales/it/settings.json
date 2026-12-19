@@ -2086,7 +2086,10 @@
       "more_many": "+ altri {{count}}",
       "more_other": "+ altri {{count}}",
       "unmatched": "Non riconosciuto, non coperto: {{share}} ({{names}})",
-      "excluded": "Liquidità e derivati esclusi: {{share}}"
-    }
+      "excluded": "Liquidità e derivati esclusi: {{share}}",
+      "save_partial": "Salvato: {{saved}}. Il resto non è stato salvato; resta selezionato, riprova."
+    },
+    "to_import": "da importare",
+    "auto_country_ignored": "Il fornitore di dati assegna un fondo a un solo paese, spesso il suo domicilio: non è ciò che detiene. Importa la sua composizione."
   }
 }

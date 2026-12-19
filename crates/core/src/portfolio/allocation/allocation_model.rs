@@ -179,6 +179,10 @@ pub struct ExposureCoverage {
     /// Oldest composition date among the assignments that carry one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub as_of: Option<chrono::NaiveDate>,
+    /// The asset had only automatic countries, set aside because for a fund they name a single
+    /// country (often its domicile), not its holdings.
+    #[serde(default)]
+    pub auto_ignored: bool,
 }
 
 /// One held asset and how well its country and sector exposure is known.

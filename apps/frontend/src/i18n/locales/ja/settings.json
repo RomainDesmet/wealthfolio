@@ -1993,7 +1993,10 @@
       "recognised": "{{share}} を認識",
       "more_other": "ほか {{count}} 件",
       "unmatched": "認識できず未把握：{{share}}（{{names}}）",
-      "excluded": "現金・デリバティブを除外：{{share}}"
-    }
+      "excluded": "現金・デリバティブを除外：{{share}}",
+      "save_partial": "保存済み：{{saved}}。残りは保存できませんでした。チェックされたままなので、もう一度お試しください。"
+    },
+    "to_import": "要インポート",
+    "auto_country_ignored": "データ提供元はファンドを1つの国（多くは籍のある国）に分類します。これは保有内容ではありません。構成をインポートしてください。"
   }
 }

@@ -3,6 +3,7 @@
  * fund composition settings: concentration measures (computed here, nothing leaves the app) and
  * the freshness of a fund composition.
  */
+import { isAlternativeAssetKind } from "@/lib/constants";
 import type {
   ExposureBreakdown,
   ExposureCategory,
@@ -88,11 +89,15 @@ export interface LineConcentration {
   topTenShare: number;
 }
 
-/** Concentration of the invested lines (cash left out), one line per asset. */
+/**
+ * Concentration of the invested lines, one line per asset. Cash and alternative assets (a
+ * house, a loan) are left out, as in the largest positions listed beside the score.
+ */
 export function lineConcentration(holdings: Holding[]): LineConcentration | null {
   const byAsset = new Map<string, number>();
   for (const holding of holdings) {
     if (holding.holdingType?.toLowerCase() === "cash") continue;
+    if (holding.assetKind && isAlternativeAssetKind(holding.assetKind)) continue;
     const value = Number(holding.marketValue?.base);
     if (!Number.isFinite(value)) continue;
     if (value < 0) return null; // a short position has no meaningful concentration

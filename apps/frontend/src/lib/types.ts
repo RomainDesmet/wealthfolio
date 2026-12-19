@@ -2242,6 +2242,8 @@ export interface ExposureCoverage {
   sources: string[];
   /** Oldest composition date (YYYY-MM-DD) among the weights that carry one. */
   asOf?: string | null;
+  /** A fund's automatic country (one country, often its domicile) was set aside. */
+  autoIgnored?: boolean;
 }
 
 export interface AssetExposure {

@@ -83,6 +83,21 @@ describe("holdings highlight cards", () => {
     expect(score.textContent).not.toMatch(/vous devriez|you should/i);
   });
 
+  it("keeps the score and the largest positions beside a loan", () => {
+    const loan = { ...stock("LOAN", -200, 0, 0), assetKind: "LIABILITY" } as Holding;
+    const house = { ...stock("HOUSE", 900, 0, 0), assetKind: "PROPERTY" } as Holding;
+    render(
+      <MemoryRouter>
+        <ConcentrationCard holdings={[...holdings, loan, house]} currency="USD" isLoading={false} />
+      </MemoryRouter>,
+    );
+    // The house and the loan are not invested lines: still 3 lines, 60/20/20.
+    const score = screen.getByTestId("concentration-score");
+    expect(score).toHaveTextContent("≈ 2.3");
+    expect(score).toHaveTextContent("Out of 3 invested lines (cash left out)");
+    expect(screen.getAllByRole("link")[0]).toHaveAttribute("href", "/holdings/AAA");
+  });
+
   it("measures countries and sectors on the covered part of the look-through exposure", () => {
     const breakdown = (
       taxonomyId: string,

@@ -366,10 +366,10 @@ impl AllocationService {
             })
     }
 
-    /// Splits a holding over the categories of a taxonomy. With `separate_crypto`, an
-    /// unclassified crypto-asset goes to [`CRYPTO_CATEGORY_ID`] instead of "Unknown" in the
-    /// sector and country taxonomies (the views); target drift and the rebalancing worksheet
-    /// keep "Unknown", which they leave out of every target.
+    /// Splits a holding over the categories of a taxonomy. With `separate_crypto`, a
+    /// crypto-asset goes to [`CRYPTO_CATEGORY_ID`] in the sector and country taxonomies (the
+    /// views), whatever it is assigned to; target drift and the rebalancing worksheet keep its
+    /// assignments, or "Unknown", which they leave out of every target.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn contribution_shares_for_holding(
         &self,
@@ -444,6 +444,19 @@ impl AllocationService {
             None => return Vec::new(),
         };
 
+        // A crypto-asset has neither a country nor a sector, whatever a provider filed it under
+        // (a crypto ETP gets its issuer's domicile): in the views it is always crypto.
+        if separate_crypto
+            && separates_crypto(taxonomy_id)
+            && Self::is_crypto_holding(holding, assignments_by_asset)
+        {
+            return vec![HoldingTaxonomyShare {
+                category_id: CRYPTO_CATEGORY_ID.to_string(),
+                assigned_category_id: CRYPTO_CATEGORY_ID.to_string(),
+                share: Decimal::ONE,
+            }];
+        }
+
         let taxonomy_assignments: Vec<_> = assignments_by_asset
             .get(asset_id)
             .map(|assignments| {
@@ -455,17 +468,9 @@ impl AllocationService {
             .unwrap_or_default();
 
         if taxonomy_assignments.is_empty() {
-            let category_id = if separate_crypto
-                && separates_crypto(taxonomy_id)
-                && Self::is_crypto_holding(holding, assignments_by_asset)
-            {
-                CRYPTO_CATEGORY_ID
-            } else {
-                UNKNOWN_CATEGORY_ID
-            };
             return vec![HoldingTaxonomyShare {
-                category_id: category_id.to_string(),
-                assigned_category_id: category_id.to_string(),
+                category_id: UNKNOWN_CATEGORY_ID.to_string(),
+                assigned_category_id: UNKNOWN_CATEGORY_ID.to_string(),
                 share: Decimal::ONE,
             }];
         }
@@ -2625,6 +2630,99 @@ mod tests {
             .unwrap();
         assert_eq!(crypto.value, dec!(100));
         assert_eq!(crypto.category_name, "Crypto");
+    }
+
+    #[tokio::test]
+    async fn a_fund_with_only_its_automatic_country_is_not_covered() {
+        let (mut holdings, mut taxonomies) = look_through_fixture();
+        // The provider files a world ETF under one country (its domicile), at 100 %.
+        holdings.push(make_holding("WORLD", dec!(1000)));
+        taxonomies.assignments_by_asset.insert(
+            "WORLD".to_string(),
+            vec![
+                make_auto_assign("WORLD", "regions", "country_US", 10000),
+                make_auto_assign("WORLD", "industries_gics", "4510", 10000),
+                make_auto_assign("WORLD", "instrument_type", "ETF", 10000),
+            ],
+        );
+        let svc = AllocationService::new(Arc::new(NoopHoldings), Arc::new(taxonomies));
+        let exposure = svc.compute_look_through_exposure(&holdings, "USD").unwrap();
+
+        let us = exposure
+            .countries
+            .categories
+            .iter()
+            .find(|row| row.category_id == "country_US")
+            .unwrap();
+        assert_eq!(us.value, dec!(720), "the domicile is not a look-through");
+        assert_eq!(exposure.countries.uncovered_value, dec!(1120));
+        let world = exposure
+            .assets
+            .iter()
+            .find(|asset| asset.asset_id == "WORLD")
+            .unwrap();
+        assert_eq!(world.countries.covered, dec!(0));
+        assert!(world.countries.auto_ignored);
+        // Automatic sectors of a fund come weighted from the provider: they still count.
+        assert_eq!(world.sectors.covered, dec!(1));
+        // A single stock keeps its automatic country.
+        let stock = exposure
+            .assets
+            .iter()
+            .find(|asset| asset.asset_id == "STOCK")
+            .unwrap();
+        assert_eq!(stock.countries.covered, dec!(1));
+        assert!(!stock.countries.auto_ignored);
+    }
+
+    #[tokio::test]
+    async fn alternative_assets_stay_out_of_the_look_through() {
+        let (mut holdings, taxonomies) = look_through_fixture();
+        let mut house = make_holding("HOUSE", dec!(3000));
+        house.holding_type = HoldingType::AlternativeAsset;
+        let mut loan = make_holding("LOAN", dec!(2000));
+        loan.holding_type = HoldingType::AlternativeAsset;
+        holdings.extend([house, loan]);
+        let svc = AllocationService::new(Arc::new(NoopHoldings), Arc::new(taxonomies));
+        let exposure = svc.compute_look_through_exposure(&holdings, "USD").unwrap();
+
+        assert_eq!(exposure.total_value, dec!(1000));
+        assert_eq!(exposure.countries.uncovered_value, dec!(120));
+        assert!(exposure
+            .assets
+            .iter()
+            .all(|asset| asset.asset_id != "HOUSE" && asset.asset_id != "LOAN"));
+    }
+
+    #[tokio::test]
+    async fn a_crypto_asset_filed_under_a_country_stays_crypto() {
+        let (holdings, mut taxonomies) = look_through_fixture();
+        // A crypto ETP gets its issuer's domicile from the provider.
+        taxonomies
+            .assignments_by_asset
+            .get_mut("COIN")
+            .unwrap()
+            .push(make_auto_assign("COIN", "regions", "country_US", 10000));
+        let svc = AllocationService::new(Arc::new(NoopHoldings), Arc::new(taxonomies));
+        let exposure = svc.compute_look_through_exposure(&holdings, "USD").unwrap();
+        assert_eq!(exposure.countries.crypto_value, dec!(100));
+        let us = &exposure.countries.categories[0];
+        assert_eq!(
+            (us.category_id.as_str(), us.value),
+            ("country_US", dec!(720))
+        );
+
+        let allocations = svc
+            .compute_allocations_from_holdings(&holdings, "USD", &[])
+            .await
+            .unwrap();
+        let crypto = allocations
+            .regions
+            .categories
+            .iter()
+            .find(|row| row.category_id == CRYPTO_CATEGORY_ID)
+            .unwrap();
+        assert_eq!(crypto.value, dec!(100));
     }
 
     #[tokio::test]

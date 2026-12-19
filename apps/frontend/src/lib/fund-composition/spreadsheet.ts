@@ -180,17 +180,29 @@ export function decodeText(bytes: Uint8Array): string {
   }
 }
 
+/**
+ * The delimiter that splits the most lines into the same number of fields (two or more): the
+ * table's rows agree, a preamble or a header written with another separator does not. A comma
+ * between two digits is a decimal comma, not a separator ("États-Unis;62,5").
+ */
 function detectDelimiter(lines: string[]): string {
-  const candidates = [";", ",", "\t", "|"];
+  const candidates = [";", "\t", "|", ","];
   let best = ",";
   let bestScore = 0;
+  let bestWidth = 0;
   for (const delimiter of candidates) {
-    // Lines with the most fields decide: a preamble line has fewer than the table.
-    const counts = lines.map((line) => splitCsvLine(line, delimiter).length);
-    const score = Math.max(...counts, 0);
-    if (score > bestScore) {
-      best = delimiter;
-      bestScore = score;
+    const counts = new Map<number, number>();
+    for (const line of lines) {
+      const text = delimiter === "," ? line.replace(/(\d),(\d)/g, "$1.$2") : line;
+      const fields = splitCsvLine(text, delimiter).length;
+      if (fields > 1) counts.set(fields, (counts.get(fields) ?? 0) + 1);
+    }
+    for (const [width, score] of counts) {
+      if (score > bestScore || (score === bestScore && width > bestWidth)) {
+        best = delimiter;
+        bestScore = score;
+        bestWidth = width;
+      }
     }
   }
   return best;

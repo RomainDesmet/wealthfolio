@@ -1993,7 +1993,10 @@
       "recognised": "已识别 {{share}}",
       "more_other": "另有 {{count}} 项",
       "unmatched": "未识别，保持未覆盖：{{share}}（{{names}}）",
-      "excluded": "已排除现金和衍生品：{{share}}"
-    }
+      "excluded": "已排除现金和衍生品：{{share}}",
+      "save_partial": "已保存：{{saved}}。其余部分未能保存，仍保持勾选，请重试。"
+    },
+    "to_import": "待导入",
+    "auto_country_ignored": "数据提供商把基金归入单一国家，通常是其注册地：这不是它的持仓。请导入其成分。"
   }
 }

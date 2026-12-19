@@ -2027,7 +2027,10 @@
       "more_one": "+ {{count}} weitere",
       "more_other": "+ {{count}} weitere",
       "unmatched": "Nicht erkannt, nicht abgedeckt: {{share}} ({{names}})",
-      "excluded": "Bargeld und Derivate ausgeklammert: {{share}}"
-    }
+      "excluded": "Bargeld und Derivate ausgeklammert: {{share}}",
+      "save_partial": "Gespeichert: {{saved}}. Der Rest konnte nicht gespeichert werden; er bleibt angehakt, versuchen Sie es erneut."
+    },
+    "to_import": "zu importieren",
+    "auto_country_ignored": "Der Datenanbieter ordnet einen Fonds einem einzigen Land zu, oft seinem Sitz: Das ist nicht, was er hält. Importieren Sie seine Zusammensetzung."
   }
 }

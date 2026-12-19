@@ -10,7 +10,8 @@ vi.mock("@/hooks/use-taxonomies", () => ({
     data: { categories: [{ id: "country_US" }, { id: "country_JP" }] },
   }),
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
 
 const coverage = { covered: 0, categories: 0, sources: [], asOf: null };
 const fund: AssetExposure = {
@@ -24,6 +25,8 @@ const fund: AssetExposure = {
 };
 
 beforeEach(() => {
+  toast.success.mockReset();
+  toast.error.mockReset();
   mutateAsync.mockReset();
   mutateAsync.mockResolvedValue([]);
 });
@@ -95,4 +98,26 @@ describe("ImportCompositionDialog", () => {
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
     expect(mutateAsync.mock.calls[0][0].taxonomyId).toBe("regions");
   });
+
+  it("says which part was saved when the second save fails", async () => {
+    mutateAsync.mockResolvedValueOnce([]).mockRejectedValueOnce(new Error("disk full"));
+    const onOpenChange = vi.fn();
+    render(<ImportCompositionDialog asset={fund} open onOpenChange={onOpenChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Paste" }));
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "United States 90%\nJapan 10%\nHealth Care 100%" },
+    });
+    await screen.findByRole("checkbox", { name: /Sectors/ });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    expect(toast.error.mock.calls[0][0]).toBe(
+      "Saved: Countries. The rest could not be saved; it is still ticked, try again.",
+    );
+    expect(toast.error.mock.calls[0][1]).toEqual({ description: "disk full" });
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    // Only the failed part stays ticked for the retry.
+    expect(screen.getByRole("checkbox", { name: /Countries/ })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /Sectors/ })).toBeChecked();
+  }, 20_000);
 });

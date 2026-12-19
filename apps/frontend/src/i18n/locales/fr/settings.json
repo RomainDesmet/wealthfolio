@@ -2086,7 +2086,10 @@
       "more_many": "+ {{count}} autres",
       "more_other": "+ {{count}} autres",
       "unmatched": "Non reconnu, laissé non couvert : {{share}} ({{names}})",
-      "excluded": "Liquidités et dérivés écartés : {{share}}"
-    }
+      "excluded": "Liquidités et dérivés écartés : {{share}}",
+      "save_partial": "Enregistré : {{saved}}. Le reste n'a pas pu l'être ; il reste coché, réessayez."
+    },
+    "to_import": "à importer",
+    "auto_country_ignored": "Le fournisseur de données range un fonds sous un seul pays, souvent son domicile : ce n'est pas ce qu'il détient. Importez sa composition."
   }
 }

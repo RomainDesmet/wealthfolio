@@ -2086,7 +2086,10 @@
       "more_many": "+ {{count}} más",
       "more_other": "+ {{count}} más",
       "unmatched": "No reconocido, sin cubrir: {{share}} ({{names}})",
-      "excluded": "Efectivo y derivados apartados: {{share}}"
-    }
+      "excluded": "Efectivo y derivados apartados: {{share}}",
+      "save_partial": "Guardado: {{saved}}. El resto no se pudo guardar; sigue marcado, inténtelo de nuevo."
+    },
+    "to_import": "por importar",
+    "auto_country_ignored": "El proveedor de datos asigna un fondo a un solo país, a menudo su domicilio: no es lo que contiene. Importe su composición."
   }
 }

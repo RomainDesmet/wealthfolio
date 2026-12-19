@@ -1993,7 +1993,10 @@
       "recognised": "{{share}} 인식",
       "more_other": "외 {{count}}개",
       "unmatched": "인식되지 않아 미파악: {{share}} ({{names}})",
-      "excluded": "현금·파생상품 제외: {{share}}"
-    }
+      "excluded": "현금·파생상품 제외: {{share}}",
+      "save_partial": "저장됨: {{saved}}. 나머지는 저장하지 못했습니다. 선택된 상태로 남아 있으니 다시 시도하세요."
+    },
+    "to_import": "가져오기 필요",
+    "auto_country_ignored": "데이터 제공자는 펀드를 한 국가(대개 설립지)로 분류합니다. 이는 펀드가 보유한 내용이 아닙니다. 구성을 가져오세요."
   }
 }

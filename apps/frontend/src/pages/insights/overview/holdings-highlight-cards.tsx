@@ -322,55 +322,58 @@ export function ConcentrationCard({ holdings, exposure, currency, isLoading }: C
       <CardContent>
         {isLoading ? (
           <LoadingRows />
-        ) : concentration && concentration.holdings.length > 0 && lines ? (
+        ) : concentration && concentration.holdings.length > 0 ? (
           <>
-            <div
-              className="bg-muted/30 mb-2 rounded-lg border px-1 pt-3 pb-1"
-              data-testid="concentration-score"
-            >
-              <div className="flex flex-wrap items-baseline gap-x-2 px-3">
-                <span className="text-2xl font-semibold tabular-nums">≈ {equivalentLines}</span>
-                <span className="text-muted-foreground text-sm">
-                  {t("insights:highlights.score.equal_lines", {
-                    count: Math.max(1, Math.round(lines.effectiveLines)),
-                  })}
-                </span>
-              </div>
-              <p className="text-muted-foreground mt-0.5 px-3 text-xs">
-                {t("insights:highlights.score.sentence", { count: lines.lines })}
-              </p>
-              <div className="mt-2 grid grid-cols-1 sm:grid-cols-3">
-                <Tooltip>
-                  <TooltipTrigger delay={250} render={<div className="cursor-default" />}>
-                    <div className="hover:bg-muted/60 flex items-baseline justify-between gap-3 rounded-md px-3 py-1.5 transition-colors sm:block sm:py-2">
-                      <div className="text-muted-foreground text-xs sm:truncate">
-                        {t("insights:highlights.score.top_ten")}
-                      </div>
-                      <div className="text-lg font-semibold whitespace-nowrap tabular-nums sm:mt-0.5">
-                        {percent(lines.topTenShare)}
-                      </div>
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent className="max-w-64">
-                    {t("insights:highlights.score.top_ten_hint", {
-                      count: Math.min(10, lines.lines),
+            {/* No score for a portfolio with a short line; the positions below still show. */}
+            {lines && (
+              <div
+                className="bg-muted/30 mb-2 rounded-lg border px-1 pt-3 pb-1"
+                data-testid="concentration-score"
+              >
+                <div className="flex flex-wrap items-baseline gap-x-2 px-3">
+                  <span className="text-2xl font-semibold tabular-nums">≈ {equivalentLines}</span>
+                  <span className="text-muted-foreground text-sm">
+                    {t("insights:highlights.score.equal_lines", {
+                      count: Math.max(1, Math.round(lines.effectiveLines)),
                     })}
-                  </TooltipContent>
-                </Tooltip>
-                <ExposureTile
-                  label={t("insights:highlights.score.countries")}
-                  concentration={countries}
-                  totalKey="insights:highlights.score.countries_total"
-                  hint={t("insights:highlights.score.no_composition")}
-                />
-                <ExposureTile
-                  label={t("insights:highlights.score.sectors")}
-                  concentration={sectors}
-                  totalKey="insights:highlights.score.sectors_total"
-                  hint={t("insights:highlights.score.no_composition")}
-                />
+                  </span>
+                </div>
+                <p className="text-muted-foreground mt-0.5 px-3 text-xs">
+                  {t("insights:highlights.score.sentence", { count: lines.lines })}
+                </p>
+                <div className="mt-2 grid grid-cols-1 sm:grid-cols-3">
+                  <Tooltip>
+                    <TooltipTrigger delay={250} render={<div className="cursor-default" />}>
+                      <div className="hover:bg-muted/60 flex items-baseline justify-between gap-3 rounded-md px-3 py-1.5 transition-colors sm:block sm:py-2">
+                        <div className="text-muted-foreground text-xs sm:truncate">
+                          {t("insights:highlights.score.top_ten")}
+                        </div>
+                        <div className="text-lg font-semibold whitespace-nowrap tabular-nums sm:mt-0.5">
+                          {percent(lines.topTenShare)}
+                        </div>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-64">
+                      {t("insights:highlights.score.top_ten_hint", {
+                        count: Math.min(10, lines.lines),
+                      })}
+                    </TooltipContent>
+                  </Tooltip>
+                  <ExposureTile
+                    label={t("insights:highlights.score.countries")}
+                    concentration={countries}
+                    totalKey="insights:highlights.score.countries_total"
+                    hint={t("insights:highlights.score.no_composition")}
+                  />
+                  <ExposureTile
+                    label={t("insights:highlights.score.sectors")}
+                    concentration={sectors}
+                    totalKey="insights:highlights.score.sectors_total"
+                    hint={t("insights:highlights.score.no_composition")}
+                  />
+                </div>
               </div>
-            </div>
+            )}
             <div className="bg-muted/30 mb-2 grid grid-cols-2 divide-x rounded-lg border py-3">
               <div className="px-4">
                 <div className="text-muted-foreground text-xs">
