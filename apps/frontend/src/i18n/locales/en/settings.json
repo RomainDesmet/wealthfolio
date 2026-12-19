@@ -1932,6 +1932,8 @@
       "remaining": "<amount></amount> left",
       "above": "<amount></amount> above the ceiling",
       "baseline": "Includes <amount></amount> declared before the recorded history",
+      "shared_ceiling": "PEA and PEA-PME combined ceiling: <used></used> of {{ceiling}}",
+      "valued_on": "Balance on {{date}}",
       "rule_of": "Rule in force since {{date}}",
       "source": "source"
     },
@@ -1941,7 +1943,10 @@
       "HOLDINGS_TRACKED": "This account tracks holdings only, so its payments are not recorded. A payments baseline makes the ceiling measurable.",
       "NO_VALUATION": "No valuation yet.",
       "INTEREST_CAN_EXCEED": "Interest can take the balance above the ceiling; payments cannot.",
-      "CONVERSION_MISSING": "Some amounts could not be converted to euros and are left out."
+      "CONVERSION_MISSING": "Some amounts could not be converted to euros and are left out.",
+      "SHARED_CEILING_LIMITS": "The PEA and PEA-PME combined ceiling leaves less room than the PEA's own: what is left is that smaller room.",
+      "SHARED_CEILING_UNMEASURED": "The other account under the PEA and PEA-PME combined ceiling cannot be measured, so the combined room is unknown.",
+      "HOLDER_NEEDED": "Several PEA or PEA-PME accounts could share this ceiling: enter each account's holder to count them together."
     },
     "dialog": {
       "title_new": "Set the envelope",

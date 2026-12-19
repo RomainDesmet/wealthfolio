@@ -95,7 +95,7 @@ fn overview_of(
     accounts: &[Account],
     envelopes: &[AccountEnvelope],
     flows: &[EnvelopeFlowActivity],
-    balances: &HashMap<String, (Decimal, String)>,
+    balances: &HashMap<String, Balance>,
     only: &str,
 ) -> AccountEnvelopeOverview {
     let rules = rules();
@@ -250,6 +250,47 @@ fn rules_validation_refuses_zero_ceilings_and_partial_years() {
 }
 
 #[test]
+fn each_envelope_takes_only_its_own_rule_kinds() {
+    let input = |envelope_type, kind| EnvelopeRuleInput {
+        envelope_type,
+        kind,
+        value: dec!(1000),
+        source_url: None,
+    };
+    let refused = [
+        // The shared ceiling belongs to the PEA-PME's rules.
+        (EnvelopeType::Pea, EnvelopeRuleKind::CombinedDepositCeiling),
+        // A second ceiling next to the PEA's own.
+        (EnvelopeType::Pea, EnvelopeRuleKind::BalanceCeiling),
+        (EnvelopeType::LivretA, EnvelopeRuleKind::DepositCeiling),
+        (EnvelopeType::Cto, EnvelopeRuleKind::DepositCeiling),
+    ];
+    for (envelope_type, kind) in refused {
+        let set = EnvelopeRuleSet {
+            effective_from: day(2027, 1, 1),
+            rules: vec![input(envelope_type, kind)],
+        };
+        assert!(
+            validate_rule_set(&set).is_err(),
+            "{envelope_type} {}",
+            kind.as_str()
+        );
+    }
+    // Every seeded rule is allowed.
+    let seeded = EnvelopeRuleSet {
+        effective_from: day(2027, 1, 1),
+        rules: rules()
+            .into_iter()
+            .map(|r| EnvelopeRuleInput {
+                value: r.value,
+                ..input(r.envelope_type, r.kind)
+            })
+            .collect(),
+    };
+    assert!(validate_rule_set(&seeded).is_ok());
+}
+
+#[test]
 fn rules_in_force_take_the_latest_dated_rule_and_fall_back_to_the_earliest() {
     let mut all = rules();
     all.push(EnvelopeRule {
@@ -298,6 +339,42 @@ fn suggestions_come_from_the_name_first() {
     ];
     for (name, expected) in cases {
         let suggestion = suggest_envelope(name, account_types::SECURITIES).unwrap();
+        assert_eq!(suggestion.envelope_type, expected, "{name}");
+        assert_eq!(suggestion.confidence, SuggestionConfidence::Name, "{name}");
+    }
+}
+
+#[test]
+fn names_read_the_same_with_or_without_small_words() {
+    let cases = [
+        (
+            "Plan Épargne en Actions",
+            account_types::SECURITIES,
+            EnvelopeType::Pea,
+        ),
+        (
+            "Plan d'épargne en actions",
+            account_types::SECURITIES,
+            EnvelopeType::Pea,
+        ),
+        (
+            "Plan d'Épargne Logement",
+            account_types::CASH,
+            EnvelopeType::Pel,
+        ),
+        (
+            "Compte d'épargne logement",
+            account_types::CASH,
+            EnvelopeType::Cel,
+        ),
+        (
+            "Livret de développement durable",
+            account_types::CASH,
+            EnvelopeType::Ldds,
+        ),
+    ];
+    for (name, account_type, expected) in cases {
+        let suggestion = suggest_envelope(name, account_type).unwrap();
         assert_eq!(suggestion.envelope_type, expected, "{name}");
         assert_eq!(suggestion.confidence, SuggestionConfidence::Name, "{name}");
     }
@@ -426,7 +503,8 @@ fn transfers_in_count_unless_they_come_from_the_same_account() {
         internal_credit,
     ];
     let counted: Vec<&str> = versements(&flows).iter().map(|a| a.id.as_str()).collect();
-    assert_eq!(counted, vec!["ext", "chk", "cr"]);
+    // An unflagged transfer in is still money coming into the envelope.
+    assert_eq!(counted, vec!["ext", "unl", "chk", "cr"]);
 }
 
 #[test]
@@ -436,18 +514,10 @@ fn pea_pme_shares_its_ceiling_with_the_same_holders_pea_only() {
         account("pme", "PEA-PME", account_types::SECURITIES),
         account("pea-2", "PEA conjoint", account_types::SECURITIES),
     ];
-    let mut spouse = pea_facts(Some(day(2020, 1, 1)));
-    spouse.holder = Some("Conjoint".to_string());
     let envelopes = [
-        envelope("pea", pea_facts(Some(day(2020, 1, 1)))),
-        envelope(
-            "pme",
-            EnvelopeFacts {
-                opening_date: Some(day(2021, 1, 1)),
-                ..EnvelopeFacts::new(EnvelopeType::PeaPme)
-            },
-        ),
-        envelope("pea-2", spouse),
+        envelope("pea", held(pea_facts(Some(day(2020, 1, 1))), Some("A"))),
+        envelope("pme", held(pme_facts(), Some("a "))),
+        envelope("pea-2", held(pea_facts(Some(day(2020, 1, 1))), Some("B"))),
     ];
     let flows = [
         flow("a", "pea", "DEPOSIT", day(2022, 1, 1), dec!(100000)),
@@ -461,6 +531,133 @@ fn pea_pme_shares_its_ceiling_with_the_same_holders_pea_only() {
     assert_eq!(fill.used, Some(dec!(150000)));
     assert_eq!(fill.remaining, Some(dec!(75000)));
     assert_eq!(fill.shared_with_account_ids, vec!["pea".to_string()]);
+    assert!(fill.notes.is_empty());
+}
+
+fn pme_facts() -> EnvelopeFacts {
+    EnvelopeFacts {
+        opening_date: Some(day(2021, 1, 1)),
+        ..EnvelopeFacts::new(EnvelopeType::PeaPme)
+    }
+}
+
+fn held(mut facts: EnvelopeFacts, holder: Option<&str>) -> EnvelopeFacts {
+    facts.holder = holder.map(str::to_string);
+    facts
+}
+
+#[test]
+fn a_pea_has_the_smaller_room_of_its_ceiling_and_the_shared_one() {
+    let accounts = [
+        account("pea", "PEA", account_types::SECURITIES),
+        account("pme", "PEA-PME", account_types::SECURITIES),
+    ];
+    let envelopes = [
+        envelope("pea", pea_facts(Some(day(2020, 1, 1)))),
+        envelope("pme", pme_facts()),
+    ];
+    // 100 000 on the PEA and 125 000 on the PEA-PME reach 225 000.
+    let flows = [
+        flow("a", "pea", "DEPOSIT", day(2022, 1, 1), dec!(100000)),
+        flow("b", "pme", "DEPOSIT", day(2022, 1, 1), dec!(125000)),
+    ];
+    let fill = overview_of(&accounts, &envelopes, &flows, &HashMap::new(), "pea")
+        .fill
+        .unwrap();
+    assert_eq!(fill.kind, EnvelopeRuleKind::DepositCeiling);
+    assert_eq!(fill.used, Some(dec!(100000)));
+    assert_eq!(fill.remaining, Some(Decimal::ZERO));
+    assert_eq!(
+        fill.shared_ceiling,
+        Some(SharedCeiling {
+            ceiling: dec!(225000),
+            used: dec!(225000),
+        })
+    );
+    assert_eq!(fill.shared_with_account_ids, vec!["pme".to_string()]);
+    assert_eq!(fill.notes, vec![CeilingNote::SharedCeilingLimits]);
+
+    // When the PEA's own ceiling is the nearer one, it stays the room.
+    let flows = [
+        flow("a", "pea", "DEPOSIT", day(2022, 1, 1), dec!(140000)),
+        flow("b", "pme", "DEPOSIT", day(2022, 1, 1), dec!(10000)),
+    ];
+    let fill = overview_of(&accounts, &envelopes, &flows, &HashMap::new(), "pea")
+        .fill
+        .unwrap();
+    assert_eq!(fill.remaining, Some(dec!(10000)));
+    assert!(fill.notes.is_empty());
+}
+
+#[test]
+fn the_holder_decides_who_shares_the_combined_ceiling() {
+    let accounts = [
+        account("pea", "PEA", account_types::SECURITIES),
+        account("pme", "PEA-PME", account_types::SECURITIES),
+        account("pea-2", "PEA 2", account_types::SECURITIES),
+    ];
+    let flows = [
+        flow("a", "pea", "DEPOSIT", day(2022, 1, 1), dec!(100000)),
+        flow("b", "pme", "DEPOSIT", day(2022, 1, 1), dec!(50000)),
+        flow("c", "pea-2", "DEPOSIT", day(2022, 1, 1), dec!(70000)),
+    ];
+    let pme_fill = |envelopes: &[AccountEnvelope]| {
+        overview_of(&accounts, envelopes, &flows, &HashMap::new(), "pme")
+            .fill
+            .unwrap()
+    };
+
+    // Two PEA without a holder: whose PEA-PME it is cannot be told.
+    let fill = pme_fill(&[
+        envelope("pea", pea_facts(Some(day(2020, 1, 1)))),
+        envelope("pme", pme_facts()),
+        envelope("pea-2", pea_facts(Some(day(2020, 1, 1)))),
+    ]);
+    assert_eq!(fill.used, Some(dec!(50000)));
+    assert!(fill.shared_with_account_ids.is_empty());
+    assert_eq!(fill.notes, vec![CeilingNote::HolderNeeded]);
+
+    // A PEA-PME without a holder next to two named PEA: the same.
+    let fill = pme_fill(&[
+        envelope("pea", held(pea_facts(Some(day(2020, 1, 1))), Some("A"))),
+        envelope("pme", pme_facts()),
+        envelope("pea-2", held(pea_facts(Some(day(2020, 1, 1))), Some("B"))),
+    ]);
+    assert!(fill.shared_with_account_ids.is_empty());
+    assert_eq!(fill.notes, vec![CeilingNote::HolderNeeded]);
+
+    // A holder entered on one side only, and no one else: they share.
+    let fill = pme_fill(&[
+        envelope("pea", held(pea_facts(Some(day(2020, 1, 1))), Some("A"))),
+        envelope("pme", pme_facts()),
+    ]);
+    assert_eq!(fill.used, Some(dec!(150000)));
+    assert_eq!(fill.shared_with_account_ids, vec!["pea".to_string()]);
+    assert!(fill.notes.is_empty());
+}
+
+#[test]
+fn the_combined_ceiling_carries_the_peas_notes_and_is_unknown_with_it() {
+    let mut pea = account("pea", "PEA", account_types::SECURITIES);
+    pea.tracking_mode = TrackingMode::Holdings;
+    let accounts = [pea, account("pme", "PEA-PME", account_types::SECURITIES)];
+    let envelopes = [
+        envelope("pea", pea_facts(Some(day(2020, 1, 1)))),
+        envelope("pme", pme_facts()),
+    ];
+    let flows = [flow("b", "pme", "DEPOSIT", day(2022, 1, 1), dec!(50000))];
+    let fill = overview_of(&accounts, &envelopes, &flows, &HashMap::new(), "pme")
+        .fill
+        .unwrap();
+    assert_eq!(fill.used, None);
+    assert_eq!(fill.remaining, None);
+    assert_eq!(
+        fill.notes,
+        vec![
+            CeilingNote::HoldingsTracked,
+            CeilingNote::SharedCeilingUnmeasured
+        ]
+    );
 }
 
 #[test]
@@ -468,12 +665,20 @@ fn livret_ceiling_reads_the_balance_and_notes_interest_above_it() {
     let accounts = [account("la", "Livret A", account_types::CASH)];
     let envelopes = [envelope("la", EnvelopeFacts::new(EnvelopeType::LivretA))];
     let mut balances = HashMap::new();
-    balances.insert("la".to_string(), (dec!(23100), "EUR".to_string()));
+    balances.insert(
+        "la".to_string(),
+        Balance {
+            value: dec!(23100),
+            currency: "EUR".to_string(),
+            valued_on: day(2026, 12, 18),
+        },
+    );
     let fill = overview_of(&accounts, &envelopes, &[], &balances, "la")
         .fill
         .unwrap();
     assert_eq!(fill.basis, CeilingBasis::Balance);
     assert_eq!(fill.used, Some(dec!(23100)));
+    assert_eq!(fill.valued_on, Some(day(2026, 12, 18)));
     assert_eq!(fill.remaining, Some(Decimal::ZERO));
     assert_eq!(fill.notes, vec![CeilingNote::InterestCanExceed]);
 
@@ -481,6 +686,7 @@ fn livret_ceiling_reads_the_balance_and_notes_interest_above_it() {
         .fill
         .unwrap();
     assert_eq!(none.used, None);
+    assert_eq!(none.valued_on, None);
     assert_eq!(none.notes, vec![CeilingNote::NoValuation]);
 }
 

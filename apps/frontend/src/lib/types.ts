@@ -1486,7 +1486,16 @@ export type CeilingNote =
   | "HOLDINGS_TRACKED"
   | "NO_VALUATION"
   | "INTEREST_CAN_EXCEED"
-  | "CONVERSION_MISSING";
+  | "CONVERSION_MISSING"
+  | "SHARED_CEILING_LIMITS"
+  | "SHARED_CEILING_UNMEASURED"
+  | "HOLDER_NEEDED";
+
+/** The PEA + PEA-PME ceiling seen from the PEA, in euros. */
+export interface SharedCeiling {
+  ceiling: number;
+  used: number;
+}
 
 export interface CeilingFill {
   kind: EnvelopeRuleKind;
@@ -1495,7 +1504,11 @@ export interface CeilingFill {
   /** Always EUR: the rules are French. */
   currency: string;
   used: number | null;
+  /** For a PEA with its PEA-PME: the smaller room of its own and the shared ceiling. */
   remaining: number | null;
+  /** A balance ceiling: the day of the balance read. */
+  valuedOn?: string;
+  sharedCeiling?: SharedCeiling;
   sharedWithAccountIds?: string[];
   countedFrom?: string;
   depositCount: number;

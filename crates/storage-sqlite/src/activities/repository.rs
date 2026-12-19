@@ -3691,7 +3691,7 @@ mod tests {
                   '{\"flow\":{\"is_external\":true}}',
                   'MANUAL', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                  ('unflagged-transfer-in', 'second-registered-account', 'TRANSFER_IN', 'POSTED',
-                  '2025-08-15T12:00:00Z', '4', '25', NULL, 'USD', NULL, 'MANUAL', 0, 0,
+                  '2025-08-15T12:00:00Z', '4', '10', '40', 'USD', NULL, 'MANUAL', 0, 0,
                   CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                  ('draft-deposit', 'registered-account', 'DEPOSIT', 'DRAFT',
                   '2025-09-15T12:00:00Z', NULL, NULL, '999', 'USD', NULL, 'MANUAL', 0, 1,
@@ -3762,9 +3762,9 @@ mod tests {
         };
         // External transfer in (final amount 250) and the effective deposit.
         assert_eq!(total("registered-account"), Decimal::from(350));
-        // A transfer in from another account is a versement into this one;
-        // an unflagged, unlinked transfer in is not.
-        assert_eq!(total("second-registered-account"), Decimal::from(100));
+        // A transfer in from another account is a versement into this one,
+        // and so is an unflagged, unlinked transfer in: money came in.
+        assert_eq!(total("second-registered-account"), Decimal::from(140));
         let since = chrono::DateTime::parse_from_rfc3339("2025-07-01T00:00:00Z")
             .unwrap()
             .with_timezone(&Utc);

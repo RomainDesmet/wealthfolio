@@ -309,6 +309,8 @@ mod tests {
                 currency: "EUR".into(),
                 used: Some(Decimal::from(93_000)),
                 remaining: Some(Decimal::from(57_000)),
+                valued_on: None,
+                shared_ceiling: None,
                 shared_with_account_ids: Vec::new(),
                 counted_from: None,
                 deposit_count: 4,

@@ -1988,6 +1988,8 @@
       "remaining": "<amount></amount> rimanenti",
       "above": "<amount></amount> oltre il tetto",
       "baseline": "Di cui <amount></amount> dichiarati prima dello storico registrato",
+      "shared_ceiling": "Limite comune PEA e PEA-PME: <used></used> su {{ceiling}}",
+      "valued_on": "Saldo al {{date}}",
       "rule_of": "Regola in vigore dal {{date}}",
       "source": "fonte"
     },
@@ -1997,7 +1999,10 @@
       "HOLDINGS_TRACKED": "Questo conto segue solo le posizioni, quindi i versamenti non sono registrati. Un totale versato dichiarato rende misurabile il tetto.",
       "NO_VALUATION": "Ancora nessuna valutazione.",
       "INTEREST_CAN_EXCEED": "Gli interessi possono portare il saldo oltre il tetto; i versamenti no.",
-      "CONVERSION_MISSING": "Alcuni importi non sono stati convertiti in euro e restano esclusi."
+      "CONVERSION_MISSING": "Alcuni importi non sono stati convertiti in euro e restano esclusi.",
+      "SHARED_CEILING_LIMITS": "Il limite comune di PEA e PEA-PME lascia meno margine di quello del PEA: ciò che resta è questo margine più piccolo.",
+      "SHARED_CEILING_UNMEASURED": "L'altro conto del limite comune di PEA e PEA-PME non è misurabile, quindi il margine comune è sconosciuto.",
+      "HOLDER_NEEDED": "Più conti PEA o PEA-PME potrebbero condividere questo limite: indica il titolare di ogni conto per contarli insieme."
     },
     "dialog": {
       "title_new": "Definisci l'involucro",

@@ -1988,6 +1988,8 @@
       "remaining": "<amount></amount> restants",
       "above": "<amount></amount> au-delà du plafond",
       "baseline": "Dont <amount></amount> déclarés avant l'historique enregistré",
+      "shared_ceiling": "Plafond commun PEA et PEA-PME : <used></used> sur {{ceiling}}",
+      "valued_on": "Solde au {{date}}",
       "rule_of": "Règle en vigueur depuis le {{date}}",
       "source": "source"
     },
@@ -1997,7 +1999,10 @@
       "HOLDINGS_TRACKED": "Ce compte suit seulement ses positions : ses versements ne sont pas enregistrés. Un cumul de versements déclaré rend le plafond mesurable.",
       "NO_VALUATION": "Pas encore de valorisation.",
       "INTEREST_CAN_EXCEED": "Les intérêts peuvent porter le solde au-delà du plafond ; pas les versements.",
-      "CONVERSION_MISSING": "Certains montants n'ont pas pu être convertis en euros et sont laissés de côté."
+      "CONVERSION_MISSING": "Certains montants n'ont pas pu être convertis en euros et sont laissés de côté.",
+      "SHARED_CEILING_LIMITS": "Le plafond commun PEA et PEA-PME laisse moins de marge que celui du PEA : le reste affiché est cette marge plus petite.",
+      "SHARED_CEILING_UNMEASURED": "L'autre compte du plafond commun PEA et PEA-PME n'est pas mesurable : la marge commune est inconnue.",
+      "HOLDER_NEEDED": "Plusieurs PEA ou PEA-PME pourraient partager ce plafond : renseignez le titulaire de chaque compte pour les compter ensemble."
     },
     "dialog": {
       "title_new": "Définir l'enveloppe",

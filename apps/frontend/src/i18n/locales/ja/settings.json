@@ -1901,6 +1901,8 @@
       "remaining": "残り <amount></amount>",
       "above": "上限を <amount></amount> 超過",
       "baseline": "記録以前に申告した <amount></amount> を含む",
+      "shared_ceiling": "PEA と PEA-PME の共通上限: {{ceiling}} 中 <used></used>",
+      "valued_on": "{{date}} 時点の残高",
       "rule_of": "{{date}} から有効なルール",
       "source": "出典"
     },
@@ -1910,7 +1912,10 @@
       "HOLDINGS_TRACKED": "この口座は保有銘柄のみを記録するため入金が記録されません。入金累計を申告すると上限を計測できます。",
       "NO_VALUATION": "評価額がまだありません。",
       "INTEREST_CAN_EXCEED": "利息で残高が上限を超えることはありますが、入金では超えられません。",
-      "CONVERSION_MISSING": "一部の金額をユーロに換算できず、除外しています。"
+      "CONVERSION_MISSING": "一部の金額をユーロに換算できず、除外しています。",
+      "SHARED_CEILING_LIMITS": "PEA と PEA-PME の共通上限の余地は PEA 自身の上限より小さく、表示される残りはその小さい方です。",
+      "SHARED_CEILING_UNMEASURED": "PEA と PEA-PME の共通上限に含まれるもう一方の口座が測定できないため、共通の余地は不明です。",
+      "HOLDER_NEEDED": "複数の PEA または PEA-PME がこの上限を共有している可能性があります。まとめて数えるには各口座の名義人を入力してください。"
     },
     "dialog": {
       "title_new": "口座種別を設定",

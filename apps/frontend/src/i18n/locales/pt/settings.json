@@ -1988,6 +1988,8 @@
       "remaining": "Faltam <amount></amount>",
       "above": "<amount></amount> acima do limite",
       "baseline": "Inclui <amount></amount> declarados antes do histórico registado",
+      "shared_ceiling": "Limite comum PEA e PEA-PME: <used></used> de {{ceiling}}",
+      "valued_on": "Saldo em {{date}}",
       "rule_of": "Regra em vigor desde {{date}}",
       "source": "fonte"
     },
@@ -1997,7 +1999,10 @@
       "HOLDINGS_TRACKED": "Esta conta só segue posições, por isso as entregas não são registadas. Um total de entregas declarado torna o limite mensurável.",
       "NO_VALUATION": "Ainda sem avaliação.",
       "INTEREST_CAN_EXCEED": "Os juros podem levar o saldo acima do limite; as entregas não.",
-      "CONVERSION_MISSING": "Alguns montantes não puderam ser convertidos em euros e ficam de fora."
+      "CONVERSION_MISSING": "Alguns montantes não puderam ser convertidos em euros e ficam de fora.",
+      "SHARED_CEILING_LIMITS": "O limite comum de PEA e PEA-PME deixa menos margem do que o do PEA: o que resta é essa margem menor.",
+      "SHARED_CEILING_UNMEASURED": "A outra conta do limite comum de PEA e PEA-PME não pode ser medida, por isso a margem comum é desconhecida.",
+      "HOLDER_NEEDED": "Várias contas PEA ou PEA-PME podem partilhar este limite: indique o titular de cada conta para as contar em conjunto."
     },
     "dialog": {
       "title_new": "Definir o envelope",

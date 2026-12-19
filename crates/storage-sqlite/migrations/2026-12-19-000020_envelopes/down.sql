@@ -14,3 +14,5 @@ CREATE TABLE contribution_limits (
     is_recurring BOOLEAN NOT NULL DEFAULT 0,
     excluded_activity_ids TEXT
 );
+
+INSERT INTO sync_table_state (table_name, enabled) VALUES ('contribution_limits', 1);

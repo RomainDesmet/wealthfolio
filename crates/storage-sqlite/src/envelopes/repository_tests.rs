@@ -112,6 +112,43 @@ async fn migration_seeds_the_rules_and_drops_contribution_limits() {
     assert_eq!(limits, 0);
 }
 
+#[test]
+fn reverting_the_migration_brings_contribution_limits_back_with_their_sync_state() {
+    use diesel_migrations::MigrationHarness;
+    let dir = TestDir::new();
+    let access = DbAccess::plaintext(dir.path().join("test.db").to_str().unwrap());
+    access.run_migrations().unwrap();
+    let mut conn = access.connect().unwrap();
+    // Later migrations go first, down to this one.
+    loop {
+        let reverted = conn
+            .revert_last_migration(crate::db::MIGRATIONS)
+            .unwrap()
+            .to_string()
+            .replace('-', "");
+        if reverted == "20261219000020" {
+            break;
+        }
+    }
+    let conn = access.connect_rusqlite().unwrap();
+    let count = |sql: &str| conn.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
+    assert_eq!(
+        count("SELECT count(*) FROM sqlite_master WHERE name='contribution_limits'"),
+        1
+    );
+    assert_eq!(
+        count("SELECT count(*) FROM sqlite_master WHERE name='account_envelopes'"),
+        0
+    );
+    assert_eq!(
+        count(
+            "SELECT count(*) FROM sync_table_state \
+             WHERE table_name = 'contribution_limits' AND enabled = 1"
+        ),
+        1
+    );
+}
+
 #[tokio::test]
 async fn envelopes_round_trip_every_fact() {
     let (_dir, _access, repo) = fixture();

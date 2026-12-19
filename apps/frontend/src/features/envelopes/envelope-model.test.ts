@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { AccountEnvelopeOverview, CeilingFill, EnvelopeRule, EnvelopeType } from "@/lib/types";
 
 import {
+  allowedRuleKinds,
   enteredFees,
   factsOf,
   fillRatio,
@@ -105,5 +106,15 @@ describe("envelope model", () => {
 
   it("writes a local calendar date", () => {
     expect(toDateKey(new Date(2024, 1, 29))).toBe("2024-02-29");
+  });
+});
+
+describe("allowedRuleKinds", () => {
+  it("offers each envelope only its own rule kinds", () => {
+    expect(allowedRuleKinds("PEA")).toEqual(["DEPOSIT_CEILING", "MILESTONE_YEARS"]);
+    expect(allowedRuleKinds("PEA")).not.toContain("COMBINED_DEPOSIT_CEILING");
+    expect(allowedRuleKinds("PEA_PME")).toContain("COMBINED_DEPOSIT_CEILING");
+    expect(allowedRuleKinds("LIVRET_A")).toEqual(["BALANCE_CEILING"]);
+    expect(allowedRuleKinds("CTO")).toEqual([]);
   });
 });

@@ -352,6 +352,25 @@ impl EnvelopeRuleKind {
     pub fn is_ceiling(self) -> bool {
         !matches!(self, EnvelopeRuleKind::MilestoneYears)
     }
+
+    /// The rule kinds an envelope type takes: at most one ceiling, so a fill
+    /// never has to pick between two. The PEA's share of the PEA + PEA-PME
+    /// ceiling is the PEA-PME's combined rule.
+    pub fn allowed_for(envelope_type: EnvelopeType) -> &'static [EnvelopeRuleKind] {
+        use EnvelopeRuleKind::*;
+        match envelope_type {
+            EnvelopeType::Pea => &[DepositCeiling, MilestoneYears],
+            EnvelopeType::PeaPme => &[CombinedDepositCeiling, MilestoneYears],
+            EnvelopeType::AssuranceVie => &[MilestoneYears],
+            EnvelopeType::Pel => &[DepositCeiling],
+            EnvelopeType::LivretA
+            | EnvelopeType::Ldds
+            | EnvelopeType::Lep
+            | EnvelopeType::LivretJeune
+            | EnvelopeType::Cel => &[BalanceCeiling],
+            _ => &[],
+        }
+    }
 }
 
 /// One dated rule: from `effective_from` on, `envelope_type` has `kind` set to
@@ -371,6 +390,13 @@ pub struct EnvelopeRule {
 
 impl EnvelopeRule {
     pub fn validate(&self) -> Result<()> {
+        if !EnvelopeRuleKind::allowed_for(self.envelope_type).contains(&self.kind) {
+            return Err(invalid(format!(
+                "{} does not take a {} rule",
+                self.envelope_type,
+                self.kind.as_str()
+            )));
+        }
         if self.value <= Decimal::ZERO {
             return Err(invalid(format!(
                 "{} {} must be greater than 0",
@@ -490,6 +516,15 @@ pub enum CeilingNote {
     InterestCanExceed,
     /// A versement could not be converted to euros and was left out.
     ConversionMissing,
+    /// A PEA: the PEA + PEA-PME ceiling of its holder leaves less room than
+    /// the PEA's own ceiling; `remaining` is that smaller room.
+    SharedCeilingLimits,
+    /// An account sharing the PEA + PEA-PME ceiling cannot be measured, so
+    /// the shared room is unknown.
+    SharedCeilingUnmeasured,
+    /// Several PEA or PEA-PME with the same holder (or one with a holder and
+    /// one without): who shares the combined ceiling needs the holder.
+    HolderNeeded,
 }
 
 /// How full an envelope's ceiling is. Amounts in euros.
@@ -502,10 +537,18 @@ pub struct CeilingFill {
     pub currency: String,
     /// What counts against the ceiling; `None` when it cannot be measured.
     pub used: Option<Decimal>,
-    /// `ceiling - used`, never below zero.
+    /// Room left, never below zero: `ceiling - used`, or for a PEA the
+    /// smaller room of its own and of its holder's PEA + PEA-PME ceiling.
     pub remaining: Option<Decimal>,
-    /// For a combined ceiling: the other accounts (the holder's PEA) whose
-    /// versements are counted with this one.
+    /// A balance ceiling: the day of the balance read.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub valued_on: Option<NaiveDate>,
+    /// A PEA with its holder's PEA-PME: the PEA + PEA-PME ceiling and the
+    /// versements of both counted against it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shared_ceiling: Option<SharedCeiling>,
+    /// The holder's other accounts under the PEA + PEA-PME ceiling: the PEA
+    /// of a PEA-PME, or the PEA-PME of a PEA whose room it limits.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub shared_with_account_ids: Vec<String>,
     /// First day of versements counted (the opening date, or the day after
@@ -522,6 +565,14 @@ pub struct CeilingFill {
     pub rule_effective_from: NaiveDate,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rule_source_url: Option<String>,
+}
+
+/// The PEA + PEA-PME ceiling seen from the PEA. Amounts in euros.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedCeiling {
+    pub ceiling: Decimal,
+    pub used: Decimal,
 }
 
 /// How sure an envelope suggestion is.

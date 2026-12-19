@@ -1932,6 +1932,8 @@
       "remaining": "<amount></amount> übrig",
       "above": "<amount></amount> über der Obergrenze",
       "baseline": "Davon <amount></amount> vor der erfassten Historie angegeben",
+      "shared_ceiling": "Gemeinsame Obergrenze PEA und PEA-PME: <used></used> von {{ceiling}}",
+      "valued_on": "Saldo am {{date}}",
       "rule_of": "Regel gültig seit {{date}}",
       "source": "Quelle"
     },
@@ -1941,7 +1943,10 @@
       "HOLDINGS_TRACKED": "Dieses Konto erfasst nur Bestände, daher keine Einzahlungen. Eine angegebene Einzahlungssumme macht die Obergrenze messbar.",
       "NO_VALUATION": "Noch keine Bewertung.",
       "INTEREST_CAN_EXCEED": "Zinsen können den Saldo über die Obergrenze bringen, Einzahlungen nicht.",
-      "CONVERSION_MISSING": "Einige Beträge konnten nicht in Euro umgerechnet werden und bleiben außen vor."
+      "CONVERSION_MISSING": "Einige Beträge konnten nicht in Euro umgerechnet werden und bleiben außen vor.",
+      "SHARED_CEILING_LIMITS": "Die gemeinsame Obergrenze von PEA und PEA-PME lässt weniger Spielraum als die des PEA: Der angezeigte Rest ist dieser kleinere Spielraum.",
+      "SHARED_CEILING_UNMEASURED": "Das andere Konto unter der gemeinsamen Obergrenze von PEA und PEA-PME ist nicht messbar, daher ist der gemeinsame Spielraum unbekannt.",
+      "HOLDER_NEEDED": "Mehrere PEA- oder PEA-PME-Konten könnten sich diese Obergrenze teilen: Geben Sie für jedes Konto den Inhaber an, um sie zusammen zu zählen."
     },
     "dialog": {
       "title_new": "Hülle festlegen",

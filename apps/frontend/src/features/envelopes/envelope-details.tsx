@@ -157,10 +157,31 @@ export function CeilingFillView({
 
 function FillNotes({ fill, formatDate }: { fill: CeilingFill; formatDate: (d: string) => string }) {
   const { t } = useTranslation();
+  const amounts = useAmountFormatting();
   const notes = fill.notes ?? [];
   const lines: ReactNode[] = notes.map((note) => (
     <li key={note}>{t(`settings:envelopes.notes.${note}`)}</li>
   ));
+  if (fill.sharedCeiling) {
+    lines.push(
+      <li key="shared">
+        <Trans
+          i18nKey="settings:envelopes.fill.shared_ceiling"
+          values={{ ceiling: amounts.formatAmount(fill.sharedCeiling.ceiling, fill.currency) }}
+          components={{
+            used: <PrivacyAmount value={fill.sharedCeiling.used} currency={fill.currency} />,
+          }}
+        />
+      </li>,
+    );
+  }
+  if (fill.valuedOn) {
+    lines.push(
+      <li key="valued">
+        {t("settings:envelopes.fill.valued_on", { date: formatDate(fill.valuedOn) })}
+      </li>,
+    );
+  }
   if (fill.baselineAmount != null && fill.countedFrom) {
     lines.push(
       <li key="baseline">

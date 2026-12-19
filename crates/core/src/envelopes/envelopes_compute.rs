@@ -60,7 +60,12 @@ pub fn seniority(since: NaiveDate, on: NaiveDate, rules: &[EnvelopeRule]) -> Sen
     }
 }
 
-/// Lowercase ASCII words of an account name, accents removed.
+/// Small words left out of names, so « Plan Épargne en Actions » and « Plan
+/// d'épargne en actions » read the same. « a » stays: « Livret A ».
+const SMALL_WORDS: &[&str] = &["d", "de", "des", "du", "en", "l", "la", "le"];
+
+/// Lowercase ASCII words of an account name, accents and small words
+/// removed.
 fn words(name: &str) -> Vec<String> {
     let folded: String = name
         .chars()
@@ -76,7 +81,7 @@ fn words(name: &str) -> Vec<String> {
         .collect();
     folded
         .split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|word| !word.is_empty())
+        .filter(|word| !word.is_empty() && !SMALL_WORDS.contains(word))
         .map(str::to_string)
         .collect()
 }
@@ -99,7 +104,7 @@ fn envelope_from_name(name: &str) -> Option<EnvelopeType> {
     if (has("pea") && (has("pme") || phrase(&["pme", "eti"]))) || has("peapme") {
         return Some(EnvelopeType::PeaPme);
     }
-    if has("pea") || phrase(&["plan", "d", "epargne", "en", "actions"]) {
+    if has("pea") || phrase(&["plan", "epargne", "actions"]) {
         return Some(EnvelopeType::Pea);
     }
     if phrase(&["assurance", "vie"]) || has("assurancevie") || has("av") {
@@ -181,9 +186,10 @@ fn is_external(activity: &EnvelopeFlowActivity) -> bool {
         .unwrap_or(false)
 }
 
-/// The activities that are versements into their account: deposits, money
-/// transferred in from another account or from outside, and external credits.
-/// Withdrawals and transfers out are never versements and never reduce them.
+/// The activities that are versements into their account: deposits, every
+/// transfer in but a move inside the account itself (its transfer out is in
+/// the same group), and external credits. Withdrawals and transfers out are
+/// never versements and never reduce them.
 pub fn versements(activities: &[EnvelopeFlowActivity]) -> Vec<&EnvelopeFlowActivity> {
     let transfer_out_accounts: HashMap<&str, &str> = activities
         .iter()
@@ -203,7 +209,9 @@ pub fn versements(activities: &[EnvelopeFlowActivity]) -> Vec<&EnvelopeFlowActiv
                 Some(group) => transfer_out_accounts
                     .get(group)
                     .is_none_or(|from| *from != activity.account_id),
-                None => is_external(activity),
+                // Money comes into the envelope: a versement, whether or not
+                // the import flagged its source as outside.
+                None => true,
             },
             "CREDIT" => is_external(activity),
             _ => false,

@@ -26,18 +26,15 @@ import { Label } from "@wealthfolio/ui/components/ui/label";
 
 import { envelopeTypeLabel } from "@/features/envelopes/envelope-labels";
 import {
+  allowedRuleKinds,
+  RULED_ENVELOPE_TYPES,
   ruleVersions,
   toDateKey,
   versionInForce,
   type RuleVersion,
 } from "@/features/envelopes/envelope-model";
 import { useEnvelopeRuleMutations, useEnvelopeRules } from "@/features/envelopes/use-envelopes";
-import {
-  ENVELOPE_RULE_KINDS,
-  ENVELOPE_TYPES,
-  type EnvelopeRuleKind,
-  type EnvelopeType,
-} from "@/lib/types";
+import type { EnvelopeRuleKind, EnvelopeType } from "@/lib/types";
 
 interface RuleDraft {
   envelopeType: EnvelopeType;
@@ -295,8 +292,15 @@ function RulesEditor({
             <Label>{t("settings:envelopes.rules.add_type")}</Label>
             <ResponsiveSelect
               value={newType}
-              onValueChange={(value) => setNewType(value as EnvelopeType)}
-              options={ENVELOPE_TYPES.map((value) => ({
+              onValueChange={(value) => {
+                const type = value as EnvelopeType;
+                setNewType(type);
+                if (!allowedRuleKinds(type).includes(newKind)) {
+                  const [first] = allowedRuleKinds(type);
+                  if (first) setNewKind(first);
+                }
+              }}
+              options={RULED_ENVELOPE_TYPES.map((value) => ({
                 value,
                 label: envelopeTypeLabel(t, value),
               }))}
@@ -308,7 +312,7 @@ function RulesEditor({
             <ResponsiveSelect
               value={newKind}
               onValueChange={(value) => setNewKind(value as EnvelopeRuleKind)}
-              options={ENVELOPE_RULE_KINDS.map((value) => ({
+              options={allowedRuleKinds(newType).map((value) => ({
                 value,
                 label: t(`settings:envelopes.rules.kinds.${value}`),
               }))}

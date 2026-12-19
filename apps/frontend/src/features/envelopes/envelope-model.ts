@@ -7,6 +7,7 @@ import {
   type EnvelopeFacts,
   type EnvelopeFees,
   type EnvelopeRule,
+  type EnvelopeRuleKind,
   type EnvelopeType,
 } from "@/lib/types";
 
@@ -25,6 +26,31 @@ export function factsOf(envelope: AccountEnvelope): EnvelopeFacts {
 export function emptyFacts(envelopeType: EnvelopeType): EnvelopeFacts {
   return { envelopeType, fees: {} };
 }
+
+/**
+ * The rule kinds each envelope takes, as the backend checks them: at most one
+ * ceiling, and the PEA + PEA-PME ceiling set on the PEA-PME.
+ */
+const ALLOWED_RULE_KINDS: Partial<Record<EnvelopeType, readonly EnvelopeRuleKind[]>> = {
+  PEA: ["DEPOSIT_CEILING", "MILESTONE_YEARS"],
+  PEA_PME: ["COMBINED_DEPOSIT_CEILING", "MILESTONE_YEARS"],
+  ASSURANCE_VIE: ["MILESTONE_YEARS"],
+  PEL: ["DEPOSIT_CEILING"],
+  LIVRET_A: ["BALANCE_CEILING"],
+  LDDS: ["BALANCE_CEILING"],
+  LEP: ["BALANCE_CEILING"],
+  LIVRET_JEUNE: ["BALANCE_CEILING"],
+  CEL: ["BALANCE_CEILING"],
+};
+
+export function allowedRuleKinds(envelopeType: EnvelopeType): readonly EnvelopeRuleKind[] {
+  return ALLOWED_RULE_KINDS[envelopeType] ?? [];
+}
+
+/** The envelope types that take at least one rule, in the app's order. */
+export const RULED_ENVELOPE_TYPES: EnvelopeType[] = ENVELOPE_TYPES.filter(
+  (type) => allowedRuleKinds(type).length > 0,
+);
 
 /** Only an assurance-vie keeps a first versement date apart from its opening. */
 export function usesFirstDepositDate(envelopeType: EnvelopeType): boolean {

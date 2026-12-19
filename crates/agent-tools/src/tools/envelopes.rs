@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use wealthfolio_core::envelopes::{
     AccountEnvelopeOverview, CeilingBasis, CeilingNote, DepositsBaseline, EnvelopeFacts,
-    EnvelopeFees, EnvelopeRuleKind, EnvelopeType, SuggestionConfidence,
+    EnvelopeFees, EnvelopeRuleKind, EnvelopeType, SharedCeiling, SuggestionConfidence,
 };
 
 use crate::env::AgentEnvironment;
@@ -43,6 +43,9 @@ const ADVICE_NOTE: &str = "Informative figures computed from the activities and 
 pub struct GetAccountEnvelopesArgs {
     #[serde(default)]
     pub account_id: Option<String>,
+    /// Also list hidden (inactive) accounts, as get_accounts does.
+    #[serde(default)]
+    pub include_hidden: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -68,8 +71,16 @@ pub struct CeilingDto {
     pub currency: String,
     /// Null when it cannot be measured (see notes).
     pub used: Option<Decimal>,
+    /// For a PEA with its holder's PEA-PME: the smaller room of the PEA's
+    /// own ceiling and of the shared one.
     pub remaining: Option<Decimal>,
     pub percent_used: Option<Decimal>,
+    /// A balance ceiling: the day of the balance read.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub valued_on: Option<NaiveDate>,
+    /// A PEA with its holder's PEA-PME: the PEA + PEA-PME ceiling.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shared_ceiling: Option<SharedCeiling>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub counted_from: Option<NaiveDate>,
     pub deposit_count: usize,
@@ -128,6 +139,8 @@ impl From<AccountEnvelopeOverview> for AccountEnvelopeDto {
             }),
             used: fill.used.map(|used| used.round_dp(2)),
             remaining: fill.remaining.map(|remaining| remaining.round_dp(2)),
+            valued_on: fill.valued_on,
+            shared_ceiling: fill.shared_ceiling,
             kind: fill.kind,
             basis: fill.basis,
             ceiling: fill.ceiling,
@@ -175,7 +188,7 @@ impl AgentTool for GetAccountEnvelopes {
     }
 
     fn description(&self) -> &'static str {
-        "List the user's accounts with their French envelope (PEA, PEA-PME, assurance-vie, PER, CTO, Livret A, LDDS, LEP, Livret Jeune, CEL, PEL, compte courant, compte a terme, crypto wallet or platform, other): opening date, seniority (whole years and months, and the date of the 5-year PEA or 8-year assurance-vie milestone), envelope fees (management, versement, custody and arbitrage fees, in % or in the account currency), and how full the envelope's ceiling is in euros (cumulative versements for PEA and PEL, PEA with PEA-PME combined per holder, balance for livrets and CEL). Accounts without a confirmed envelope carry a suggestion only. Pass accountId for one account. Figures are informative, from the app's data."
+        "List the user's accounts with their French envelope (PEA, PEA-PME, assurance-vie, PER, CTO, Livret A, LDDS, LEP, Livret Jeune, CEL, PEL, compte courant, compte a terme, crypto wallet or platform, other): opening date, seniority (whole years and months, and the date of the 5-year PEA or 8-year assurance-vie milestone), envelope fees (management, versement, custody and arbitrage fees, in % or in the account currency), and how full the envelope's ceiling is in euros (cumulative versements for PEA and PEL, PEA with PEA-PME combined per holder, balance for livrets and CEL with its date). Accounts without a confirmed envelope carry a suggestion only. Hidden accounts are left out unless includeHidden is true; accountId returns that account even when hidden. Figures are informative, from the app's data."
     }
 
     fn input_schema(&self) -> serde_json::Value {
@@ -183,7 +196,8 @@ impl AgentTool for GetAccountEnvelopes {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-                "accountId": { "type": "string", "description": "Only this account (id from get_accounts)." }
+                "accountId": { "type": "string", "description": "Only this account (id from get_accounts)." },
+                "includeHidden": { "type": "boolean", "description": "Also list hidden accounts (isActive false). Default false." }
             }
         })
     }
@@ -207,7 +221,12 @@ impl AgentTool for GetAccountEnvelopes {
             Some(id) if !id.is_empty() => vec![service
                 .get_account_overview(id)
                 .map_err(|e| AgentToolError::InvalidInput(e.to_string()))?],
-            _ => service.get_overviews().map_err(failed)?,
+            _ => service
+                .get_overviews()
+                .map_err(failed)?
+                .into_iter()
+                .filter(|overview| args.include_hidden || overview.account.is_active)
+                .collect(),
         };
         let accounts: Vec<AccountEnvelopeDto> = overviews.into_iter().map(Into::into).collect();
         Ok(AgentToolResult {
@@ -613,6 +632,7 @@ mod tests {
     #[derive(Default)]
     struct FakeEnvelopes {
         stored: Mutex<Option<EnvelopeFacts>>,
+        hidden: bool,
     }
 
     impl FakeEnvelopes {
@@ -624,7 +644,7 @@ mod tests {
                     account_type: "SECURITIES".into(),
                     currency: "EUR".into(),
                     group: None,
-                    is_active: true,
+                    is_active: !self.hidden,
                 },
                 envelope: self
                     .stored
@@ -860,6 +880,21 @@ mod tests {
         assert_eq!(read["count"], 1);
         assert_eq!(read["accounts"][0]["accountName"], "Mon PEA");
         assert!(read["note"].as_str().unwrap().contains("not tax"));
+    }
+
+    #[tokio::test]
+    async fn read_tool_leaves_hidden_accounts_out_unless_asked() {
+        let env: Arc<dyn AgentEnvironment> = Arc::new(Env(Arc::new(FakeEnvelopes {
+            hidden: true,
+            ..FakeEnvelopes::default()
+        })));
+        let count = |args: serde_json::Value| {
+            let env = env.clone();
+            async move { GetAccountEnvelopes.call(env, args).await.unwrap().content["count"].clone() }
+        };
+        assert_eq!(count(json!({})).await, 0);
+        assert_eq!(count(json!({"includeHidden": true})).await, 1);
+        assert_eq!(count(json!({"accountId": "pea"})).await, 1);
     }
 
     #[test]

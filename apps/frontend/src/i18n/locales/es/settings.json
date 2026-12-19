@@ -1988,6 +1988,8 @@
       "remaining": "Quedan <amount></amount>",
       "above": "<amount></amount> por encima del límite",
       "baseline": "Incluye <amount></amount> declarados antes del historial registrado",
+      "shared_ceiling": "Límite común PEA y PEA-PME: <used></used> de {{ceiling}}",
+      "valued_on": "Saldo al {{date}}",
       "rule_of": "Regla vigente desde el {{date}}",
       "source": "fuente"
     },
@@ -1997,7 +1999,10 @@
       "HOLDINGS_TRACKED": "Esta cuenta solo sigue posiciones, así que sus aportaciones no se registran. Un total de aportaciones declarado hace medible el límite.",
       "NO_VALUATION": "Aún no hay valoración.",
       "INTEREST_CAN_EXCEED": "Los intereses pueden llevar el saldo por encima del límite; las aportaciones no.",
-      "CONVERSION_MISSING": "Algunos importes no se pudieron convertir a euros y quedan fuera."
+      "CONVERSION_MISSING": "Algunos importes no se pudieron convertir a euros y quedan fuera.",
+      "SHARED_CEILING_LIMITS": "El límite común de PEA y PEA-PME deja menos margen que el del PEA: lo que queda es ese margen menor.",
+      "SHARED_CEILING_UNMEASURED": "La otra cuenta del límite común de PEA y PEA-PME no se puede medir, así que el margen común es desconocido.",
+      "HOLDER_NEEDED": "Varias cuentas PEA o PEA-PME podrían compartir este límite: indica el titular de cada cuenta para contarlas juntas."
     },
     "dialog": {
       "title_new": "Definir el sobre",

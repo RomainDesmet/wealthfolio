@@ -144,6 +144,7 @@ describe("EnvelopesPage", () => {
         remaining: 0,
         depositCount: 0,
         notes: ["INTEREST_CAN_EXCEED"],
+        valuedOn: "2026-12-18",
         ruleEffectiveFrom: "2026-01-01",
       },
     };
@@ -154,6 +155,31 @@ describe("EnvelopesPage", () => {
     expect(within(section).getByText("Ceiling reached at 102%")).toBeInTheDocument();
     expect(within(section).getByText(/€450\.00/)).toBeInTheDocument();
     expect(within(section).getByText(/^\s*above the ceiling$/)).toBeInTheDocument();
+    expect(within(section).getByText(/^Balance on .*2026/)).toBeInTheDocument();
+  });
+
+  it("shows a PEA's room under the ceiling it shares with its PEA-PME", async () => {
+    const pea: AccountEnvelopeOverview = {
+      ...confirmedPea,
+      fill: {
+        ...confirmedPea.fill!,
+        used: 100000,
+        remaining: 0,
+        sharedCeiling: { ceiling: 225000, used: 225000 },
+        sharedWithAccountIds: ["pme"],
+        notes: ["SHARED_CEILING_LIMITS"],
+      },
+    };
+    adapters.getAccountEnvelopes.mockResolvedValue([pea]);
+    renderPage();
+
+    const section = (await screen.findByRole("link", { name: "Broker PEA" })).closest("section")!;
+    expect(within(section).getByText(/^PEA and PEA-PME combined ceiling:/)).toHaveTextContent(
+      "PEA and PEA-PME combined ceiling: €225,000.00 of €225,000.00",
+    );
+    expect(
+      within(section).getByText(/combined ceiling leaves less room than the PEA's own/),
+    ).toBeInTheDocument();
   });
 
   it("only suggests an envelope, and saves it once confirmed", async () => {

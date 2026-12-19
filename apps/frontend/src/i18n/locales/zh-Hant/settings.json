@@ -1928,6 +1928,8 @@
       "remaining": "剩餘 <amount></amount>",
       "above": "超出上限 <amount></amount>",
       "baseline": "含紀錄之前申報的 <amount></amount>",
+      "shared_ceiling": "PEA 與 PEA-PME 共同上限：<used></used> / {{ceiling}}",
+      "valued_on": "{{date}} 的餘額",
       "rule_of": "自 {{date}} 起生效的規則",
       "source": "來源"
     },
@@ -1937,7 +1939,10 @@
       "HOLDINGS_TRACKED": "此帳戶只記錄持倉，因此不記錄存入。申報存入累計後即可計算上限。",
       "NO_VALUATION": "尚無估值。",
       "INTEREST_CAN_EXCEED": "利息可使餘額超過上限，存入則不能。",
-      "CONVERSION_MISSING": "部分金額無法換算為歐元，已排除。"
+      "CONVERSION_MISSING": "部分金額無法換算為歐元，已排除。",
+      "SHARED_CEILING_LIMITS": "PEA 與 PEA-PME 共同上限留下的餘量小於 PEA 自身上限：顯示的剩餘即為這一較小餘量。",
+      "SHARED_CEILING_UNMEASURED": "PEA 與 PEA-PME 共同上限中的另一個帳戶無法計量，因此共同餘量未知。",
+      "HOLDER_NEEDED": "多個 PEA 或 PEA-PME 帳戶可能共用此上限：請填寫每個帳戶的持有人，以便合併計算。"
     },
     "dialog": {
       "title_new": "設定帳戶類型",

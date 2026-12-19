@@ -8,7 +8,9 @@ use rust_decimal::Decimal;
 use super::envelopes_model::{
     AccountEnvelopeOverview, EnvelopeFacts, EnvelopeRule, EnvelopeRuleSet, RULES_CURRENCY,
 };
-use super::envelopes_overview::{build_overviews, can_hold_envelope, needed_data, OverviewInputs};
+use super::envelopes_overview::{
+    build_overviews, can_hold_envelope, needed_data, Balance, OverviewInputs,
+};
 use super::envelopes_traits::{
     EnvelopeActivityReaderTrait, EnvelopeRepositoryTrait, EnvelopeServiceTrait,
 };
@@ -105,14 +107,22 @@ impl EnvelopeService {
             self.activities
                 .get_envelope_flow_activities(&needed.deposit_account_ids, None)?
         };
-        let balances: HashMap<String, (Decimal, String)> = if needed.balance_account_ids.is_empty()
-        {
+        let balances: HashMap<String, Balance> = if needed.balance_account_ids.is_empty() {
             HashMap::new()
         } else {
             self.valuation_service
                 .get_latest_valuations(&needed.balance_account_ids)?
                 .into_iter()
-                .map(|v| (v.account_id, (v.total_value, v.account_currency)))
+                .map(|v| {
+                    (
+                        v.account_id,
+                        Balance {
+                            value: v.total_value,
+                            currency: v.account_currency,
+                            valued_on: v.valuation_date,
+                        },
+                    )
+                })
                 .collect()
         };
         let to_euros = |amount: Decimal, currency: &str, date: Option<NaiveDate>| {

@@ -14,11 +14,11 @@ pub use envelopes_model::{
     rules_in_force, AccountEnvelope, AccountEnvelopeOverview, CeilingBasis, CeilingFill,
     CeilingNote, DepositsBaseline, EnvelopeAccountSummary, EnvelopeFacts, EnvelopeFees,
     EnvelopeFlowActivity, EnvelopeRule, EnvelopeRuleInput, EnvelopeRuleKind, EnvelopeRuleSet,
-    EnvelopeSuggestion, EnvelopeType, Seniority, SeniorityMilestone, SuggestionConfidence,
-    RULES_CURRENCY,
+    EnvelopeSuggestion, EnvelopeType, Seniority, SeniorityMilestone, SharedCeiling,
+    SuggestionConfidence, RULES_CURRENCY,
 };
 pub use envelopes_overview::{
-    build_overviews, can_hold_envelope, needed_data, NeededData, OverviewInputs, ToEuros,
+    build_overviews, can_hold_envelope, needed_data, Balance, NeededData, OverviewInputs, ToEuros,
 };
 pub use envelopes_service::{validate_rule_set, EnvelopeService};
 pub use envelopes_traits::{
