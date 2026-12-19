@@ -988,7 +988,7 @@ async fn initialize_profile_state(
             activity_repository.clone(),
             account_repo.clone(),
             asset_repository.clone(),
-            snapshot_repository.clone(),
+            snapshot_service.clone(),
             quote_service.clone(),
             fx_service.clone(),
             spending_treasury_service.clone(),

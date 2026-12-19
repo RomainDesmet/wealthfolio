@@ -14,7 +14,7 @@ use wealthfolio_core::assets::{Asset, AssetKind, AssetRepositoryTrait, Instrumen
 use wealthfolio_core::fx::currency::normalize_amount;
 use wealthfolio_core::fx::FxServiceTrait;
 use wealthfolio_core::portfolio::snapshot::{
-    is_quantity_significant, AccountStateSnapshot, SnapshotRepositoryTrait,
+    is_quantity_significant, AccountStateSnapshot, SnapshotServiceTrait,
 };
 use wealthfolio_core::quotes::{
     DividendCalendar, DividendEvent, FetchDividendsParams, QuoteServiceTrait,
@@ -66,7 +66,8 @@ pub struct PassiveIncomeService {
     activity_repo: Arc<dyn ActivityRepositoryTrait>,
     account_repo: Arc<dyn AccountRepositoryTrait>,
     asset_repo: Arc<dyn AssetRepositoryTrait>,
-    snapshot_repo: Arc<dyn SnapshotRepositoryTrait>,
+    /// Positions carried across the splits recorded since their snapshot.
+    snapshots: Arc<dyn SnapshotServiceTrait>,
     quote_service: Arc<dyn QuoteServiceTrait>,
     fx_service: Arc<dyn FxServiceTrait>,
     treasury: Arc<TreasuryService>,
@@ -79,7 +80,7 @@ impl PassiveIncomeService {
         activity_repo: Arc<dyn ActivityRepositoryTrait>,
         account_repo: Arc<dyn AccountRepositoryTrait>,
         asset_repo: Arc<dyn AssetRepositoryTrait>,
-        snapshot_repo: Arc<dyn SnapshotRepositoryTrait>,
+        snapshots: Arc<dyn SnapshotServiceTrait>,
         quote_service: Arc<dyn QuoteServiceTrait>,
         fx_service: Arc<dyn FxServiceTrait>,
         treasury: Arc<TreasuryService>,
@@ -88,7 +89,7 @@ impl PassiveIncomeService {
             activity_repo,
             account_repo,
             asset_repo,
-            snapshot_repo,
+            snapshots,
             quote_service,
             fx_service,
             treasury,
@@ -217,8 +218,8 @@ impl PassiveIncomeService {
         // Dividends: the holdings held today, and those sold since a dividend they are
         // still owed (its ex-date passed, or the payment already recorded).
         let snapshots = self
-            .snapshot_repo
-            .get_all_latest_snapshots(account_ids)
+            .snapshots
+            .get_latest_snapshots_as_of(account_ids, today)
             .map_err(|e| anyhow::anyhow!(e.to_string()))?;
         let positions = dividend_holdings(held_positions(&snapshots), &dated, today);
         let asset_ids: Vec<String> = {
@@ -459,9 +460,10 @@ impl PassiveIncomeService {
     /// The quantity of `asset_id` the account held at the end of `day`.
     fn quantity_on(&self, account_id: &str, asset_id: &str, day: NaiveDate) -> Option<f64> {
         let snapshot = self
-            .snapshot_repo
-            .get_latest_snapshot_before_date(account_id, day)
-            .ok()??;
+            .snapshots
+            .get_latest_snapshots_as_of(&[account_id.to_string()], day)
+            .ok()?
+            .remove(account_id)?;
         snapshot
             .positions
             .get(asset_id)

@@ -467,19 +467,6 @@ async fn build_context(
         valuation_repository.clone(),
     ));
 
-    // Income: the interest and dividends expected over the next twelve months.
-    let passive_income_service = Arc::new(
-        wealthfolio_spending::passive_income::PassiveIncomeService::new(
-            activity_repository.clone(),
-            account_repository.clone(),
-            asset_repository.clone(),
-            snapshot_repository.clone(),
-            quote_service.clone(),
-            fx_service.clone(),
-            spending_treasury_service.clone(),
-        ),
-    );
-
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
     let spending_insight_repo: Arc<dyn wealthfolio_spending::budget::BudgetRepositoryTrait> =
         Arc::new(
@@ -549,6 +536,19 @@ async fn build_context(
             activity_repository.clone(),
         )
         .with_event_sink(domain_event_sink.clone()),
+    );
+
+    // Income: the interest and dividends expected over the next twelve months.
+    let passive_income_service = Arc::new(
+        wealthfolio_spending::passive_income::PassiveIncomeService::new(
+            activity_repository.clone(),
+            account_repository.clone(),
+            asset_repository.clone(),
+            snapshot_service.clone(),
+            quote_service.clone(),
+            fx_service.clone(),
+            spending_treasury_service.clone(),
+        ),
     );
 
     let goal_service = Arc::new(
