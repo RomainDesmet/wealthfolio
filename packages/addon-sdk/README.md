@@ -601,25 +601,25 @@ for a scope that mixes holdings and transactions accounts).
 
 ### Permission Categories
 
-| Category              | Risk Level | Description                                  |
-| --------------------- | ---------- | -------------------------------------------- |
-| `market-data`         | Low        | Search and synchronize market data           |
-| `quotes`              | Low        | Read and update quotes                       |
-| `events`              | Low        | Listen to application events                 |
-| `currency`            | Low        | Access exchange rates                        |
-| `assets`              | Medium     | Read and update financial asset profiles     |
-| `performance`         | Medium     | Calculate portfolio performance              |
-| `spending`            | Medium     | View categories and manage spending rules    |
-| `financial-planning`  | Medium     | Manage goals and allocations                 |
-| `files`               | Medium     | Open host file dialogs                       |
-| `settings`            | Medium     | Access application configuration             |
-| `portfolio`           | High       | Access holdings and valuations               |
-| `activities`          | High       | Access and modify transaction history        |
-| `accounts`            | High       | Access and create accounts                   |
-| `snapshots`           | High       | Access and modify holdings snapshots         |
-| `network`             | High       | Request declared external HTTPS hosts        |
-| `external-links`      | High       | Open pages and sign-ins on approved hosts    |
-| `secrets`             | High       | Store and use secrets through the OS keyring |
+| Category             | Risk Level | Description                                  |
+| -------------------- | ---------- | -------------------------------------------- |
+| `market-data`        | Low        | Search and synchronize market data           |
+| `quotes`             | Low        | Read and update quotes                       |
+| `events`             | Low        | Listen to application events                 |
+| `currency`           | Low        | Access exchange rates                        |
+| `assets`             | Medium     | Read and update financial asset profiles     |
+| `performance`        | Medium     | Calculate portfolio performance              |
+| `spending`           | Medium     | View categories and manage spending rules    |
+| `financial-planning` | Medium     | Manage goals and allocations                 |
+| `files`              | Medium     | Open host file dialogs                       |
+| `settings`           | Medium     | Access application configuration             |
+| `portfolio`          | High       | Access holdings and valuations               |
+| `activities`         | High       | Access and modify transaction history        |
+| `accounts`           | High       | Access and create accounts                   |
+| `snapshots`          | High       | Access and modify holdings snapshots         |
+| `network`            | High       | Request declared external HTTPS hosts        |
+| `external-links`     | High       | Open pages and sign-ins on approved hosts    |
+| `secrets`            | High       | Store and use secrets through the OS keyring |
 
 `ui`, `navigation.navigate`, `query`, `toast`, `logger`, and `storage` are
 baseline capabilities and must not be declared as permissions.
@@ -877,32 +877,32 @@ ctx.api.logger.debug(`Debug info: ${JSON.stringify(debugData)}`);
 
 ### Available API Methods
 
-| Method                                     | Description                                 | Permission Required   |
-| ------------------------------------------ | ------------------------------------------- | --------------------- |
-| `portfolio.getHoldings(scope)`             | Get holdings by account scope or account ID | `portfolio`           |
-| `portfolio.getHolding(accountId, assetId)` | Get a specific holding                      | `portfolio`           |
-| `performance.calculateSummary(params)`     | Calculate performance metrics               | `performance`         |
-| `accounts.getAll()`                        | Get all account information                 | `accounts`            |
-| `accounts.create(account)`                 | Create an account                           | `accounts`            |
-| `activities.getAll(accountId?)`            | Get activity history                        | `activities`          |
-| `activities.create(activity)`              | Create an activity                          | `activities`          |
-| `market.searchTicker(query)`               | Search for tickers                          | `market-data`         |
-| `assets.getProfile(assetId)`               | Get a financial asset profile               | `assets`              |
-| `quotes.getHistory(assetId)`               | Get historical quotes                       | `quotes`              |
-| `exchangeRates.getRatesForDates(pairs)`    | Resolve dated exchange rates                | `currency`            |
-| `spending.isEnabled()`                     | Check whether Spending is enabled           | `spending`            |
-| `spending.getCategories(kind?)`            | List expense, income, or savings categories | `spending`            |
-| `spending.getRules()`                      | List this addon's categorization rules      | `spending`            |
-| `spending.saveRule(rule)`                  | Create or update an addon-owned rule        | `spending`            |
-| `spending.deleteRule(ruleKey)`             | Delete an addon-owned rule                  | `spending`            |
-| `spending.rerunRules(onlyUncategorized?)`  | Re-run categorization rules                 | `spending`            |
-| `goals.getAll()`                           | Get financial goals                         | `financial-planning`  |
-| `settings.get()`                           | Get application settings                    | `settings`            |
-| `navigation.openExternal(url)`             | Open an approved HTTPS page in the browser  | `external-links`      |
-| `navigation.startRedirectFlow(options)`    | Sign in at a provider, desktop and web      | `external-links`      |
-| `navigation.getRedirectUri()`              | Get this addon's sign-in callback address   | None                  |
-| `network.getApprovedHosts()`               | List the network hosts the user approved    | None                  |
-| `query.getClient()`                        | Get this addon's QueryClient                | None                  |
+| Method                                     | Description                                 | Permission Required  |
+| ------------------------------------------ | ------------------------------------------- | -------------------- |
+| `portfolio.getHoldings(scope)`             | Get holdings by account scope or account ID | `portfolio`          |
+| `portfolio.getHolding(accountId, assetId)` | Get a specific holding                      | `portfolio`          |
+| `performance.calculateSummary(params)`     | Calculate performance metrics               | `performance`        |
+| `accounts.getAll()`                        | Get all account information                 | `accounts`           |
+| `accounts.create(account)`                 | Create an account                           | `accounts`           |
+| `activities.getAll(accountId?)`            | Get activity history                        | `activities`         |
+| `activities.create(activity)`              | Create an activity                          | `activities`         |
+| `market.searchTicker(query)`               | Search for tickers                          | `market-data`        |
+| `assets.getProfile(assetId)`               | Get a financial asset profile               | `assets`             |
+| `quotes.getHistory(assetId)`               | Get historical quotes                       | `quotes`             |
+| `exchangeRates.getRatesForDates(pairs)`    | Resolve dated exchange rates                | `currency`           |
+| `spending.isEnabled()`                     | Check whether Spending is enabled           | `spending`           |
+| `spending.getCategories(kind?)`            | List expense, income, or savings categories | `spending`           |
+| `spending.getRules()`                      | List this addon's categorization rules      | `spending`           |
+| `spending.saveRule(rule)`                  | Create or update an addon-owned rule        | `spending`           |
+| `spending.deleteRule(ruleKey)`             | Delete an addon-owned rule                  | `spending`           |
+| `spending.rerunRules(onlyUncategorized?)`  | Re-run categorization rules                 | `spending`           |
+| `goals.getAll()`                           | Get financial goals                         | `financial-planning` |
+| `settings.get()`                           | Get application settings                    | `settings`           |
+| `navigation.openExternal(url)`             | Open an approved HTTPS page in the browser  | `external-links`     |
+| `navigation.startRedirectFlow(options)`    | Sign in at a provider, desktop and web      | `external-links`     |
+| `navigation.getRedirectUri()`              | Get this addon's sign-in callback address   | None                 |
+| `network.getApprovedHosts()`               | List the network hosts the user approved    | None                 |
+| `query.getClient()`                        | Get this addon's QueryClient                | None                 |
 
 The Spending and dated exchange-rate APIs require Wealthfolio 3.8 or newer. See
 the [complete API reference](../../docs/addons/addon-api-reference.md).
