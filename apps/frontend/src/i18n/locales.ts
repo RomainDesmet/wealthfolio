@@ -79,6 +79,7 @@ export const NAMESPACES = [
   "health",
   "sync",
   "connect",
+  "report",
 ] as const;
 
 export const DEFAULT_NAMESPACE = "common";

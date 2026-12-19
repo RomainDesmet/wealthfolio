@@ -1,0 +1,202 @@
+{
+  "title": "資産レポート",
+  "document_title": "資産レポート {{year}}",
+  "page_footer": "資産レポート {{year}}",
+  "loading": "レポートを準備中… {{total}} セクション中 {{done}} を読み込み済み",
+  "snapshot": "{{date}} 時点",
+  "toolbar": {
+    "back": "戻る",
+    "year": "レポートの年",
+    "year_current": "{{year}}（進行中、{{date}} 時点）",
+    "print": "印刷または PDF に保存"
+  },
+  "privacy": {
+    "notice": "プライバシーモードがオンです：画面上の金額は非表示です。印刷時に表示するかどうかを選べます。",
+    "dialog_title": "金額を表示して印刷しますか？",
+    "dialog_body": "プライバシーモードは画面上の金額を隠します。印刷または PDF では金額を表示することも、隠したままにすることもできます。設定は変わりません。",
+    "cancel": "キャンセル",
+    "print_hidden": "非表示のまま",
+    "print_revealed": "金額を表示"
+  },
+  "missing": {
+    "title": "このレポートに含まれないもの",
+    "reason": {
+      "empty": "この年のデータがありません",
+      "error": "読み込めませんでした",
+      "off": "支出機能がオフです",
+      "loading": "読み込み中"
+    }
+  },
+  "sections": {
+    "netWorth": "純資産",
+    "performance": "投資パフォーマンス",
+    "spending": "支出と収入",
+    "treasury": "現金の備え",
+    "income": "不労所得",
+    "envelopes": "税制口座：含み税と手数料",
+    "exposure": "国・セクター別エクスポージャー",
+    "goals": "目標",
+    "debt": "負債"
+  },
+  "chapters": {
+    "wealth": "資産",
+    "flows": "この年のお金の流れ",
+    "structure": "構成",
+    "projects": "目標と負債"
+  },
+  "cover": {
+    "net_worth": "{{date}} の純資産",
+    "performance": "投資リターン（TWR）",
+    "savings_rate": "貯蓄率",
+    "spent": "支出 {{amount}}",
+    "passive_income": "受け取った不労所得",
+    "reserve": "現金の備え",
+    "in_progress": "進行中の年、{{date}} までの数値",
+    "edited_on": "{{date}} 作成",
+    "currency": "基準通貨：{{currency}}",
+    "key_figures": "この年のまとめ",
+    "contents": "目次",
+    "empty": "この年のデータはまだありません。"
+  },
+  "net_worth": {
+    "at": "{{date}}",
+    "change": "年間の変化",
+    "assets_liabilities": "資産",
+    "liabilities_sub": "負債：{{amount}}",
+    "curve": "月末の純資産",
+    "by_category": "資産カテゴリー別",
+    "col_category": "カテゴリー",
+    "col_change": "変化",
+    "liabilities": "負債",
+    "total": "純資産",
+    "origin": "変化の内訳",
+    "origins": {
+      "contributions": "純入金",
+      "market": "運用益",
+      "other_assets": "その他の資産",
+      "debt_repaid": "返済した負債"
+    }
+  },
+  "performance": {
+    "whole_portfolio": "ポートフォリオ全体",
+    "twr": "時間加重収益率",
+    "twr_hint": "入出金の影響を除く",
+    "mwr": "金額加重収益率",
+    "mwr_hint": "入金のタイミングを反映",
+    "gain": "年間の利益",
+    "risk": "ボラティリティ",
+    "drawdown": "最大下落：{{value}}",
+    "by_account": "口座別",
+    "col_account": "口座",
+    "col_twr": "TWR",
+    "col_mwr": "MWR",
+    "col_gain": "利益"
+  },
+  "spending": {
+    "spent": "支出",
+    "income": "収入",
+    "savings_rate": "貯蓄率",
+    "savings_rate_hint": "使わなかった収入の割合",
+    "saved": "貯蓄に回した額",
+    "top_categories": "主なカテゴリー",
+    "other": "その他のカテゴリー",
+    "monthly": "月別の支出と収入"
+  },
+  "treasury": {
+    "reserve": "{{date}} の備え",
+    "reserve_value": "{{months}} か月分",
+    "no_average": "測定するには支出が足りません",
+    "cash": "{{date}} の現金",
+    "average": "月平均の支出",
+    "average_span": "{{from}}〜{{to}}",
+    "balance_change": "残高の推移",
+    "balance_span": "{{from}} から {{to}} へ"
+  },
+  "income": {
+    "received": "{{year}} 年の受取額",
+    "received_short": "受取額",
+    "dividends": "配当",
+    "interest": "利息",
+    "forecast": "今後 12 か月の見込み",
+    "forecast_sub": "うち確定 {{confirmed}}、{{from}}〜{{to}}",
+    "monthly": "月別の不労所得受取額",
+    "unconverted": "為替レートがないため除外：{{currencies}}"
+  },
+  "envelopes": {
+    "col_envelope": "口座の種類",
+    "col_value": "評価額",
+    "col_tax": "含み税",
+    "col_fees": "年間手数料",
+    "accounts": "{{n}} 口座",
+    "total": "合計",
+    "tax_at_exit": "引き出し時に課税、未計算（退職貯蓄プラン）。",
+    "milestones": "保有期間のマイルストーン",
+    "milestone_state": {
+      "reachedInYear": "{{year}} 年に到達",
+      "reachedSince": "その後到達",
+      "upcoming": "今後"
+    },
+    "milestone": "{{account}}（{{envelope}}）：{{date}} に {{years}} 年"
+  },
+  "exposure": {
+    "invested": "投資額",
+    "effective_countries": "国（実質数）",
+    "effective_sectors": "セクター（実質数）",
+    "largest": "最大：{{name}}、{{share}}",
+    "covered": "ファンドを透過して把握",
+    "top_countries": "主な国",
+    "top_sectors": "主なセクター"
+  },
+  "goals": {
+    "col_goal": "目標",
+    "col_status": "状況",
+    "col_progress": "進捗",
+    "col_amount": "貯蓄額 / 目標額",
+    "col_deadline": "期限",
+    "no_deadline": "期限なし",
+    "status": {
+      "achieved": "達成",
+      "on_track": "順調",
+      "at_risk": "要注意",
+      "off_track": "遅れ",
+      "not_applicable": "追跡なし"
+    }
+  },
+  "debt": {
+    "ratio": "返済負担率",
+    "reference": "目安：{{value}}",
+    "state": {
+      "paidOff": "すべてのローンは返済済みです。",
+      "noPayment": "既知の返済額なし：未測定。",
+      "noIncome": "測定に使える既知の収入がありません。",
+      "zeroIncome": "期間中の収入なし：未測定。"
+    },
+    "monthly_payments": "月々の返済額",
+    "remaining": "残元本",
+    "col_loan": "ローン",
+    "col_remaining": "残高",
+    "col_rate": "金利",
+    "col_end": "終了"
+  },
+  "notes": {
+    "title": "出典と前提",
+    "general": "Wealthfolio の数値を基準通貨に換算しています。個人の状況を考慮しない推計であり、助言でも税務申告でもありません。",
+    "net_worth": "純資産：その年の最初と最後の評価額。カテゴリー別の変化も同じ 2 つの日付を比較します。",
+    "performance": "時間加重収益率（TWR）は入出金の影響を除き、金額加重収益率（MWR）はその日付を反映します。どちらもその年のみを対象とし、年率換算はしません。",
+    "spending": "支出と収入：「支出」で追跡している口座とカテゴリー。貯蓄率 =（収入 − 支出）÷ 収入。",
+    "treasury": "備え：追跡口座の現金を、直近最大 12 か月（完了月）の月平均支出で割った値。",
+    "forecast": "不労所得の見込み：発表済み、または過去の支払いから推計した配当と、定期的な利息。今日からの推計です。",
+    "envelopes": "含み税：記録された税制ルールで、今日すべて引き出した場合の税額。手数料：ファンドと口座の 1 年分の手数料の推計。",
+    "exposure": "エクスポージャー：配分を公表しているファンドを透過して見た投資。実質数は、その配分が何個の均等な比重に相当するかを示します。",
+    "snapshot": "「… 時点」と記されたセクションには履歴がなく、年末ではなく作成日の状況を示します。"
+  },
+  "entry": {
+    "button": "年間レポート",
+    "button_hint": "直近の 1 年間の資産レポート。印刷または PDF に保存できます",
+    "card_title": "年間資産レポート",
+    "card_subtitle": "印刷または PDF に保存できる文書：資産、パフォーマンス、支出、収入、税制口座、目標、負債。",
+    "card_hint": "レポートは専用のページで開きます。そこで「印刷または PDF に保存」を使ってください。",
+    "open": "レポートを開く",
+    "year": "年"
+  }
+}

@@ -1,0 +1,615 @@
+/* Bilan patrimonial : une feuille A4 à l'écran (claire ou sombre, selon le thème) et sur
+   papier (toujours claire, noir sur blanc). Les couleurs passent par des variables du
+   bilan : l'impression les remplace, sans dépendre du thème de l'application. */
+
+.bilan-screen {
+  --bilan-ink: var(--color-foreground);
+  --bilan-muted: var(--color-muted-foreground);
+  --bilan-rule: var(--color-border);
+  --bilan-paper: var(--color-card);
+  --bilan-desk: var(--color-muted);
+  --bilan-accent: #2f5d8a;
+  --bilan-accent-soft: rgba(47, 93, 138, 0.12);
+  --bilan-track: rgba(127, 127, 127, 0.16);
+  --bilan-row-hover: rgba(127, 127, 127, 0.08);
+  --bilan-good: #2e7d4f;
+  --bilan-warn: #a86a00;
+  --bilan-bad: #b3261e;
+  color: var(--bilan-ink);
+  background: var(--bilan-desk);
+}
+
+.dark .bilan-screen {
+  --bilan-accent: #8fb6dd;
+  --bilan-accent-soft: rgba(143, 182, 221, 0.16);
+  --bilan-good: #7cc79a;
+  --bilan-warn: #e3b35c;
+  --bilan-bad: #f08a80;
+}
+
+@media screen {
+  .bilan-screen {
+    height: 100dvh;
+    overflow-y: auto;
+  }
+}
+
+/* ------------------------------------------------------------ Barre d'outils (écran) */
+
+.bilan-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.5rem) 1rem 0.5rem;
+  background: color-mix(in oklab, var(--bilan-desk) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--bilan-rule);
+}
+
+.bilan-toolbar-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bilan-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bilan-notices {
+  max-width: 210mm;
+  margin: 1rem auto 0;
+  padding: 0 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bilan-notice {
+  font-size: 0.85rem;
+  color: var(--bilan-muted);
+  border: 1px dashed var(--bilan-rule);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.bilan-notice ul {
+  margin: 0.25rem 0 0;
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+}
+
+/* ------------------------------------------------------------ La feuille */
+
+.bilan-sheet {
+  box-sizing: border-box;
+  max-width: 210mm;
+  margin: 1rem auto 3rem;
+  padding: 16mm 15mm;
+  background: var(--bilan-paper);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 8px 28px rgba(0, 0, 0, 0.08);
+  font-size: 10.5pt;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+@media screen and (max-width: 640px) {
+  .bilan-sheet {
+    margin: 0.75rem 0.5rem 2rem;
+    padding: 1.25rem 1rem;
+    border-radius: 0.5rem;
+  }
+  .bilan-toolbar-title {
+    display: none;
+  }
+  .bilan-toolbar {
+    justify-content: space-between;
+  }
+}
+
+.bilan-sheet h1,
+.bilan-sheet h2,
+.bilan-sheet h3 {
+  color: var(--bilan-ink);
+  margin: 0;
+}
+
+/* ------------------------------------------------------------ Couverture */
+
+.bilan-cover {
+  padding-bottom: 6mm;
+}
+
+.bilan-cover-kicker {
+  font-size: 10pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bilan-accent);
+}
+
+.bilan-cover-year {
+  font-size: 54pt;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 2mm 0 4mm !important;
+}
+
+.bilan-cover-meta {
+  color: var(--bilan-muted);
+  font-size: 9.5pt;
+  border-top: 2px solid var(--bilan-ink);
+  padding-top: 3mm;
+  margin-bottom: 8mm;
+}
+
+.bilan-cover-meta p {
+  margin: 0;
+}
+
+.bilan-cover-current {
+  color: var(--bilan-ink);
+  font-weight: 600;
+}
+
+.bilan-cover-heading {
+  font-size: 9pt !important;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bilan-muted) !important;
+  margin: 6mm 0 3mm !important;
+}
+
+.bilan-contents {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  columns: 2;
+  column-gap: 10mm;
+  list-style: decimal;
+  color: var(--bilan-muted);
+}
+
+.bilan-contents li {
+  padding: 0.5mm 0;
+}
+
+/* ------------------------------------------------------------ Chapitres et sections */
+
+.bilan-chapter {
+  margin-top: 8mm;
+}
+
+.bilan-chapter-title {
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bilan-accent);
+  border-bottom: 2px solid var(--bilan-ink);
+  padding-bottom: 1.5mm;
+  margin-bottom: 4mm;
+}
+
+.bilan-section {
+  margin-bottom: 7mm;
+}
+
+.bilan-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 3mm;
+}
+
+.bilan-section-head h2 {
+  font-size: 14pt;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.bilan-badge {
+  font-size: 8pt;
+  color: var(--bilan-muted);
+  border: 1px solid var(--bilan-rule);
+  border-radius: 999px;
+  padding: 0.2mm 2.5mm;
+  white-space: nowrap;
+}
+
+.bilan-subtitle {
+  font-size: 9pt !important;
+  font-weight: 600;
+  color: var(--bilan-muted) !important;
+  margin: 4mm 0 1.5mm !important;
+}
+
+.bilan-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(38mm, 1fr));
+  gap: 3mm;
+}
+
+.bilan-kpi {
+  border-inline-start: 2px solid var(--bilan-accent);
+  padding: 0.5mm 0 0.5mm 3mm;
+  border-radius: 0 0.25rem 0.25rem 0;
+  transition: background-color 120ms ease;
+}
+
+.bilan-kpi:hover {
+  background: var(--bilan-row-hover);
+}
+
+.bilan-kpi-label {
+  font-size: 8.5pt;
+  color: var(--bilan-muted);
+}
+
+.bilan-kpi-value {
+  font-size: 14pt;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.bilan-kpis-cover .bilan-kpi-value {
+  font-size: 17pt;
+}
+
+.bilan-kpi-sub {
+  font-size: 8.5pt;
+  color: var(--bilan-muted);
+}
+
+.bilan-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70mm, 1fr));
+  gap: 0 8mm;
+}
+
+.bilan-muted {
+  color: var(--bilan-muted);
+  font-weight: 400;
+}
+
+.bilan-note {
+  font-size: 8.5pt;
+  color: var(--bilan-muted);
+  margin: 1.5mm 0 0;
+}
+
+/* ------------------------------------------------------------ Tableaux */
+
+.bilan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+  font-variant-numeric: tabular-nums;
+}
+
+.bilan-table th,
+.bilan-table td {
+  padding: 1.1mm 1.5mm;
+  text-align: start;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--bilan-rule);
+}
+
+.bilan-table thead th {
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--bilan-muted);
+  border-bottom: 1px solid var(--bilan-ink);
+}
+
+.bilan-table tbody th {
+  font-weight: 500;
+}
+
+.bilan-table tfoot th,
+.bilan-table tfoot td {
+  font-weight: 650;
+  border-top: 1px solid var(--bilan-ink);
+  border-bottom: none;
+}
+
+.bilan-table .num {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.bilan-table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.bilan-table tbody tr:hover {
+  background: var(--bilan-row-hover);
+}
+
+.bilan-table-bars td.bar {
+  width: 32%;
+  vertical-align: middle;
+}
+
+.bilan-progress {
+  white-space: nowrap;
+}
+
+.bilan-progress .bilan-sharebar {
+  width: 22mm;
+  margin-inline-end: 2mm;
+  vertical-align: middle;
+}
+
+.bilan-status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1.2mm;
+  white-space: nowrap;
+}
+
+.bilan-status-mark {
+  font-size: 8pt;
+}
+
+.bilan-status[data-status="on_track"] .bilan-status-mark,
+.bilan-status[data-status="achieved"] .bilan-status-mark {
+  color: var(--bilan-good);
+}
+
+.bilan-status[data-status="at_risk"] .bilan-status-mark {
+  color: var(--bilan-warn);
+}
+
+.bilan-status[data-status="off_track"] .bilan-status-mark {
+  color: var(--bilan-bad);
+}
+
+.bilan-milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 9.5pt;
+}
+
+.bilan-milestones li {
+  display: flex;
+  gap: 3mm;
+  padding: 1mm 0;
+  border-bottom: 1px solid var(--bilan-rule);
+}
+
+.bilan-milestone-state {
+  flex: 0 0 26mm;
+  font-weight: 600;
+}
+
+.bilan-milestones li[data-state="upcoming"] .bilan-milestone-state {
+  color: var(--bilan-muted);
+}
+
+/* ------------------------------------------------------------ Graphiques */
+
+.bilan-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.bilan-grid {
+  stroke: var(--bilan-rule);
+  stroke-width: 0.6;
+}
+
+.bilan-axis {
+  fill: var(--bilan-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bilan-line {
+  fill: none;
+  stroke: var(--bilan-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.bilan-area {
+  fill: var(--bilan-accent-soft);
+}
+
+.bilan-point {
+  fill: var(--bilan-paper);
+  stroke: var(--bilan-accent);
+  stroke-width: 1.6;
+  transition: r 120ms ease;
+}
+
+.bilan-point:hover {
+  r: 5;
+}
+
+.bilan-bar {
+  fill: var(--bilan-accent);
+  transition: opacity 120ms ease;
+}
+
+.bilan-bar-hatched {
+  stroke: var(--bilan-accent);
+  stroke-width: 0.8;
+}
+
+.bilan-chart .bilan-bar:hover {
+  opacity: 0.7;
+}
+
+.bilan-hatch-bg {
+  fill: var(--bilan-paper);
+}
+
+.bilan-hatch-line {
+  stroke: var(--bilan-accent);
+  stroke-width: 1.6;
+}
+
+.bilan-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5mm;
+  font-size: 8.5pt;
+  color: var(--bilan-muted);
+  margin-bottom: 1mm;
+}
+
+.bilan-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5mm;
+}
+
+.bilan-swatch {
+  width: 3mm;
+  height: 3mm;
+}
+
+.bilan-sharebar {
+  display: inline-block;
+  width: 100%;
+  height: 2.2mm;
+}
+
+.bilan-sharebar-track {
+  fill: var(--bilan-track);
+}
+
+.bilan-mark {
+  stroke: var(--bilan-ink);
+  stroke-width: 1.5;
+}
+
+.bilan-gauge {
+  display: grid;
+  gap: 1mm;
+  margin-top: 1mm;
+}
+
+/* ------------------------------------------------------------ Notes */
+
+.bilan-notes {
+  margin-top: 8mm;
+  padding-top: 3mm;
+  border-top: 1px solid var(--bilan-ink);
+  font-size: 8.5pt;
+  color: var(--bilan-muted);
+}
+
+.bilan-notes h2 {
+  font-size: 9pt !important;
+  font-weight: 600;
+  margin-bottom: 1.5mm !important;
+}
+
+.bilan-notes ul {
+  margin: 0;
+  padding-inline-start: 1rem;
+  list-style: disc;
+}
+
+.bilan-notes li {
+  margin-bottom: 1mm;
+}
+
+/* ------------------------------------------------------------ Impression */
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .bilan-screen,
+  .dark .bilan-screen {
+    --bilan-ink: #111;
+    --bilan-muted: #4a4a4a;
+    --bilan-rule: #c9c9c9;
+    --bilan-paper: #fff;
+    --bilan-desk: #fff;
+    --bilan-accent: #1f3f60;
+    --bilan-accent-soft: #e3e9f0;
+    --bilan-track: #e6e6e6;
+    --bilan-good: #1f5f3a;
+    --bilan-warn: #7a4d00;
+    --bilan-bad: #8c1d17;
+    color: #111;
+    background: #fff;
+    position: static;
+  }
+
+  .bilan-no-print {
+    display: none !important;
+  }
+
+  .bilan-sheet {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    font-size: 9.5pt;
+  }
+
+  .bilan-screen * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* La couverture tient seule sur la première page ; chaque chapitre ouvre une page. */
+  .bilan-cover {
+    break-after: page;
+  }
+
+  .bilan-chapter {
+    break-before: page;
+    margin-top: 0;
+  }
+
+  .bilan-section,
+  .bilan-kpis,
+  .bilan-chart,
+  .bilan-table tr,
+  .bilan-milestones li,
+  .bilan-notes {
+    break-inside: avoid;
+  }
+
+  .bilan-section-head,
+  .bilan-subtitle,
+  .bilan-chapter-title {
+    break-after: avoid;
+  }
+
+  .bilan-table thead {
+    display: table-header-group;
+  }
+
+  .bilan-kpi:hover,
+  .bilan-table tbody tr:hover {
+    background: none;
+  }
+}

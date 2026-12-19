@@ -1,0 +1,202 @@
+{
+  "title": "Wealth report",
+  "document_title": "Wealth report {{year}}",
+  "page_footer": "Wealth report {{year}}",
+  "loading": "Preparing the report… {{done}} of {{total}} sections read",
+  "snapshot": "As of {{date}}",
+  "toolbar": {
+    "back": "Back",
+    "year": "Year of the report",
+    "year_current": "{{year}} (in progress, as of {{date}})",
+    "print": "Print or save as PDF"
+  },
+  "privacy": {
+    "notice": "Privacy mode is on: amounts are hidden on screen. When you print, you can choose to show them.",
+    "dialog_title": "Print with the amounts?",
+    "dialog_body": "Privacy mode hides the amounts on screen. The printed page or PDF can show them, or keep them hidden. Your privacy setting does not change.",
+    "cancel": "Cancel",
+    "print_hidden": "Keep hidden",
+    "print_revealed": "Show the amounts"
+  },
+  "missing": {
+    "title": "Left out of this report",
+    "reason": {
+      "empty": "no data for this year",
+      "error": "could not be read",
+      "off": "Spending is turned off",
+      "loading": "still loading"
+    }
+  },
+  "sections": {
+    "netWorth": "Net worth",
+    "performance": "Investment performance",
+    "spending": "Spending and income",
+    "treasury": "Cash reserve",
+    "income": "Passive income",
+    "envelopes": "Tax wrappers: latent tax and fees",
+    "exposure": "Exposure by country and sector",
+    "goals": "Goals",
+    "debt": "Debt"
+  },
+  "chapters": {
+    "wealth": "Wealth",
+    "flows": "The year's cash flows",
+    "structure": "Structure",
+    "projects": "Goals and debt"
+  },
+  "cover": {
+    "net_worth": "Net worth on {{date}}",
+    "performance": "Investment return (TWR)",
+    "savings_rate": "Savings rate",
+    "spent": "{{amount}} spent",
+    "passive_income": "Passive income received",
+    "reserve": "Cash reserve",
+    "in_progress": "Year in progress, figures up to {{date}}",
+    "edited_on": "Issued on {{date}}",
+    "currency": "Reporting currency: {{currency}}",
+    "key_figures": "The year at a glance",
+    "contents": "Contents",
+    "empty": "No data yet for this year."
+  },
+  "net_worth": {
+    "at": "On {{date}}",
+    "change": "Change over the year",
+    "assets_liabilities": "Assets",
+    "liabilities_sub": "Liabilities: {{amount}}",
+    "curve": "Net worth at each month end",
+    "by_category": "By asset category",
+    "col_category": "Category",
+    "col_change": "Change",
+    "liabilities": "Liabilities",
+    "total": "Net worth",
+    "origin": "Where the change comes from",
+    "origins": {
+      "contributions": "Net contributions",
+      "market": "Investment gains",
+      "other_assets": "Other assets",
+      "debt_repaid": "Debt repaid"
+    }
+  },
+  "performance": {
+    "whole_portfolio": "Whole portfolio",
+    "twr": "Time-weighted return",
+    "twr_hint": "deposits and withdrawals set aside",
+    "mwr": "Money-weighted return",
+    "mwr_hint": "accounts for when money came in",
+    "gain": "Gain over the year",
+    "risk": "Volatility",
+    "drawdown": "largest drop: {{value}}",
+    "by_account": "By account",
+    "col_account": "Account",
+    "col_twr": "TWR",
+    "col_mwr": "MWR",
+    "col_gain": "Gain"
+  },
+  "spending": {
+    "spent": "Spending",
+    "income": "Income",
+    "savings_rate": "Savings rate",
+    "savings_rate_hint": "share of income not spent",
+    "saved": "Set aside in savings",
+    "top_categories": "Main categories",
+    "other": "Other categories",
+    "monthly": "Spending and income by month"
+  },
+  "treasury": {
+    "reserve": "Reserve on {{date}}",
+    "reserve_value": "{{months}} months",
+    "no_average": "Not enough spending to measure it",
+    "cash": "Cash on {{date}}",
+    "average": "Average monthly spending",
+    "average_span": "{{from}} to {{to}}",
+    "balance_change": "Change in balance",
+    "balance_span": "from {{from}} to {{to}}"
+  },
+  "income": {
+    "received": "Received in {{year}}",
+    "received_short": "Received",
+    "dividends": "Dividends",
+    "interest": "Interest",
+    "forecast": "Expected over the next 12 months",
+    "forecast_sub": "{{confirmed}} confirmed, {{from}} to {{to}}",
+    "monthly": "Passive income received by month",
+    "unconverted": "Not included, no exchange rate: {{currencies}}"
+  },
+  "envelopes": {
+    "col_envelope": "Wrapper",
+    "col_value": "Value",
+    "col_tax": "Latent tax",
+    "col_fees": "Yearly fees",
+    "accounts": "{{n}} accounts",
+    "total": "Total",
+    "tax_at_exit": "Taxed on withdrawal, not computed (retirement savings plan).",
+    "milestones": "Seniority milestones",
+    "milestone_state": {
+      "reachedInYear": "Reached in {{year}}",
+      "reachedSince": "Reached since",
+      "upcoming": "Coming up"
+    },
+    "milestone": "{{account}} ({{envelope}}): {{years}} years on {{date}}"
+  },
+  "exposure": {
+    "invested": "Invested",
+    "effective_countries": "Countries, equivalent",
+    "effective_sectors": "Sectors, equivalent",
+    "largest": "largest: {{name}}, {{share}}",
+    "covered": "Seen through funds",
+    "top_countries": "Main countries",
+    "top_sectors": "Main sectors"
+  },
+  "goals": {
+    "col_goal": "Goal",
+    "col_status": "Status",
+    "col_progress": "Progress",
+    "col_amount": "Saved / target",
+    "col_deadline": "Deadline",
+    "no_deadline": "No deadline",
+    "status": {
+      "achieved": "Reached",
+      "on_track": "On track",
+      "at_risk": "At risk",
+      "off_track": "Off track",
+      "not_applicable": "Not tracked"
+    }
+  },
+  "debt": {
+    "ratio": "Debt-to-income ratio",
+    "reference": "reference: {{value}}",
+    "state": {
+      "paidOff": "All loans are repaid.",
+      "noPayment": "No known payment: not measured.",
+      "noIncome": "No known income to measure it.",
+      "zeroIncome": "No income over the period: not measured."
+    },
+    "monthly_payments": "Monthly payments",
+    "remaining": "Capital still owed",
+    "col_loan": "Loan",
+    "col_remaining": "Still owed",
+    "col_rate": "Rate",
+    "col_end": "Ends"
+  },
+  "notes": {
+    "title": "Sources and assumptions",
+    "general": "Figures from Wealthfolio, converted into the reporting currency. They are estimates that leave your personal situation aside: neither advice nor a tax return.",
+    "net_worth": "Net worth: the first and last valuations of the year; the change by category compares the same two dates.",
+    "performance": "Time-weighted return (TWR) sets deposits and withdrawals aside; money-weighted return (MWR) accounts for their dates. Both cover the year only, not annualised.",
+    "spending": "Spending and income: the accounts and categories followed in Spending. Savings rate = (income − spending) ÷ income.",
+    "treasury": "Cash reserve: the cash in the followed accounts divided by the average monthly spending of up to the last 12 complete months.",
+    "forecast": "Passive income expected: dividends announced or extrapolated from past payments, and regular interest. An estimate, measured from today.",
+    "envelopes": "Latent tax: what a full withdrawal would cost today under the tax rules on record. Fees: an estimate of a year of fund and wrapper fees.",
+    "exposure": "Exposure: holdings seen through the funds that publish their breakdown; the equivalent count is the number of equal weights the spread amounts to.",
+    "snapshot": "Sections marked “As of …” have no history: they describe the day the report was issued, not the end of the year."
+  },
+  "entry": {
+    "button": "Year report",
+    "button_hint": "Your wealth report for the last full year, to print or save as PDF",
+    "card_title": "Yearly wealth report",
+    "card_subtitle": "A document to print or save as PDF: net worth, performance, spending, income, tax wrappers, goals and debt.",
+    "card_hint": "The report opens in its own page; use “Print or save as PDF” there.",
+    "open": "Open the report",
+    "year": "Year"
+  }
+}

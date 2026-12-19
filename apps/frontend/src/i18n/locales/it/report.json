@@ -1,0 +1,202 @@
+{
+  "title": "Bilancio patrimoniale",
+  "document_title": "Bilancio patrimoniale {{year}}",
+  "page_footer": "Bilancio patrimoniale {{year}}",
+  "loading": "Preparazione del bilancio… {{done}} sezioni lette su {{total}}",
+  "snapshot": "Situazione al {{date}}",
+  "toolbar": {
+    "back": "Indietro",
+    "year": "Anno del bilancio",
+    "year_current": "{{year}} (in corso, al {{date}})",
+    "print": "Stampa o salva in PDF"
+  },
+  "privacy": {
+    "notice": "La modalità privata è attiva: gli importi sono nascosti sullo schermo. In stampa potrà scegliere di mostrarli.",
+    "dialog_title": "Stampare con gli importi?",
+    "dialog_body": "La modalità privata nasconde gli importi sullo schermo. La pagina stampata o il PDF possono mostrarli o tenerli nascosti. La sua impostazione non cambia.",
+    "cancel": "Annulla",
+    "print_hidden": "Tienili nascosti",
+    "print_revealed": "Mostra gli importi"
+  },
+  "missing": {
+    "title": "Escluso da questo bilancio",
+    "reason": {
+      "empty": "nessun dato per quest'anno",
+      "error": "lettura non riuscita",
+      "off": "Spese è disattivato",
+      "loading": "ancora in caricamento"
+    }
+  },
+  "sections": {
+    "netWorth": "Patrimonio netto",
+    "performance": "Rendimento degli investimenti",
+    "spending": "Spese ed entrate",
+    "treasury": "Riserva di liquidità",
+    "income": "Reddito passivo",
+    "envelopes": "Contenitori fiscali: imposta latente e costi",
+    "exposure": "Esposizione per paese e settore",
+    "goals": "Obiettivi",
+    "debt": "Indebitamento"
+  },
+  "chapters": {
+    "wealth": "Patrimonio",
+    "flows": "I flussi dell'anno",
+    "structure": "Struttura",
+    "projects": "Obiettivi e debiti"
+  },
+  "cover": {
+    "net_worth": "Patrimonio netto al {{date}}",
+    "performance": "Rendimento degli investimenti (TWR)",
+    "savings_rate": "Tasso di risparmio",
+    "spent": "{{amount}} spesi",
+    "passive_income": "Reddito passivo ricevuto",
+    "reserve": "Riserva di liquidità",
+    "in_progress": "Anno in corso, dati al {{date}}",
+    "edited_on": "Emesso il {{date}}",
+    "currency": "Valuta di riferimento: {{currency}}",
+    "key_figures": "L'anno in breve",
+    "contents": "Indice",
+    "empty": "Ancora nessun dato per quest'anno."
+  },
+  "net_worth": {
+    "at": "Al {{date}}",
+    "change": "Variazione nell'anno",
+    "assets_liabilities": "Attività",
+    "liabilities_sub": "Passività: {{amount}}",
+    "curve": "Patrimonio netto a fine mese",
+    "by_category": "Per categoria di attività",
+    "col_category": "Categoria",
+    "col_change": "Variazione",
+    "liabilities": "Passività",
+    "total": "Patrimonio netto",
+    "origin": "Da dove viene la variazione",
+    "origins": {
+      "contributions": "Versamenti netti",
+      "market": "Guadagni degli investimenti",
+      "other_assets": "Altre attività",
+      "debt_repaid": "Debiti rimborsati"
+    }
+  },
+  "performance": {
+    "whole_portfolio": "Intero portafoglio",
+    "twr": "Rendimento ponderato per il tempo",
+    "twr_hint": "senza l'effetto di versamenti e prelievi",
+    "mwr": "Rendimento ponderato per il denaro",
+    "mwr_hint": "tiene conto della data dei versamenti",
+    "gain": "Guadagno dell'anno",
+    "risk": "Volatilità",
+    "drawdown": "calo massimo: {{value}}",
+    "by_account": "Per conto",
+    "col_account": "Conto",
+    "col_twr": "TWR",
+    "col_mwr": "MWR",
+    "col_gain": "Guadagno"
+  },
+  "spending": {
+    "spent": "Spese",
+    "income": "Entrate",
+    "savings_rate": "Tasso di risparmio",
+    "savings_rate_hint": "quota delle entrate non spesa",
+    "saved": "Messo da parte nei risparmi",
+    "top_categories": "Categorie principali",
+    "other": "Altre categorie",
+    "monthly": "Spese ed entrate per mese"
+  },
+  "treasury": {
+    "reserve": "Riserva al {{date}}",
+    "reserve_value": "{{months}} mesi",
+    "no_average": "Spese insufficienti per misurarla",
+    "cash": "Liquidità al {{date}}",
+    "average": "Spesa mensile media",
+    "average_span": "da {{from}} a {{to}}",
+    "balance_change": "Andamento del saldo",
+    "balance_span": "da {{from}} a {{to}}"
+  },
+  "income": {
+    "received": "Ricevuto nel {{year}}",
+    "received_short": "Ricevuto",
+    "dividends": "Dividendi",
+    "interest": "Interessi",
+    "forecast": "Previsto nei prossimi 12 mesi",
+    "forecast_sub": "di cui {{confirmed}} confermati, dal {{from}} al {{to}}",
+    "monthly": "Reddito passivo ricevuto per mese",
+    "unconverted": "Non conteggiate, senza tasso di cambio: {{currencies}}"
+  },
+  "envelopes": {
+    "col_envelope": "Contenitore",
+    "col_value": "Valore",
+    "col_tax": "Imposta latente",
+    "col_fees": "Costi annui",
+    "accounts": "{{n}} conti",
+    "total": "Totale",
+    "tax_at_exit": "Tassato all'uscita, non calcolato (piano pensionistico).",
+    "milestones": "Traguardi di anzianità",
+    "milestone_state": {
+      "reachedInYear": "Raggiunto nel {{year}}",
+      "reachedSince": "Raggiunto in seguito",
+      "upcoming": "In arrivo"
+    },
+    "milestone": "{{account}} ({{envelope}}): {{years}} anni il {{date}}"
+  },
+  "exposure": {
+    "invested": "Investito",
+    "effective_countries": "Paesi, in equivalente",
+    "effective_sectors": "Settori, in equivalente",
+    "largest": "il primo: {{name}}, {{share}}",
+    "covered": "Visto attraverso i fondi",
+    "top_countries": "Paesi principali",
+    "top_sectors": "Settori principali"
+  },
+  "goals": {
+    "col_goal": "Obiettivo",
+    "col_status": "Stato",
+    "col_progress": "Avanzamento",
+    "col_amount": "Risparmiato / obiettivo",
+    "col_deadline": "Scadenza",
+    "no_deadline": "Nessuna scadenza",
+    "status": {
+      "achieved": "Raggiunto",
+      "on_track": "In linea",
+      "at_risk": "A rischio",
+      "off_track": "Fuori traiettoria",
+      "not_applicable": "Non seguito"
+    }
+  },
+  "debt": {
+    "ratio": "Tasso di indebitamento",
+    "reference": "riferimento: {{value}}",
+    "state": {
+      "paidOff": "Tutti i prestiti sono rimborsati.",
+      "noPayment": "Nessuna rata nota: non misurato.",
+      "noIncome": "Nessun reddito noto per misurarlo.",
+      "zeroIncome": "Nessun reddito nel periodo: non misurato."
+    },
+    "monthly_payments": "Rate mensili",
+    "remaining": "Capitale residuo",
+    "col_loan": "Prestito",
+    "col_remaining": "Residuo",
+    "col_rate": "Tasso",
+    "col_end": "Fine"
+  },
+  "notes": {
+    "title": "Fonti e ipotesi",
+    "general": "Dati di Wealthfolio, convertiti nella valuta di riferimento. Sono stime che non considerano la sua situazione personale: né una consulenza, né una dichiarazione fiscale.",
+    "net_worth": "Patrimonio netto: prima e ultima valutazione dell'anno; la variazione per categoria confronta le stesse due date.",
+    "performance": "Il rendimento ponderato per il tempo (TWR) esclude versamenti e prelievi; quello ponderato per il denaro (MWR) tiene conto delle loro date. Entrambi coprono solo l'anno, senza annualizzazione.",
+    "spending": "Spese ed entrate: i conti e le categorie seguiti in Spese. Tasso di risparmio = (entrate − spese) ÷ entrate.",
+    "treasury": "Riserva: la liquidità dei conti seguiti divisa per la spesa mensile media degli ultimi 12 mesi completi al massimo.",
+    "forecast": "Reddito passivo previsto: dividendi annunciati o estrapolati dai pagamenti passati e interessi regolari. Una stima, misurata da oggi.",
+    "envelopes": "Imposta latente: quanto costerebbe oggi un'uscita totale secondo le regole fiscali registrate. Costi: stima di un anno di costi dei fondi e dei contenitori.",
+    "exposure": "Esposizione: gli investimenti visti attraverso i fondi che pubblicano la loro ripartizione; l'equivalente è il numero di pesi uguali a cui corrisponde la ripartizione.",
+    "snapshot": "Le sezioni contrassegnate «Situazione al …» non hanno storico: descrivono il giorno dell'emissione, non la fine dell'anno."
+  },
+  "entry": {
+    "button": "Bilancio dell'anno",
+    "button_hint": "Il suo bilancio patrimoniale dell'ultimo anno completo, da stampare o salvare in PDF",
+    "card_title": "Bilancio patrimoniale annuale",
+    "card_subtitle": "Un documento da stampare o salvare in PDF: patrimonio, rendimento, spese, entrate, contenitori fiscali, obiettivi e debiti.",
+    "card_hint": "Il bilancio si apre in una pagina a sé; lì usi «Stampa o salva in PDF».",
+    "open": "Apri il bilancio",
+    "year": "Anno"
+  }
+}

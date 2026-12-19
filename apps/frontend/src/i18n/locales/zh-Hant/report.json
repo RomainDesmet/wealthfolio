@@ -1,0 +1,202 @@
+{
+  "title": "年度財富報告",
+  "document_title": "{{year}} 年度財富報告",
+  "page_footer": "{{year}} 年度財富報告",
+  "loading": "正在準備報告… 已讀取 {{done}}/{{total}} 個部分",
+  "snapshot": "截至 {{date}}",
+  "toolbar": {
+    "back": "返回",
+    "year": "報告年份",
+    "year_current": "{{year}}（進行中，截至 {{date}}）",
+    "print": "列印或儲存為 PDF"
+  },
+  "privacy": {
+    "notice": "隱私模式已開啟：螢幕上的金額已隱藏。列印時您可以選擇顯示它們。",
+    "dialog_title": "列印時顯示金額？",
+    "dialog_body": "隱私模式會在螢幕上隱藏金額。列印頁面或 PDF 可以顯示它們，也可以保持隱藏。您的設定不會改變。",
+    "cancel": "取消",
+    "print_hidden": "保持隱藏",
+    "print_revealed": "顯示金額"
+  },
+  "missing": {
+    "title": "本報告未包含",
+    "reason": {
+      "empty": "本年度無資料",
+      "error": "無法讀取",
+      "off": "支出功能已關閉",
+      "loading": "仍在載入"
+    }
+  },
+  "sections": {
+    "netWorth": "淨資產",
+    "performance": "投資表現",
+    "spending": "支出與收入",
+    "treasury": "現金儲備",
+    "income": "被動收入",
+    "envelopes": "稅務帳戶：潛在稅負與費用",
+    "exposure": "按國家與產業的曝險",
+    "goals": "目標",
+    "debt": "負債"
+  },
+  "chapters": {
+    "wealth": "財富",
+    "flows": "本年度資金流動",
+    "structure": "結構",
+    "projects": "目標與負債"
+  },
+  "cover": {
+    "net_worth": "{{date}} 的淨資產",
+    "performance": "投資報酬（TWR）",
+    "savings_rate": "儲蓄率",
+    "spent": "支出 {{amount}}",
+    "passive_income": "已收到的被動收入",
+    "reserve": "現金儲備",
+    "in_progress": "年度進行中，資料截至 {{date}}",
+    "edited_on": "產生於 {{date}}",
+    "currency": "基準貨幣：{{currency}}",
+    "key_figures": "年度概覽",
+    "contents": "目錄",
+    "empty": "本年度尚無資料。"
+  },
+  "net_worth": {
+    "at": "{{date}}",
+    "change": "年度變化",
+    "assets_liabilities": "資產",
+    "liabilities_sub": "負債：{{amount}}",
+    "curve": "每月底淨資產",
+    "by_category": "按資產類別",
+    "col_category": "類別",
+    "col_change": "變化",
+    "liabilities": "負債",
+    "total": "淨資產",
+    "origin": "變化來源",
+    "origins": {
+      "contributions": "淨投入",
+      "market": "投資收益",
+      "other_assets": "其他資產",
+      "debt_repaid": "已償還債務"
+    }
+  },
+  "performance": {
+    "whole_portfolio": "整個投資組合",
+    "twr": "時間加權報酬率",
+    "twr_hint": "排除存提款影響",
+    "mwr": "資金加權報酬率",
+    "mwr_hint": "考量資金投入時間",
+    "gain": "年度收益",
+    "risk": "波動率",
+    "drawdown": "最大回落：{{value}}",
+    "by_account": "按帳戶",
+    "col_account": "帳戶",
+    "col_twr": "TWR",
+    "col_mwr": "MWR",
+    "col_gain": "收益"
+  },
+  "spending": {
+    "spent": "支出",
+    "income": "收入",
+    "savings_rate": "儲蓄率",
+    "savings_rate_hint": "未花費的收入占比",
+    "saved": "存入儲蓄",
+    "top_categories": "主要類別",
+    "other": "其他類別",
+    "monthly": "每月支出與收入"
+  },
+  "treasury": {
+    "reserve": "{{date}} 的儲備",
+    "reserve_value": "{{months}} 個月",
+    "no_average": "支出不足，無法衡量",
+    "cash": "{{date}} 的現金",
+    "average": "月均支出",
+    "average_span": "{{from}} 至 {{to}}",
+    "balance_change": "餘額變化",
+    "balance_span": "從 {{from}} 到 {{to}}"
+  },
+  "income": {
+    "received": "{{year}} 年已收到",
+    "received_short": "已收到",
+    "dividends": "股利",
+    "interest": "利息",
+    "forecast": "未來 12 個月預計",
+    "forecast_sub": "其中 {{confirmed}} 已確認，{{from}} 至 {{to}}",
+    "monthly": "每月已收被動收入",
+    "unconverted": "未計入，缺少匯率：{{currencies}}"
+  },
+  "envelopes": {
+    "col_envelope": "帳戶類型",
+    "col_value": "價值",
+    "col_tax": "潛在稅負",
+    "col_fees": "年度費用",
+    "accounts": "{{n}} 個帳戶",
+    "total": "合計",
+    "tax_at_exit": "提領時課稅，未計算（退休儲蓄計畫）。",
+    "milestones": "持有年限里程碑",
+    "milestone_state": {
+      "reachedInYear": "{{year}} 年達到",
+      "reachedSince": "之後達到",
+      "upcoming": "即將到來"
+    },
+    "milestone": "{{account}}（{{envelope}}）：{{date}} 滿 {{years}} 年"
+  },
+  "exposure": {
+    "invested": "投資金額",
+    "effective_countries": "國家，等效數量",
+    "effective_sectors": "產業，等效數量",
+    "largest": "最大：{{name}}，{{share}}",
+    "covered": "穿透基金可見部分",
+    "top_countries": "主要國家",
+    "top_sectors": "主要產業"
+  },
+  "goals": {
+    "col_goal": "目標",
+    "col_status": "狀態",
+    "col_progress": "進度",
+    "col_amount": "已存 / 目標",
+    "col_deadline": "期限",
+    "no_deadline": "無期限",
+    "status": {
+      "achieved": "已達成",
+      "on_track": "進展順利",
+      "at_risk": "有風險",
+      "off_track": "偏離軌道",
+      "not_applicable": "未追蹤"
+    }
+  },
+  "debt": {
+    "ratio": "負債收入比",
+    "reference": "參考值：{{value}}",
+    "state": {
+      "paidOff": "所有貸款均已還清。",
+      "noPayment": "沒有已知還款：未衡量。",
+      "noIncome": "沒有已知收入可供衡量。",
+      "zeroIncome": "期間無收入：未衡量。"
+    },
+    "monthly_payments": "月付金",
+    "remaining": "剩餘本金",
+    "col_loan": "貸款",
+    "col_remaining": "剩餘",
+    "col_rate": "利率",
+    "col_end": "到期"
+  },
+  "notes": {
+    "title": "來源與假設",
+    "general": "資料來自 Wealthfolio，已換算為基準貨幣。這些是不考慮您個人情況的估算：既非投資建議，也非報稅資料。",
+    "net_worth": "淨資產：本年度第一次與最後一次估值；按類別的變化比較相同的兩個日期。",
+    "performance": "時間加權報酬率（TWR）排除存提款；資金加權報酬率（MWR）考量其日期。兩者僅涵蓋本年度，未年化。",
+    "spending": "支出與收入：在「支出」中追蹤的帳戶與類別。儲蓄率 =（收入 − 支出）÷ 收入。",
+    "treasury": "儲備：所追蹤帳戶的現金除以最多最近 12 個完整月份的月均支出。",
+    "forecast": "預計被動收入：已公告或依過往配息推算的股利，以及定期利息。自今天起估算。",
+    "envelopes": "潛在稅負：依已記錄的稅務規則，今天全部提領所需的成本。費用：一年基金與帳戶費用的估算。",
+    "exposure": "曝險：穿透公布其分布的基金所看到的投資；等效數量是該分布相當於多少個等權重。",
+    "snapshot": "標有「截至 …」的部分沒有歷史紀錄：它們描述的是產生報告當天，而非年底。"
+  },
+  "entry": {
+    "button": "年度報告",
+    "button_hint": "您最近一個完整年度的財富報告，可列印或儲存為 PDF",
+    "card_title": "年度財富報告",
+    "card_subtitle": "一份可列印或儲存為 PDF 的文件：財富、表現、支出、收入、稅務帳戶、目標與負債。",
+    "card_hint": "報告會在獨立頁面中開啟；請在那裡使用「列印或儲存為 PDF」。",
+    "open": "開啟報告",
+    "year": "年份"
+  }
+}

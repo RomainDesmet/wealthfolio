@@ -1,0 +1,202 @@
+{
+  "title": "Relatório patrimonial",
+  "document_title": "Relatório patrimonial {{year}}",
+  "page_footer": "Relatório patrimonial {{year}}",
+  "loading": "Preparando o relatório… {{done}} de {{total}} seções lidas",
+  "snapshot": "Situação em {{date}}",
+  "toolbar": {
+    "back": "Voltar",
+    "year": "Ano do relatório",
+    "year_current": "{{year}} (em andamento, até {{date}})",
+    "print": "Imprimir ou salvar em PDF"
+  },
+  "privacy": {
+    "notice": "O modo privado está ativo: os valores estão ocultos na tela. Ao imprimir, você poderá escolher mostrá-los.",
+    "dialog_title": "Imprimir com os valores?",
+    "dialog_body": "O modo privado oculta os valores na tela. A página impressa ou o PDF pode mostrá-los ou mantê-los ocultos. Sua configuração não muda.",
+    "cancel": "Cancelar",
+    "print_hidden": "Manter ocultos",
+    "print_revealed": "Mostrar os valores"
+  },
+  "missing": {
+    "title": "Fora deste relatório",
+    "reason": {
+      "empty": "sem dados para este ano",
+      "error": "não foi possível ler",
+      "off": "Gastos está desativado",
+      "loading": "ainda carregando"
+    }
+  },
+  "sections": {
+    "netWorth": "Patrimônio líquido",
+    "performance": "Desempenho dos investimentos",
+    "spending": "Gastos e receitas",
+    "treasury": "Reserva de caixa",
+    "income": "Renda passiva",
+    "envelopes": "Contas com regime fiscal: imposto latente e taxas",
+    "exposure": "Exposição por país e setor",
+    "goals": "Metas",
+    "debt": "Endividamento"
+  },
+  "chapters": {
+    "wealth": "Patrimônio",
+    "flows": "Os fluxos do ano",
+    "structure": "Estrutura",
+    "projects": "Metas e dívidas"
+  },
+  "cover": {
+    "net_worth": "Patrimônio líquido em {{date}}",
+    "performance": "Retorno dos investimentos (TWR)",
+    "savings_rate": "Taxa de poupança",
+    "spent": "{{amount}} gastos",
+    "passive_income": "Renda passiva recebida",
+    "reserve": "Reserva de caixa",
+    "in_progress": "Ano em andamento, números até {{date}}",
+    "edited_on": "Emitido em {{date}}",
+    "currency": "Moeda de referência: {{currency}}",
+    "key_figures": "O ano em resumo",
+    "contents": "Sumário",
+    "empty": "Ainda não há dados para este ano."
+  },
+  "net_worth": {
+    "at": "Em {{date}}",
+    "change": "Variação no ano",
+    "assets_liabilities": "Ativos",
+    "liabilities_sub": "Passivos: {{amount}}",
+    "curve": "Patrimônio líquido no fim de cada mês",
+    "by_category": "Por categoria de ativos",
+    "col_category": "Categoria",
+    "col_change": "Variação",
+    "liabilities": "Passivos",
+    "total": "Patrimônio líquido",
+    "origin": "De onde vem a variação",
+    "origins": {
+      "contributions": "Aportes líquidos",
+      "market": "Ganhos dos investimentos",
+      "other_assets": "Outros ativos",
+      "debt_repaid": "Dívida amortizada"
+    }
+  },
+  "performance": {
+    "whole_portfolio": "Carteira inteira",
+    "twr": "Retorno ponderado pelo tempo",
+    "twr_hint": "sem o efeito de aportes e resgates",
+    "mwr": "Retorno ponderado pelo dinheiro",
+    "mwr_hint": "considera a data dos aportes",
+    "gain": "Ganho do ano",
+    "risk": "Volatilidade",
+    "drawdown": "maior queda: {{value}}",
+    "by_account": "Por conta",
+    "col_account": "Conta",
+    "col_twr": "TWR",
+    "col_mwr": "MWR",
+    "col_gain": "Ganho"
+  },
+  "spending": {
+    "spent": "Gastos",
+    "income": "Receitas",
+    "savings_rate": "Taxa de poupança",
+    "savings_rate_hint": "parte da receita não gasta",
+    "saved": "Guardado na poupança",
+    "top_categories": "Principais categorias",
+    "other": "Outras categorias",
+    "monthly": "Gastos e receitas por mês"
+  },
+  "treasury": {
+    "reserve": "Reserva em {{date}}",
+    "reserve_value": "{{months}} meses",
+    "no_average": "Gastos insuficientes para medi-la",
+    "cash": "Caixa em {{date}}",
+    "average": "Gasto mensal médio",
+    "average_span": "de {{from}} a {{to}}",
+    "balance_change": "Evolução do saldo",
+    "balance_span": "de {{from}} para {{to}}"
+  },
+  "income": {
+    "received": "Recebida em {{year}}",
+    "received_short": "Recebida",
+    "dividends": "Dividendos",
+    "interest": "Juros",
+    "forecast": "Prevista nos próximos 12 meses",
+    "forecast_sub": "{{confirmed}} confirmados, de {{from}} a {{to}}",
+    "monthly": "Renda passiva recebida por mês",
+    "unconverted": "Não incluídas, sem taxa de câmbio: {{currencies}}"
+  },
+  "envelopes": {
+    "col_envelope": "Conta",
+    "col_value": "Valor",
+    "col_tax": "Imposto latente",
+    "col_fees": "Taxas anuais",
+    "accounts": "{{n}} contas",
+    "total": "Total",
+    "tax_at_exit": "Tributado no resgate, não calculado (plano de previdência).",
+    "milestones": "Marcos de antiguidade",
+    "milestone_state": {
+      "reachedInYear": "Atingido em {{year}}",
+      "reachedSince": "Atingido depois",
+      "upcoming": "Próximo"
+    },
+    "milestone": "{{account}} ({{envelope}}): {{years}} anos em {{date}}"
+  },
+  "exposure": {
+    "invested": "Investido",
+    "effective_countries": "Países, em equivalente",
+    "effective_sectors": "Setores, em equivalente",
+    "largest": "maior: {{name}}, {{share}}",
+    "covered": "Visto através dos fundos",
+    "top_countries": "Principais países",
+    "top_sectors": "Principais setores"
+  },
+  "goals": {
+    "col_goal": "Meta",
+    "col_status": "Status",
+    "col_progress": "Progresso",
+    "col_amount": "Poupado / meta",
+    "col_deadline": "Prazo",
+    "no_deadline": "Sem prazo",
+    "status": {
+      "achieved": "Atingida",
+      "on_track": "No caminho",
+      "at_risk": "Em risco",
+      "off_track": "Fora do caminho",
+      "not_applicable": "Sem acompanhamento"
+    }
+  },
+  "debt": {
+    "ratio": "Taxa de endividamento",
+    "reference": "referência: {{value}}",
+    "state": {
+      "paidOff": "Todos os empréstimos estão quitados.",
+      "noPayment": "Nenhuma parcela conhecida: não medida.",
+      "noIncome": "Sem renda conhecida para medi-la.",
+      "zeroIncome": "Sem renda no período: não medida."
+    },
+    "monthly_payments": "Parcelas mensais",
+    "remaining": "Saldo devedor",
+    "col_loan": "Empréstimo",
+    "col_remaining": "Saldo devedor",
+    "col_rate": "Taxa",
+    "col_end": "Fim"
+  },
+  "notes": {
+    "title": "Fontes e premissas",
+    "general": "Números do Wealthfolio, convertidos para a moeda de referência. São estimativas que não consideram sua situação pessoal: nem recomendação, nem declaração de imposto.",
+    "net_worth": "Patrimônio líquido: primeira e última avaliação do ano; a variação por categoria compara as mesmas duas datas.",
+    "performance": "O retorno ponderado pelo tempo (TWR) desconsidera aportes e resgates; o ponderado pelo dinheiro (MWR) considera suas datas. Ambos cobrem só o ano, sem anualizar.",
+    "spending": "Gastos e receitas: as contas e categorias acompanhadas em Gastos. Taxa de poupança = (receitas − gastos) ÷ receitas.",
+    "treasury": "Reserva: o caixa das contas acompanhadas dividido pelo gasto mensal médio dos últimos 12 meses completos, no máximo.",
+    "forecast": "Renda passiva prevista: dividendos anunciados ou extrapolados de pagamentos passados e juros regulares. Uma estimativa, medida a partir de hoje.",
+    "envelopes": "Imposto latente: o que custaria hoje um resgate total pelas regras fiscais registradas. Taxas: estimativa de um ano de taxas de fundos e contas.",
+    "exposure": "Exposição: os investimentos vistos através dos fundos que publicam sua distribuição; o equivalente é o número de pesos iguais a que a distribuição corresponde.",
+    "snapshot": "As seções marcadas “Situação em …” não têm histórico: descrevem o dia da emissão, não o fim do ano."
+  },
+  "entry": {
+    "button": "Relatório do ano",
+    "button_hint": "Seu relatório patrimonial do último ano completo, para imprimir ou salvar em PDF",
+    "card_title": "Relatório patrimonial anual",
+    "card_subtitle": "Um documento para imprimir ou salvar em PDF: patrimônio, desempenho, gastos, receitas, contas com regime fiscal, metas e dívidas.",
+    "card_hint": "O relatório abre em sua própria página; use lá “Imprimir ou salvar em PDF”.",
+    "open": "Abrir o relatório",
+    "year": "Ano"
+  }
+}

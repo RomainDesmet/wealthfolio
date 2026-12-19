@@ -5,6 +5,7 @@ import { SettingsHeader } from "../settings-header";
 import { CloudBackupCard } from "./cloud-backup-card";
 import { BackupRestoreForm } from "./backup-restore-form";
 import { ExportForm } from "./exports-form";
+import { AnnualReportCard } from "@/features/annual-report/annual-report-entry";
 
 const ExportSettingsPage = () => {
   const { t } = useTranslation();
@@ -27,7 +28,8 @@ const ExportSettingsPage = () => {
           <BackupRestoreForm />
         </TabsContent>
 
-        <TabsContent value="export" className="mt-6">
+        <TabsContent value="export" className="mt-6 space-y-6">
+          <AnnualReportCard />
           <ExportForm />
         </TabsContent>
       </Tabs>

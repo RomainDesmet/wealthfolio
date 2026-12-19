@@ -1,0 +1,202 @@
+{
+  "title": "Vermögensbericht",
+  "document_title": "Vermögensbericht {{year}}",
+  "page_footer": "Vermögensbericht {{year}}",
+  "loading": "Bericht wird vorbereitet … {{done}} von {{total}} Abschnitten gelesen",
+  "snapshot": "Stand {{date}}",
+  "toolbar": {
+    "back": "Zurück",
+    "year": "Berichtsjahr",
+    "year_current": "{{year}} (laufend, Stand {{date}})",
+    "print": "Drucken oder als PDF speichern"
+  },
+  "privacy": {
+    "notice": "Der Privatsphäre-Modus ist aktiv: Beträge sind auf dem Bildschirm verborgen. Beim Drucken können Sie wählen, ob sie angezeigt werden.",
+    "dialog_title": "Mit Beträgen drucken?",
+    "dialog_body": "Der Privatsphäre-Modus verbirgt die Beträge auf dem Bildschirm. Der Ausdruck oder das PDF kann sie zeigen oder verborgen lassen. Ihre Einstellung ändert sich nicht.",
+    "cancel": "Abbrechen",
+    "print_hidden": "Verborgen lassen",
+    "print_revealed": "Beträge anzeigen"
+  },
+  "missing": {
+    "title": "Nicht in diesem Bericht",
+    "reason": {
+      "empty": "keine Daten für dieses Jahr",
+      "error": "konnte nicht gelesen werden",
+      "off": "Ausgaben sind deaktiviert",
+      "loading": "wird noch geladen"
+    }
+  },
+  "sections": {
+    "netWorth": "Nettovermögen",
+    "performance": "Wertentwicklung der Anlagen",
+    "spending": "Ausgaben und Einnahmen",
+    "treasury": "Liquiditätsreserve",
+    "income": "Passives Einkommen",
+    "envelopes": "Steuerhüllen: latente Steuer und Kosten",
+    "exposure": "Engagement nach Land und Sektor",
+    "goals": "Ziele",
+    "debt": "Verschuldung"
+  },
+  "chapters": {
+    "wealth": "Vermögen",
+    "flows": "Die Geldflüsse des Jahres",
+    "structure": "Struktur",
+    "projects": "Ziele und Schulden"
+  },
+  "cover": {
+    "net_worth": "Nettovermögen am {{date}}",
+    "performance": "Rendite der Anlagen (TWR)",
+    "savings_rate": "Sparquote",
+    "spent": "{{amount}} ausgegeben",
+    "passive_income": "Erhaltenes passives Einkommen",
+    "reserve": "Liquiditätsreserve",
+    "in_progress": "Laufendes Jahr, Zahlen bis {{date}}",
+    "edited_on": "Erstellt am {{date}}",
+    "currency": "Berichtswährung: {{currency}}",
+    "key_figures": "Das Jahr auf einen Blick",
+    "contents": "Inhalt",
+    "empty": "Noch keine Daten für dieses Jahr."
+  },
+  "net_worth": {
+    "at": "Am {{date}}",
+    "change": "Veränderung im Jahr",
+    "assets_liabilities": "Vermögenswerte",
+    "liabilities_sub": "Verbindlichkeiten: {{amount}}",
+    "curve": "Nettovermögen zum Monatsende",
+    "by_category": "Nach Anlagekategorie",
+    "col_category": "Kategorie",
+    "col_change": "Veränderung",
+    "liabilities": "Verbindlichkeiten",
+    "total": "Nettovermögen",
+    "origin": "Woher die Veränderung kommt",
+    "origins": {
+      "contributions": "Nettoeinzahlungen",
+      "market": "Anlagegewinne",
+      "other_assets": "Andere Vermögenswerte",
+      "debt_repaid": "Getilgte Schulden"
+    }
+  },
+  "performance": {
+    "whole_portfolio": "Gesamtportfolio",
+    "twr": "Zeitgewichtete Rendite",
+    "twr_hint": "ohne Einfluss von Ein- und Auszahlungen",
+    "mwr": "Geldgewichtete Rendite",
+    "mwr_hint": "berücksichtigt den Zeitpunkt der Einzahlungen",
+    "gain": "Gewinn im Jahr",
+    "risk": "Volatilität",
+    "drawdown": "größter Rückgang: {{value}}",
+    "by_account": "Nach Konto",
+    "col_account": "Konto",
+    "col_twr": "TWR",
+    "col_mwr": "MWR",
+    "col_gain": "Gewinn"
+  },
+  "spending": {
+    "spent": "Ausgaben",
+    "income": "Einnahmen",
+    "savings_rate": "Sparquote",
+    "savings_rate_hint": "nicht ausgegebener Anteil der Einnahmen",
+    "saved": "In Ersparnisse zurückgelegt",
+    "top_categories": "Wichtigste Kategorien",
+    "other": "Andere Kategorien",
+    "monthly": "Ausgaben und Einnahmen pro Monat"
+  },
+  "treasury": {
+    "reserve": "Reserve am {{date}}",
+    "reserve_value": "{{months}} Monate",
+    "no_average": "Zu wenige Ausgaben, um sie zu messen",
+    "cash": "Liquidität am {{date}}",
+    "average": "Durchschnittliche Monatsausgaben",
+    "average_span": "{{from}} bis {{to}}",
+    "balance_change": "Veränderung des Saldos",
+    "balance_span": "von {{from}} auf {{to}}"
+  },
+  "income": {
+    "received": "Erhalten {{year}}",
+    "received_short": "Erhalten",
+    "dividends": "Dividenden",
+    "interest": "Zinsen",
+    "forecast": "Erwartet in den nächsten 12 Monaten",
+    "forecast_sub": "davon {{confirmed}} bestätigt, {{from}} bis {{to}}",
+    "monthly": "Erhaltenes passives Einkommen pro Monat",
+    "unconverted": "Nicht enthalten, kein Wechselkurs: {{currencies}}"
+  },
+  "envelopes": {
+    "col_envelope": "Hülle",
+    "col_value": "Wert",
+    "col_tax": "Latente Steuer",
+    "col_fees": "Jährliche Kosten",
+    "accounts": "{{n}} Konten",
+    "total": "Summe",
+    "tax_at_exit": "Bei Auszahlung besteuert, nicht berechnet (Altersvorsorgeplan).",
+    "milestones": "Haltedauer-Meilensteine",
+    "milestone_state": {
+      "reachedInYear": "Erreicht {{year}}",
+      "reachedSince": "Seitdem erreicht",
+      "upcoming": "Bevorstehend"
+    },
+    "milestone": "{{account}} ({{envelope}}): {{years}} Jahre am {{date}}"
+  },
+  "exposure": {
+    "invested": "Investiert",
+    "effective_countries": "Länder, effektiv",
+    "effective_sectors": "Sektoren, effektiv",
+    "largest": "größter: {{name}}, {{share}}",
+    "covered": "Durch Fonds hindurch gesehen",
+    "top_countries": "Wichtigste Länder",
+    "top_sectors": "Wichtigste Sektoren"
+  },
+  "goals": {
+    "col_goal": "Ziel",
+    "col_status": "Status",
+    "col_progress": "Fortschritt",
+    "col_amount": "Gespart / Ziel",
+    "col_deadline": "Termin",
+    "no_deadline": "Kein Termin",
+    "status": {
+      "achieved": "Erreicht",
+      "on_track": "Auf Kurs",
+      "at_risk": "Gefährdet",
+      "off_track": "Nicht auf Kurs",
+      "not_applicable": "Nicht verfolgt"
+    }
+  },
+  "debt": {
+    "ratio": "Schuldendienstquote",
+    "reference": "Richtwert: {{value}}",
+    "state": {
+      "paidOff": "Alle Kredite sind getilgt.",
+      "noPayment": "Keine bekannte Rate: nicht gemessen.",
+      "noIncome": "Kein bekanntes Einkommen, um sie zu messen.",
+      "zeroIncome": "Kein Einkommen im Zeitraum: nicht gemessen."
+    },
+    "monthly_payments": "Monatsraten",
+    "remaining": "Restschuld",
+    "col_loan": "Kredit",
+    "col_remaining": "Restschuld",
+    "col_rate": "Zins",
+    "col_end": "Ende"
+  },
+  "notes": {
+    "title": "Quellen und Annahmen",
+    "general": "Zahlen aus Wealthfolio, in die Berichtswährung umgerechnet. Es sind Schätzungen ohne Berücksichtigung Ihrer persönlichen Situation: weder Beratung noch Steuererklärung.",
+    "net_worth": "Nettovermögen: erste und letzte Bewertung des Jahres; die Veränderung je Kategorie vergleicht dieselben beiden Tage.",
+    "performance": "Die zeitgewichtete Rendite (TWR) blendet Ein- und Auszahlungen aus; die geldgewichtete Rendite (MWR) berücksichtigt ihren Zeitpunkt. Beide gelten nur für das Jahr, nicht annualisiert.",
+    "spending": "Ausgaben und Einnahmen: die unter Ausgaben verfolgten Konten und Kategorien. Sparquote = (Einnahmen − Ausgaben) ÷ Einnahmen.",
+    "treasury": "Reserve: die Liquidität der verfolgten Konten geteilt durch die durchschnittlichen Monatsausgaben der höchstens 12 letzten vollständigen Monate.",
+    "forecast": "Erwartetes passives Einkommen: angekündigte oder aus früheren Zahlungen hochgerechnete Dividenden und regelmäßige Zinsen. Eine Schätzung ab heute.",
+    "envelopes": "Latente Steuer: was eine vollständige Auszahlung heute nach den hinterlegten Steuerregeln kosten würde. Kosten: Schätzung eines Jahres an Fonds- und Hüllenkosten.",
+    "exposure": "Engagement: die Anlagen, durch die Fonds hindurch gesehen, die ihre Aufteilung veröffentlichen; der effektive Wert ist die Zahl gleich großer Gewichte, der die Verteilung entspricht.",
+    "snapshot": "Mit „Stand …“ markierte Abschnitte haben keine Historie: Sie beschreiben den Tag der Erstellung, nicht das Jahresende."
+  },
+  "entry": {
+    "button": "Jahresbericht",
+    "button_hint": "Ihr Vermögensbericht für das letzte volle Jahr, zum Drucken oder als PDF",
+    "card_title": "Jährlicher Vermögensbericht",
+    "card_subtitle": "Ein Dokument zum Drucken oder als PDF: Vermögen, Wertentwicklung, Ausgaben, Einnahmen, Steuerhüllen, Ziele und Schulden.",
+    "card_hint": "Der Bericht öffnet sich auf einer eigenen Seite; nutzen Sie dort „Drucken oder als PDF speichern“.",
+    "open": "Bericht öffnen",
+    "year": "Jahr"
+  }
+}
