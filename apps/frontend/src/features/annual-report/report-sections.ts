@@ -183,7 +183,9 @@ export function performanceRow(
   };
 }
 
-const hasFigure = (row: PerformanceRow) => row.twr != null || row.mwr != null || row.gain != null;
+/** Un compte qui n'a rien gagné ni perdu sur l'année (ou rien détenu) n'apporte rien au bilan. */
+const hasFigure = (row: PerformanceRow) =>
+  [row.twr, row.mwr, row.gain].some((value) => value != null && Math.abs(value) >= 0.005);
 
 export function buildPerformanceSection(params: {
   total: PerformanceResult | undefined;
@@ -550,6 +552,15 @@ export function buildExposureSection(params: {
         ),
         percentage: category.percentage,
       }));
+  const concentration = (breakdown: ExposureBreakdown | undefined) => {
+    const value = exposureConcentration(breakdown, exposure.totalValue);
+    if (!value?.largest || !breakdown) return value;
+    const { id, name } = value.largest;
+    return {
+      ...value,
+      largest: { ...value.largest, name: params.categoryLabel(breakdown.taxonomyId, id, name) },
+    };
+  };
   const countries = top(exposure.countries);
   const sectors = top(exposure.sectors);
   if (countries.length === 0 && sectors.length === 0) return null;
@@ -558,8 +569,8 @@ export function buildExposureSection(params: {
     totalValue: exposure.totalValue,
     countries,
     sectors,
-    countryConcentration: exposureConcentration(exposure.countries, exposure.totalValue),
-    sectorConcentration: exposureConcentration(exposure.sectors, exposure.totalValue),
+    countryConcentration: concentration(exposure.countries),
+    sectorConcentration: concentration(exposure.sectors),
   };
 }
 

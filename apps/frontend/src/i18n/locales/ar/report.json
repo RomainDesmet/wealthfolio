@@ -142,8 +142,8 @@
     "invested": "المبلغ المستثمر",
     "effective_countries": "البلدان، بالمكافئ",
     "effective_sectors": "القطاعات، بالمكافئ",
-    "largest": "الأكبر: {{name}}، {{share}}",
-    "covered": "مرئي عبر الصناديق",
+    "largest": "الأكبر: {{name}}، {{share}} من الجزء المعروف",
+    "covered": "التركيبة معروفة لـ {{share}} من المبلغ",
     "top_countries": "البلدان الرئيسية",
     "top_sectors": "القطاعات الرئيسية"
   },

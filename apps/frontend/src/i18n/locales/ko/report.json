@@ -142,8 +142,8 @@
     "invested": "투자액",
     "effective_countries": "국가, 실질 개수",
     "effective_sectors": "섹터, 실질 개수",
-    "largest": "최대: {{name}}, {{share}}",
-    "covered": "펀드를 통해 파악한 비중",
+    "largest": "최대: {{name}}, 파악된 부분의 {{share}}",
+    "covered": "구성이 파악된 비중: 금액의 {{share}}",
     "top_countries": "주요 국가",
     "top_sectors": "주요 섹터"
   },

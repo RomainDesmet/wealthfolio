@@ -142,8 +142,8 @@
     "invested": "投資額",
     "effective_countries": "国（実質数）",
     "effective_sectors": "セクター（実質数）",
-    "largest": "最大：{{name}}、{{share}}",
-    "covered": "ファンドを透過して把握",
+    "largest": "最大：{{name}}、判明分の {{share}}",
+    "covered": "構成が判明しているのは金額の {{share}}",
     "top_countries": "主な国",
     "top_sectors": "主なセクター"
   },

@@ -63,9 +63,16 @@ function reportData(): AnnualReportData {
   return {
     netWorth: ready(
       buildNetWorthSection({
-        history: [point("2025-01-01", 100_000), point("2025-06-30", 110_000), point("2025-12-31", 123_456)],
+        history: [
+          point("2025-01-01", 100_000),
+          point("2025-06-30", 110_000),
+          point("2025-12-31", 123_456),
+        ],
         endSnapshot: {
-          assets: { total: 123_456, breakdown: [{ category: "investments", name: "Investments", value: 123_456 }] },
+          assets: {
+            total: 123_456,
+            breakdown: [{ category: "investments", name: "Investments", value: 123_456 }],
+          },
         } as unknown as NetWorthResponse,
         currency: "EUR",
         categoryLabel: (_, name) => name,
@@ -135,11 +142,13 @@ describe("AnnualReportPage", () => {
     expect(screen.getByTestId("bilan-year")).toHaveTextContent("2025");
     expect(state.periods).toContain(2025);
 
-    const contents = screen.getByRole("heading", { name: "Contents" }).nextElementSibling as HTMLElement;
-    expect(within(contents).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "Net worth",
-      "Goals",
-    ]);
+    const contents = screen.getByRole("heading", { name: "Contents" })
+      .nextElementSibling as HTMLElement;
+    expect(
+      within(contents)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Net worth", "Goals"]);
     expect(screen.getByTestId("bilan-net-worth-end")).toHaveTextContent("€123,456");
     expect(screen.getByText("New roof")).toBeInTheDocument();
     expect(screen.getByText("At risk")).toBeInTheDocument();
@@ -156,8 +165,12 @@ describe("AnnualReportPage", () => {
   it("reads the year from the address and marks the current year as in progress", () => {
     renderAt("/report/annual?year=2026");
     expect(screen.getByTestId("bilan-year")).toHaveTextContent("2026");
-    expect(screen.getByText("Year in progress, figures up to December 19, 2026")).toBeInTheDocument();
-    expect(screen.getByTestId("bilan-year-select")).toHaveTextContent("2026 (in progress, as of 12/19)");
+    expect(
+      screen.getByText("Year in progress, figures up to December 19, 2026"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("bilan-year-select")).toHaveTextContent(
+      "2026 (in progress, as of 12/19)",
+    );
   });
 
   it("falls back to the last complete year on a year out of range", () => {
@@ -173,7 +186,7 @@ describe("AnnualReportPage", () => {
   });
 
   it("prints at once when amounts are visible", async () => {
-    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
     const user = userEvent.setup();
     renderAt("/report/annual");
     await user.click(screen.getByTestId("bilan-print"));
@@ -198,7 +211,9 @@ describe("AnnualReportPage", () => {
     expect(printedValue).toBe("€123,456");
 
     window.dispatchEvent(new Event("afterprint"));
-    await waitFor(() => expect(screen.getByTestId("bilan-net-worth-end")).toHaveTextContent("••••"));
+    await waitFor(() =>
+      expect(screen.getByTestId("bilan-net-worth-end")).toHaveTextContent("••••"),
+    );
   });
 
   it("can print in privacy mode with the amounts kept hidden", async () => {
@@ -222,6 +237,12 @@ describe("print layout", () => {
     expect(pageCss).toContain("size: A4");
     expect(pageCss).toContain('"Wealth report 2025"');
     expect(pageCss).toContain('counter(page) " / " counter(pages)');
+  });
+
+  it("draws no SVG rect, which the app's print sheet would flatten", () => {
+    const { container } = renderAt("/report/annual");
+    expect(container.querySelectorAll("svg path").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll("svg rect")).toHaveLength(0);
   });
 
   it("hides the app's controls, forces paper colours and breaks pages between chapters", () => {

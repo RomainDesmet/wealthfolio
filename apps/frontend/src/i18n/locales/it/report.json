@@ -142,8 +142,8 @@
     "invested": "Investito",
     "effective_countries": "Paesi, in equivalente",
     "effective_sectors": "Settori, in equivalente",
-    "largest": "il primo: {{name}}, {{share}}",
-    "covered": "Visto attraverso i fondi",
+    "largest": "il primo: {{name}}, {{share}} della parte nota",
+    "covered": "composizione nota per il {{share}} dell'importo",
     "top_countries": "Paesi principali",
     "top_sectors": "Settori principali"
   },

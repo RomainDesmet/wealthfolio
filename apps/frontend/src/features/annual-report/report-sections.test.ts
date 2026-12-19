@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { fiscalOverview, lifeInsurance, pea, per } from "@/features/envelopes/fiscal-fixtures.test-data";
+import {
+  fiscalOverview,
+  lifeInsurance,
+  pea,
+  per,
+} from "@/features/envelopes/fiscal-fixtures.test-data";
 import type { DebtRatio } from "@/features/financial-profile/types";
 import type { CategoryMeta } from "@/features/spending/lib/category-rollup";
 import type { MonthlyReport } from "@/features/spending/types/report";
@@ -34,7 +39,11 @@ import { reportPeriod } from "./report-year";
 const PAST = reportPeriod(2025, "2026-12-19");
 const CURRENT = reportPeriod(2026, "2026-12-19");
 
-function point(date: string, netWorth: number, extra: Partial<NetWorthHistoryPoint> = {}): NetWorthHistoryPoint {
+function point(
+  date: string,
+  netWorth: number,
+  extra: Partial<NetWorthHistoryPoint> = {},
+): NetWorthHistoryPoint {
   return {
     date,
     portfolioValue: netWorth,
@@ -66,7 +75,10 @@ describe("net worth section", () => {
     expect(build(undefined)).toBeNull();
     expect(build([point("2025-01-01", 100)])).toBeNull();
     expect(
-      build([point("2025-01-01", 100), point("2025-12-31", 120, { valueStatus: "partialUnpriced" })]),
+      build([
+        point("2025-01-01", 100),
+        point("2025-12-31", 120, { valueStatus: "partialUnpriced" }),
+      ]),
     ).toBeNull();
   });
 
@@ -122,13 +134,17 @@ describe("performance section", () => {
     { id: "a", name: "Broker" },
     { id: "b", name: "Savings" },
     { id: "c", name: "Empty" },
+    { id: "d", name: "Idle" },
   ] as Account[];
 
   it("is skipped without a portfolio result or without data", () => {
     const base = { perAccount: undefined, accounts, currency: "EUR", totalLabel: "All" };
     expect(buildPerformanceSection({ ...base, total: undefined })).toBeNull();
     expect(
-      buildPerformanceSection({ ...base, total: performance({ dataQuality: { status: "noData" } }) }),
+      buildPerformanceSection({
+        ...base,
+        total: performance({ dataQuality: { status: "noData" } }),
+      }),
     ).toBeNull();
   });
 
@@ -136,13 +152,20 @@ describe("performance section", () => {
     const section = buildPerformanceSection({
       total: performance({}),
       perAccount: {
-        [performanceSummaryScopeKey(["a"])]: performance({ summary: { ...performance({}).summary!, amount: 3000 } }),
+        [performanceSummaryScopeKey(["a"])]: performance({
+          summary: { ...performance({}).summary!, amount: 3000 },
+        }),
         [performanceSummaryScopeKey(["b"])]: performance({
           mode: "valueReturn",
           returns: { twr: 0.5, irr: 0.4 },
           summary: { ...performance({}).summary!, amount: 120, percent: 0.03 },
         }),
         [performanceSummaryScopeKey(["c"])]: performance({ dataQuality: { status: "noData" } }),
+        // Un compte qui n'a rien rapporté ni perdu sur l'année n'apparaît pas.
+        [performanceSummaryScopeKey(["d"])]: performance({
+          returns: { twr: 0, irr: 0 },
+          summary: { ...performance({}).summary!, amount: 0, percent: 0 },
+        }),
       },
       accounts,
       currency: "EUR",
@@ -164,7 +187,15 @@ describe("spending section", () => {
   );
   const report = (overrides: Partial<MonthlyReport["current"]> = {}): MonthlyReport => ({
     baseCurrency: "EUR",
-    current: { income: 3000, outflow: 2000, saved: 300, fromSavings: 100, net: 800, count: 10, ...overrides },
+    current: {
+      income: 3000,
+      outflow: 2000,
+      saved: 300,
+      fromSavings: 100,
+      net: 800,
+      count: 10,
+      ...overrides,
+    },
     prior: { income: 0, outflow: 0, saved: 0, net: 0, count: 0 },
     spendingBreakdown: Array.from({ length: 9 }, (_, i) => ({
       taxonomyId: "spending_categories",
@@ -230,7 +261,15 @@ describe("treasury section", () => {
         averageMonthlySpending: 2000,
         averageFrom: "2025-01",
         averageTo: "2025-12",
-        history: [{ month: "2025-12", date: "2025-12-31", cash: 8400, averageMonthlySpending: 2000, monthsCovered: 4.2 }],
+        history: [
+          {
+            month: "2025-12",
+            date: "2025-12-31",
+            cash: 8400,
+            averageMonthlySpending: 2000,
+            monthsCovered: 4.2,
+          },
+        ],
       },
     } as unknown as TreasuryReport;
     expect(buildTreasurySection(undefined, PAST)).toBeNull();
@@ -255,7 +294,13 @@ describe("income section", () => {
     }) as unknown as IncomeSummary;
   const all = summary("ALL", { "2021-03": 40, "2021-09": 60, "2025-02": 100 }, 200);
   const lastYear = summary("LAST_YEAR", { "2025-02": 100 }, 100);
-  const forecast = { baseCurrency: "EUR", total: 600, confirmedTotal: 150, startDate: "2026-12-20", endDate: "2027-12-31" } as PassiveIncomeForecast;
+  const forecast = {
+    baseCurrency: "EUR",
+    total: 600,
+    confirmedTotal: 150,
+    startDate: "2026-12-20",
+    endDate: "2027-12-31",
+  } as PassiveIncomeForecast;
 
   it("takes the period summary when the year has one", () => {
     const section = buildIncomeSection({
@@ -283,7 +328,13 @@ describe("income section", () => {
 
   it("is skipped with nothing received and nothing expected", () => {
     expect(
-      buildIncomeSection({ summaries: [all], forecast: undefined, year: 2019, currentYear: 2026, currency: "EUR" }),
+      buildIncomeSection({
+        summaries: [all],
+        forecast: undefined,
+        year: 2019,
+        currentYear: 2026,
+        currency: "EUR",
+      }),
     ).toBeNull();
   });
 });
@@ -292,7 +343,10 @@ describe("envelopes section", () => {
   it("is skipped without an envelope", () => {
     expect(buildEnvelopesSection(undefined, PAST)).toBeNull();
     expect(
-      buildEnvelopesSection({ ...fiscalOverview, accounts: [{ ...pea, envelopeType: null }] }, PAST),
+      buildEnvelopesSection(
+        { ...fiscalOverview, accounts: [{ ...pea, envelopeType: null }] },
+        PAST,
+      ),
     ).toBeNull();
   });
 
@@ -305,7 +359,11 @@ describe("envelopes section", () => {
     expect(section.rows.find((row) => row.key === "PER")?.taxNotComputed).toBe(true);
     // Le PEA a passé ses 5 ans en 2020 : plus rien à dire en 2025 ; l'assurance-vie, en 2028.
     expect(section.milestones).toEqual([
-      expect.objectContaining({ envelopeType: "ASSURANCE_VIE", state: "upcoming", date: "2028-03-15" }),
+      expect.objectContaining({
+        envelopeType: "ASSURANCE_VIE",
+        state: "upcoming",
+        date: "2028-03-15",
+      }),
     ]);
     const in2020 = buildEnvelopesSection(overview, reportPeriod(2020, "2026-12-19"))!;
     expect(in2020.milestones.map((m) => [m.envelopeType, m.state])).toEqual([
@@ -327,43 +385,86 @@ describe("exposure section", () => {
       uncoveredValue: 100,
       cryptoValue: 0,
       categories: [
-        { categoryId: "US", categoryName: "United States", color: "", value: 600, percentage: 60, contributors: [] },
-        { categoryId: "FR", categoryName: "France", color: "", value: 300, percentage: 30, contributors: [] },
-        { categoryId: "__UNKNOWN__", categoryName: "Unknown", color: "", value: 100, percentage: 10, contributors: [] },
+        {
+          categoryId: "US",
+          categoryName: "United States",
+          color: "",
+          value: 600,
+          percentage: 60,
+          contributors: [],
+        },
+        {
+          categoryId: "FR",
+          categoryName: "France",
+          color: "",
+          value: 300,
+          percentage: 30,
+          contributors: [],
+        },
+        {
+          categoryId: "__UNKNOWN__",
+          categoryName: "Unknown",
+          color: "",
+          value: 100,
+          percentage: 10,
+          contributors: [],
+        },
       ],
     },
-    sectors: { taxonomyId: "industries_gics", coveredValue: 0, uncoveredValue: 0, cryptoValue: 0, categories: [] },
+    sectors: {
+      taxonomyId: "industries_gics",
+      coveredValue: 0,
+      uncoveredValue: 0,
+      cryptoValue: 0,
+      categories: [],
+    },
     assets: [],
   } as LookThroughExposure;
 
   it("keeps the real rows and the concentration, and is skipped when nothing is invested", () => {
-    const section = buildExposureSection({ exposure, categoryLabel: (_, __, name) => name })!;
+    const section = buildExposureSection({
+      exposure,
+      categoryLabel: (_, id, name) => (id === "US" ? "États-Unis" : name),
+    })!;
+    // Le premier pays porte le même nom traduit que le tableau.
+    expect(section.countryConcentration?.largest?.name).toBe("États-Unis");
     expect(section.countries.map((row) => row.id)).toEqual(["US", "FR"]);
     expect(section.sectors).toEqual([]);
     expect(section.countryConcentration?.count).toBe(2);
-    expect(buildExposureSection({ exposure: { ...exposure, totalValue: 0 }, categoryLabel: (_, __, n) => n })).toBeNull();
-    expect(buildExposureSection({ exposure: undefined, categoryLabel: (_, __, n) => n })).toBeNull();
+    expect(
+      buildExposureSection({
+        exposure: { ...exposure, totalValue: 0 },
+        categoryLabel: (_, __, n) => n,
+      }),
+    ).toBeNull();
+    expect(
+      buildExposureSection({ exposure: undefined, categoryLabel: (_, __, n) => n }),
+    ).toBeNull();
   });
 });
 
 describe("goals section", () => {
-  const goal = (overrides: Partial<Goal>): Goal =>
-    ({
-      id: "g",
-      goalType: "home",
-      title: "Goal",
-      statusLifecycle: "active",
-      statusHealth: "on_track",
-      priority: 1,
-      createdAt: "",
-      updatedAt: "",
-      ...overrides,
-    }) as Goal;
+  const goal = (overrides: Partial<Goal>): Goal => ({
+    id: "g",
+    goalType: "home",
+    title: "Goal",
+    statusLifecycle: "active",
+    statusHealth: "on_track",
+    priority: 1,
+    createdAt: "",
+    updatedAt: "",
+    ...overrides,
+  });
 
   it("drops archived goals, puts active ones first and bounds the progress", () => {
     const section = buildGoalsSection(
       [
-        goal({ id: "done", statusLifecycle: "achieved", summaryCurrentValue: 10, summaryProgress: 1.4 }),
+        goal({
+          id: "done",
+          statusLifecycle: "achieved",
+          summaryCurrentValue: 10,
+          summaryProgress: 1.4,
+        }),
         goal({ id: "old", statusLifecycle: "archived" }),
         goal({ id: "home", summaryCurrentValue: 5000, summaryProgress: 0.5, targetAmount: 10000 }),
         goal({ id: "untracked" }),
@@ -390,12 +491,21 @@ describe("debt section", () => {
     loans,
     calculationQuality: { missingFxTransactions: 0, missingFxCurrencies: [] },
   });
-  const loan = { id: "l", name: "Home loan", status: "active", remainingCapital: 120000 } as DebtRatio["loans"][number];
+  const loan = {
+    id: "l",
+    name: "Home loan",
+    status: "active",
+    remainingCapital: 120000,
+  } as DebtRatio["loans"][number];
 
   it("is skipped without a liability and keeps the ratio otherwise", () => {
     expect(buildDebtSection(undefined)).toBeNull();
     expect(buildDebtSection(debt([]))).toBeNull();
-    expect(buildDebtSection(debt([loan]))).toMatchObject({ state: "ratio", ratio: 0.21, loans: [loan] });
+    expect(buildDebtSection(debt([loan]))).toMatchObject({
+      state: "ratio",
+      ratio: 0.21,
+      loans: [loan],
+    });
   });
 });
 
@@ -404,7 +514,13 @@ it("measures the current year's milestones against today", () => {
     {
       ...fiscalOverview,
       accounts: [
-        { ...pea, seniority: { ...pea.seniority!, milestone: { years: 5, date: "2026-12-30", reached: false } } },
+        {
+          ...pea,
+          seniority: {
+            ...pea.seniority!,
+            milestone: { years: 5, date: "2026-12-30", reached: false },
+          },
+        },
       ],
     },
     CURRENT,

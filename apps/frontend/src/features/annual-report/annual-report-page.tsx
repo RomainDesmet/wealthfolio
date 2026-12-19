@@ -146,9 +146,16 @@ export default function AnnualReportPage() {
               setSearchParams({ [ANNUAL_REPORT_YEAR_PARAM]: String(next) }, { replace: true })
             }
           />
-          <Button size="sm" onClick={onPrint} disabled={!ready} data-testid="bilan-print">
+          <Button
+            size="sm"
+            onClick={onPrint}
+            disabled={!ready}
+            aria-label={t("report:toolbar.print")}
+            title={t("report:toolbar.print")}
+            data-testid="bilan-print"
+          >
             <PrinterIcon className="size-4" weight="duotone" aria-hidden />
-            {t("report:toolbar.print")}
+            <span className="bilan-print-label">{t("report:toolbar.print")}</span>
           </Button>
         </div>
       </div>

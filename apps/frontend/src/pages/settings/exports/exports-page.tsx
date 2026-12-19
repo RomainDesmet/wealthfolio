@@ -29,8 +29,8 @@ const ExportSettingsPage = () => {
         </TabsContent>
 
         <TabsContent value="export" className="mt-6 space-y-6">
-          <AnnualReportCard />
           <ExportForm />
+          <AnnualReportCard />
         </TabsContent>
       </Tabs>
     </div>

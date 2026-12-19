@@ -142,8 +142,8 @@
     "invested": "投資金額",
     "effective_countries": "國家，等效數量",
     "effective_sectors": "產業，等效數量",
-    "largest": "最大：{{name}}，{{share}}",
-    "covered": "穿透基金可見部分",
+    "largest": "最大：{{name}}，占已知部分的 {{share}}",
+    "covered": "已知構成的金額占 {{share}}",
     "top_countries": "主要國家",
     "top_sectors": "主要產業"
   },

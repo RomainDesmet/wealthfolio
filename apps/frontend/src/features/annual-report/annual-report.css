@@ -115,6 +115,16 @@
   .bilan-toolbar {
     justify-content: space-between;
   }
+  .bilan-print-label {
+    display: none;
+  }
+  /* Sur un téléphone, le graphique garde des libellés lisibles et défile de côté. */
+  .bilan-chart-frame {
+    overflow-x: auto;
+  }
+  .bilan-chart-frame > .bilan-chart {
+    min-width: 150mm;
+  }
 }
 
 .bilan-sheet h1,
@@ -272,6 +282,12 @@
 .bilan-kpi-sub {
   font-size: 8.5pt;
   color: var(--bilan-muted);
+}
+
+.bilan-kpi-sub-line {
+  display: block;
+  margin-top: 1mm;
+  font-size: 7.5pt;
 }
 
 .bilan-columns {

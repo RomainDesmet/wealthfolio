@@ -145,7 +145,8 @@ export function useAnnualReport(params: {
         filter: ALL_ACCOUNTS,
       }),
   });
-  const accounts = useAccounts();
+  // Les comptes fermés depuis comptent aussi : l'année passée, ils détenaient peut-être des titres.
+  const accounts = useAccounts({ filterActive: false, includeArchived: true });
   const accountIds = useMemo(
     () => accounts.accounts.map((account) => account.id),
     [accounts.accounts],

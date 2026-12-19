@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { niceTicks } from "./report-chart-scale";
+import { boxPath, niceTicks } from "./report-chart-scale";
 import {
   annualReportHref,
   defaultReportYear,
@@ -67,5 +67,13 @@ describe("chart scale", () => {
     expect(ticks[0]).toBeLessThanOrEqual(103_000);
     expect(ticks[ticks.length - 1]).toBeGreaterThanOrEqual(151_000);
     expect(niceTicks(5, 5).length).toBeGreaterThan(1);
+  });
+});
+
+describe("chart boxes", () => {
+  it("draws bars as paths, rounded at the data end only when asked", () => {
+    expect(boxPath(0, 0, 10, 20)).toBe("M0,0H10V20H0V0Z");
+    expect(boxPath(0, 0, 10, 20, 2, true)).toBe("M2,0H8A2,2 0 0 1 10,2V20H0V2A2,2 0 0 1 2,0Z");
+    expect(boxPath(0, 0, 0, 20)).toBe("");
   });
 });

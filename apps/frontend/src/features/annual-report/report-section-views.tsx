@@ -587,17 +587,23 @@ export function ExposureView({ data, asOf }: { data: ExposureSection; asOf: stri
         label={t(`report:exposure.effective_${kind}`)}
         value={`≈ ${f.decimal(value.effective)}`}
         sub={
-          value.largest
-            ? t("report:exposure.largest", {
-                name: value.largest.name,
-                share: f.percent(value.largest.share),
-              })
-            : undefined
+          <>
+            {value.largest
+              ? t("report:exposure.largest", {
+                  name: value.largest.name,
+                  share: f.percent(value.largest.share),
+                })
+              : null}
+            <span className="bilan-kpi-sub-line">
+              {t("report:exposure.covered", {
+                share: f.percent(Math.min(value.coveredShare, 1)),
+              })}
+            </span>
+          </>
         }
       />
     );
   };
-  const covered = data.countryConcentration?.coveredShare;
   return (
     <ReportSection id="exposure" title={t("report:sections.exposure")} snapshotOn={asOf}>
       <div className="bilan-kpis">
@@ -607,9 +613,6 @@ export function ExposureView({ data, asOf }: { data: ExposureSection; asOf: stri
         />
         {concentration("countries")}
         {concentration("sectors")}
-        {covered != null ? (
-          <Kpi label={t("report:exposure.covered")} value={f.percent(covered)} />
-        ) : null}
       </div>
       <div className="bilan-columns">
         <ExposureTable title={t("report:exposure.top_countries")} rows={data.countries} />
@@ -620,6 +623,9 @@ export function ExposureView({ data, asOf }: { data: ExposureSection; asOf: stri
 }
 
 /* ------------------------------------------------------------------ Objectifs */
+
+const sameText = (a: string, b: string) =>
+  a.trim().localeCompare(b.trim(), undefined, { sensitivity: "base" }) === 0;
 
 function goalStatus(goal: GoalRow): string {
   if (goal.lifecycle === "achieved" || (goal.progress ?? 0) >= 1) return "achieved";
@@ -652,7 +658,9 @@ export function GoalsView({ data, asOf }: { data: GoalsSection; asOf: string }) 
               <tr key={goal.id}>
                 <th scope="row">
                   {goal.title}
-                  <span className="bilan-muted"> · {t(`goals:type.${goal.goalType}`)}</span>
+                  {sameText(goal.title, t(`goals:type.${goal.goalType}`)) ? null : (
+                    <span className="bilan-muted"> · {t(`goals:type.${goal.goalType}`)}</span>
+                  )}
                 </th>
                 <td>
                   <span className="bilan-status" data-status={status}>
