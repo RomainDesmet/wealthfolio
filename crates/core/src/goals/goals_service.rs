@@ -2815,6 +2815,25 @@ mod tests {
         );
     }
 
+    #[tokio::test]
+    async fn savings_insights_leave_retirement_goals_out() {
+        let mut retirement = test_goal("active", Some(1_000.0));
+        retirement.id = "goal-2".into();
+        retirement.goal_type = crate::goals::goal_insights::GOAL_TYPE_RETIREMENT.into();
+        let repo = Arc::new(MockGoalRepository::new(vec![
+            test_goal("active", Some(1_000.0)),
+            retirement,
+        ]));
+        let service = GoalService::new(repo, Arc::new(MockAccountService::default()));
+        let as_of = chrono::NaiveDate::from_ymd_opt(2026, 6, 1).unwrap();
+        // No retirement simulation runs: the retirement goal is never looked at.
+        let insights = crate::goals::goal_insights::compute_savings_goals_insights(&service, as_of)
+            .await
+            .unwrap();
+        let ids: Vec<_> = insights.goals.iter().map(|g| g.goal_id.as_str()).collect();
+        assert_eq!(ids, ["goal-1"]);
+    }
+
     /// Counts the Treasury reports the goals ask for.
     struct CountingSpending(std::sync::atomic::AtomicUsize);
 
