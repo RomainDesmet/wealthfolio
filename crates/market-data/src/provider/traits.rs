@@ -8,7 +8,8 @@ use chrono::{DateTime, Utc};
 
 use crate::errors::MarketDataError;
 use crate::models::{
-    AssetProfile, DividendEvent, ProviderInstrument, Quote, QuoteContext, SearchResult, SplitEvent,
+    AssetProfile, DividendCalendar, DividendEvent, ProviderInstrument, Quote, QuoteContext,
+    SearchResult, SplitEvent,
 };
 
 use super::capabilities::{ProviderCapabilities, RateLimit};
@@ -197,6 +198,21 @@ pub trait MarketDataProvider: Send + Sync {
         let _ = (context, instrument, start, end);
         Err(MarketDataError::NotSupported {
             operation: "dividends".to_string(),
+            provider: self.id().to_string(),
+        })
+    }
+
+    /// The next cash dividend the company has announced, if the provider publishes it.
+    ///
+    /// Default implementation returns `NotSupported`.
+    async fn get_dividend_calendar(
+        &self,
+        context: &QuoteContext,
+        instrument: ProviderInstrument,
+    ) -> Result<DividendCalendar, MarketDataError> {
+        let _ = (context, instrument);
+        Err(MarketDataError::NotSupported {
+            operation: "dividend calendar".to_string(),
             provider: self.id().to_string(),
         })
     }

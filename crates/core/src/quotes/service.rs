@@ -43,8 +43,8 @@ use crate::secrets::SecretStore;
 
 use wealthfolio_market_data::{
     exchanges_for_currency, mic_to_currency, mic_to_exchange_name,
-    yahoo_equity_provider_symbol_to_canonical, DividendEvent, ExchangeMap, ProviderInstrument,
-    ProviderOverrides,
+    yahoo_equity_provider_symbol_to_canonical, DividendCalendar, DividendEvent, ExchangeMap,
+    ProviderInstrument, ProviderOverrides,
 };
 
 /// Provider information combining static info with settings.
@@ -84,6 +84,40 @@ pub struct FetchDividendsParams {
     pub preferred_provider: Option<String>,
     pub start: Option<NaiveDate>,
     pub end: Option<NaiveDate>,
+}
+
+/// The asset a dividend lookup stands for: the symbol on its exchange, in the
+/// exchange's currency unless told otherwise.
+fn dividend_asset(params: FetchDividendsParams) -> Asset {
+    let FetchDividendsParams {
+        symbol,
+        exchange_mic,
+        instrument_type,
+        quote_ccy,
+        preferred_provider,
+        ..
+    } = params;
+    let provider_config =
+        preferred_provider.map(|provider| serde_json::json!({ "preferred_provider": provider }));
+    Asset {
+        id: symbol.clone(),
+        instrument_symbol: Some(symbol.clone()),
+        display_code: Some(symbol),
+        kind: AssetKind::Investment,
+        instrument_type: Some(instrument_type.unwrap_or(InstrumentType::Equity)),
+        instrument_exchange_mic: exchange_mic.clone(),
+        quote_ccy: quote_ccy
+            .or_else(|| {
+                exchange_mic
+                    .as_deref()
+                    .and_then(mic_to_currency)
+                    .map(str::to_string)
+            })
+            .unwrap_or_else(|| "USD".to_string()),
+        quote_mode: QuoteMode::Market,
+        provider_config,
+        ..Default::default()
+    }
 }
 
 fn resolve_effective_quote_currency(asset_quote_ccy: &str, quote_ccy: &str) -> Option<String> {
@@ -664,6 +698,15 @@ pub trait QuoteServiceTrait: Send + Sync {
     /// Fetch cash dividends for a single symbol.
     async fn fetch_dividends(&self, _params: FetchDividendsParams) -> Result<Vec<DividendEvent>> {
         unimplemented!("fetch_dividends is not implemented for this quote service")
+    }
+
+    /// The next cash dividend announced for a symbol (`start` and `end` are not used).
+    /// Services without market data know of none.
+    async fn fetch_dividend_calendar(
+        &self,
+        _params: FetchDividendsParams,
+    ) -> Result<DividendCalendar> {
+        Ok(DividendCalendar::default())
     }
 
     // =========================================================================
@@ -2047,18 +2090,10 @@ where
     }
 
     async fn fetch_dividends(&self, params: FetchDividendsParams) -> Result<Vec<DividendEvent>> {
-        let FetchDividendsParams {
-            symbol,
-            exchange_mic,
-            instrument_type,
-            quote_ccy,
-            preferred_provider,
-            start,
-            end,
-        } = params;
-
-        let end_date = end.unwrap_or_else(|| Utc::now().date_naive());
-        let start_date = start.unwrap_or_else(|| end_date - Duration::days(365 * 5));
+        let end_date = params.end.unwrap_or_else(|| Utc::now().date_naive());
+        let start_date = params
+            .start
+            .unwrap_or_else(|| end_date - Duration::days(365 * 5));
         let start_dt = Utc.from_utc_datetime(
             &start_date
                 .and_hms_opt(0, 0, 0)
@@ -2069,34 +2104,23 @@ where
                 .and_hms_opt(23, 59, 59)
                 .expect("23:59:59 is a valid time"),
         );
-
-        let provider_config = preferred_provider
-            .map(|provider| serde_json::json!({ "preferred_provider": provider }));
-
-        let temp_asset = Asset {
-            id: symbol.clone(),
-            instrument_symbol: Some(symbol.clone()),
-            display_code: Some(symbol),
-            kind: AssetKind::Investment,
-            instrument_type: Some(instrument_type.unwrap_or(InstrumentType::Equity)),
-            instrument_exchange_mic: exchange_mic.clone(),
-            quote_ccy: quote_ccy
-                .or_else(|| {
-                    exchange_mic
-                        .as_deref()
-                        .and_then(mic_to_currency)
-                        .map(str::to_string)
-                })
-                .unwrap_or_else(|| "USD".to_string()),
-            quote_mode: QuoteMode::Market,
-            provider_config,
-            ..Default::default()
-        };
-
+        let asset = dividend_asset(params);
         self.client
             .read()
             .await
-            .fetch_dividends(&temp_asset, start_dt, end_dt)
+            .fetch_dividends(&asset, start_dt, end_dt)
+            .await
+    }
+
+    async fn fetch_dividend_calendar(
+        &self,
+        params: FetchDividendsParams,
+    ) -> Result<DividendCalendar> {
+        let asset = dividend_asset(params);
+        self.client
+            .read()
+            .await
+            .fetch_dividend_calendar(&asset)
             .await
     }
 

@@ -70,6 +70,7 @@ export const COMMANDS: CommandMap = {
   calculate_performance_summary: { method: "POST", path: "/performance/summary" },
   get_performance_summaries: { method: "POST", path: "/performance/summaries" },
   get_income_summary: { method: "POST", path: "/income/summary/query" },
+  get_income_forecast: { method: "POST", path: "/income/forecast" },
   // Goals
   get_goals: { method: "GET", path: "/goals" },
   get_goals_insights: { method: "GET", path: "/goals/insights" },
@@ -810,6 +811,11 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
       } else {
         body = JSON.stringify({ filter: p?.filter ?? null });
       }
+      break;
+    }
+    case "get_income_forecast": {
+      const p = payload as { filter?: unknown };
+      body = JSON.stringify({ filter: p?.filter ?? null });
       break;
     }
     case "get_goal":

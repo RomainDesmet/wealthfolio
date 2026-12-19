@@ -52,6 +52,7 @@ impl AgentToolCatalog {
         tools.extend(crate::tools::transaction_category_tools());
         tools.extend(crate::tools::asset_market_data_tools());
         tools.extend(crate::tools::portfolio_setup_tools());
+        tools.extend(crate::tools::income_forecast_tools());
         Self::new(tools)
     }
 
@@ -779,6 +780,41 @@ mod tests {
                 .unwrap_err();
             assert!(matches!(err, AgentToolError::ScopeDenied { .. }), "{err}");
         }
+    }
+
+    #[tokio::test]
+    async fn the_income_forecast_is_an_mcp_read_needing_holdings_read() {
+        let catalog = AgentToolCatalog::mcp_catalog();
+        let tool = catalog.get("get_income_forecast").expect("registered");
+        assert_eq!(tool.access_level(), crate::tool::AgentToolAccess::Read);
+        assert_eq!(
+            tool.required_scopes(),
+            &[crate::scope::AgentScope::HoldingsRead]
+        );
+        assert!(AgentToolCatalog::assistant_catalog()
+            .get("get_income_forecast")
+            .is_none());
+        let err = catalog
+            .execute(
+                Arc::new(PanicEnv::default()),
+                &AgentScopeSet::from_strs(["spending:read"]),
+                "get_income_forecast",
+                serde_json::json!({}),
+            )
+            .await
+            .unwrap_err();
+        assert!(matches!(err, AgentToolError::ScopeDenied { .. }), "{err}");
+        // A host without the forecast says so instead of failing elsewhere.
+        let err = catalog
+            .execute(
+                Arc::new(PanicEnv::default()),
+                &AgentScopeSet::from_strs(["holdings:read"]),
+                "get_income_forecast",
+                serde_json::json!({}),
+            )
+            .await
+            .unwrap_err();
+        assert!(err.to_string().contains("not available"), "{err}");
     }
 
     #[tokio::test]

@@ -442,6 +442,33 @@ describe("TreasuryTabContent", () => {
     expect(within(operations).getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("names unlabelled interest, never by its type code, at its quarterly rhythm", () => {
+    const report = fixture();
+    report.forecast.recurrences.push({
+      id: "interest",
+      accountId: "savings",
+      label: "",
+      cadence: "quarterly",
+      amount: 30,
+    });
+    report.forecast.operations.splice(1, 0, {
+      date: "2025-08-10",
+      recurrenceId: "interest",
+      accountId: "savings",
+      label: "",
+      amount: 30,
+    });
+    mocks.report = report;
+    setup();
+    const operations = screen.getByTestId("treasury-forecast-operations");
+    const interest = within(operations).getAllByRole("listitem")[1];
+    expect(interest).toHaveTextContent("Interest");
+    expect(interest).toHaveTextContent("every quarter");
+    expect(
+      screen.getByRole("button", { name: "Leave “Interest” out of the forecast" }),
+    ).toBeInTheDocument();
+  });
+
   it("dismisses a wrongly found recurring operation, and restores it", () => {
     setup();
     // Only the operation clicked: the server adds it to the others, those of the accounts

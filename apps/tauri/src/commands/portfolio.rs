@@ -45,6 +45,7 @@ use wealthfolio_core::{
     utils::time_utils::{parse_user_timezone_or_default, user_today},
     valuation::{CurrentAccountValuationService, CurrentValuationResponse, DailyAccountValuation},
 };
+use wealthfolio_spending::passive_income::PassiveIncomeForecast;
 
 // ============================================================================
 // AccountScope IPC boundary struct
@@ -611,19 +612,17 @@ pub async fn get_current_valuation(
         .map_err(|e| e.to_string())
 }
 
-#[tauri::command]
-pub async fn get_income_summary(
-    state: ProfileAccess,
+/// The income-bearing accounts of `filter`, all the active ones without it.
+async fn income_scope_account_ids(
+    context: &ServiceContext,
     filter: Option<AccountScopeInput>,
-) -> Result<Vec<IncomeSummary>, String> {
-    let context = state.context()?;
-    debug!("Fetching income summary...");
-    let account_ids: Vec<String> = if let Some(input) = filter {
+) -> Result<Vec<String>, String> {
+    if let Some(input) = filter {
         let af = input.into_account_filter()?;
-        let resolved = resolve_scope(&af, &context).await?;
-        income_account_ids(&context, &resolved.account_ids)?
+        let resolved = resolve_scope(&af, context).await?;
+        income_account_ids(context, &resolved.account_ids)
     } else {
-        context
+        Ok(context
             .account_service()
             .get_active_accounts()
             .map_err(|e| format!("Failed to fetch active accounts: {}", e))?
@@ -632,8 +631,18 @@ pub async fn get_income_summary(
                 account_supports_purpose(&account.account_type, AccountPurpose::Income)
             })
             .map(|account| account.id)
-            .collect()
-    };
+            .collect())
+    }
+}
+
+#[tauri::command]
+pub async fn get_income_summary(
+    state: ProfileAccess,
+    filter: Option<AccountScopeInput>,
+) -> Result<Vec<IncomeSummary>, String> {
+    let context = state.context()?;
+    debug!("Fetching income summary...");
+    let account_ids = income_scope_account_ids(&context, filter).await?;
     if account_ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -641,6 +650,25 @@ pub async fn get_income_summary(
         .income_service()
         .get_income_summary(Some(&account_ids))
         .map_err(|e| e.to_string())
+}
+
+/// The interest and dividends expected over the next twelve months.
+#[tauri::command]
+pub async fn get_income_forecast(
+    state: ProfileAccess,
+    filter: Option<AccountScopeInput>,
+) -> Result<PassiveIncomeForecast, String> {
+    let context = state.context()?;
+    let account_ids = income_scope_account_ids(&context, filter).await?;
+    context
+        .passive_income_service()
+        .forecast(
+            &account_ids,
+            &context.get_timezone(),
+            &context.get_base_currency(),
+        )
+        .await
+        .map_err(|e| format!("Failed to compute the income forecast: {}", e))
 }
 
 #[tauri::command]

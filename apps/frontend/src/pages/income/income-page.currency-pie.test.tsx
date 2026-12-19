@@ -21,6 +21,8 @@ const mocks = vi.hoisted(() => ({
   pie: undefined as PieProps | undefined,
 }));
 
+// The forecast below the history has its own tests and its own query.
+vi.mock("./income-forecast-section", () => ({ IncomeForecastSection: () => null }));
 vi.mock("@/adapters", () => ({ getIncomeSummary: vi.fn() }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: mocks.useQuery }));
 vi.mock("@/hooks/use-balance-privacy", () => ({

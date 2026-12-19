@@ -5,6 +5,8 @@ import IncomePage from "./income-page";
 
 const mocks = vi.hoisted(() => ({ useQuery: vi.fn() }));
 
+// The forecast below the history has its own tests and its own query.
+vi.mock("./income-forecast-section", () => ({ IncomeForecastSection: () => null }));
 vi.mock("@/adapters", () => ({ getIncomeSummary: vi.fn() }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: mocks.useQuery }));
 vi.mock("./income-history-chart", () => ({ IncomeHistoryChart: () => null }));

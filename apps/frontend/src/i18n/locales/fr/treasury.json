@@ -147,6 +147,8 @@
     "cadence": {
       "weekly": "chaque semaine",
       "monthly": "chaque mois",
+      "quarterly": "chaque trimestre",
+      "semiAnnual": "chaque semestre",
       "yearly": "chaque année"
     },
     "dismiss": "Écarter « {{label}} » de la prévision",
@@ -162,7 +164,8 @@
     "honesty": "Une estimation, pas une certitude : les opérations régulières repérées dans l'historique (même libellé, montant proche, rythme hebdomadaire, mensuel ou annuel), plus la façon dont le reste a d'habitude bougé sur autant de jours au cours de l'année passée. Les virements entre vos propres comptes (vers l'épargne et retour) n'entrent pas dans ce mouvement habituel : c'est vous qui les décidez. La bande montre où sont restées huit périodes sur dix de même durée.",
     "alertExpected": "{{account}} pourrait passer sous zéro vers le {{date}} si les opérations habituelles se répètent.",
     "alertPossible": "L'argent du quotidien risque de passer sous zéro vers le {{date}} dans le bas de la fourchette probable.",
-    "noRange": "Moins d'un mois d'historique : pas encore de fourchette, seulement les opérations régulières."
+    "noRange": "Moins d'un mois d'historique : pas encore de fourchette, seulement les opérations régulières.",
+    "unlabelledInterest": "Intérêts"
   },
   "loadError": "Impossible de charger la trésorerie."
 }

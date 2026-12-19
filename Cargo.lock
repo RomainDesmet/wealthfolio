@@ -8902,6 +8902,7 @@ dependencies = [
  "async-trait",
  "chrono",
  "chrono-tz",
+ "futures",
  "log",
  "proptest",
  "regex",

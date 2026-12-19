@@ -162,7 +162,7 @@ export interface TreasurySettingsUpdate {
   restoreRecurrences?: string[];
 }
 
-export type RecurrenceCadence = "weekly" | "monthly" | "yearly";
+export type RecurrenceCadence = "weekly" | "monthly" | "quarterly" | "semiAnnual" | "yearly";
 
 /** The balance of the retained accounts over the next weeks: a projection, with its range. */
 export interface TreasuryForecast {

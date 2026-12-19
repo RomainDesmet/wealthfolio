@@ -636,6 +636,20 @@ and counts of the arguments, never prices. As for every tool, an argument that
 fails to parse is recorded in the error message, which may quote it. The in-app
 assistant has no confirmation card for quotes and does not get these tools.
 
+### MCP-only Income Forecast
+
+```text
+get_income_forecast                -- interest and dividends expected over the next 12 months
+```
+
+It returns what Analyses › Income shows below the history: month by month, with
+each payment marked confirmed (recorded, announced, or ex-date passed) or
+estimated. Interest comes from the rhythms the Treasury detector finds in past
+INTEREST activities; dividends from the per-share history times the quantity
+held today. It needs `holdings:read`. Like `get_income`, it reads every account
+the income page includes: MCP tokens carry scopes only, with no per-account
+restriction.
+
 ### MCP-only Asset and Market Data Reads
 
 ```text
@@ -1029,7 +1043,8 @@ Read scopes:
 ```text
 accounts:read            get_accounts, get_cash_balances, get_portfolios
 holdings:read            get_holdings, get_asset_allocation,
-                         get_valuation_history, get_income, get_net_worth,
+                         get_valuation_history, get_income,
+                         get_income_forecast, get_net_worth,
                          get_asset, get_quote_history,
                          get_market_data_providers, get_holdings_snapshots,
                          get_exchange_rates

@@ -8,7 +8,8 @@ license = "AGPL-3.0"
 repository = "https://github.com/afadil/wealthfolio"
 
 [dependencies]
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["time"] }
+futures = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
