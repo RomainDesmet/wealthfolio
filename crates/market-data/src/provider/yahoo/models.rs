@@ -27,6 +27,16 @@ pub struct YahooQuoteSummaryResult {
     pub summary_profile: Option<YahooSummaryProfile>,
     pub summary_detail: Option<YahooSummaryDetail>,
     pub top_holdings: Option<YahooTopHoldings>,
+    pub calendar_events: Option<YahooCalendarEvents>,
+}
+
+/// The company's coming events from quoteSummary: the announced dividend's dates (unix
+/// seconds), or the last one's until the next is announced.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct YahooCalendarEvents {
+    pub ex_dividend_date: Option<YahooPriceDetail>,
+    pub dividend_date: Option<YahooPriceDetail>,
 }
 
 /// Price data from quoteSummary API
