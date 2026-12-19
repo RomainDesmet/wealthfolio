@@ -25,6 +25,7 @@
 //! - `insight` — reconciled period payload powering the Spending Insight dashboard.
 //! - `treasury` — the tracked accounts' cash balance, explained month by month.
 //! - `passive_income` — the interest and dividends expected over the next twelve months.
+//! - `financial_profile` — the debt ratio, and the Overview's one-line-per-figure profile.
 
 mod activity_allocations;
 pub mod activity_assignments;
@@ -41,6 +42,7 @@ pub mod category_merge;
 pub mod error;
 pub mod events;
 pub mod exports;
+pub mod financial_profile;
 mod fx;
 pub mod insight;
 pub mod passive_income;

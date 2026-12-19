@@ -29,6 +29,7 @@ pub mod contribution_limits;
 pub mod create_categorization_rule;
 pub(crate) mod date_bounds;
 pub mod exchange_rates;
+pub mod financial_profile;
 pub mod goals;
 pub mod health;
 pub mod holdings;
@@ -300,6 +301,11 @@ pub fn activity_update_tools() -> Vec<Arc<dyn AgentTool>> {
 /// expected over the next twelve months.
 pub fn income_forecast_tools() -> Vec<Arc<dyn AgentTool>> {
     vec![Arc::new(income_forecast::GetIncomeForecast)]
+}
+
+/// MCP-only: the Overview's financial profile and the Liabilities tab's debt ratio.
+pub fn financial_profile_tools() -> Vec<Arc<dyn AgentTool>> {
+    vec![Arc::new(financial_profile::GetFinancialProfile)]
 }
 
 /// The read-only Spending tools, shared by the in-app assistant and MCP.

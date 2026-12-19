@@ -49,6 +49,7 @@ mod device_sync;
 #[cfg(feature = "device-sync")]
 pub(crate) mod device_sync_engine;
 mod exchange_rates;
+mod financial_profile;
 mod goals;
 mod health;
 mod holdings;
@@ -218,6 +219,7 @@ fn app_router_with_profiles(
         .merge(health::router())
         .merge(custom_providers::router())
         .merge(spending::router())
+        .merge(financial_profile::router())
         .merge(allocation_targets::router())
         .merge(agent_access::router());
 

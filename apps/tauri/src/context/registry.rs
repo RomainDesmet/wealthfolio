@@ -16,6 +16,7 @@ use wealthfolio_spending::budget::BudgetService;
 use wealthfolio_spending::cash_activities::CashActivityService;
 use wealthfolio_spending::categorization_rules::CategorizationRulesService;
 use wealthfolio_spending::events::EventsService;
+use wealthfolio_spending::financial_profile::FinancialProfileService;
 use wealthfolio_spending::insight::InsightService;
 use wealthfolio_spending::passive_income::PassiveIncomeService;
 use wealthfolio_spending::settings::SpendingSettingsService;
@@ -103,6 +104,7 @@ pub struct ServiceContext {
     pub spending_insight_service: Arc<InsightService>,
     pub spending_treasury_service: Arc<TreasuryService>,
     pub passive_income_service: Arc<PassiveIncomeService>,
+    pub financial_profile_service: Arc<FinancialProfileService>,
     pub data_export_service: Arc<wealthfolio_core::exports::DataExportService>,
 }
 
@@ -179,6 +181,10 @@ impl ServiceContext {
 
     pub fn passive_income_service(&self) -> Arc<PassiveIncomeService> {
         Arc::clone(&self.passive_income_service)
+    }
+
+    pub fn financial_profile_service(&self) -> Arc<FinancialProfileService> {
+        Arc::clone(&self.financial_profile_service)
     }
 
     pub fn account_service(&self) -> Arc<dyn accounts::AccountServiceTrait> {

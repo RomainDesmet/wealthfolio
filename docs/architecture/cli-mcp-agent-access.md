@@ -650,6 +650,20 @@ held today. It needs `holdings:read`. Like `get_income`, it reads every account
 the income page includes: MCP tokens carry scopes only, with no per-account
 restriction.
 
+### MCP-only Financial Profile
+
+```text
+get_financial_profile              -- the Overview's profile and the Liabilities tab's debt ratio
+```
+
+One line per figure, across all accounts: asset classes (crypto apart), the
+volatility and maximum drawdown the Performance tab measures over the last
+twelve months, the Treasury reserve in months of spending, the debt ratio
+(monthly loan payments over the Spending report's average monthly income of the
+last twelve complete months, beside the 35 % HCSF reference) with each loan, and
+the Overview's concentration score. Informative only. It needs `holdings:read`,
+`performance:read` and `spending:read`, since it reads all three.
+
 ### MCP-only Asset and Market Data Reads
 
 ```text
@@ -1048,7 +1062,8 @@ holdings:read            get_holdings, get_asset_allocation,
                          get_asset, get_quote_history,
                          get_market_data_providers, get_holdings_snapshots,
                          get_exchange_rates
-performance:read         get_performance
+performance:read         get_performance, get_financial_profile (also
+                         holdings:read and spending:read)
 activities:read          search_activities, get_import_mapping,
                          find_transfer_matches
 financial-planning:read  get_goals, get_contribution_limits
