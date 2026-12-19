@@ -99,10 +99,10 @@
     "month_partly_confirmed": "{{amount}} confirmés, le reste estimé",
     "month_estimated": "Estimé d'après les versements passés",
     "lookups_failed": "Historique des dividendes indisponible pour {{symbols}} : non compté.",
-    "disclaimer": "Projection d'après les versements passés et les positions du jour, à titre indicatif : taux, distributions et positions peuvent changer. Dividendes bruts.",
+    "disclaimer": "Projection d'après les versements passés et les positions du jour, à titre indicatif : taux, distributions et positions peuvent changer. Dividendes bruts quand ils viennent des données de marché ou que la retenue est enregistrée, nets sinon.",
     "empty_title": "Aucun revenu passif attendu",
-    "empty_irregular": "Des intérêts ont été enregistrés, mais sans rythme régulier, et aucune position ne verse de dividendes : rien ne peut encore être projeté.",
-    "empty_none": "Les revenus attendus apparaîtront ici dès que des intérêts seront enregistrés à un rythme régulier (mensuel, annuel…) ou qu'une position versera des dividendes.",
+    "empty_irregular": "Des intérêts ont été enregistrés, mais sans rythme reconnu (hebdomadaire, mensuel, trimestriel, semestriel ou annuel), et aucune position ne verse de dividendes : rien ne peut encore être projeté.",
+    "empty_none": "Les revenus attendus apparaîtront ici dès que des intérêts seront enregistrés à un rythme régulier (mensuel, trimestriel, annuel…) ou qu'une position versera des dividendes.",
     "upcoming_title": "Prochains versements",
     "upcoming_empty": "Aucun versement attendu dans les 12 prochains mois.",
     "show_less": "Réduire",
@@ -119,7 +119,9 @@
       "ex_date_passed": "Coupon détaché : le montant est connu, le versement est à venir.",
       "estimate_dividend": "Estimé d'après le rythme et le montant par action des versements passés, multiplié par les actions détenues aujourd'hui.",
       "estimate_interest_range": "Estimé d'après les versements passés, qui allaient de {{min}} à {{max}}.",
-      "estimate_interest": "Estimé d'après les versements passés."
+      "estimate_interest": "Estimé d'après les versements passés.",
+      "estimate_interest_last_range": "Estimé d'après le dernier versement ; les versements passés allaient de {{min}} à {{max}}.",
+      "estimate_interest_last": "Estimé d'après le dernier versement."
     },
     "date_ex_note": "Date de versement inconnue : affiché à la date de détachement.",
     "cadence": {

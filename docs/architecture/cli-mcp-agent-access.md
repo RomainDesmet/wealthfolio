@@ -646,7 +646,9 @@ It returns what Analyses › Income shows below the history: month by month, wit
 each payment marked confirmed (recorded, announced, or ex-date passed) or
 estimated. Interest comes from the rhythms the Treasury detector finds in past
 INTEREST activities; dividends from the per-share history times the quantity
-held today. It needs `holdings:read` and stays within the token's accounts.
+held today. It needs `holdings:read`. Like `get_income`, it reads every account
+the income page includes: MCP tokens carry scopes only, with no per-account
+restriction.
 
 ### MCP-only Asset and Market Data Reads
 

@@ -49,6 +49,7 @@ import { useTranslation } from "react-i18next";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { accountRows, confirmedOf, paymentBasis, type ForecastLens } from "./income-forecast-data";
+import { UnconvertedCurrenciesNotice } from "./unconverted-currencies-notice";
 
 /** The income page's colours: dividends first, interest second. */
 const DIVIDEND_COLOR = "var(--chart-1)";
@@ -101,10 +102,16 @@ export function IncomeForecastSection({ accountFilter }: { accountFilter: Accoun
     );
   }
   return (
-    <section className="grid gap-6 md:grid-cols-3" aria-label={t("income:forecast.title")}>
-      <ForecastChartCard forecast={data} />
-      <UpcomingPaymentsCard forecast={data} />
-    </section>
+    <>
+      <UnconvertedCurrenciesNotice
+        currencies={data.calculationQuality.missingFxCurrencies}
+        baseCurrency={data.baseCurrency}
+      />
+      <section className="grid gap-6 md:grid-cols-3" aria-label={t("income:forecast.title")}>
+        <ForecastChartCard forecast={data} />
+        <UpcomingPaymentsCard forecast={data} />
+      </section>
+    </>
   );
 }
 
@@ -611,8 +618,8 @@ function PaymentDetails({
         <ChartTooltipRow label={t("income:forecast.usual_label")} value={payment.label} />
       )}
       <div className="text-muted-foreground mt-1">
-        {basis.key === "estimate_interest_range"
-          ? t("income:forecast.basis.estimate_interest_range", {
+        {basis.key === "estimate_interest_range" || basis.key === "estimate_interest_last_range"
+          ? t(`income:forecast.basis.${basis.key}`, {
               min: money(basis.min),
               max: money(basis.max),
             })

@@ -99,10 +99,10 @@
     "month_partly_confirmed": "{{amount}} confirmados, el resto estimado",
     "month_estimated": "Estimado a partir de pagos anteriores",
     "lookups_failed": "Historial de dividendos no disponible para {{symbols}}: no incluido.",
-    "disclaimer": "Una proyección a partir de pagos anteriores y las posiciones actuales, solo a título informativo: los tipos, los repartos y las posiciones pueden cambiar. Dividendos brutos.",
+    "disclaimer": "Una proyección a partir de los pagos pasados y las posiciones de hoy, solo a título informativo: tipos, repartos y posiciones pueden cambiar. Los dividendos son brutos cuando proceden de datos de mercado o la retención está registrada, netos en otro caso.",
     "empty_title": "No se esperan ingresos pasivos",
-    "empty_irregular": "Se registraron intereses, pero sin un ritmo regular, y ninguna posición paga dividendos: todavía no se puede proyectar nada.",
-    "empty_none": "Los ingresos previstos aparecerán aquí cuando se registren intereses con un ritmo regular (mensual, anual…) o una posición pague dividendos.",
+    "empty_irregular": "Se registraron intereses, pero sin un ritmo reconocido (semanal, mensual, trimestral, semestral o anual), y ninguna posición paga dividendos: aún no se puede proyectar nada.",
+    "empty_none": "Los ingresos esperados aparecerán aquí cuando se registren intereses con un ritmo regular (mensual, trimestral, anual…) o una posición pague dividendos.",
     "upcoming_title": "Próximos pagos",
     "upcoming_empty": "No se espera ningún pago en los próximos 12 meses.",
     "show_less": "Ver menos",
@@ -119,7 +119,9 @@
       "ex_date_passed": "Fecha ex-dividendo pasada: el importe se conoce, el pago está por llegar.",
       "estimate_dividend": "Estimado a partir del ritmo y el importe por acción de los pagos anteriores, por las acciones que se tienen hoy.",
       "estimate_interest_range": "Estimado a partir de pagos anteriores, que fueron de {{min}} a {{max}}.",
-      "estimate_interest": "Estimado a partir de pagos anteriores."
+      "estimate_interest": "Estimado a partir de pagos anteriores.",
+      "estimate_interest_last_range": "Estimado a partir del último pago; los pagos pasados iban de {{min}} a {{max}}.",
+      "estimate_interest_last": "Estimado a partir del último pago."
     },
     "date_ex_note": "Fecha de pago desconocida: se muestra en la fecha ex-dividendo.",
     "cadence": {

@@ -97,10 +97,10 @@
     "month_partly_confirmed": "{{amount}} bestätigt, der Rest geschätzt",
     "month_estimated": "Aus früheren Zahlungen geschätzt",
     "lookups_failed": "Dividendenhistorie für {{symbols}} nicht verfügbar: nicht berücksichtigt.",
-    "disclaimer": "Eine Hochrechnung aus früheren Zahlungen und den heutigen Positionen, nur zur Information: Zinssätze, Ausschüttungen und Positionen können sich ändern. Dividenden brutto.",
+    "disclaimer": "Eine Hochrechnung aus vergangenen Zahlungen und den heutigen Positionen, nur zur Information: Zinssätze, Ausschüttungen und Positionen können sich ändern. Dividenden sind brutto, wenn sie aus Marktdaten stammen oder die Quellensteuer erfasst ist, sonst netto.",
     "empty_title": "Keine passiven Einkünfte erwartet",
-    "empty_irregular": "Es wurden Zinsen erfasst, aber ohne regelmäßigen Rhythmus, und keine Position zahlt Dividenden: noch kann nichts hochgerechnet werden.",
-    "empty_none": "Erwartete Einkünfte erscheinen hier, sobald Zinsen in einem regelmäßigen Rhythmus (monatlich, jährlich…) erfasst werden oder eine Position Dividenden zahlt.",
+    "empty_irregular": "Zinsen wurden erfasst, aber nicht in einem erkannten Rhythmus (wöchentlich, monatlich, vierteljährlich, halbjährlich oder jährlich), und keine Position zahlt Dividenden: Noch lässt sich nichts hochrechnen.",
+    "empty_none": "Erwartete Einnahmen erscheinen hier, sobald Zinsen in einem regelmäßigen Rhythmus (monatlich, vierteljährlich, jährlich…) erfasst werden oder eine Position Dividenden zahlt.",
     "upcoming_title": "Nächste Zahlungen",
     "upcoming_empty": "Keine Zahlung in den nächsten 12 Monaten erwartet.",
     "show_less": "Weniger anzeigen",
@@ -117,7 +117,9 @@
       "ex_date_passed": "Ex-Tag vorbei: Betrag bekannt, Zahlung steht noch aus.",
       "estimate_dividend": "Geschätzt aus Rhythmus und Betrag je Aktie früherer Zahlungen, mal den heute gehaltenen Aktien.",
       "estimate_interest_range": "Geschätzt aus früheren Zahlungen, die zwischen {{min}} und {{max}} lagen.",
-      "estimate_interest": "Aus früheren Zahlungen geschätzt."
+      "estimate_interest": "Aus früheren Zahlungen geschätzt.",
+      "estimate_interest_last_range": "Geschätzt nach der letzten Zahlung; frühere Zahlungen lagen zwischen {{min}} und {{max}}.",
+      "estimate_interest_last": "Geschätzt nach der letzten Zahlung."
     },
     "date_ex_note": "Zahltag unbekannt: am Ex-Tag angezeigt.",
     "cadence": {

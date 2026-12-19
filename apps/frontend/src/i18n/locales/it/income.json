@@ -99,10 +99,10 @@
     "month_partly_confirmed": "{{amount}} confermati, il resto stimato",
     "month_estimated": "Stimato dai pagamenti passati",
     "lookups_failed": "Storico dei dividendi non disponibile per {{symbols}}: non conteggiato.",
-    "disclaimer": "Una proiezione dai pagamenti passati e dalle posizioni di oggi, solo a titolo informativo: tassi, distribuzioni e posizioni possono cambiare. Dividendi lordi.",
+    "disclaimer": "Una proiezione basata sui pagamenti passati e sulle posizioni di oggi, a titolo indicativo: tassi, distribuzioni e posizioni possono cambiare. I dividendi sono lordi quando provengono dai dati di mercato o la ritenuta è registrata, netti altrimenti.",
     "empty_title": "Nessun reddito passivo atteso",
-    "empty_irregular": "Sono stati registrati interessi, ma senza un ritmo regolare, e nessuna posizione paga dividendi: per ora non si può proiettare nulla.",
-    "empty_none": "I redditi attesi compariranno qui quando gli interessi saranno registrati con un ritmo regolare (mensile, annuale…) o una posizione pagherà dividendi.",
+    "empty_irregular": "Sono stati registrati interessi, ma senza un ritmo riconosciuto (settimanale, mensile, trimestrale, semestrale o annuale), e nessuna posizione paga dividendi: non si può ancora proiettare nulla.",
+    "empty_none": "Le entrate attese appariranno qui quando gli interessi saranno registrati con un ritmo regolare (mensile, trimestrale, annuale…) o una posizione pagherà dividendi.",
     "upcoming_title": "Prossimi pagamenti",
     "upcoming_empty": "Nessun pagamento atteso nei prossimi 12 mesi.",
     "show_less": "Mostra meno",
@@ -119,7 +119,9 @@
       "ex_date_passed": "Cedola staccata: l'importo è noto, il pagamento deve arrivare.",
       "estimate_dividend": "Stimato dal ritmo e dall'importo per azione dei pagamenti passati, per le azioni detenute oggi.",
       "estimate_interest_range": "Stimato dai pagamenti passati, compresi tra {{min}} e {{max}}.",
-      "estimate_interest": "Stimato dai pagamenti passati."
+      "estimate_interest": "Stimato dai pagamenti passati.",
+      "estimate_interest_last_range": "Stimato in base all'ultimo pagamento; i pagamenti passati andavano da {{min}} a {{max}}.",
+      "estimate_interest_last": "Stimato in base all'ultimo pagamento."
     },
     "date_ex_note": "Data di pagamento sconosciuta: mostrato alla data di stacco.",
     "cadence": {

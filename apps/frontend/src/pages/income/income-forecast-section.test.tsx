@@ -72,6 +72,7 @@ function payment(overrides: Partial<PassiveIncomePayment>): PassiveIncomePayment
     pastMin: 100,
     pastMax: 140,
     pastPayments: 2,
+    amountFromLast: false,
     recurrenceId: "rec-1",
     ...overrides,
   };
@@ -219,7 +220,29 @@ describe("IncomeForecastSection", () => {
     expect(screen.getByText("No payment expected in the next 12 months.")).toBeInTheDocument();
 
     renderSection({ ...empty, interestHistoryCount: 3 });
-    expect(screen.getByText(/but not on a regular rhythm/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/but not on a recognised rhythm \(weekly, monthly, quarterly/),
+    ).toBeInTheDocument();
+  });
+
+  it("says a yearly interest is expected at its latest payment", async () => {
+    const user = userEvent.setup();
+    renderSection(forecastOf([payment({ amountFromLast: true })]));
+    const row = within(screen.getByTestId("income-forecast-payments")).getByRole("listitem");
+    await user.hover(row);
+    expect(await findTooltip()).toHaveTextContent(
+      "Estimated from the latest payment; past payments ranged from €100.00 to €140.00.",
+    );
+  });
+
+  it("names the currencies the forecast could not convert", () => {
+    renderSection({
+      ...forecastOf([payment({})]),
+      calculationQuality: { missingFxTransactions: 2, missingFxCurrencies: ["USD"] },
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Income in USD is left out of the totals because there is no exchange rate to EUR.",
+    );
   });
 
   it("names the holdings whose dividends could not be looked up", () => {
@@ -260,5 +283,13 @@ describe("forecast data helpers", () => {
       key: "estimate_interest",
     });
     expect(paymentBasis(payment({ status: "confirmed" }))).toEqual({ key: "recorded" });
+    expect(paymentBasis(payment({ amountFromLast: true }))).toEqual({
+      key: "estimate_interest_last_range",
+      min: 100,
+      max: 140,
+    });
+    expect(paymentBasis(payment({ amountFromLast: true, pastMin: 9, pastMax: 9 }))).toEqual({
+      key: "estimate_interest_last",
+    });
   });
 });

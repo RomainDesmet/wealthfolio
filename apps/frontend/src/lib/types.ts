@@ -1242,6 +1242,8 @@ export interface PassiveIncomePayment {
   pastMin: number | null;
   pastMax: number | null;
   pastPayments: number;
+  /** Estimated interest at its latest payment (a yearly or quarterly rhythm), not the usual one. */
+  amountFromLast: boolean;
   recurrenceId: string | null;
 }
 

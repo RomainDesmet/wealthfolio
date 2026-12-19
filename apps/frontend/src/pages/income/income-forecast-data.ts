@@ -50,7 +50,9 @@ export type PaymentBasis =
   | { key: "ex_date_passed" }
   | { key: "estimate_dividend" }
   | { key: "estimate_interest_range"; min: number; max: number }
-  | { key: "estimate_interest" };
+  | { key: "estimate_interest" }
+  | { key: "estimate_interest_last_range"; min: number; max: number }
+  | { key: "estimate_interest_last" };
 
 export function paymentBasis(payment: PassiveIncomePayment): PaymentBasis {
   if (payment.status === "confirmed") {
@@ -61,7 +63,8 @@ export function paymentBasis(payment: PassiveIncomePayment): PaymentBasis {
   }
   if (payment.source === "dividend") return { key: "estimate_dividend" };
   if (payment.pastMin !== null && payment.pastMax !== null && payment.pastMin !== payment.pastMax) {
-    return { key: "estimate_interest_range", min: payment.pastMin, max: payment.pastMax };
+    const key = payment.amountFromLast ? "estimate_interest_last_range" : "estimate_interest_range";
+    return { key, min: payment.pastMin, max: payment.pastMax };
   }
-  return { key: "estimate_interest" };
+  return { key: payment.amountFromLast ? "estimate_interest_last" : "estimate_interest" };
 }

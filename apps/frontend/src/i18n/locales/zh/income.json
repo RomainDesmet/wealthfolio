@@ -97,10 +97,10 @@
     "month_partly_confirmed": "{{amount}} 已确认，其余为估算",
     "month_estimated": "根据以往收款估算",
     "lookups_failed": "无法获取 {{symbols}} 的股息历史：未计入。",
-    "disclaimer": "根据以往收款和当前持仓得出的预测，仅供参考：利率、分配和持仓都可能变化。股息为税前金额。",
+    "disclaimer": "根据过往付款和当前持仓得出的预测，仅供参考：利率、分配和持仓都可能变化。来自市场数据或已记录预扣税的股息为税前金额，否则为税后金额。",
     "empty_title": "暂无预计的被动收入",
-    "empty_irregular": "已记录利息，但没有规律节奏，且没有持仓派发股息：暂时无法预测。",
-    "empty_none": "当利息按规律节奏（每月、每年等）记录，或某个持仓派发股息时，预计收入会显示在这里。",
+    "empty_irregular": "已记录利息，但没有可识别的周期（每周、每月、每季度、每半年或每年），且没有持仓派发股息：暂时无法预测。",
+    "empty_none": "当利息按规律周期（每月、每季度、每年…）记录或有持仓派发股息时，预期收入将显示在这里。",
     "upcoming_title": "即将到账",
     "upcoming_empty": "未来 12 个月没有预计的收款。",
     "show_less": "收起",
@@ -117,7 +117,9 @@
       "ex_date_passed": "已过除息日：金额已知，待付款。",
       "estimate_dividend": "根据以往收款的节奏和每股金额估算，再乘以当前持有的股数。",
       "estimate_interest_range": "根据以往收款估算，以往金额在 {{min}} 至 {{max}} 之间。",
-      "estimate_interest": "根据以往收款估算。"
+      "estimate_interest": "根据以往收款估算。",
+      "estimate_interest_last_range": "按最近一次付款估算；过往付款在 {{min}} 至 {{max}} 之间。",
+      "estimate_interest_last": "按最近一次付款估算。"
     },
     "date_ex_note": "付款日期未知：显示在除息日。",
     "cadence": {
