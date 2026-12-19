@@ -1,0 +1,73 @@
+{
+  "debt": {
+    "title": "Taux d'endettement",
+    "info": "La part de vos revenus mensuels consacrée au remboursement de vos crédits : les mensualités de vos prêts, taxes et assurance comprises, divisées par vos revenus mensuels moyens.",
+    "infoReference": "À titre de repère, les banques françaises prêtent dans la limite de {{value}}, assurance emprunteur comprise (Haut Conseil de stabilité financière, HCSF, règle contraignante depuis 2022). Donné pour information.",
+    "source": "Source HCSF",
+    "noDebt": "Aucune dette enregistrée — taux d'endettement {{ratio}}",
+    "noDebtBasis": "Il serait calculé sur vos revenus mensuels moyens de {{amount}}, de {{from}} à {{to}}, sur <accounts>vos comptes suivis dans Dépenses</accounts>.",
+    "noIncome": "Aucun revenu sur les derniers mois complets de vos comptes suivis dans Dépenses.",
+    "noIncomeLink": "Réglages des dépenses",
+    "accountsTitle": "Comptes suivis dans Dépenses",
+    "referenceShort": "repère {{value}}",
+    "reference": "Repère utilisé par les banques : {{value}}, assurance comprise.",
+    "noPayment": "Aucun de vos passifs n'a d'échéancier à compter.",
+    "zeroIncome": "Aucun revenu enregistré de {{from}} à {{to}} : le taux ne peut pas être calculé.",
+    "payments": "Mensualités",
+    "perMonth": "{{amount}}/mois",
+    "paymentsHint": "Les échéances de vos prêts en cours, taxes et assurance comprises, ramenées au mois. Les passifs sans échéancier ne sont pas comptés.",
+    "income": "Revenus mensuels",
+    "remaining": "Capital restant dû",
+    "remainingHint": "Ce qu'il reste à rembourser sur l'ensemble de vos passifs, à ce jour.",
+    "incomeBasis": "Revenus mensuels moyens de {{from}} à {{to}} (des mois complets, douze au plus) : les mêmes revenus que l'onglet Dépenses.",
+    "incomeAccounts": "Comptes : {{accounts}}.",
+    "endedCount": "Prêts remboursés, non comptés : {{ended}}.",
+    "renewal": "renégociation {{date}}",
+    "endsOn": "fin {{date}}",
+    "remainingShort": "restant dû",
+    "monthlyShort": "par mois",
+    "status": {
+      "noSchedule": "Sans échéancier"
+    },
+    "scheduled": {
+      "monthly": "{{amount}} chaque mois.",
+      "biweekly": "{{amount}} toutes les deux semaines, soit 26 échéances par an.",
+      "accelerated_biweekly": "{{amount}} toutes les deux semaines (accéléré), soit 26 échéances par an."
+    },
+    "escrowIncluded": "Dont {{amount}} de taxes et assurance par échéance.",
+    "missingRates": "Pas de taux de change pour {{currencies}} : ces montants sont laissés de côté."
+  },
+  "card": {
+    "title": "Profil",
+    "description": "Quelques repères sur l'ensemble de votre patrimoine, pour information. Chaque ligne ouvre l'écran d'où vient son chiffre.",
+    "allAccounts": "Tous vos comptes",
+    "allocation": "Répartition",
+    "allocationHint": "Vos avoirs par classe d'actifs, crypto à part. Cliquez pour le détail.",
+    "nothingHeld": "Aucun avoir",
+    "risk": "Risque",
+    "riskHint": "Volatilité annualisée et plus forte baisse sur les 12 derniers mois ({{period}}), tous comptes.",
+    "riskNone": "Pas encore assez d'historique pour mesurer le risque.",
+    "volatility": "Volatilité",
+    "drawdown": "perte max.",
+    "notMeasured": "Non mesuré",
+    "reserve": "Épargne de précaution",
+    "reserveValue": "{{months}} mois",
+    "reserveHint": "Les mois de dépenses couverts par votre trésorerie disponible, comme dans l'onglet Trésorerie.",
+    "reserveNone": "Pas encore mesurée : choisissez vos comptes de dépenses dans l'onglet Trésorerie.",
+    "debt": "Taux d'endettement",
+    "noDebt": "aucune dette",
+    "noIncome": "Aucun revenu à comparer",
+    "debtHint": "Vos mensualités de crédit divisées par vos revenus mensuels. Les banques retiennent un repère de {{value}}.",
+    "concentration": "Concentration",
+    "concentrationHint": "Lignes investies (hors liquidités) : {{lines}}. Les 10 plus grosses pèsent {{share}}.",
+    "concentrationNone": "Aucune ligne investie à mesurer."
+  },
+  "groups": {
+    "equity": "Actions",
+    "bonds": "Obligations",
+    "cash": "Liquidités",
+    "crypto": "Crypto",
+    "realEstate": "Immobilier",
+    "other": "Autres"
+  }
+}

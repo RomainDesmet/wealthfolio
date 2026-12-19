@@ -70,6 +70,7 @@ import { ClassificationSheet } from "@/components/classification/classification-
 import { useUpdatePortfolioMutation } from "@/hooks/use-calculate-portfolio";
 import { useSettingsContext } from "@/lib/settings-provider";
 import type { LoanSetup } from "@/adapters/shared/alternative-assets";
+import { DebtRatioCard } from "@/features/financial-profile/components/debt-ratio-card";
 
 export const HoldingsPage = () => {
   const { t } = useTranslation();
@@ -642,6 +643,7 @@ export const HoldingsPage = () => {
   // Liabilities content
   const liabilitiesContent = (
     <>
+      <DebtRatioCard />
       {hasNoLiabilities ? (
         <div className="flex items-center justify-center py-16">
           <Empty>

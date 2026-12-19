@@ -1,0 +1,73 @@
+{
+  "debt": {
+    "title": "Tasa de endeudamiento",
+    "info": "La parte de sus ingresos mensuales que se destina a pagar sus créditos: las cuotas de sus préstamos, impuestos y seguro incluidos, divididas entre sus ingresos mensuales medios.",
+    "infoReference": "Como referencia, los bancos franceses prestan hasta una tasa del {{value}}, seguro del prestatario incluido (Alto Consejo de Estabilidad Financiera, HCSF, obligatorio desde 2022). Solo a título informativo.",
+    "source": "Fuente HCSF",
+    "noDebt": "Ninguna deuda registrada — tasa de endeudamiento {{ratio}}",
+    "noDebtBasis": "Se calcularía sobre sus ingresos mensuales medios de {{amount}}, de {{from}} a {{to}}, en <accounts>sus cuentas seguidas en Gastos</accounts>.",
+    "noIncome": "Ningún ingreso en los últimos meses completos de sus cuentas seguidas en Gastos.",
+    "noIncomeLink": "Ajustes de gastos",
+    "accountsTitle": "Cuentas seguidas en Gastos",
+    "referenceShort": "referencia {{value}}",
+    "reference": "Referencia usada por los bancos: {{value}}, seguro incluido.",
+    "noPayment": "Ninguno de sus pasivos tiene un calendario de pagos que contar.",
+    "zeroIncome": "Ningún ingreso registrado de {{from}} a {{to}}: la tasa no se puede calcular.",
+    "payments": "Cuotas",
+    "perMonth": "{{amount}}/mes",
+    "paymentsHint": "Las cuotas de sus préstamos en curso, impuestos y seguro incluidos, expresadas al mes. Los pasivos sin calendario no se cuentan.",
+    "income": "Ingresos mensuales",
+    "remaining": "Capital pendiente",
+    "remainingHint": "Lo que queda por devolver de todos sus pasivos, a día de hoy.",
+    "incomeBasis": "Ingresos mensuales medios de {{from}} a {{to}} (meses completos, doce como máximo): los mismos ingresos que la pestaña Gastos.",
+    "incomeAccounts": "Cuentas: {{accounts}}.",
+    "endedCount": "Préstamos liquidados, no contados: {{ended}}.",
+    "renewal": "revisión {{date}}",
+    "endsOn": "fin {{date}}",
+    "remainingShort": "pendiente",
+    "monthlyShort": "al mes",
+    "status": {
+      "noSchedule": "Sin calendario"
+    },
+    "scheduled": {
+      "monthly": "{{amount}} cada mes.",
+      "biweekly": "{{amount}} cada dos semanas, 26 cuotas al año.",
+      "accelerated_biweekly": "{{amount}} cada dos semanas (acelerado), 26 cuotas al año."
+    },
+    "escrowIncluded": "Incluye {{amount}} de impuestos y seguro por cuota.",
+    "missingRates": "Sin tipo de cambio para {{currencies}}: estos importes quedan fuera."
+  },
+  "card": {
+    "title": "Perfil",
+    "description": "Algunas cifras sobre todo su patrimonio, a título informativo. Cada línea abre la pantalla de donde sale su cifra.",
+    "allAccounts": "Todas sus cuentas",
+    "allocation": "Distribución",
+    "allocationHint": "Sus activos por clase, cripto aparte. Haga clic para ver el detalle.",
+    "nothingHeld": "Sin activos",
+    "risk": "Riesgo",
+    "riskHint": "Volatilidad anualizada y mayor caída en los últimos 12 meses ({{period}}), todas las cuentas.",
+    "riskNone": "Aún no hay historial suficiente para medir el riesgo.",
+    "volatility": "Volatilidad",
+    "drawdown": "caída máx.",
+    "notMeasured": "Sin medir",
+    "reserve": "Fondo de emergencia",
+    "reserveValue": "{{months}} meses",
+    "reserveHint": "Los meses de gastos que cubre su liquidez disponible, como en la pestaña Tesorería.",
+    "reserveNone": "Aún sin medir: elija sus cuentas de gastos en la pestaña Tesorería.",
+    "debt": "Tasa de endeudamiento",
+    "noDebt": "sin deudas",
+    "noIncome": "Sin ingresos para comparar",
+    "debtHint": "Sus cuotas de crédito divididas entre sus ingresos mensuales. Los bancos usan {{value}} como referencia.",
+    "concentration": "Concentración",
+    "concentrationHint": "Líneas invertidas (sin liquidez): {{lines}}. Las 10 mayores suponen {{share}}.",
+    "concentrationNone": "Ninguna línea invertida que medir."
+  },
+  "groups": {
+    "equity": "Acciones",
+    "bonds": "Bonos",
+    "cash": "Liquidez",
+    "crypto": "Cripto",
+    "realEstate": "Inmobiliario",
+    "other": "Otros"
+  }
+}

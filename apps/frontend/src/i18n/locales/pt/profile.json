@@ -1,0 +1,73 @@
+{
+  "debt": {
+    "title": "Taxa de endividamento",
+    "info": "A parte da sua renda mensal destinada ao pagamento dos seus créditos: as prestações dos seus empréstimos, impostos e seguro incluídos, divididas pela sua renda mensal média.",
+    "infoReference": "Como referência, os bancos franceses emprestam dentro de uma taxa de {{value}}, seguro do mutuário incluído (Alto Conselho de Estabilidade Financeira, HCSF, obrigatório desde 2022). Apenas informativo.",
+    "source": "Fonte HCSF",
+    "noDebt": "Nenhuma dívida registrada — taxa de endividamento {{ratio}}",
+    "noDebtBasis": "Seria calculada sobre a sua renda mensal média de {{amount}}, de {{from}} a {{to}}, nas <accounts>suas contas acompanhadas em Gastos</accounts>.",
+    "noIncome": "Nenhuma renda nos últimos meses completos das suas contas acompanhadas em Gastos.",
+    "noIncomeLink": "Configurações de gastos",
+    "accountsTitle": "Contas acompanhadas em Gastos",
+    "referenceShort": "referência {{value}}",
+    "reference": "Referência usada pelos bancos: {{value}}, seguro incluído.",
+    "noPayment": "Nenhum dos seus passivos tem um cronograma de pagamentos a contar.",
+    "zeroIncome": "Nenhuma renda registrada de {{from}} a {{to}}: a taxa não pode ser calculada.",
+    "payments": "Prestações",
+    "perMonth": "{{amount}}/mês",
+    "paymentsHint": "As prestações dos seus empréstimos em curso, impostos e seguro incluídos, convertidas ao mês. Passivos sem cronograma não são contados.",
+    "income": "Renda mensal",
+    "remaining": "Capital em dívida",
+    "remainingHint": "O que falta pagar em todos os seus passivos, até hoje.",
+    "incomeBasis": "Renda mensal média de {{from}} a {{to}} (meses completos, no máximo doze): a mesma renda da aba Gastos.",
+    "incomeAccounts": "Contas: {{accounts}}.",
+    "endedCount": "Empréstimos quitados, não contados: {{ended}}.",
+    "renewal": "renegociação {{date}}",
+    "endsOn": "fim {{date}}",
+    "remainingShort": "em dívida",
+    "monthlyShort": "por mês",
+    "status": {
+      "noSchedule": "Sem cronograma"
+    },
+    "scheduled": {
+      "monthly": "{{amount}} todo mês.",
+      "biweekly": "{{amount}} a cada duas semanas, 26 prestações por ano.",
+      "accelerated_biweekly": "{{amount}} a cada duas semanas (acelerado), 26 prestações por ano."
+    },
+    "escrowIncluded": "Inclui {{amount}} de impostos e seguro por prestação.",
+    "missingRates": "Sem taxa de câmbio para {{currencies}}: esses valores ficam de fora."
+  },
+  "card": {
+    "title": "Perfil",
+    "description": "Alguns números sobre todo o seu patrimônio, apenas informativos. Cada linha abre a tela de onde vem o número.",
+    "allAccounts": "Todas as suas contas",
+    "allocation": "Distribuição",
+    "allocationHint": "Seus ativos por classe, cripto à parte. Clique para ver o detalhe.",
+    "nothingHeld": "Nenhum ativo",
+    "risk": "Risco",
+    "riskHint": "Volatilidade anualizada e maior queda nos últimos 12 meses ({{period}}), todas as contas.",
+    "riskNone": "Ainda não há histórico suficiente para medir o risco.",
+    "volatility": "Volatilidade",
+    "drawdown": "queda máx.",
+    "notMeasured": "Não medido",
+    "reserve": "Reserva de emergência",
+    "reserveValue": "{{months}} meses",
+    "reserveHint": "Os meses de gastos cobertos pela sua liquidez disponível, como na aba Tesouraria.",
+    "reserveNone": "Ainda não medida: escolha suas contas de gastos na aba Tesouraria.",
+    "debt": "Taxa de endividamento",
+    "noDebt": "sem dívidas",
+    "noIncome": "Nenhuma renda para comparar",
+    "debtHint": "Suas prestações de crédito divididas pela sua renda mensal. Os bancos usam {{value}} como referência.",
+    "concentration": "Concentração",
+    "concentrationHint": "Posições investidas (sem liquidez): {{lines}}. As 10 maiores representam {{share}}.",
+    "concentrationNone": "Nenhuma posição investida para medir."
+  },
+  "groups": {
+    "equity": "Ações",
+    "bonds": "Títulos",
+    "cash": "Liquidez",
+    "crypto": "Cripto",
+    "realEstate": "Imóveis",
+    "other": "Outros"
+  }
+}

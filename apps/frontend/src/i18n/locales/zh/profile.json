@@ -1,0 +1,73 @@
+{
+  "debt": {
+    "title": "负债收入比",
+    "info": "每月收入中用于偿还贷款的比例：贷款月供（含税费和保险）除以平均月收入。",
+    "infoReference": "作为参考，法国银行在 {{value}} 的比例内放贷，含借款人保险（金融稳定高级委员会 HCSF，自 2022 年起具有约束力）。仅供参考。",
+    "source": "HCSF 来源",
+    "noDebt": "未记录任何负债 — 负债收入比 {{ratio}}",
+    "noDebtBasis": "将按 {{from}} 至 {{to}} 的平均月收入 {{amount}} 计算，基于<accounts>您在支出中跟踪的账户</accounts>。",
+    "noIncome": "您在支出中跟踪的账户在最近几个完整月份中没有收入。",
+    "noIncomeLink": "支出设置",
+    "accountsTitle": "在支出中跟踪的账户",
+    "referenceShort": "参考 {{value}}",
+    "reference": "银行采用的参考值：{{value}}，含保险。",
+    "noPayment": "您的负债都没有可计入的还款计划。",
+    "zeroIncome": "{{from}} 至 {{to}} 没有收入记录：无法计算比例。",
+    "payments": "月供",
+    "perMonth": "{{amount}}/月",
+    "paymentsHint": "进行中贷款的还款额（含税费和保险），折算为每月金额。没有还款计划的负债不计入。",
+    "income": "月收入",
+    "remaining": "剩余本金",
+    "remainingHint": "截至今天，所有负债尚待偿还的金额。",
+    "incomeBasis": "{{from}} 至 {{to}} 的平均月收入（仅完整月份，最多十二个月）：与支出页签相同的收入。",
+    "incomeAccounts": "账户：{{accounts}}。",
+    "endedCount": "已还清的贷款（不计入）：{{ended}}。",
+    "renewal": "利率重订 {{date}}",
+    "endsOn": "到期 {{date}}",
+    "remainingShort": "剩余",
+    "monthlyShort": "每月",
+    "status": {
+      "noSchedule": "无还款计划"
+    },
+    "scheduled": {
+      "monthly": "每月 {{amount}}。",
+      "biweekly": "每两周 {{amount}}，每年 26 期。",
+      "accelerated_biweekly": "每两周 {{amount}}（加速），每年 26 期。"
+    },
+    "escrowIncluded": "其中每期税费和保险 {{amount}}。",
+    "missingRates": "缺少 {{currencies}} 的汇率：这些金额未计入。"
+  },
+  "card": {
+    "title": "概况",
+    "description": "关于您全部资产的几项参考数据，仅供参考。每一行都会打开其数据来源的页面。",
+    "allAccounts": "所有账户",
+    "allocation": "配置",
+    "allocationHint": "按资产类别划分的持仓，加密资产单列。点击查看详情。",
+    "nothingHeld": "暂无持仓",
+    "risk": "风险",
+    "riskHint": "最近 12 个月（{{period}}）的年化波动率和最大回撤，所有账户。",
+    "riskNone": "历史记录还不足以衡量风险。",
+    "volatility": "波动率",
+    "drawdown": "最大回撤",
+    "notMeasured": "未衡量",
+    "reserve": "应急储备",
+    "reserveValue": "{{months}} 个月",
+    "reserveHint": "可用现金能覆盖的支出月数，与现金页签相同。",
+    "reserveNone": "尚未衡量：请在现金页签中选择您的支出账户。",
+    "debt": "负债收入比",
+    "noDebt": "无负债",
+    "noIncome": "没有可比较的收入",
+    "debtHint": "贷款月供除以月收入。银行以 {{value}} 作为参考。",
+    "concentration": "集中度",
+    "concentrationHint": "投资持仓数（不含现金）：{{lines}}。前 10 大持仓占 {{share}}。",
+    "concentrationNone": "没有可衡量的投资持仓。"
+  },
+  "groups": {
+    "equity": "股票",
+    "bonds": "债券",
+    "cash": "现金",
+    "crypto": "加密资产",
+    "realEstate": "房地产",
+    "other": "其他"
+  }
+}

@@ -48,6 +48,8 @@ import { computeValueStrip, valueStripFromCurrentSummary } from "./allocation-de
 import { PortfolioExplorer } from "./portfolio-explorer";
 import { TargetRailsCard } from "./target-rails-card";
 import { ValueWidget } from "./value-strip";
+import { ProfileCard } from "@/features/financial-profile/components/profile-card";
+import { allocationColors } from "@/features/financial-profile/lib/profile";
 import { InsightsDashboard } from "./insights-dashboard";
 
 interface OverviewPageProps {
@@ -178,6 +180,11 @@ export function OverviewPage({
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [selectedAllocation, setSelectedAllocation] = useState<TaxonomyAllocation | undefined>();
   const [initialCategoryId, setInitialCategoryId] = useState<string | null>(null);
+
+  const profileColors = useMemo(
+    () => allocationColors(allocations?.assetClasses),
+    [allocations?.assetClasses],
+  );
 
   function openAllocationSheet(allocation: TaxonomyAllocation | undefined, categoryId?: string) {
     if (!allocation) return;
@@ -435,6 +442,15 @@ export function OverviewPage({
 
   return (
     <>
+      <ProfileCard
+        onOpenAllocation={
+          allocations?.assetClasses
+            ? () => openAllocationSheet(allocations.assetClasses)
+            : undefined
+        }
+        narrowedScope={accountFilter.type !== "all"}
+        allocationColors={profileColors}
+      />
       <InsightsDashboard
         loading={isLoading || (driftLoading && !driftReport)}
         onCustomizeActionChange={onCustomizeActionChange}

@@ -1,0 +1,73 @@
+{
+  "debt": {
+    "title": "Schuldenquote",
+    "info": "Der Anteil Ihres monatlichen Einkommens, der in die Rückzahlung Ihrer Kredite fließt: die Raten Ihrer Darlehen, Steuern und Versicherung inbegriffen, geteilt durch Ihr durchschnittliches Monatseinkommen.",
+    "infoReference": "Als Richtwert: Französische Banken vergeben Kredite bis zu einer Quote von {{value}}, Restschuldversicherung inbegriffen (Hoher Rat für Finanzstabilität, HCSF, verbindlich seit 2022). Nur zur Information.",
+    "source": "Quelle HCSF",
+    "noDebt": "Keine Schulden erfasst — Schuldenquote {{ratio}}",
+    "noDebtBasis": "Sie würde an Ihrem durchschnittlichen Monatseinkommen von {{amount}} gemessen, von {{from}} bis {{to}}, auf <accounts>Ihren in Ausgaben verfolgten Konten</accounts>.",
+    "noIncome": "Kein Einkommen in den letzten vollständigen Monaten Ihrer in Ausgaben verfolgten Konten.",
+    "noIncomeLink": "Ausgaben-Einstellungen",
+    "accountsTitle": "In Ausgaben verfolgte Konten",
+    "referenceShort": "Richtwert {{value}}",
+    "reference": "Richtwert der Banken: {{value}}, Versicherung inbegriffen.",
+    "noPayment": "Keine Ihrer Verbindlichkeiten hat einen Tilgungsplan, der gezählt werden kann.",
+    "zeroIncome": "Kein Einkommen von {{from}} bis {{to}} erfasst: Die Quote kann nicht berechnet werden.",
+    "payments": "Raten",
+    "perMonth": "{{amount}}/Monat",
+    "paymentsHint": "Die Raten Ihrer laufenden Darlehen, Steuern und Versicherung inbegriffen, auf den Monat umgerechnet. Verbindlichkeiten ohne Tilgungsplan werden nicht gezählt.",
+    "income": "Monatseinkommen",
+    "remaining": "Restschuld",
+    "remainingHint": "Was auf all Ihren Verbindlichkeiten heute noch zurückzuzahlen ist.",
+    "incomeBasis": "Durchschnittliches Monatseinkommen von {{from}} bis {{to}} (vollständige Monate, höchstens zwölf): dasselbe Einkommen wie im Tab Ausgaben.",
+    "incomeAccounts": "Konten: {{accounts}}.",
+    "endedCount": "Abbezahlte Darlehen, nicht gezählt: {{ended}}.",
+    "renewal": "Zinsbindung bis {{date}}",
+    "endsOn": "Ende {{date}}",
+    "remainingShort": "Restschuld",
+    "monthlyShort": "pro Monat",
+    "status": {
+      "noSchedule": "Ohne Tilgungsplan"
+    },
+    "scheduled": {
+      "monthly": "{{amount}} jeden Monat.",
+      "biweekly": "{{amount}} alle zwei Wochen, 26 Raten pro Jahr.",
+      "accelerated_biweekly": "{{amount}} alle zwei Wochen (beschleunigt), 26 Raten pro Jahr."
+    },
+    "escrowIncluded": "Davon {{amount}} Steuern und Versicherung pro Rate.",
+    "missingRates": "Kein Wechselkurs für {{currencies}}: Diese Beträge bleiben unberücksichtigt."
+  },
+  "card": {
+    "title": "Profil",
+    "description": "Einige Kennzahlen zu Ihrem gesamten Vermögen, zur Information. Jede Zeile öffnet die Ansicht, aus der ihre Zahl stammt.",
+    "allAccounts": "Alle Ihre Konten",
+    "allocation": "Aufteilung",
+    "allocationHint": "Ihre Anlagen nach Anlageklasse, Krypto gesondert. Klicken Sie für Details.",
+    "nothingHeld": "Keine Anlagen",
+    "risk": "Risiko",
+    "riskHint": "Annualisierte Volatilität und größter Rückgang in den letzten 12 Monaten ({{period}}), alle Konten.",
+    "riskNone": "Noch nicht genug Verlauf, um das Risiko zu messen.",
+    "volatility": "Volatilität",
+    "drawdown": "max. Drawdown",
+    "notMeasured": "Nicht gemessen",
+    "reserve": "Notgroschen",
+    "reserveValue": "{{months}} Monate",
+    "reserveHint": "Die Monate an Ausgaben, die Ihre verfügbare Liquidität deckt, wie im Tab Liquidität.",
+    "reserveNone": "Noch nicht gemessen: Wählen Sie Ihre Ausgabenkonten im Tab Liquidität.",
+    "debt": "Schuldenquote",
+    "noDebt": "keine Schulden",
+    "noIncome": "Kein Einkommen zum Vergleich",
+    "debtHint": "Ihre Kreditraten geteilt durch Ihr Monatseinkommen. Banken nutzen {{value}} als Richtwert.",
+    "concentration": "Konzentration",
+    "concentrationHint": "Investierte Positionen (ohne Barmittel): {{lines}}. Die 10 größten machen {{share}} aus.",
+    "concentrationNone": "Keine investierte Position zu messen."
+  },
+  "groups": {
+    "equity": "Aktien",
+    "bonds": "Anleihen",
+    "cash": "Barmittel",
+    "crypto": "Krypto",
+    "realEstate": "Immobilien",
+    "other": "Sonstiges"
+  }
+}

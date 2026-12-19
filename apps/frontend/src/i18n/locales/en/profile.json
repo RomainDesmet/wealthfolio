@@ -1,0 +1,73 @@
+{
+  "debt": {
+    "title": "Debt ratio",
+    "info": "The share of your monthly income that goes to loan payments: the payments of your loans, taxes and insurance included, divided by your average monthly income.",
+    "infoReference": "For reference, French banks lend within a {{value}} ratio, borrower insurance included (High Council for Financial Stability, HCSF, binding since 2022). Shown for information only.",
+    "source": "HCSF source",
+    "noDebt": "No debt recorded — debt ratio {{ratio}}",
+    "noDebtBasis": "It would be measured against your average monthly income of {{amount}}, from {{from}} to {{to}}, on <accounts>your tracked spending accounts</accounts>.",
+    "noIncome": "No income in the last complete months of your tracked spending accounts.",
+    "noIncomeLink": "Spending settings",
+    "accountsTitle": "Spending-tracked accounts",
+    "referenceShort": "reference {{value}}",
+    "reference": "Reference used by banks: {{value}}, insurance included.",
+    "noPayment": "None of your liabilities has a payment schedule to count.",
+    "zeroIncome": "No income recorded from {{from}} to {{to}}: the ratio cannot be computed.",
+    "payments": "Payments",
+    "perMonth": "{{amount}}/month",
+    "paymentsHint": "Payments of your active loans, taxes and insurance included, as a monthly amount. Liabilities without a schedule are not counted.",
+    "income": "Monthly income",
+    "remaining": "Remaining capital",
+    "remainingHint": "What is left to repay on all your liabilities, as of today.",
+    "incomeBasis": "Average monthly income from {{from}} to {{to}} (complete months, twelve at most): the same income as the Spending tab.",
+    "incomeAccounts": "Accounts: {{accounts}}.",
+    "renewal": "renewal {{date}}",
+    "endsOn": "ends {{date}}",
+    "remainingShort": "remaining",
+    "monthlyShort": "per month",
+    "status": {
+      "noSchedule": "No schedule"
+    },
+    "scheduled": {
+      "monthly": "{{amount}} each month.",
+      "biweekly": "{{amount}} every two weeks, 26 payments a year.",
+      "accelerated_biweekly": "{{amount}} every two weeks (accelerated), 26 payments a year."
+    },
+    "escrowIncluded": "Taxes and insurance of {{amount}} per payment included.",
+    "missingRates": "No exchange rate for {{currencies}}: these amounts are left out.",
+    "endedCount": "Loans paid off, not counted: {{ended}}."
+  },
+  "card": {
+    "title": "Profile",
+    "description": "A few figures about your whole household, for information. Each line opens the screen it comes from.",
+    "allAccounts": "All your accounts",
+    "allocation": "Allocation",
+    "allocationHint": "Your holdings by asset class, crypto apart. Click for the details.",
+    "nothingHeld": "Nothing held",
+    "risk": "Risk",
+    "riskHint": "Annualized volatility and largest drop over the last 12 months ({{period}}), all accounts.",
+    "riskNone": "Not enough history to measure the risk yet.",
+    "volatility": "Volatility",
+    "drawdown": "max drawdown",
+    "notMeasured": "Not measured",
+    "reserve": "Emergency fund",
+    "reserveValue": "{{months}} months",
+    "reserveHint": "Months of spending covered by your available cash, as in the Treasury tab.",
+    "reserveNone": "Not measured yet: choose your spending accounts in the Treasury tab.",
+    "debt": "Debt ratio",
+    "noDebt": "no debt",
+    "noIncome": "No income to compare",
+    "debtHint": "Loan payments divided by your monthly income. Banks use {{value}} as a reference.",
+    "concentration": "Concentration",
+    "concentrationHint": "Invested lines (cash left out): {{lines}}. The 10 largest make up {{share}}.",
+    "concentrationNone": "No invested line to measure."
+  },
+  "groups": {
+    "equity": "Equities",
+    "bonds": "Bonds",
+    "cash": "Cash",
+    "crypto": "Crypto",
+    "realEstate": "Real estate",
+    "other": "Other"
+  }
+}
