@@ -58,6 +58,7 @@ import {
   budgetForSelection,
   buildCategoryTree,
   cashActivityFilterFields,
+  countsUncategorized,
   filterActivitiesForView,
   SPENDING_FILTERS_SETTINGS_PATH,
   spendingFilterRequest,
@@ -657,9 +658,12 @@ export default function SpendingTabContent({
   const { accounts = [] } = useAccounts({ filterActive: false });
   const { data: categorizationRules = [], isLoading: categorizationRulesLoading } =
     useCategorizationRules();
+  // A category selection without uncategorized spend has nothing to review here: the
+  // rows to review would lie outside the filter.
+  const reviewUncategorized = countsUncategorized(viewFilter);
   const { data: toReviewCount = 0 } = useToReviewCount(
-    reportReq.startDate,
-    reportReq.endDate,
+    reviewUncategorized ? reportReq.startDate : undefined,
+    reviewUncategorized ? reportReq.endDate : undefined,
     viewFilter.accountIds,
   );
   // Aggregated error state for the headline banner. Activities / budget

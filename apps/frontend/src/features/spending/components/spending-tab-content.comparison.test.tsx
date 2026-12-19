@@ -3,6 +3,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PrivacyProvider } from "@/context/privacy-context";
+import type { SpendingViewFilter } from "../lib/spending-filter";
 import type { MonthlyReport } from "../types/report";
 import SpendingTabContent from "./spending-tab-content";
 
@@ -15,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   chartRows: [] as Record<string, unknown>[],
   toReviewPeriod: {},
   recentProps: {} as Record<string, unknown>,
+  viewFilter: null as SpendingViewFilter | null,
 }));
 
 function report(year: number, outflow: number): MonthlyReport {
@@ -63,6 +65,21 @@ vi.mock("../hooks/use-cash-activities", () => ({
     return { data: 3 };
   },
 }));
+vi.mock("../hooks/use-spending-view-filter", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../hooks/use-spending-view-filter")>();
+  const { spendingFilterRequest } = await import("../lib/spending-filter");
+  return {
+    ...actual,
+    useSpendingViewFilter: () =>
+      mocks.viewFilter
+        ? {
+            filter: mocks.viewFilter,
+            setFilter: vi.fn(),
+            request: spendingFilterRequest(mocks.viewFilter),
+          }
+        : actual.useSpendingViewFilter(),
+  };
+});
 vi.mock("../hooks/use-categorization-rules", () => ({
   useCategorizationRules: () => ({ data: [], isLoading: false }),
 }));
@@ -128,6 +145,8 @@ beforeEach(() => {
   mocks.refetchPrior.mockClear();
   mocks.refetchCurrent.mockClear();
   mocks.reportQuery.mockClear();
+  mocks.viewFilter = null;
+  mocks.toReviewPeriod = {};
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
 });
@@ -162,6 +181,13 @@ it("counts and links what to review in the period shown", () => {
     toReviewCount: 3,
     toReviewHref: "/activities?tab=spending&status=to_review&from=2025-01-01&to=2025-12-31",
   });
+});
+
+it("counts nothing to review under a category selection without uncategorized spend", () => {
+  // A saved filter limited to one category: the rows to review lie outside it.
+  mocks.viewFilter = { accountIds: null, categoryIds: ["food"], hideLinkedRefunds: false };
+  setup();
+  expect(mocks.toReviewPeriod).toEqual({ startDate: undefined, endDate: undefined });
 });
 
 it("masks selected, prior and difference amounts when balances are hidden", () => {
