@@ -152,6 +152,7 @@ pub struct AppState {
     pub spending_insight_service: Arc<wealthfolio_spending::insight::InsightService>,
     pub spending_treasury_service: Arc<wealthfolio_spending::treasury::TreasuryService>,
     pub passive_income_service: Arc<wealthfolio_spending::passive_income::PassiveIncomeService>,
+    pub alerts_service: Arc<wealthfolio_spending::alerts::AlertsService>,
     pub data_export_service: Arc<wealthfolio_core::exports::DataExportService>,
     pub allocation_target_service: Arc<
         dyn wealthfolio_core::portfolio::allocation_targets::AllocationTargetServiceTrait
@@ -977,6 +978,24 @@ async fn initialize_profile_state(
         ),
     );
 
+    // Health Center alerts: read from the figures the other screens compute.
+    let alerts_service = Arc::new(wealthfolio_spending::alerts::AlertsService::new(
+        wealthfolio_spending::alerts::AlertSources {
+            treasury: spending_treasury_service.clone(),
+            analytics: spending_analytics_service.clone(),
+            spending_settings: spending_settings_service.clone(),
+            settings_repo: spending_settings_repo.clone(),
+            taxonomy_service: taxonomy_service.clone(),
+            activity_repo: activity_repository.clone(),
+            account_repo: account_repo.clone(),
+            snapshot_repo: snapshot_repository.clone(),
+            goal_service: goal_service.clone(),
+            limits_service: limits_service.clone(),
+            portfolio_service: portfolio_service.clone(),
+            allocation_service: allocation_service.clone(),
+        },
+    ));
+
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
     let spending_insight_repo: Arc<dyn wealthfolio_spending::budget::BudgetRepositoryTrait> =
         Arc::new(
@@ -1093,6 +1112,7 @@ async fn initialize_profile_state(
         spending_insight_service.clone(),
         spending_settings_service.clone(),
         passive_income_service.clone(),
+        alerts_service.clone(),
         snapshot_service.clone(),
         lots_repository.clone(),
         custom_provider_service.clone(),
@@ -1290,6 +1310,7 @@ async fn initialize_profile_state(
         spending_insight_service,
         spending_treasury_service,
         passive_income_service,
+        alerts_service,
         data_export_service,
         allocation_target_service,
         drift_service,

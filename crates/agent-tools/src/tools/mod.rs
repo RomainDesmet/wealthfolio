@@ -11,6 +11,7 @@ pub mod activities;
 pub mod activity_deletions;
 pub mod activity_import;
 pub mod activity_updates;
+pub mod alerts;
 pub mod allocation;
 pub mod alternative_assets;
 pub mod asset_classification;
@@ -300,6 +301,11 @@ pub fn activity_update_tools() -> Vec<Arc<dyn AgentTool>> {
 /// expected over the next twelve months.
 pub fn income_forecast_tools() -> Vec<Arc<dyn AgentTool>> {
     vec![Arc::new(income_forecast::GetIncomeForecast)]
+}
+
+/// MCP-only read of the Health Center's alerts.
+pub fn alert_tools() -> Vec<Arc<dyn AgentTool>> {
+    vec![Arc::new(alerts::GetAlerts)]
 }
 
 /// The read-only Spending tools, shared by the in-app assistant and MCP.

@@ -740,6 +740,24 @@ async fn build_context(
             .with_fx(fx_service.clone()),
     );
 
+    // Health Center alerts: read from the figures the other screens compute.
+    let alerts_service = Arc::new(wealthfolio_spending::alerts::AlertsService::new(
+        wealthfolio_spending::alerts::AlertSources {
+            treasury: spending_treasury_service.clone(),
+            analytics: spending_analytics_service.clone(),
+            spending_settings: spending_settings_service.clone(),
+            settings_repo: spending_settings_repo.clone(),
+            taxonomy_service: taxonomy_service.clone(),
+            activity_repo: activity_repository.clone(),
+            account_repo: account_repository.clone(),
+            snapshot_repo: snapshot_repository.clone(),
+            goal_service: goal_service.clone(),
+            limits_service: limits_service.clone(),
+            portfolio_service: portfolio_service.clone(),
+            allocation_service: allocation_service.clone(),
+        },
+    ));
+
     // Create AI environment and chat service
     let portfolio_job_binding = super::ai_environment::PortfolioJobBinding::default();
     let ai_environment = Arc::new(TauriAiEnvironment::new(
@@ -772,6 +790,7 @@ async fn build_context(
         spending_insight_service.clone(),
         spending_settings_service.clone(),
         passive_income_service.clone(),
+        alerts_service.clone(),
         snapshot_service.clone(),
         lots_repository.clone(),
         custom_provider_service.clone(),
@@ -922,6 +941,7 @@ async fn build_context(
             spending_insight_service,
             spending_treasury_service,
             passive_income_service,
+            alerts_service,
             data_export_service,
         },
         event_receiver,

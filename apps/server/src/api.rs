@@ -34,6 +34,7 @@ mod addons;
 mod agent_access;
 mod ai_chat;
 mod ai_providers;
+mod alerts;
 mod allocation_targets;
 mod alternative_assets;
 mod assets;
@@ -216,6 +217,7 @@ fn app_router_with_profiles(
         .merge(ai_providers::router())
         .merge(ai_chat::router())
         .merge(health::router())
+        .merge(alerts::router())
         .merge(custom_providers::router())
         .merge(spending::router())
         .merge(allocation_targets::router())

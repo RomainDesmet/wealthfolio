@@ -11,6 +11,7 @@ use wealthfolio_core::{
     portfolio, portfolios, quotes, settings, taxonomies,
 };
 use wealthfolio_device_sync::{engine::DeviceSyncRuntimeState, DeviceEnrollService};
+use wealthfolio_spending::alerts::AlertsService;
 use wealthfolio_spending::analytics::AnalyticsService;
 use wealthfolio_spending::budget::BudgetService;
 use wealthfolio_spending::cash_activities::CashActivityService;
@@ -103,6 +104,7 @@ pub struct ServiceContext {
     pub spending_insight_service: Arc<InsightService>,
     pub spending_treasury_service: Arc<TreasuryService>,
     pub passive_income_service: Arc<PassiveIncomeService>,
+    pub alerts_service: Arc<AlertsService>,
     pub data_export_service: Arc<wealthfolio_core::exports::DataExportService>,
 }
 
@@ -179,6 +181,10 @@ impl ServiceContext {
 
     pub fn passive_income_service(&self) -> Arc<PassiveIncomeService> {
         Arc::clone(&self.passive_income_service)
+    }
+
+    pub fn alerts_service(&self) -> Arc<AlertsService> {
+        Arc::clone(&self.alerts_service)
     }
 
     pub fn account_service(&self) -> Arc<dyn accounts::AccountServiceTrait> {

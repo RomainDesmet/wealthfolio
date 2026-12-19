@@ -650,6 +650,26 @@ held today. It needs `holdings:read`. Like `get_income`, it reads every account
 the income page includes: MCP tokens carry scopes only, with no per-account
 restriction.
 
+### MCP-only Alerts
+
+```text
+get_alerts                         -- the Health Center's alerts, as the Santé page shows them
+```
+
+The alerts read figures other screens already compute: the Treasury forecast (an
+account under zero, or the everyday accounts under a threshold, within the
+horizon), the spending report (a category's last complete month far above its
+median month), the account's own debits (a recent debit far above its usual
+large debits), the savings goals' insights (status Compromised; retirement goals
+are left out so the page never starts their simulation), the contribution limits
+of the year, the look-through holdings (one line above a share of the
+portfolio), and the accounts' update rhythm. They are computed on demand and
+kept for a few minutes; `refresh: true` computes them again, and dismissed
+alerts are left out unless `includeDismissed` is true. Nothing is scheduled and
+nothing is sent anywhere. Because an alert can name an account, a category, a
+goal, a limit or a holding, the tool needs `health:read`, `holdings:read`,
+`spending:read` and `financial-planning:read` together.
+
 ### MCP-only Asset and Market Data Reads
 
 ```text
@@ -1052,7 +1072,8 @@ performance:read         get_performance
 activities:read          search_activities, get_import_mapping,
                          find_transfer_matches
 financial-planning:read  get_goals, get_contribution_limits
-health:read              get_health_status
+health:read              get_health_status, get_alerts (with holdings:read,
+                         spending:read and financial-planning:read)
 classification:read      list_asset_taxonomies, get_asset_taxonomy_assignments
 spending:read            get_spending_context, search_spending_transactions,
                          list_transaction_categories, list_categorization_context,

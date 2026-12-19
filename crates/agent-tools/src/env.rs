@@ -143,6 +143,11 @@ pub trait AgentEnvironment: Send + Sync {
         None
     }
 
+    /// The Health Center's alerts. `None` where the host has none.
+    fn alerts_service(&self) -> Option<Arc<wealthfolio_spending::alerts::AlertsService>> {
+        None
+    }
+
     /// The FX service: exchange rates, and the currency pairs a holdings
     /// snapshot registers. The default has none, as for
     /// [`Self::snapshot_service`].
