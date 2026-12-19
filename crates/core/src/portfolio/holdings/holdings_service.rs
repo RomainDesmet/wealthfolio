@@ -2135,15 +2135,6 @@ mod tests {
             Ok(Vec::new())
         }
 
-        fn get_contribution_activities(
-            &self,
-            _account_ids: &[String],
-            _start_utc: chrono::DateTime<Utc>,
-            _end_exclusive_utc: chrono::DateTime<Utc>,
-        ) -> Result<Vec<crate::limits::ContributionActivity>> {
-            Ok(Vec::new())
-        }
-
         fn search_activities(
             &self,
             _page: i64,

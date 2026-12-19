@@ -30,7 +30,6 @@ import AccountMetrics from "./account-metrics";
 import AccountPage from "./account-page";
 
 vi.mock("@/adapters", () => ({
-  getContributionLimit: vi.fn(),
   getHoldingsList: vi.fn(),
   getSnapshots: vi.fn(),
   searchActivities: vi.fn(),
@@ -312,8 +311,8 @@ vi.mock("react-router-dom", async () => {
   };
 });
 
-vi.mock("./account-contribution-limit", () => ({
-  AccountContributionLimit: () => <div>contribution-limit</div>,
+vi.mock("./account-envelope-card", () => ({
+  AccountEnvelopeCard: () => <div>envelope-card</div>,
 }));
 
 vi.mock("./account-holdings", () => ({

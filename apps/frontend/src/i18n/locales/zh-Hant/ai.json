@@ -542,7 +542,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "帳戶",
-      "accountsDescription": "帳戶詳細資訊、投資組合與現金餘額",
+      "accountsDescription": "帳戶詳細資訊、帳戶類型、投資組合與現金餘額",
       "holdingsLabel": "持有部位",
       "holdingsDescription": "部位、價值與淨資產",
       "transactionsLabel": "交易",
@@ -554,7 +554,7 @@
       "incomeLabel": "收入",
       "incomeDescription": "收入摘要與明細",
       "goalsLabel": "目標",
-      "goalsDescription": "投資目標、進度與投入限額",
+      "goalsDescription": "投資目標與進度",
       "allocationLabel": "配置",
       "allocationDescription": "投資組合配置明細",
       "classificationsLabel": "分類",

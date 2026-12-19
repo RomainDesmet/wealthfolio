@@ -4,10 +4,6 @@ import { z } from "zod";
 export const DECIMAL_PRECISION = 8;
 export const DISPLAY_DECIMAL_PRECISION = 2;
 
-// Must match crates/core/src/limits/limits_model.rs.
-export const MIN_CONTRIBUTION_YEAR = 1900;
-export const MAX_CONTRIBUTION_YEAR = 9999;
-
 // Wealthfolio Connect Portal URL - centralized configuration
 export const WEALTHFOLIO_CONNECT_PORTAL_URL = "https://connect.wealthfolio.app";
 
@@ -61,7 +57,6 @@ export const AccountPurpose = {
   HOLDINGS: "holdings",
   INCOME: "income",
   GOAL_FUNDING: "goalFunding",
-  CONTRIBUTION_LIMITS: "contributionLimits",
   NET_WORTH: "netWorth",
 } as const;
 
@@ -73,7 +68,6 @@ export interface AccountCapabilities {
   holdings: boolean;
   income: boolean;
   goalFunding: boolean;
-  contributionLimits: boolean;
   netWorth: boolean;
   liability: boolean;
 }
@@ -88,11 +82,6 @@ const ACCOUNT_PURPOSE_TYPES = {
   [AccountPurpose.HOLDINGS]: [AccountType.SECURITIES, AccountType.CASH, AccountType.CRYPTOCURRENCY],
   [AccountPurpose.INCOME]: [AccountType.SECURITIES, AccountType.CASH, AccountType.CRYPTOCURRENCY],
   [AccountPurpose.GOAL_FUNDING]: [
-    AccountType.SECURITIES,
-    AccountType.CASH,
-    AccountType.CRYPTOCURRENCY,
-  ],
-  [AccountPurpose.CONTRIBUTION_LIMITS]: [
     AccountType.SECURITIES,
     AccountType.CASH,
     AccountType.CRYPTOCURRENCY,
@@ -137,7 +126,6 @@ export function accountCapabilities(
     holdings: accountSupportsPurpose(accountOrType, AccountPurpose.HOLDINGS),
     income: accountSupportsPurpose(accountOrType, AccountPurpose.INCOME),
     goalFunding: accountSupportsPurpose(accountOrType, AccountPurpose.GOAL_FUNDING),
-    contributionLimits: accountSupportsPurpose(accountOrType, AccountPurpose.CONTRIBUTION_LIMITS),
     netWorth: accountSupportsPurpose(accountOrType, AccountPurpose.NET_WORTH),
     liability: isLiabilityAccountType(
       typeof accountOrType === "string" ? accountOrType : accountOrType?.accountType,
@@ -318,7 +306,7 @@ export const ExportDataType = {
   SPENDING_RULES: "spending-rules",
   SPENDING_EVENTS: "spending-events",
   GOALS: "goals",
-  CONTRIBUTION_LIMITS: "contribution-limits",
+  ENVELOPES: "envelopes",
   PORTFOLIOS: "portfolios",
   CATEGORIES: "categories",
   CLASSIFICATIONS: "classifications",

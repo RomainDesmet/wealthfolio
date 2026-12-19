@@ -7,7 +7,6 @@ use crate::assets::AssetDB;
 use crate::custom_provider::CustomProviderDB;
 use crate::entity_images::EntityImageDB;
 use crate::goals::{GoalDB, GoalPlanDB, GoalsAllocationDB};
-use crate::limits::ContributionLimitDB;
 use crate::market_data::QuoteDB;
 use crate::portfolio::allocation_targets::{
     AllocationTargetConstraintDB, AllocationTargetDB, AllocationTargetWeightDB,
@@ -173,14 +172,6 @@ impl SyncOutboxModel for AiMessageDB {
 
 impl SyncOutboxModel for AiThreadTagDB {
     const ENTITY: SyncEntity = SyncEntity::AiThreadTag;
-
-    fn sync_entity_id(&self) -> &str {
-        &self.id
-    }
-}
-
-impl SyncOutboxModel for ContributionLimitDB {
-    const ENTITY: SyncEntity = SyncEntity::ContributionLimit;
 
     fn sync_entity_id(&self) -> &str {
         &self.id

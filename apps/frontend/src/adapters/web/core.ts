@@ -154,14 +154,19 @@ export const COMMANDS: CommandMap = {
   update_custom_provider: { method: "PUT", path: "/custom-providers" },
   delete_custom_provider: { method: "DELETE", path: "/custom-providers" },
   test_custom_provider_source: { method: "POST", path: "/custom-providers/test-source" },
-  // Contribution limits
-  get_contribution_limits: { method: "GET", path: "/limits" },
-  create_contribution_limit: { method: "POST", path: "/limits" },
-  update_contribution_limit: { method: "PUT", path: "/limits" },
-  delete_contribution_limit: { method: "DELETE", path: "/limits" },
-  calculate_deposits_for_contribution_limit: { method: "GET", path: "/limits" },
-  get_contribution_limit_details: { method: "GET", path: "/limits" },
-  set_contribution_activity_excluded: { method: "PUT", path: "/limits" },
+  // Envelopes
+  get_account_envelopes: { method: "GET", path: "/envelopes" },
+  get_account_envelope: { method: "GET", path: "/envelopes/accounts" },
+  save_account_envelope: { method: "PUT", path: "/envelopes/accounts" },
+  delete_account_envelope: { method: "DELETE", path: "/envelopes/accounts" },
+  get_envelope_rules: { method: "GET", path: "/envelopes/rules" },
+  save_envelope_rule_set: { method: "PUT", path: "/envelopes/rules" },
+  delete_envelope_rule_set: { method: "DELETE", path: "/envelopes/rules" },
+  get_envelope_fiscal_overview: { method: "GET", path: "/envelopes/fiscal" },
+  save_envelope_fiscal_settings: { method: "PUT", path: "/envelopes/fiscal/settings" },
+  get_asset_ongoing_charges: { method: "GET", path: "/envelopes/ongoing-charges" },
+  save_asset_ongoing_charges: { method: "PUT", path: "/envelopes/ongoing-charges" },
+  read_provider_ongoing_charges: { method: "POST", path: "/envelopes/provider-ongoing-charges" },
   // Asset profile
   get_assets: { method: "GET", path: "/assets" },
   create_asset: { method: "POST", path: "/assets" },
@@ -1121,20 +1126,62 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
       body = JSON.stringify(tp);
       break;
     }
-    case "create_contribution_limit": {
-      const { newLimit } = payload as { newLimit: Record<string, unknown> };
-      body = JSON.stringify(newLimit);
+    case "get_account_envelope":
+    case "delete_account_envelope": {
+      const { accountId } = payload as { accountId: string };
+      url += `/${encodeURIComponent(accountId)}`;
       break;
     }
-    case "update_contribution_limit": {
-      const { id, updatedLimit } = payload as { id: string; updatedLimit: Record<string, unknown> };
-      url += `/${encodeURIComponent(id)}`;
-      body = JSON.stringify(updatedLimit);
+    case "save_account_envelope": {
+      const { accountId, facts } = payload as {
+        accountId: string;
+        facts: Record<string, unknown>;
+      };
+      url += `/${encodeURIComponent(accountId)}`;
+      body = JSON.stringify(facts);
       break;
     }
-    case "delete_contribution_limit": {
-      const { id } = payload as { id: string };
-      url += `/${encodeURIComponent(id)}`;
+    case "save_envelope_rule_set": {
+      const { set } = payload as { set: Record<string, unknown> };
+      body = JSON.stringify(set);
+      break;
+    }
+    case "delete_envelope_rule_set": {
+      const { effectiveFrom } = payload as { effectiveFrom: string };
+      url += `/${encodeURIComponent(effectiveFrom)}`;
+      break;
+    }
+    case "get_envelope_fiscal_overview": {
+      const { assumedReturnPct } = (payload ?? {}) as { assumedReturnPct?: number };
+      if (assumedReturnPct != null) {
+        const params = new URLSearchParams();
+        params.set("assumedReturnPct", String(assumedReturnPct));
+        url += `?${params.toString()}`;
+      }
+      break;
+    }
+    case "save_envelope_fiscal_settings": {
+      const { settings } = payload as { settings: Record<string, unknown> };
+      body = JSON.stringify(settings);
+      break;
+    }
+    case "get_asset_ongoing_charges": {
+      const { assetId } = payload as { assetId: string };
+      url += `/${encodeURIComponent(assetId)}`;
+      break;
+    }
+    case "save_asset_ongoing_charges": {
+      const { assetId, ongoingChargesPct } = payload as {
+        assetId: string;
+        ongoingChargesPct: number | null;
+      };
+      url += `/${encodeURIComponent(assetId)}`;
+      body = JSON.stringify({ ongoingChargesPct });
+      break;
+    }
+    case "read_provider_ongoing_charges": {
+      const { assetIds } = (payload ?? {}) as { assetIds?: string[] };
+      body = JSON.stringify(assetIds ? { assetIds } : {});
       break;
     }
     case "create_asset": {
@@ -1145,26 +1192,6 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
     case "delete_asset": {
       const { id } = payload as { id: string };
       url += `/${encodeURIComponent(id)}`;
-      break;
-    }
-    case "calculate_deposits_for_contribution_limit": {
-      const { limitId } = payload as { limitId: string };
-      url += `/${encodeURIComponent(limitId)}/deposits`;
-      break;
-    }
-    case "get_contribution_limit_details": {
-      const { limitId } = payload as { limitId: string };
-      url += `/${encodeURIComponent(limitId)}/details`;
-      break;
-    }
-    case "set_contribution_activity_excluded": {
-      const { limitId, activityId, excluded } = payload as {
-        limitId: string;
-        activityId: string;
-        excluded: boolean;
-      };
-      url += `/${encodeURIComponent(limitId)}/activities/${encodeURIComponent(activityId)}`;
-      body = JSON.stringify({ excluded });
       break;
     }
     case "get_asset_profile": {

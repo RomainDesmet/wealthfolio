@@ -542,7 +542,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "Accounts",
-      "accountsDescription": "Account details, portfolios, and cash balances",
+      "accountsDescription": "Account details, envelopes, portfolios, and cash balances",
       "holdingsLabel": "Holdings",
       "holdingsDescription": "Positions, their values, and net worth",
       "transactionsLabel": "Transactions",
@@ -554,7 +554,7 @@
       "incomeLabel": "Income",
       "incomeDescription": "Income summary and breakdown",
       "goalsLabel": "Goals",
-      "goalsDescription": "Investment goals, progress, and contribution limits",
+      "goalsDescription": "Investment goals and progress",
       "allocationLabel": "Allocation",
       "allocationDescription": "Portfolio allocation breakdown",
       "classificationsLabel": "Classifications",

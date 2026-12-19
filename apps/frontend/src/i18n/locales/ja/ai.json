@@ -524,7 +524,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "口座",
-      "accountsDescription": "口座の詳細、ポートフォリオ、現金残高",
+      "accountsDescription": "口座の詳細、口座種別、ポートフォリオ、現金残高",
       "holdingsLabel": "保有銘柄",
       "holdingsDescription": "ポジション、その評価額、純資産",
       "transactionsLabel": "取引",
@@ -536,7 +536,7 @@
       "incomeLabel": "収入",
       "incomeDescription": "収入サマリーと内訳",
       "goalsLabel": "目標",
-      "goalsDescription": "投資目標、進捗、拠出上限",
+      "goalsDescription": "投資目標、進捗",
       "allocationLabel": "資産配分",
       "allocationDescription": "ポートフォリオの資産配分の内訳",
       "classificationsLabel": "分類",

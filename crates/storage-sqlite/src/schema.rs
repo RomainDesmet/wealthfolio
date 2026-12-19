@@ -169,18 +169,51 @@ diesel::table! {
 }
 
 diesel::table! {
-    contribution_limits (id) {
-        id -> Text,
-        group_name -> Text,
-        contribution_year -> Integer,
-        limit_amount -> Double,
-        account_ids -> Nullable<Text>,
+    account_envelopes (account_id) {
+        account_id -> Text,
+        envelope_type -> Text,
+        opening_date -> Nullable<Text>,
+        first_deposit_date -> Nullable<Text>,
+        holder -> Nullable<Text>,
+        management_fee_pct -> Nullable<Text>,
+        deposit_fee_pct -> Nullable<Text>,
+        custody_fee_pct -> Nullable<Text>,
+        custody_fee_amount -> Nullable<Text>,
+        arbitration_fee_pct -> Nullable<Text>,
+        arbitration_fee_amount -> Nullable<Text>,
+        deposits_baseline_amount -> Nullable<Text>,
+        deposits_baseline_as_of -> Nullable<Text>,
         created_at -> Timestamp,
         updated_at -> Timestamp,
-        start_date -> Nullable<Timestamp>,
-        end_date -> Nullable<Timestamp>,
-        is_recurring -> Bool,
-        excluded_activity_ids -> Nullable<Text>,
+    }
+}
+
+diesel::table! {
+    asset_ongoing_charges (asset_id) {
+        asset_id -> Text,
+        ongoing_charges_pct -> Text,
+        created_at -> Timestamp,
+        updated_at -> Timestamp,
+    }
+}
+
+diesel::table! {
+    envelope_settings (key) {
+        key -> Text,
+        value -> Text,
+        updated_at -> Timestamp,
+    }
+}
+
+diesel::table! {
+    envelope_rules (envelope_type, kind, effective_from) {
+        envelope_type -> Text,
+        kind -> Text,
+        value -> Text,
+        effective_from -> Text,
+        source_url -> Nullable<Text>,
+        created_at -> Timestamp,
+        updated_at -> Timestamp,
     }
 }
 
@@ -993,7 +1026,10 @@ diesel::allow_tables_to_appear_in_same_query!(
     asset_taxonomy_assignments,
     assets,
     brokers_sync_state,
-    contribution_limits,
+    account_envelopes,
+    asset_ongoing_charges,
+    envelope_rules,
+    envelope_settings,
     market_data_custom_providers,
     daily_account_valuation,
     entity_images,

@@ -16,8 +16,6 @@ import type {
   ActivityUpdate,
   Asset,
   CheckHoldingsImportResult,
-  ContributionLimit,
-  DepositsCalculation,
   ExchangeRate,
   ExchangeRateDateQuery,
   ExchangeRateDateResult,
@@ -32,7 +30,6 @@ import type {
   InternalTransferPairRequest,
   InternalTransferPairResponse,
   MarketDataProviderInfo,
-  NewContributionLimit,
   Quote,
   SnapshotInfo,
   SymbolSearchResult,
@@ -227,15 +224,6 @@ export interface InternalHostAPI {
   upsertCategorizationRule(rule: NewCategorizationRule): Promise<InternalCategorizationRule>;
   deleteCategorizationRuleById(id: string): Promise<void>;
   rerunCategorizationRulesForAddon(onlyUncategorized?: boolean): Promise<number>;
-
-  // Contribution limits
-  getContributionLimit(): Promise<ContributionLimit[]>;
-  createContributionLimit(newLimit: NewContributionLimit): Promise<ContributionLimit>;
-  updateContributionLimit(
-    id: string,
-    updatedLimit: NewContributionLimit,
-  ): Promise<ContributionLimit>;
-  calculateDepositsForLimit(limitId: string): Promise<DepositsCalculation>;
 
   // Goals
   getGoals(): Promise<Goal[]>;
@@ -861,16 +849,6 @@ export function createSDKHostAPIBridge(
     guard,
   );
   const spending = { ...spendingCategorization, ...spendingActivities, ...spendingBudgets };
-  const contributionLimits = guardNamespace(
-    {
-      getAll: internalAPI.getContributionLimit,
-      create: internalAPI.createContributionLimit,
-      update: internalAPI.updateContributionLimit,
-      calculateDeposits: internalAPI.calculateDepositsForLimit,
-    },
-    "contribution-limits",
-    guard,
-  );
   const goals = guardNamespace(
     {
       getAll: async () => (await internalAPI.getGoals()).map(toSDKGoal),
@@ -953,7 +931,6 @@ export function createSDKHostAPIBridge(
     performance: performance as unknown as SDKApiWithoutSecrets["performance"],
     exchangeRates: exchangeRates as unknown as SDKApiWithoutSecrets["exchangeRates"],
     spending: spending as unknown as SDKApiWithoutSecrets["spending"],
-    contributionLimits: contributionLimits as unknown as SDKApiWithoutSecrets["contributionLimits"],
     goals: goals as unknown as SDKApiWithoutSecrets["goals"],
     settings: settings as unknown as SDKApiWithoutSecrets["settings"],
     files: files as unknown as SDKApiWithoutSecrets["files"],

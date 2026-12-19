@@ -6,6 +6,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Removed
+
+- The `contribution-limits` permission category, `ctx.api.contributionLimits`
+  and the `ContributionLimit`, `NewContributionLimit`, `AccountDeposit` and
+  `DepositsCalculation` types. This fork tracks French envelope ceilings
+  (Settings > Envelopes) instead, which add-ons cannot reach yet.
+
 ## [3.14.0] - 2026-12-17
 
 ### Breaking

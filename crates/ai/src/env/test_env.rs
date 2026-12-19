@@ -2101,10 +2101,8 @@ impl AgentEnvironment for MockEnvironment {
         Arc::new(EmptyNetWorthService)
     }
 
-    fn contribution_limit_service(
-        &self,
-    ) -> Arc<dyn wealthfolio_core::limits::ContributionLimitServiceTrait> {
-        Arc::new(EmptyContributionLimitService)
+    fn envelope_service(&self) -> Arc<dyn wealthfolio_core::envelopes::EnvelopeServiceTrait> {
+        Arc::new(EmptyEnvelopeService)
     }
 
     fn cash_activity_service(&self) -> Arc<dyn CashActivityServiceTrait> {
@@ -2290,51 +2288,61 @@ impl wealthfolio_core::portfolio::net_worth::NetWorthServiceTrait for EmptyNetWo
         Ok(vec![])
     }
 }
-struct EmptyContributionLimitService;
+struct EmptyEnvelopeService;
 #[async_trait::async_trait]
-impl wealthfolio_core::limits::ContributionLimitServiceTrait for EmptyContributionLimitService {
-    fn get_contribution_limit_details(
+impl wealthfolio_core::envelopes::EnvelopeServiceTrait for EmptyEnvelopeService {
+    fn get_overviews(
         &self,
-        _: &str,
-        _: &str,
-    ) -> wealthfolio_core::errors::Result<wealthfolio_core::limits::ContributionLimitDetails> {
-        unimplemented!("empty fixture")
-    }
-    async fn set_contribution_activity_excluded(
-        &self,
-        _: &str,
-        _: &str,
-        _: bool,
-    ) -> wealthfolio_core::errors::Result<()> {
-        unimplemented!("read-only fixture")
-    }
-    fn get_contribution_limits(
-        &self,
-    ) -> wealthfolio_core::errors::Result<Vec<wealthfolio_core::limits::ContributionLimit>> {
+    ) -> wealthfolio_core::errors::Result<Vec<wealthfolio_core::envelopes::AccountEnvelopeOverview>>
+    {
         Ok(vec![])
     }
-    async fn create_contribution_limit(
-        &self,
-        _: wealthfolio_core::limits::NewContributionLimit,
-    ) -> wealthfolio_core::errors::Result<wealthfolio_core::limits::ContributionLimit> {
-        unimplemented!("read-only fixture")
-    }
-    async fn update_contribution_limit(
+    fn get_account_overview(
         &self,
         _: &str,
-        _: wealthfolio_core::limits::NewContributionLimit,
-    ) -> wealthfolio_core::errors::Result<wealthfolio_core::limits::ContributionLimit> {
-        unimplemented!("read-only fixture")
-    }
-    async fn delete_contribution_limit(&self, _: &str) -> wealthfolio_core::errors::Result<()> {
-        unimplemented!("read-only fixture")
-    }
-    fn calculate_deposits_for_contribution_limit(
-        &self,
-        _: &str,
-        _: &str,
-    ) -> wealthfolio_core::errors::Result<wealthfolio_core::limits::DepositsCalculation> {
+    ) -> wealthfolio_core::errors::Result<wealthfolio_core::envelopes::AccountEnvelopeOverview>
+    {
         unimplemented!("empty fixture")
+    }
+    async fn save_envelope(
+        &self,
+        _: &str,
+        _: wealthfolio_core::envelopes::EnvelopeFacts,
+    ) -> wealthfolio_core::errors::Result<wealthfolio_core::envelopes::AccountEnvelopeOverview>
+    {
+        unimplemented!("read-only fixture")
+    }
+    async fn delete_envelope(&self, _: &str) -> wealthfolio_core::errors::Result<()> {
+        unimplemented!("read-only fixture")
+    }
+    async fn save_envelope_reviewed(
+        &self,
+        _: &str,
+        _: Option<wealthfolio_core::envelopes::EnvelopeFacts>,
+        _: Option<wealthfolio_core::envelopes::EnvelopeFacts>,
+    ) -> wealthfolio_core::errors::Result<wealthfolio_core::envelopes::AccountEnvelopeOverview>
+    {
+        unimplemented!("read-only fixture")
+    }
+    fn get_rules(
+        &self,
+    ) -> wealthfolio_core::errors::Result<Vec<wealthfolio_core::envelopes::EnvelopeRule>> {
+        Ok(vec![])
+    }
+    async fn save_rule_set(
+        &self,
+        _: wealthfolio_core::envelopes::EnvelopeRuleSet,
+    ) -> wealthfolio_core::errors::Result<Vec<wealthfolio_core::envelopes::EnvelopeRule>> {
+        unimplemented!("read-only fixture")
+    }
+    async fn delete_rule_set(
+        &self,
+        _: chrono::NaiveDate,
+    ) -> wealthfolio_core::errors::Result<Vec<wealthfolio_core::envelopes::EnvelopeRule>> {
+        unimplemented!("read-only fixture")
+    }
+    fn today(&self) -> chrono::NaiveDate {
+        chrono::Utc::now().date_naive()
     }
 }
 

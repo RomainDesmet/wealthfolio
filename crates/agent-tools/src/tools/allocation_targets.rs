@@ -667,7 +667,7 @@ mod tests {
             health_service: dyn wealthfolio_core::health::HealthServiceTrait,
             portfolio_service: dyn wealthfolio_core::portfolios::PortfolioServiceTrait,
             net_worth_service: dyn wealthfolio_core::portfolio::net_worth::NetWorthServiceTrait,
-            contribution_limit_service: dyn wealthfolio_core::limits::ContributionLimitServiceTrait,
+            envelope_service: dyn wealthfolio_core::envelopes::EnvelopeServiceTrait,
             cash_activity_service: dyn wealthfolio_spending::cash_activities::CashActivityServiceTrait,
             categorization_rules_service: dyn wealthfolio_spending::categorization_rules::CategorizationRulesServiceTrait,
             budget_service: dyn wealthfolio_spending::budget::BudgetServiceTrait,

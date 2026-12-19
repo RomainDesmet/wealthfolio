@@ -52,8 +52,6 @@ sync_entities!(
     AiThread,
     AiMessage,
     AiThreadTag,
-    ContributionLimit,
-    ContributionLimitV2,
     Platform,
     Snapshot,
     CustomProvider,

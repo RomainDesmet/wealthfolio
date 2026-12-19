@@ -1684,6 +1684,9 @@ impl AssetService {
         if let Some(week_52_low) = provider_profile.week_52_low {
             profile_metadata.insert("week52Low".to_string(), serde_json::json!(week_52_low));
         }
+        if let Some(expense_ratio) = provider_profile.expense_ratio {
+            profile_metadata.insert("expenseRatio".to_string(), serde_json::json!(expense_ratio));
+        }
 
         // Merge with existing metadata (preserving any non-profile fields like OptionSpec)
         let mut updated_metadata = if profile_metadata.is_empty() {

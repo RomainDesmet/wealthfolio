@@ -542,7 +542,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "Konten",
-      "accountsDescription": "Kontodetails, Portfolios und Barbestände",
+      "accountsDescription": "Kontodetails, Hüllen, Portfolios und Barbestände",
       "holdingsLabel": "Positionen",
       "holdingsDescription": "Positionen, ihre Werte und das Nettovermögen",
       "transactionsLabel": "Transaktionen",
@@ -554,7 +554,7 @@
       "incomeLabel": "Erträge",
       "incomeDescription": "Ertragsübersicht und -aufschlüsselung",
       "goalsLabel": "Ziele",
-      "goalsDescription": "Anlageziele, Fortschritt und Beitragsgrenzen",
+      "goalsDescription": "Anlageziele und Fortschritt",
       "allocationLabel": "Aufteilung",
       "allocationDescription": "Aufschlüsselung der Portfolioaufteilung",
       "classificationsLabel": "Klassifizierungen",

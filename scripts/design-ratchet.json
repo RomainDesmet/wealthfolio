@@ -94,7 +94,6 @@
     "apps/frontend/src/features/spending/components/reports/period-comparison-card.tsx": 2,
     "apps/frontend/src/features/spending/components/split-transaction-sheet.tsx": 2,
     "apps/frontend/src/features/spending/components/transactions-filter-bar.tsx": 4,
-    "apps/frontend/src/pages/account/account-contribution-limit.tsx": 2,
     "apps/frontend/src/pages/activity/components/activity-date-list.tsx": 2,
     "apps/frontend/src/pages/asset/alternative-assets/components/loan-timeline.tsx": 2,
     "apps/frontend/src/pages/settings/market-data/components/quote-import-section.tsx": 1

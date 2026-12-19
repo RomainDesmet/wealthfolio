@@ -36,8 +36,7 @@ fn fixture() -> (TestDir, DbAccess, rusqlite::Connection) {
             ('owned','target-delete','account','keep','trade'),
             ('reference','target-shared','account','delete','trade'),
             ('unrelated','target-shared','asset','delete','trade');
-         INSERT INTO contribution_limits(id,group_name,contribution_year,limit_amount,account_ids)
-            VALUES ('limit','Limit',2026,1000,' keep , delete,delete,delete-prefix,,other');
+         INSERT INTO account_envelopes(account_id,envelope_type) VALUES ('delete','PEA'),('keep','LIVRET_A');
          INSERT INTO app_settings(setting_key,setting_value) VALUES
             ('spending.account_ids','[\"keep\",\"delete\",\"delete-prefix\",\"delete\"]')
             ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value;"
@@ -111,21 +110,13 @@ fn count(conn: &rusqlite::Connection, table: &str) -> i64 {
         .unwrap()
 }
 
-fn lists(conn: &rusqlite::Connection) -> (Option<String>, String) {
-    (
-        conn.query_row(
-            "SELECT account_ids FROM contribution_limits WHERE id='limit'",
-            [],
-            |r| r.get(0),
-        )
-        .unwrap(),
-        conn.query_row(
-            "SELECT setting_value FROM app_settings WHERE setting_key=?1",
-            [SETTING_KEY_ACCOUNT_IDS],
-            |r| r.get(0),
-        )
-        .unwrap(),
+fn lists(conn: &rusqlite::Connection) -> String {
+    conn.query_row(
+        "SELECT setting_value FROM app_settings WHERE setting_key=?1",
+        [SETTING_KEY_ACCOUNT_IDS],
+        |r| r.get(0),
     )
+    .unwrap()
 }
 
 fn assert_relations_clean(conn: &rusqlite::Connection) {
@@ -145,13 +136,13 @@ fn assert_relations_clean(conn: &rusqlite::Connection) {
 
 fn assert_clean(conn: &rusqlite::Connection) {
     assert_relations_clean(conn);
+    assert_eq!(lists(conn), "[\"keep\",\"delete-prefix\"]");
     assert_eq!(
-        lists(conn),
-        (
-            Some(" keep ,delete-prefix,,other".into()),
-            "[\"keep\",\"delete-prefix\"]".into()
-        )
+        count(conn, "account_envelopes"),
+        1,
+        "the deleted account's envelope goes with it"
     );
+    assert_eq!(count(conn, "account_envelopes WHERE account_id='keep'"), 1);
 }
 
 #[tokio::test]
@@ -171,10 +162,7 @@ async fn local_delete_cleans_references_atomically_and_is_idempotent() {
         assert_eq!(count(&conn, "import_account_templates"), 2);
         assert_eq!(count(&conn, "allocation_targets"), 3);
         assert_eq!(count(&conn, "allocation_target_constraints"), 3);
-        assert_eq!(
-            lists(&conn).0.as_deref(),
-            Some(" keep , delete,delete,delete-prefix,,other")
-        );
+        assert_eq!(count(&conn, "account_envelopes"), 2);
         conn.execute_batch("DROP TRIGGER fail_account_delete;")
             .unwrap();
     }
@@ -291,6 +279,7 @@ async fn snapshot_account_replacement_preserves_omitted_configuration_tables() {
     assert_eq!(count(&conn, "allocation_target_weights"), 1);
     assert_eq!(count(&conn, "allocation_target_constraints"), 3);
     assert_eq!(count(&conn, "import_account_templates"), 2);
+    assert_eq!(count(&conn, "account_envelopes"), 2);
     assert_eq!(lists(&conn), before);
     assert_eq!(
         count(&conn, "holdings_snapshots WHERE source='BROKER_IMPORTED'"),
@@ -339,36 +328,16 @@ fn runtime_prunes_lists_while_migration_preserves_them() {
         INSERT INTO sync_entity_metadata(entity,entity_id,last_event_id,last_client_timestamp,last_op,last_seq)
         VALUES ('account','delete','delete-event','2026-09-15','delete',1);").unwrap();
     let cases = [
-        (Some("delete"), "[\"delete\"]", Some(""), "[]"),
-        (None, "null", None, "null"),
-        (Some(""), "{}", Some(""), "{}"),
-        (
-            Some("keep,delete-prefix,,\"quoted\",back\\slash,\tdelete\n,\u{2003}delete\u{2003}"),
-            "[\"keep\",\"delete\",\"delete\"]",
-            Some("keep,delete-prefix,,\"quoted\",back\\slash"),
-            "[\"keep\"]",
-        ),
-        (Some("keep"), "invalid", Some("keep"), "invalid"),
-        (
-            Some("keep"),
-            "[\"delete\",1]",
-            Some("keep"),
-            "[\"delete\",1]",
-        ),
-        (
-            Some("keep"),
-            "[\"delete\",null]",
-            Some("keep"),
-            "[\"delete\",null]",
-        ),
+        ("[\"delete\"]", "[]"),
+        ("null", "null"),
+        ("{}", "{}"),
+        ("[\"keep\",\"delete\",\"delete\"]", "[\"keep\"]"),
+        ("invalid", "invalid"),
+        ("[\"delete\",1]", "[\"delete\",1]"),
+        ("[\"delete\",null]", "[\"delete\",null]"),
     ];
-    for (csv, json, expected_csv, expected_json) in cases {
+    for (json, expected_json) in cases {
         for migration in [false, true] {
-            conn.execute(
-                "UPDATE contribution_limits SET account_ids=?1 WHERE id='limit'",
-                [csv],
-            )
-            .unwrap();
             conn.execute(
                 "UPDATE app_settings SET setting_value=?1 WHERE setting_key=?2",
                 [json, SETTING_KEY_ACCOUNT_IDS],
@@ -387,12 +356,8 @@ fn runtime_prunes_lists_while_migration_preserves_them() {
             }
             assert_eq!(
                 lists(&conn),
-                if migration {
-                    (csv.map(str::to_owned), json.into())
-                } else {
-                    (expected_csv.map(str::to_owned), expected_json.into())
-                },
-                "migration={migration} csv={csv:?} json={json}"
+                if migration { json } else { expected_json },
+                "migration={migration} json={json}"
             );
         }
     }

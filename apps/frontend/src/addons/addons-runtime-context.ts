@@ -60,10 +60,6 @@ import {
   getExchangeRates,
   getExchangeRatesForDates,
   updateExchangeRate,
-  calculateDepositsForLimit,
-  createContributionLimit,
-  getContributionLimit,
-  updateContributionLimit,
 } from "@/adapters";
 import {
   deleteCategorizationRule,
@@ -576,11 +572,6 @@ export function createAddonHostAPI(
       upsertCategorizationRule,
       deleteCategorizationRuleById: deleteCategorizationRule,
       rerunCategorizationRulesForAddon: rerunCategorizationRules,
-
-      getContributionLimit,
-      createContributionLimit,
-      updateContributionLimit,
-      calculateDepositsForLimit,
 
       getGoals,
       createGoal,

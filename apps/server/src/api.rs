@@ -50,12 +50,13 @@ mod device_sync;
 #[cfg(feature = "device-sync")]
 pub(crate) mod device_sync_engine;
 mod entity_images;
+mod envelopes;
+mod envelopes_fiscal;
 mod exchange_rates;
 mod goals;
 mod health;
 mod holdings;
 mod institutions;
-mod limits;
 mod market_data;
 mod net_worth;
 mod performance;
@@ -212,7 +213,8 @@ fn app_router_with_profiles(
         .merge(secrets::router())
         .merge(addon_network::router())
         .merge(addon_redirects::router())
-        .merge(limits::router())
+        .merge(envelopes::router())
+        .merge(envelopes_fiscal::router())
         .merge(addons::router())
         .merge(taxonomies::router())
         .merge(net_worth::router())

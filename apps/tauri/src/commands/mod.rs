@@ -17,12 +17,13 @@ pub mod device_enroll_service;
 #[cfg(feature = "device-sync")]
 pub mod device_sync;
 pub mod entity_image;
+pub mod envelopes;
+pub mod envelopes_fiscal;
 pub mod error;
 pub mod fire;
 pub mod goal;
 pub mod health;
 pub mod institutions;
-pub mod limits;
 pub mod market_data;
 pub mod mcp;
 pub mod platform;

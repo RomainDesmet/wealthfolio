@@ -66,10 +66,6 @@ pub fn default_adapter_descriptors() -> Vec<EntityAdapterDescriptor> {
             table_name: "ai_thread_tags",
         },
         EntityAdapterDescriptor {
-            entity: SyncEntity::ContributionLimit,
-            table_name: "contribution_limits",
-        },
-        EntityAdapterDescriptor {
             entity: SyncEntity::Platform,
             table_name: "platforms",
         },

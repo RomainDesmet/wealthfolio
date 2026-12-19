@@ -88,57 +88,6 @@
   "accounts_form_type_securities": "Wertpapiere",
   "accounts_form_type_cash": "Bargeld",
   "accounts_form_type_crypto": "Krypto",
-  "limits_description": "Ihre Einzahlungsgrenzen verwalten.",
-  "limits_add_button": "Grenze hinzufügen",
-  "limits_add_aria": "Einzahlungsgrenze hinzufügen",
-  "limits_current_year": "Aktuelles Jahr ({{year}})",
-  "limits_future_years": "Kommende Jahre",
-  "limits_previous_years": "Vorjahre",
-  "limits_show_previous": "Anzeigen",
-  "limits_projected_badge": "Prognostiziert",
-  "limits_projected_description": "Automatisch aus Ihrer wiederkehrenden Grenze für {{year}} erstellt. Fügen Sie sie hinzu, um den Betrag für dieses Jahr anzupassen.",
-  "limits_projected_add_button": "Dieses Jahr hinzufügen",
-  "limits_projected_add_aria": "{{group}} für {{year}} hinzufügen ({{accounts}})",
-  "limits_no_accounts_selected": "Keine Konten ausgewählt",
-  "limits_choose_accounts": "Konten auswählen",
-  "limits_accounts_more": "+{{number}} weitere",
-  "limits_empty_title": "Keine Einzahlungsgrenzen für {{year}}!",
-  "limits_empty_description": "Für das aktuelle Jahr sind keine Grenzen angelegt. Legen Sie Einzahlungsgrenzen an.",
-  "limits_add_first": "Einzahlungsgrenze hinzufügen",
-  "limits_completed": "abgeschlossen",
-  "limits_over_limit": "+{{amount}} über Grenze",
-  "limits_remaining": "{{amount}} verbleibend",
-  "limits_operations_open": "Öffnen",
-  "limits_operations_edit": "Bearbeiten",
-  "limits_delete_title": "Diese Einzahlungsgrenze wirklich löschen?",
-  "limits_delete_description": "Diese Aktion kann nicht rückgängig gemacht werden.",
-  "limits_form_update_title": "Einzahlungsgrenze bearbeiten",
-  "limits_form_add_title": "Einzahlungsgrenze hinzufügen",
-  "limits_form_add_description": "Neue Einzahlungsgrenze anlegen.",
-  "limits_form_group_name_label": "Gruppenname",
-  "limits_form_group_name_placeholder": "z. B. TFSA, 401(k), RRSP",
-  "limits_form_group_name_required": "Gruppenname ist erforderlich",
-  "limits_form_limit_amount_label": "Höchstbetrag",
-  "limits_form_limit_amount_placeholder": "z. B. 6.000,00",
-  "limits_form_limit_amount_number": "Der Höchstbetrag muss eine positive Zahl sein.",
-  "limits_form_limit_amount_non_negative": "Der Höchstbetrag darf nicht negativ sein.",
-  "limits_form_year_label": "Jahr",
-  "limits_form_year_placeholder": "z. B. 2024",
-  "limits_form_year_invalid": "Ungültiges Jahr",
-  "limits_form_start_date_label": "Startdatum",
-  "limits_form_end_date_label": "Enddatum",
-  "limits_form_date_description": "Standard: 1. Januar bis 31. Dezember des gewählten Jahres",
-  "limits_form_recurring_label": "Wiederholt sich jährlich",
-  "limits_form_recurring_description": "Zeigt automatisch eine prognostizierte Grenze für zukünftige Jahre mit demselben Betrag an, bis Sie dieses Jahr hinzufügen oder bearbeiten.",
-  "limits_form_accounts_label": "Angerechnete Konten",
-  "limits_form_accounts_description": "Beiträge auf diese Konten werden auf dieses Limit angerechnet.",
-  "limits_form_accounts_selected": "{{selected}} von {{total}} ausgewählt",
-  "limits_form_accounts_search": "Konten suchen",
-  "limits_form_accounts_no_match": "Keine Konten entsprechen deiner Suche.",
-  "limits_form_accounts_empty": "Noch kein Konto kann Beiträge aufnehmen.",
-  "limits_form_updating": "Wird aktualisiert…",
-  "limits_form_saving": "Wird gespeichert...",
-  "limits_form_update_button": "Aktualisieren",
   "addons_info_description": "Add-ons erweitern Wealthfolio um neue Funktionen, eigene Analysen und weitere Möglichkeiten für dein Finanzmanagement.",
   "addons_security_notice": "Sicherheitshinweis:",
   "addons_security_message": "Installiere Add-ons nur aus vertrauenswürdigen Quellen. Add-ons haben Zugriff auf deine Anwendungsdaten.",
@@ -274,9 +223,9 @@
         "name": "Ziele",
         "description": "Planeinstellungen, verknüpfte Konten und Fortschritt"
       },
-      "contribution-limits": {
-        "name": "Einzahlungsgrenzen",
-        "description": "Grenzen und die Konten, für die sie gelten"
+      "envelopes": {
+        "name": "Hüllen",
+        "description": "Hülle, Gebühren und Obergrenzen-Stand jedes Kontos"
       },
       "portfolios": {
         "name": "Portfolios",
@@ -427,7 +376,7 @@
       "appearance": "Erscheinungsbild",
       "accounts": "Konten",
       "portfolios": "Portfolios",
-      "contribution_limits": "Einzahlungsgrenzen",
+      "envelopes": "Hüllen",
       "spending": "Ausgaben-Tracker",
       "securities": "Wertpapiere",
       "classifications": "Klassifizierungen",
@@ -445,7 +394,7 @@
       "appearance": "Design, Schrift und Menüleiste",
       "accounts": "Anlage- und Sparkonten",
       "portfolios": "Benannte Reporting-Bereiche",
-      "contribution_limits": "Grenzen nach Jahr und Konto",
+      "envelopes": "PEA, Assurance-vie, Livrets und ihre Obergrenzen",
       "spending": "Ausgabenkonten aktivieren + auswählen",
       "securities": "Wertpapierdefinitionen verwalten",
       "classifications": "Hierarchien zur Vermögensklassifikation",
@@ -460,7 +409,7 @@
     }
   },
   "timezone_title": "Zeitzone",
-  "timezone_description": "Zeitzone für Datumsangaben, Tagesabschnitte und jährliche Einzahlungsgrenzen.",
+  "timezone_description": "Zeitzone für Datumsangaben, Tagesabschnitte und die Laufzeit der Hüllen.",
   "about_db_path": "Datenbankpfad",
   "about_copy_db_path": "Datenbankpfad kopieren",
   "about_copy_logs_dir": "Log-Verzeichnis kopieren",
@@ -546,9 +495,6 @@
     "form_institution_create_failed": "Das Institut konnte nicht angelegt werden.",
     "form_institution_hint": "Sein Logo erscheint für dieses Konto, wenn das Konto kein eigenes hat."
   },
-  "limits": {
-    "day_left": "Noch {{days}} T"
-  },
   "portfolios": {
     "description": "Erstellen Sie benannte Reporting-Bereiche über Konten hinweg.",
     "add_aria": "Portfolio hinzufügen",
@@ -577,9 +523,7 @@
     "deleted_account": "Gelöschtes Konto: {{id}}",
     "saving": "Wird gespeichert…"
   },
-  "limits_days_left": "{{days}} Tage übrig",
   "accounts_form_type_credit_card": "Kreditkarte",
-  "limits_limit_reached": "Grenze erreicht",
   "ai_providers_description": "Konfigurieren Sie KI-Anbieter für Portfolio-Einblicke.",
   "ai_providers_load_error": "KI-Anbieter konnten nicht geladen werden",
   "connect_description": "Verbinden Sie Ihre Brokerkonten über unseren Cloud-Dienst.",
@@ -1445,7 +1389,7 @@
       },
       "financial_planning_read": {
         "label": "Finanzplanung (Lesen)",
-        "description": "Ziele, Einzahlungsgrenzen und Planungsdaten lesen."
+        "description": "Ziele und Planungsdaten lesen."
       },
       "health_read": {
         "label": "Zustand (Lesen)",
@@ -1731,14 +1675,6 @@
       "updatingFailed": "Dieses Konto konnte nicht aktualisiert werden.",
       "deletingFailed": "Dieses Konto konnte nicht gelöscht werden."
     },
-    "contribution": {
-      "added": "Beitragsgrenze erfolgreich hinzugefügt.",
-      "updated": "Beitragsgrenze erfolgreich aktualisiert.",
-      "deleted": "Beitragsgrenze erfolgreich gelöscht.",
-      "addFailed": "Diese Beitragsgrenze konnte nicht hinzugefügt werden.",
-      "updateFailed": "Diese Beitragsgrenze konnte nicht aktualisiert werden.",
-      "deleteFailed": "Diese Beitragsgrenze konnte nicht gelöscht werden."
-    },
     "exchange": {
       "updatingFailed": "Problem beim Aktualisieren des Wechselkurses: {{error}}",
       "addingFailed": "Problem beim Hinzufügen des Wechselkurses: {{error}}",
@@ -1829,10 +1765,6 @@
       "spending_saveRule": "Regeln zur automatischen Kategorisierung erstellen oder aktualisieren",
       "spending_deleteRule": "Regeln zur automatischen Kategorisierung löschen",
       "spending_rerunRules": "Kategorisierungsregeln erneut auf Ihre Transaktionen anwenden",
-      "contributionLimits_getAll": "Beitragsgrenzen anzeigen",
-      "contributionLimits_create": "Beitragsgrenzen festlegen",
-      "contributionLimits_update": "Beitragsgrenzen ändern",
-      "contributionLimits_calculateDeposits": "Erforderliche Einzahlungen berechnen",
       "financial-planning_getAll": "Finanzielle Ziele anzeigen",
       "financial-planning_create": "Neue Ziele erstellen",
       "financial-planning_update": "Ziele ändern",
@@ -1920,10 +1852,6 @@
         "name": "Finanzplanung",
         "description": "Zugriff auf finanzielle Ziele und Zuweisungen"
       },
-      "contribution-limits": {
-        "name": "Beitragsgrenzen",
-        "description": "Zugriff auf Beitragsgrenzen und Einzahlungsberechnungen"
-      },
       "settings": {
         "name": "Anwendungseinstellungen",
         "description": "Zugriff auf Anwendungseinstellungen und Konfiguration"
@@ -1954,32 +1882,321 @@
       }
     }
   },
-  "limits_detail": {
-    "back": "Beitragsgrenzen",
-    "counted": "Angerechnete Beiträge",
-    "annual_limit": "Grenzbetrag",
-    "remaining": "Verbleibender Spielraum",
-    "used_percent": "{{percent}} genutzt",
-    "period_ends": "Zeitraum endet",
-    "over": "Grenze überschritten",
-    "activities": "Beitragsaktivitäten",
-    "group_counted": "Beiträge",
-    "group_not_counted": "Nicht automatisch angerechnet",
-    "group_not_counted_hint": "Interne Überträge werden nie angerechnet. Kam das Geld von außerhalb deiner Konten, bearbeite die Aktivität und markiere sie als extern.",
-    "edit_activity": "Aktivität bearbeiten",
-    "edit_activity_aria": "{{activity}} bearbeiten",
-    "edit_activity_error": "Diese Aktivität konnte nicht geöffnet werden. Versuche es erneut.",
-    "count_activity": "{{activity}} auf dieses Limit anrechnen",
-    "activity_unchanged": "Nur die Auslastung dieser Grenze ändert sich. Die Kontoaktivitäten bleiben unverändert.",
-    "save_success": "Beitragsanrechnung gespeichert.",
-    "save_error": "Beitragsanrechnung konnte nicht gespeichert werden.",
-    "load_error": "Diese Beitragsgrenze konnte nicht geladen werden.",
-    "no_activities": "Keine Beitragsaktivitäten in diesem Zeitraum.",
-    "treatments": {
-      "counted": "Angerechnet",
-      "excludedByUser": "Von dir ausgeschlossen",
-      "internalTransfer": "Interne Übertragung",
-      "notExternal": "Nicht als extern markiert"
+  "envelopes": {
+    "description": "Die Hülle jedes Kontos: Eröffnungsdatum, Laufzeit, Gebühren und wie weit ihre Obergrenze ausgeschöpft ist.",
+    "informative": "Informative Zahlen aus Ihren Buchungen und Bewertungen, berechnet mit den Regeln des Jahres. Keine Steuer- oder Anlageberatung.",
+    "load_failed": "Die Hüllen konnten nicht geladen werden.",
+    "empty_title": "Noch kein Konto",
+    "empty_description": "Legen Sie unter Konten ein Konto an, um ihm eine Hülle zu geben.",
+    "opened_on": "Eröffnet am {{date}}",
+    "first_deposit_on": "erste Einzahlung am {{date}}",
+    "opening_unknown": "Eröffnungsdatum nicht angegeben",
+    "operations": "Aktionen für {{account}}",
+    "types": {
+      "PEA": "PEA",
+      "PEA_PME": "PEA-PME",
+      "ASSURANCE_VIE": "Assurance-vie",
+      "PER": "PER",
+      "CTO": "CTO (Wertpapierdepot)",
+      "LIVRET_A": "Livret A",
+      "LDDS": "LDDS",
+      "LEP": "LEP",
+      "LIVRET_JEUNE": "Livret Jeune",
+      "CEL": "CEL",
+      "PEL": "PEL",
+      "COMPTE_COURANT": "Girokonto",
+      "COMPTE_A_TERME": "Festgeldkonto",
+      "CRYPTO_WALLET": "Krypto-Wallet",
+      "CRYPTO_PLATFORM": "Krypto-Plattform",
+      "OTHER": "Sonstiges"
+    },
+    "to_confirm": {
+      "title": "Zu bestätigen",
+      "description": "Aus Name oder Typ jedes Kontos erraten. Nichts wird gespeichert, bevor Sie bestätigen."
+    },
+    "suggestion": {
+      "from_name": "Aus dem Namen erraten: {{type}}",
+      "from_type": "Aus dem Kontotyp erraten: {{type}}",
+      "none": "Keine Hülle erraten",
+      "confirm": "Prüfen und bestätigen",
+      "choose": "Hülle festlegen"
+    },
+    "seniority": {
+      "years_one": "{{count}} Jahr",
+      "years_other": "{{count}} Jahre",
+      "months_one": "{{count}} Monat",
+      "months_other": "{{count}} Monate",
+      "years_and_months": "{{years}} und {{months}}",
+      "under_a_month": "weniger als ein Monat",
+      "milestone_upcoming_one": "{{count}} Jahr am {{date}}",
+      "milestone_upcoming_other": "{{count}} Jahre am {{date}}",
+      "milestone_reached_one": "{{count}} Jahr seit {{date}}",
+      "milestone_reached_other": "{{count}} Jahre seit {{date}}"
+    },
+    "fees": {
+      "none": "Keine Gebühren angegeben",
+      "managementFeePct": "Verwaltung {{value}}/Jahr",
+      "depositFeePct": "Auf Einzahlungen {{value}}",
+      "custodyFeePct": "Verwahrung {{value}}/Jahr",
+      "custodyFeeAmount": "Verwahrung {{value}}/Jahr",
+      "arbitrationFeePct": "Umschichtung {{value}}",
+      "arbitrationFeeAmount": "Umschichtung {{value}} je Vorgang"
+    },
+    "fill": {
+      "label_deposits": "Einzahlungen gegenüber der Obergrenze",
+      "label_balance": "Saldo gegenüber der Obergrenze",
+      "label_combined": "Einzahlungen PEA und PEA-PME, gemeinsame Obergrenze",
+      "percent": "Obergrenze zu {{percent}} erreicht",
+      "unknown": "Noch nicht messbar",
+      "used_of": "<used></used> von {{ceiling}}",
+      "ceiling_only": "Obergrenze {{ceiling}}",
+      "remaining": "<amount></amount> übrig",
+      "above": "<amount></amount> über der Obergrenze",
+      "baseline": "Davon <amount></amount> vor der erfassten Historie angegeben",
+      "shared_ceiling": "Gemeinsame Obergrenze PEA und PEA-PME: <used></used> von {{ceiling}}",
+      "valued_on": "Saldo am {{date}}",
+      "rule_of": "Regel gültig seit {{date}}",
+      "source": "Quelle"
+    },
+    "notes": {
+      "OPENING_DATE_UNKNOWN": "Eröffnungsdatum nicht angegeben: Jede erfasste Einzahlung zählt.",
+      "NO_DEPOSITS_RECORDED": "Noch keine Einzahlung erfasst.",
+      "HOLDINGS_TRACKED": "Dieses Konto erfasst nur Bestände, daher keine Einzahlungen. Eine angegebene Einzahlungssumme macht die Obergrenze messbar.",
+      "NO_VALUATION": "Noch keine Bewertung.",
+      "INTEREST_CAN_EXCEED": "Zinsen können den Saldo über die Obergrenze bringen, Einzahlungen nicht.",
+      "CONVERSION_MISSING": "Einige Beträge konnten nicht in Euro umgerechnet werden und bleiben außen vor.",
+      "SHARED_CEILING_LIMITS": "Die gemeinsame Obergrenze von PEA und PEA-PME lässt weniger Spielraum als die des PEA: Der angezeigte Rest ist dieser kleinere Spielraum.",
+      "SHARED_CEILING_UNMEASURED": "Das andere Konto unter der gemeinsamen Obergrenze von PEA und PEA-PME ist nicht messbar, daher ist der gemeinsame Spielraum unbekannt.",
+      "HOLDER_NEEDED": "Mehrere PEA- oder PEA-PME-Konten könnten sich diese Obergrenze teilen: Geben Sie für jedes Konto den Inhaber an, um sie zusammen zu zählen."
+    },
+    "dialog": {
+      "title_new": "Hülle festlegen",
+      "title_edit": "Hülle bearbeiten",
+      "type": "Hülle",
+      "opening_date": "Eröffnungsdatum",
+      "opening_date_hint": "Die Laufzeit zählt ab diesem Datum (5 Jahre für einen PEA, 8 für eine Assurance-vie).",
+      "first_deposit_date": "Erste Einzahlung",
+      "first_deposit_date_hint": "Nur wenn sie vom Eröffnungsdatum abweicht: Die 8 Jahre zählen dann ab ihr.",
+      "holder": "Inhaber",
+      "holder_hint": "Optional. Ein PEA und ein PEA-PME desselben Inhabers teilen sich die gemeinsame Obergrenze.",
+      "fees_title": "Gebühren der Hülle (optional)",
+      "managementFeePct": "Verwaltungsgebühren (% pro Jahr)",
+      "depositFeePct": "Gebühren auf Einzahlungen (%)",
+      "custodyFeePct": "Verwahrgebühren (% pro Jahr)",
+      "custodyFeeAmount": "Verwahrgebühren ({{currency}} pro Jahr)",
+      "arbitrationFeePct": "Umschichtungsgebühren (%)",
+      "arbitrationFeeAmount": "Umschichtungsgebühren ({{currency}} je Vorgang)",
+      "baseline_title": "Einzahlungen vor der erfassten Historie (optional)",
+      "baseline_hint": "Für einen von einer anderen Bank übertragenen Vertrag oder eine spät importierte Historie: die bis zu einem Datum eingezahlte Summe. Danach erfasste Einzahlungen kommen hinzu.",
+      "baseline_amount": "Eingezahlte Summe (EUR)",
+      "baseline_as_of": "Bis",
+      "baseline_both": "Geben Sie die Summe und ihr Datum an.",
+      "baseline_before_opening": "Dieses Datum liegt vor dem Eröffnungsdatum.",
+      "clear_date": "{{field}} löschen",
+      "future_date": "Dieses Datum liegt in der Zukunft.",
+      "first_before_opening": "Die erste Einzahlung kann nicht vor der Eröffnung liegen.",
+      "invalid_number": "Geben Sie eine Zahl ab 0 ein.",
+      "invalid_rate": "Geben Sie einen Prozentsatz von 0 bis 100 ein.",
+      "confirm": "Bestätigen",
+      "saving": "Wird gespeichert…",
+      "saved": "Hülle gespeichert.",
+      "save_failed": "Die Hülle konnte nicht gespeichert werden."
+    },
+    "remove": {
+      "action": "Hülle entfernen",
+      "title": "Hülle von {{account}} entfernen?",
+      "description": "Das Konto und seine Buchungen bleiben unverändert. Sie können die Hülle später erneut festlegen.",
+      "confirm": "Entfernen",
+      "done": "Hülle entfernt.",
+      "failed": "Die Hülle konnte nicht entfernt werden."
+    },
+    "rules": {
+      "open": "Regeln des Jahres",
+      "title": "Regeln des Jahres",
+      "description": "Obergrenzen, Laufzeitschwellen und Steuersätze nach Datum. Jedes Datum gilt ab diesem Tag bis zum nächsten.",
+      "effective_from": "Gültig ab",
+      "in_force": "Gültig",
+      "new_date": "Neues Datum",
+      "new_date_hint": "Beginnt mit den angezeigten Regeln: Ändern Sie, was abweicht, dann speichern.",
+      "kinds": {
+        "DEPOSIT_CEILING": "Einzahlungsobergrenze",
+        "COMBINED_DEPOSIT_CEILING": "Gemeinsame Obergrenze PEA + PEA-PME",
+        "BALANCE_CEILING": "Saldo-Obergrenze",
+        "MILESTONE_YEARS": "Laufzeitschwelle",
+        "INCOME_TAX_PCT": "Einkommensteuersatz",
+        "SOCIAL_CHARGES_PCT": "Satz der Sozialabgaben",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "Einkommensteuersatz nach der Schwelle",
+        "YEARLY_ALLOWANCE_SINGLE": "Jährlicher Freibetrag, alleinstehend",
+        "YEARLY_ALLOWANCE_COUPLE": "Jährlicher Freibetrag, Paar",
+        "REDUCED_RATE_PREMIUMS_CEILING": "Beiträge zum ermäßigten Satz, bis",
+        "YEARLY_SALES_EXEMPTION": "Steuerfreie Verkäufe pro Jahr, bis"
+      },
+      "value": "Wert",
+      "years_unit": "Jahre",
+      "source": "Link zur Quelle",
+      "source_placeholder": "https://…",
+      "remove_rule": "Diese Regel entfernen",
+      "add_type": "Hülle",
+      "add_kind": "Regel",
+      "add_rule": "Hinzufügen",
+      "invalid_value": "Geben Sie einen Wert über 0 ein.",
+      "invalid_years": "Geben Sie ganze Jahre bis 99 ein.",
+      "invalid_url": "Der Link muss mit http:// oder https:// beginnen.",
+      "saved": "Regeln gespeichert.",
+      "save_failed": "Die Regeln konnten nicht gespeichert werden.",
+      "delete_date": "Dieses Datum löschen",
+      "deleted": "Regeln dieses Datums gelöscht.",
+      "delete_failed": "Die Regeln dieses Datums konnten nicht gelöscht werden.",
+      "invalid_rate": "Geben Sie einen Satz zwischen 0 und 100 ein."
+    },
+    "card": {
+      "title": "Hülle",
+      "none": "Keine Hülle",
+      "edit": "Hülle bearbeiten",
+      "open_settings": "Einstellungen „Hüllen“ öffnen"
+    },
+    "ongoing_charges": {
+      "title": "Laufende Kosten (TER)",
+      "per_year": "{{rate}} pro Jahr",
+      "unknown": "Nicht bekannt",
+      "source": {
+        "USER": "erfasst",
+        "PROVIDER": "Anbieter"
+      },
+      "edit": "Laufende Kosten bearbeiten",
+      "unit": "% pro Jahr",
+      "invalid": "Geben Sie einen Satz zwischen 0 und 20 % ein.",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "use_provider": "Die {{rate}} des Anbieters übernehmen",
+      "clear": "Löschen",
+      "save_failed": "Die laufenden Kosten konnten nicht gespeichert werden.",
+      "cost_on_position": "Auf Ihre Position etwa pro Jahr:",
+      "provider_says": "Der Anbieter nennt {{rate}}.",
+      "hint": "Wird jedes Jahr vom Fondswert abgezogen. Verwendet in Einblicke › Hüllen."
+    },
+    "fiscal": {
+      "load_failed": "Die Schätzungen zu Steuern und Kosten konnten nicht geladen werden.",
+      "empty_title": "Noch keine Hülle",
+      "empty_description": "Legen Sie für jedes Konto die Hülle fest (PEA, Lebensversicherung, Livret…), um die latente Steuer und die Kosten zu sehen.",
+      "open_settings": "Einstellungen der Hüllen öffnen",
+      "summary": {
+        "latent_tax": "Latente Steuer",
+        "latent_tax_hint": "Wenn heute alles entnommen würde",
+        "net_after_tax": "Netto nach Steuern",
+        "net_after_tax_hint": "Von <value></value>",
+        "yearly_fees": "Kosten pro Jahr",
+        "yearly_fees_hint": "{{rate}} des Werts",
+        "fee_cost": "Was die Kosten über {{years}} Jahre ausmachen",
+        "fee_cost_hint": "Bei einer angenommenen Bruttorendite von {{rate}} pro Jahr, verglichen mit keinen Kosten"
+      },
+      "controls": {
+        "assumed_return": "Angenommene Bruttorendite",
+        "per_year_assumption": "% pro Jahr (eine Annahme, keine Prognose)",
+        "horizon": "Über",
+        "years": "{{years}} Jahre",
+        "household": "Haushalt",
+        "household_hint": "Davon hängt der Freibetrag der Lebensversicherung nach 8 Jahren ab (alleinstehend oder gemeinsam veranlagtes Paar). Er wird auf alle Verträge des Haushalts aufgeteilt.",
+        "single": "Allein",
+        "couple": "Paar"
+      },
+      "no_envelope": "Ohne Hülle",
+      "group_totals": "<value></value> · latente Steuer <tax></tax> · Kosten <fees></fees>/Jahr",
+      "columns": {
+        "account": "Konto",
+        "value": "Wert",
+        "gain": "Gewinn",
+        "latent_tax": "Latente Steuer",
+        "net_after_tax": "Netto nach Steuern",
+        "yearly_fees": "Kosten/Jahr",
+        "fee_cost": "Kosten über {{years}} J."
+      },
+      "breakdown": {
+        "gain": "Steuerpflichtiger Gewinn",
+        "allowance": "Freibetrag",
+        "income_tax": "Einkommensteuer {{rate}}",
+        "social_charges": "Sozialabgaben {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "Laufende Kosten der Fonds",
+        "management": "Verwaltungsgebühren",
+        "custody": "Depotgebühren",
+        "deposit_last_year": "Gebühren auf die Einzahlungen des letzten Jahres",
+        "cost_over": "Kosten über {{years}} Jahre"
+      },
+      "milestone": {
+        "decrease": "In {{duration}} würde die latente Steuer um <amount></amount> sinken",
+        "no_change": "Nächste Schwelle in {{duration}}: keine Änderung der latenten Steuer"
+      },
+      "at_exit": "Bei Auszahlung",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "Eröffnungsdatum unbekannt: als vor der Schwelle gezählt.",
+        "CLOSURE_BEFORE_MILESTONE": "Vor der Schwelle schließt eine Entnahme den Plan, und der Gewinn unterliegt der Einkommensteuer.",
+        "ALLOWANCE_SHARED": "Der jährliche Freibetrag des Haushalts wird auf die Lebensversicherungen über 8 Jahre aufgeteilt.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "Beiträge über der Grenze des ermäßigten Satzes: Ein Teil des Gewinns trägt den vollen Satz.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Die Sozialabgaben auf den Euro-Fonds wurden jährlich erhoben: Sein Anteil am Gewinn, geschätzt nach seinem Anteil am Vertrag, wird davon abgezogen.",
+        "BASIS_UNKNOWN": "Einzahlungen unbekannt: Der Gewinn lässt sich nicht berechnen.",
+        "TAXED_EACH_YEAR": "Zinsen werden jedes Jahr besteuert: Bei der Entnahme ist nichts weiter fällig.",
+        "EXEMPT": "Frei von Einkommensteuer und Sozialabgaben.",
+        "AT_EXIT_NOT_COMPUTED": "PER: Besteuerung bei Auszahlung je nach Wahl (abgezogene Einzahlungen, Rente oder Kapital); hier nicht geschätzt.",
+        "WITHIN_SALES_EXEMPTION": "Die Krypto-Verkäufe bleiben unter dem jährlichen Freibetrag.",
+        "GLOBAL_PORTFOLIO_GAIN": "Krypto: Der Gewinn ist der des ganzen Portfolios, Wert minus gesamter Kaufpreis.",
+        "ONLY_UNREALIZED_LEFT": "Nur der nicht realisierte Gewinn: Dividenden und frühere Verkäufe wurden in ihrem Jahr besteuert.",
+        "NO_GAIN": "Kein Gewinn: nichts zu besteuern.",
+        "RULES_MISSING": "Keine Steuerregel für diese Hülle zu diesem Datum.",
+        "HOLDER_UNKNOWN": "Inhaber angeben: Bei einem Paar zählt dieser Vertrag für die 150.000 € Beiträge als eigene versicherte Person.",
+        "LOSSES_OFFSET": "Verluste Ihrer anderen Konten derselben Art gleichen diesen Gewinn aus: Besteuert wird der Nettogewinn, verteilt auf die Konten im Gewinn."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "Die laufenden Kosten einiger Fonds sind unbekannt: Sie zählen als 0. Erfassen Sie sie auf der Seite des Assets.",
+        "NO_ENVELOPE_FEES": "Keine Gebühren der Hülle erfasst.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "Gebühren auf Einzahlungen hängen von künftigen Einzahlungen ab: nicht hochgerechnet.",
+        "ARBITRATION_NOT_COUNTED": "Umschichtungsgebühren werden nicht gezählt."
+      },
+      "account_notes": {
+        "NO_VALUATION": "Noch keine Bewertung.",
+        "CONVERSION_MISSING": "Kein Wechselkurs zum Euro: nicht gezählt.",
+        "HOLDINGS_TRACKED": "Über Positionen geführtes Konto: Einzahlungen unbekannt.",
+        "POSITIONS_UNAVAILABLE": "Positionen nicht verfügbar: Fondskosten nicht gezählt.",
+        "BASIS_UNCERTAIN": "Unsichere Basis: Der Wert bei einer Entnahme ist unbekannt, der Gewinn zählt alle Nettoeinzahlungen und kann überschätzt sein.",
+        "BASIS_PARTLY_UNKNOWN": "Einstandspreis einiger Positionen unbekannt: Der Gewinn kann nicht berechnet werden.",
+        "CONVERTED_AT_TODAYS_RATE": "Konto in anderer Währung: Der Einstandspreis wird zum heutigen Kurs umgerechnet, nicht zum Kurs jedes Kaufs, wie die Steuer ihn zählt."
+      },
+      "compare": {
+        "title": "Kosten nach Konto",
+        "description": "Jährliche Kosten im Verhältnis zum Wert jedes Kontos.",
+        "none": "Noch keine Kosten erfasst oder bekannt.",
+        "row": "{{rate}} · <amount></amount>/Jahr"
+      },
+      "lines": {
+        "title": "Teuerste Positionen",
+        "description": "Die Fonds, deren laufende Kosten jährlich am meisten kosten, dann die noch unbekannten.",
+        "none": "Keine Fondspositionen.",
+        "per_year": "/Jahr",
+        "unknown": "Kosten unbekannt: bitte erfassen"
+      },
+      "disclaimer": "Schätzung, ohne persönliche Situation.",
+      "method": {
+        "gain": "Latente Steuer: was fällig wäre, wenn jedes Konto heute geleert würde. Gewinn = aktueller Wert minus Nettoeinzahlungen; bei einem Wertpapierdepot oder Krypto der nicht realisierte Gewinn der Positionen.",
+        "fees": "Kosten: laufende Kosten der Fonds plus Verwaltungs- und Depotgebühren der Hülle, auf den heutigen Wert. Die Hochrechnung verzinst die angenommene Bruttorendite mit und ohne diese Kosten."
+      },
+      "rules_of": "Regeln gültig seit {{date}}.",
+      "open_rules": "Regeln ansehen oder bearbeiten",
+      "sources": "Amtliche Quellen ({{total}})",
+      "card": {
+        "title": "Steuern und Kosten",
+        "open_tab": "Details",
+        "fees": "Kosten",
+        "fee_cost": "über {{years}} Jahre:"
+      },
+      "net_worth": {
+        "before": "Vor Steuern",
+        "after": "Nach latenter Steuer",
+        "label": "Nettovermögen vor oder nach latenter Steuer",
+        "minus": "Abgezogene latente Steuer:",
+        "what": "Latente Steuer?",
+        "tooltip": "Die Steuer, die fällig wäre, wenn heute jedes Konto geleert würde, nur auf die aktuellen Werte. Schätzung ohne persönliche Situation; Details unter Einblicke › Hüllen. Nur dieser Betrag ändert sich: Diagramm und Veränderung im Zeitraum bleiben vor Steuer, da die Steuer vergangener Tage unbekannt ist."
+      }
     }
   },
   "fund_exposure": {

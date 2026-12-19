@@ -611,7 +611,6 @@ for a scope that mixes holdings and transactions accounts).
 | `performance`         | Medium     | Calculate portfolio performance              |
 | `spending`            | Medium     | View categories and manage spending rules    |
 | `financial-planning`  | Medium     | Manage goals and allocations                 |
-| `contribution-limits` | Medium     | Manage contribution limits                   |
 | `files`               | Medium     | Open host file dialogs                       |
 | `settings`            | Medium     | Access application configuration             |
 | `portfolio`           | High       | Access holdings and valuations               |
@@ -860,7 +859,6 @@ const profile = await ctx.api.assets.getProfile(assetId);
 
 // Financial planning
 const goals = await ctx.api.goals.getAll();
-const limits = await ctx.api.contributionLimits.getAll();
 
 // Historical exchange rates and spend categorization (Wealthfolio 3.8+)
 const rates = await ctx.api.exchangeRates.getRatesForDates([
@@ -899,7 +897,6 @@ ctx.api.logger.debug(`Debug info: ${JSON.stringify(debugData)}`);
 | `spending.deleteRule(ruleKey)`             | Delete an addon-owned rule                  | `spending`            |
 | `spending.rerunRules(onlyUncategorized?)`  | Re-run categorization rules                 | `spending`            |
 | `goals.getAll()`                           | Get financial goals                         | `financial-planning`  |
-| `contributionLimits.getAll()`              | Get contribution limits                     | `contribution-limits` |
 | `settings.get()`                           | Get application settings                    | `settings`            |
 | `navigation.openExternal(url)`             | Open an approved HTTPS page in the browser  | `external-links`      |
 | `navigation.startRedirectFlow(options)`    | Sign in at a provider, desktop and web      | `external-links`      |

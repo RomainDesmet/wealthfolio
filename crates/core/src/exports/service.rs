@@ -23,9 +23,9 @@ use crate::accounts::{
 use crate::activities::ActivityServiceTrait;
 use crate::assets::loan::loan_calculation;
 use crate::assets::{AlternativeAssetServiceTrait, Asset, AssetServiceTrait};
+use crate::envelopes::{AccountEnvelopeOverview, EnvelopeServiceTrait};
 use crate::errors::{Error, Result, ValidationError};
 use crate::goals::GoalServiceTrait;
-use crate::limits::{ContributionLimitServiceTrait, ContributionTreatment, DepositsCalculation};
 use crate::lots::LotRepositoryTrait;
 use crate::portfolio::holdings::{HoldingListItem, HoldingsServiceTrait};
 use crate::portfolio::income::IncomeServiceTrait;
@@ -179,7 +179,7 @@ pub struct DataExportSources {
     pub net_worth: Arc<dyn NetWorthServiceTrait>,
     pub portfolios: Arc<dyn PortfolioServiceTrait>,
     pub goals: Arc<dyn GoalServiceTrait>,
-    pub limits: Arc<dyn ContributionLimitServiceTrait>,
+    pub envelopes: Arc<dyn EnvelopeServiceTrait>,
     pub taxonomies: Arc<dyn TaxonomyServiceTrait>,
     pub income: Arc<dyn IncomeServiceTrait>,
     pub spending: Arc<dyn SpendingExportSource>,
@@ -460,7 +460,7 @@ impl DataExportService {
                     .await
             }
             ExportDataType::Goals => self.goal_records(lookups),
-            ExportDataType::ContributionLimits => self.contribution_limit_records(lookups),
+            ExportDataType::Envelopes => self.envelope_records(),
             ExportDataType::Portfolios => self.portfolio_records(lookups),
             ExportDataType::Categories => self.category_records(),
             ExportDataType::Classifications => self.classification_records(lookups),

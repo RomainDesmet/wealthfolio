@@ -78,7 +78,8 @@
       "accounts_count_one": "{{count}} 個帳戶",
       "accounts_count_other": "{{count}} 個帳戶",
       "pnl_current_holdings": "目前持有部位"
-    }
+    },
+    "tab_envelopes": "帳戶類型"
   },
   "networth": {
     "attention": {

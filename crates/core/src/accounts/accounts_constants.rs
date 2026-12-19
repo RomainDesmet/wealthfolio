@@ -28,7 +28,6 @@ pub enum AccountPurpose {
     Holdings,
     Income,
     GoalFunding,
-    ContributionLimits,
     NetWorth,
 }
 
@@ -39,7 +38,6 @@ pub struct AccountCapabilities {
     pub holdings: bool,
     pub income: bool,
     pub goal_funding: bool,
-    pub contribution_limits: bool,
     pub net_worth: bool,
     pub liability: bool,
 }
@@ -72,8 +70,7 @@ pub fn account_supports_purpose(account_type: &str, purpose: AccountPurpose) -> 
         AccountPurpose::Performance
         | AccountPurpose::Holdings
         | AccountPurpose::Income
-        | AccountPurpose::GoalFunding
-        | AccountPurpose::ContributionLimits => {
+        | AccountPurpose::GoalFunding => {
             matches!(
                 account_type,
                 account_types::SECURITIES | account_types::CASH | account_types::CRYPTOCURRENCY
@@ -98,10 +95,6 @@ pub fn account_capabilities(account_type: &str) -> AccountCapabilities {
         holdings: account_supports_purpose(account_type, AccountPurpose::Holdings),
         income: account_supports_purpose(account_type, AccountPurpose::Income),
         goal_funding: account_supports_purpose(account_type, AccountPurpose::GoalFunding),
-        contribution_limits: account_supports_purpose(
-            account_type,
-            AccountPurpose::ContributionLimits,
-        ),
         net_worth: account_supports_purpose(account_type, AccountPurpose::NetWorth),
         liability: is_liability_account_type(account_type),
     }
@@ -167,10 +160,6 @@ mod tests {
             account_types::CREDIT_CARD,
             AccountPurpose::GoalFunding
         ));
-        assert!(!account_supports_purpose(
-            account_types::CREDIT_CARD,
-            AccountPurpose::ContributionLimits
-        ));
 
         let capabilities = account_capabilities(account_types::CREDIT_CARD);
         assert!(capabilities.spending);
@@ -180,7 +169,6 @@ mod tests {
         assert!(!capabilities.holdings);
         assert!(!capabilities.income);
         assert!(!capabilities.goal_funding);
-        assert!(!capabilities.contribution_limits);
     }
 
     #[test]
@@ -205,10 +193,6 @@ mod tests {
             assert!(account_supports_purpose(
                 account_type,
                 AccountPurpose::GoalFunding
-            ));
-            assert!(account_supports_purpose(
-                account_type,
-                AccountPurpose::ContributionLimits
             ));
             assert!(account_supports_purpose(
                 account_type,

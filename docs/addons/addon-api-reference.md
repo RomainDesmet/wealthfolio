@@ -1475,55 +1475,6 @@ const matched = await ctx.api.spending.rerunRules();
 
 ---
 
-## Contribution Limits API
-
-Manage investment contribution limits and calculations.
-
-### Methods
-
-#### `getAll(): Promise<ContributionLimit[]>`
-
-Gets all contribution limits.
-
-```typescript
-const limits = await ctx.api.contributionLimits.getAll();
-```
-
-#### `create(newLimit: NewContributionLimit): Promise<ContributionLimit>`
-
-Creates a new contribution limit.
-
-```typescript
-const limit = await ctx.api.contributionLimits.create({
-  groupName: "RRSP",
-  contributionYear: 2024,
-  limitAmount: 30000,
-});
-```
-
-#### `update(id: string, updatedLimit: NewContributionLimit): Promise<ContributionLimit>`
-
-Updates an existing contribution limit.
-
-```typescript
-const updatedLimit = await ctx.api.contributionLimits.update("limit-123", {
-  groupName: "RRSP",
-  contributionYear: 2024,
-  limitAmount: 31000,
-});
-```
-
-#### `calculateDeposits(limitId: string): Promise<DepositsCalculation>`
-
-Calculates deposits for a specific contribution limit.
-
-```typescript
-const deposits =
-  await ctx.api.contributionLimits.calculateDeposits("limit-123");
-```
-
----
-
 ## Goals API
 
 Manage financial goals and allocations.

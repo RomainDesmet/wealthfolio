@@ -20,7 +20,7 @@ use wealthfolio_core::errors::{DatabaseError, Error, Result};
 use crate::errors::StorageError;
 
 // Keep this invocation in sync with the on-disk migrations directory.
-const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
+pub(crate) const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
 const BACKUP_FILENAME_PREFIX: &str = "wealthfolio_backup_";
 const BACKUP_FILENAME_SUFFIX: &str = ".db";
 const BACKUP_FILENAME_TIMESTAMP_FORMAT: &str = "%Y%m%d_%H%M%S";

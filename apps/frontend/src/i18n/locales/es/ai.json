@@ -580,7 +580,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "Cuentas",
-      "accountsDescription": "Detalles de cuentas, carteras y saldos de efectivo",
+      "accountsDescription": "Detalles de cuentas, sobres, carteras y saldos de efectivo",
       "holdingsLabel": "Posiciones",
       "holdingsDescription": "Posiciones, sus valores y patrimonio neto",
       "transactionsLabel": "Transacciones",
@@ -592,7 +592,7 @@
       "incomeLabel": "Ingresos",
       "incomeDescription": "Resumen y desglose de ingresos",
       "goalsLabel": "Objetivos",
-      "goalsDescription": "Objetivos de inversión, progreso y límites de aportación",
+      "goalsDescription": "Objetivos de inversión y progreso",
       "allocationLabel": "Asignación",
       "allocationDescription": "Desglose de la asignación de la cartera",
       "classificationsLabel": "Clasificaciones",

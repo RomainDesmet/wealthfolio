@@ -13,7 +13,6 @@ interface Seed {
   accountId: string;
   assetId: string;
   goalId: string;
-  limitId: string;
 }
 
 // Routes from apps/frontend/src/app-screen-routes.tsx, ids filled from `Seed`.
@@ -48,8 +47,7 @@ const ROUTES: Array<string | ((seed: Seed) => string)> = [
   "/settings/appearance",
   "/settings/about",
   "/settings/exports",
-  "/settings/contribution-limits",
-  (seed) => `/settings/contribution-limits/${seed.limitId}`,
+  "/settings/envelopes",
   "/settings/spending",
   "/settings/spending/categories",
   "/settings/spending/events",
@@ -113,14 +111,12 @@ async function seed(page: Page): Promise<Seed> {
     targetAmount: 10_000,
     targetDate: "2030-12-31",
   });
-  const year = new Date().getUTCFullYear();
-  const limit = await api<{ id: string }>(page, "POST", "/limits", {
-    groupName: uniqueName("Sweep limit"),
-    contributionYear: year,
-    limitAmount: 7000,
-    accountIds: account.id,
+  await api(page, "PUT", `/envelopes/accounts/${account.id}`, {
+    envelopeType: "PEA",
+    openingDate: "2020-03-12",
+    fees: {},
   });
-  return { accountId: account.id, assetId: buy.assetId ?? "", goalId: goal.id, limitId: limit.id };
+  return { accountId: account.id, assetId: buy.assetId ?? "", goalId: goal.id };
 }
 
 const EVENT_STREAM = "/api/v1/events/stream";
@@ -230,7 +226,6 @@ for (const pass of PASSES) {
               accountId: ":id",
               assetId: ":assetId",
               goalId: ":goalId",
-              limitId: ":limitId",
             });
       test(label, async ({ page }) => {
         test.setTimeout(pass.slow ? 120_000 : 60_000);

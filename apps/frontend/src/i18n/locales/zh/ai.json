@@ -524,7 +524,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "账户",
-      "accountsDescription": "账户详情、投资组合和现金余额",
+      "accountsDescription": "账户详情、账户类型、投资组合和现金余额",
       "holdingsLabel": "持仓",
       "holdingsDescription": "头寸、其价值及净资产",
       "transactionsLabel": "交易",
@@ -536,7 +536,7 @@
       "incomeLabel": "收入",
       "incomeDescription": "收入摘要与明细",
       "goalsLabel": "目标",
-      "goalsDescription": "投资目标、进度与缴款限额",
+      "goalsDescription": "投资目标与进度",
       "allocationLabel": "配置",
       "allocationDescription": "投资组合配置明细",
       "classificationsLabel": "分类",

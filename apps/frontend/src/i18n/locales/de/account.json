@@ -37,22 +37,10 @@
   "cost_basis": "Einstand",
   "from": "Von",
   "to": "Nach",
-  "contributed_amount": "Sie haben",
-  "total_contribution": "Ihre Gesamteinzahlung in Richtung der",
-  "limit_is": "Grenze beträgt",
-  "over_limit": "und liegt damit über der",
-  "limit": "Grenze.",
   "time_weighted_return": "Zeitgewichtete Rendite",
   "money_weighted_return": "Geldgewichtete Rendite",
   "volatility": "Volatilität",
   "max_drawdown": "Max. Drawdown",
-  "contribution": {
-    "year_limit": "{{group}}-Grenze {{year}}",
-    "used": "<used></used> von <limit></limit> genutzt",
-    "over_by": "Überschreitung um <amount></amount>",
-    "limit_reached": "Grenze erreicht",
-    "left": "<amount></amount> verbleibend"
-  },
   "empty": {
     "no_activity_title": "Noch keine Aktivität",
     "no_activity_desc": "Fügen Sie Ihre erste Transaktion hinzu oder importieren Sie Aktivitäten aus einer CSV- oder Excel-Datei.",
@@ -160,10 +148,6 @@
   "account_settings": "Kontoeinstellungen",
   "account_info": "Kontoinformationen",
   "danger_zone": "Gefahrenbereich",
-  "so_far_in": "bisher in",
-  "no_limit_set": "Für dieses Konto ist keine Einzahlungsgrenze festgelegt.",
-  "to_this_account_in": "auf dieses Konto in",
-  "your_total_is": "Ihr Gesamtbetrag beträgt",
   "more_count_one": "+{{count}} weitere",
   "more_count_other": "+{{count}} weitere"
 }

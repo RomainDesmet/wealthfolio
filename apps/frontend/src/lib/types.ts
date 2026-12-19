@@ -1607,55 +1607,167 @@ export interface ExchangeRateDateResult {
   error: string | null;
 }
 
-export interface ContributionLimit {
-  id: string;
-  groupName: string;
-  contributionYear: number;
-  limitAmount: number;
-  accountIds?: string | null;
-  startDate?: string | null;
-  endDate?: string | null;
-  isRecurring?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
+// Envelopes (enveloppes) — mirrors crates/core/src/envelopes/envelopes_model.rs.
+export const ENVELOPE_TYPES = [
+  "PEA",
+  "PEA_PME",
+  "ASSURANCE_VIE",
+  "PER",
+  "CTO",
+  "LIVRET_A",
+  "LDDS",
+  "LEP",
+  "LIVRET_JEUNE",
+  "CEL",
+  "PEL",
+  "COMPTE_COURANT",
+  "COMPTE_A_TERME",
+  "CRYPTO_WALLET",
+  "CRYPTO_PLATFORM",
+  "OTHER",
+] as const;
+
+export type EnvelopeType = (typeof ENVELOPE_TYPES)[number];
+
+/** Envelope fees: rates in percent (0.6 = 0.6 %), amounts in the account currency. */
+export interface EnvelopeFees {
+  managementFeePct?: number | null;
+  depositFeePct?: number | null;
+  custodyFeePct?: number | null;
+  custodyFeeAmount?: number | null;
+  arbitrationFeePct?: number | null;
+  arbitrationFeeAmount?: number | null;
 }
 
-export type NewContributionLimit = Omit<ContributionLimit, "id" | "createdAt" | "updatedAt">;
-
-export interface AccountDeposit {
+export interface DepositsBaseline {
   amount: number;
-  currency: string;
-  convertedAmount: number;
+  asOf: string;
 }
 
-export interface DepositsCalculation {
-  total: number;
-  baseCurrency: string;
-  byAccount: Record<string, AccountDeposit>;
+export interface EnvelopeFacts {
+  envelopeType: EnvelopeType;
+  openingDate?: string | null;
+  firstDepositDate?: string | null;
+  holder?: string | null;
+  fees: EnvelopeFees;
+  depositsBaseline?: DepositsBaseline | null;
 }
 
-export type ContributionTreatment =
-  | "counted"
-  | "excludedByUser"
-  | "internalTransfer"
-  | "notExternal";
-
-export interface ContributionActivityDetail {
-  id: string;
+export interface AccountEnvelope extends EnvelopeFacts {
   accountId: string;
-  activityType: string;
-  activityInstant: string;
-  amount: number | null;
-  currency: string;
-  countedAmount: number;
-  treatment: ContributionTreatment;
-  canExclude: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface ContributionLimitDetails {
-  limit: ContributionLimit;
-  calculation: DepositsCalculation;
-  activities: ContributionActivityDetail[];
+export const ENVELOPE_RULE_KINDS = [
+  "DEPOSIT_CEILING",
+  "COMBINED_DEPOSIT_CEILING",
+  "BALANCE_CEILING",
+  "MILESTONE_YEARS",
+  "INCOME_TAX_PCT",
+  "SOCIAL_CHARGES_PCT",
+  "INCOME_TAX_AFTER_MILESTONE_PCT",
+  "YEARLY_ALLOWANCE_SINGLE",
+  "YEARLY_ALLOWANCE_COUPLE",
+  "REDUCED_RATE_PREMIUMS_CEILING",
+  "YEARLY_SALES_EXEMPTION",
+] as const;
+
+export type EnvelopeRuleKind = (typeof ENVELOPE_RULE_KINDS)[number];
+
+export interface EnvelopeRule {
+  envelopeType: EnvelopeType;
+  kind: EnvelopeRuleKind;
+  value: number;
+  effectiveFrom: string;
+  sourceUrl?: string | null;
+}
+
+export interface EnvelopeRuleInput {
+  envelopeType: EnvelopeType;
+  kind: EnvelopeRuleKind;
+  value: number;
+  sourceUrl?: string | null;
+}
+
+export interface EnvelopeRuleSet {
+  effectiveFrom: string;
+  rules: EnvelopeRuleInput[];
+}
+
+export interface SeniorityMilestone {
+  years: number;
+  date: string;
+  reached: boolean;
+}
+
+export interface Seniority {
+  since: string;
+  years: number;
+  months: number;
+  milestone?: SeniorityMilestone;
+}
+
+export type CeilingBasis = "DEPOSITS" | "BALANCE";
+
+export type CeilingNote =
+  | "OPENING_DATE_UNKNOWN"
+  | "NO_DEPOSITS_RECORDED"
+  | "HOLDINGS_TRACKED"
+  | "NO_VALUATION"
+  | "INTEREST_CAN_EXCEED"
+  | "CONVERSION_MISSING"
+  | "SHARED_CEILING_LIMITS"
+  | "SHARED_CEILING_UNMEASURED"
+  | "HOLDER_NEEDED";
+
+/** The PEA + PEA-PME ceiling seen from the PEA, in euros. */
+export interface SharedCeiling {
+  ceiling: number;
+  used: number;
+}
+
+export interface CeilingFill {
+  kind: EnvelopeRuleKind;
+  basis: CeilingBasis;
+  ceiling: number;
+  /** Always EUR: the rules are French. */
+  currency: string;
+  used: number | null;
+  /** For a PEA with its PEA-PME: the smaller room of its own and the shared ceiling. */
+  remaining: number | null;
+  /** A balance ceiling: the day of the balance read. */
+  valuedOn?: string;
+  sharedCeiling?: SharedCeiling;
+  sharedWithAccountIds?: string[];
+  countedFrom?: string;
+  depositCount: number;
+  baselineAmount?: number;
+  notes?: CeilingNote[];
+  ruleEffectiveFrom: string;
+  ruleSourceUrl?: string;
+}
+
+export interface EnvelopeSuggestion {
+  envelopeType: EnvelopeType;
+  confidence: "NAME" | "ACCOUNT_TYPE";
+}
+
+export interface EnvelopeAccountSummary {
+  id: string;
+  name: string;
+  accountType: string;
+  currency: string;
+  group?: string | null;
+  isActive: boolean;
+}
+
+export interface AccountEnvelopeOverview {
+  account: EnvelopeAccountSummary;
+  envelope: AccountEnvelope | null;
+  suggestion?: EnvelopeSuggestion;
+  seniority?: Seniority;
+  fill?: CeilingFill;
 }
 
 // Renamed from CumulativeReturn to match Rust struct ReturnData

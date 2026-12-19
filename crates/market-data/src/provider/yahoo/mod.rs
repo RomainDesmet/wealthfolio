@@ -6,6 +6,7 @@
 //! - Foreign exchange rates (e.g., EURUSD=X)
 //! - Bonds (e.g., AO28D.BA, quoted as a percentage of par)
 
+mod fund_fees;
 mod models;
 
 use std::sync::RwLock;
@@ -26,8 +27,9 @@ use yahoo_finance_api as yahoo;
 
 use crate::errors::MarketDataError;
 use crate::models::{
-    to_iso_alpha2, AssetProfile, Coverage, DividendCalendar, DividendEvent, InstrumentId,
-    InstrumentKind, ProviderInstrument, Quote, QuoteContext, SearchResult, SplitEvent,
+    to_iso_alpha2, AssetProfile, Coverage, DividendCalendar, DividendEvent, ExpenseRatioRead,
+    InstrumentId, InstrumentKind, ProviderInstrument, Quote, QuoteContext, SearchResult,
+    SplitEvent,
 };
 use crate::provider::{MarketDataProvider, ProviderCapabilities, RateLimit};
 use crate::resolver::{yahoo_equity_search_queries, yahoo_exchange_to_mic, ResolverChain};
@@ -848,7 +850,62 @@ impl YahooProvider {
             .next()
             .ok_or_else(|| MarketDataError::SymbolNotFound(symbol.to_string()))?;
 
-        self.map_quote_summary_to_profile(symbol, &result)
+        let mut profile = self.map_quote_summary_to_profile(symbol, &result)?;
+        if matches!(
+            profile.quote_type.as_deref(),
+            Some("ETF") | Some("MUTUALFUND")
+        ) {
+            let (ratio, read) = self.fetch_expense_ratio(symbol, &crumb).await;
+            profile.expense_ratio = ratio;
+            profile.expense_ratio_read = read;
+        }
+        Ok(profile)
+    }
+
+    /// A fund's expense ratio and how the read went; a failure never costs
+    /// the rest of the profile, and is told apart from « no ratio ».
+    async fn fetch_expense_ratio(
+        &self,
+        symbol: &str,
+        crumb: &CrumbData,
+    ) -> (Option<f64>, ExpenseRatioRead) {
+        let url = format!(
+            "https://query1.finance.yahoo.com/v10/finance/quoteSummary/{}?modules={}&crumb={}",
+            encode(symbol),
+            fund_fees::FUND_MODULES,
+            encode(&crumb.crumb)
+        );
+        let response = wealthfolio_http::client()
+            .get(&url)
+            .header(
+                header::USER_AGENT,
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            )
+            .header(header::COOKIE, &crumb.cookie)
+            .send()
+            .await;
+        let response = match response {
+            Ok(response) => response,
+            Err(e) => {
+                debug!("[YAHOO] Expense ratio request failed for {}: {}", symbol, e);
+                return (None, ExpenseRatioRead::Failed);
+            }
+        };
+        if !response.status().is_success() {
+            debug!(
+                "[YAHOO] Expense ratio for {}: status {}",
+                symbol,
+                response.status()
+            );
+            return (
+                None,
+                fund_fees::outcome_of_status(response.status().as_u16()),
+            );
+        }
+        match response.text().await {
+            Ok(text) => fund_fees::expense_ratio(&text),
+            Err(_) => (None, ExpenseRatioRead::Failed),
+        }
     }
 
     /// Fetch profile using search (last resort, minimal data).
@@ -1338,11 +1395,18 @@ impl MarketDataProvider for YahooProvider {
             "[YAHOO] Falling back to search-based profile for {}",
             symbol
         );
-        let profile = self.fetch_search_profile(symbol).await?;
+        let mut profile = self.fetch_search_profile(symbol).await?;
         debug!(
             "[YAHOO PROFILE FROM SEARCH] symbol={}, name={:?}, quote_type={:?}",
             symbol, profile.name, profile.quote_type
         );
+        // A fund whose quoteSummary failed: its ratio was not read.
+        if matches!(
+            profile.quote_type.as_deref(),
+            Some("ETF") | Some("MUTUALFUND")
+        ) {
+            profile.expense_ratio_read = ExpenseRatioRead::Failed;
+        }
         Ok(profile)
     }
 }

@@ -47,13 +47,6 @@ export function createAccount(
   });
 }
 
-export function createContributionLimit(
-  page: Page,
-  limit: { groupName: string; contributionYear: number; limitAmount: number; accountIds: string },
-) {
-  return api<{ id: string }>(page, "POST", "/limits", limit);
-}
-
 export interface ApiActivity {
   id: string;
   accountId: string;

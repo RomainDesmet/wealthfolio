@@ -115,8 +115,9 @@ export * from "../shared/exports";
 // Entity Image Commands
 export * from "../shared/entity-images";
 
-// Contribution Limits Commands
-export * from "../shared/contribution-limits";
+// Envelope Commands
+export * from "../shared/envelopes";
+export * from "../shared/envelopes-fiscal";
 
 // Exchange Rates Commands
 export * from "../shared/exchange-rates";
