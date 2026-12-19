@@ -285,6 +285,7 @@ fn suggestions_come_from_the_name_first() {
         ("PER individuel", EnvelopeType::Per),
         ("Compte-titres", EnvelopeType::Cto),
         ("Livret A", EnvelopeType::LivretA),
+        ("Livret Bleu", EnvelopeType::LivretA),
         ("LDDS", EnvelopeType::Ldds),
         ("Livret d'épargne populaire", EnvelopeType::Lep),
         ("Livret Jeune", EnvelopeType::LivretJeune),

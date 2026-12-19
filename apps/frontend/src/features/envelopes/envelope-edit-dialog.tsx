@@ -237,8 +237,9 @@ function EnvelopeForm({
     </div>
   );
 
+  // Bottom-aligned, so a label on two lines keeps the inputs of a row level.
   const numberField = (key: FeeKey, label: string) => (
-    <div className="space-y-1">
+    <div className="flex flex-col justify-end gap-1">
       <Label htmlFor={`envelope-${key}`}>{label}</Label>
       <Input
         id={`envelope-${key}`}

@@ -111,7 +111,8 @@ fn envelope_from_name(name: &str) -> Option<EnvelopeType> {
     if has("cto") || phrase(&["compte", "titres"]) || phrase(&["compte", "titre"]) {
         return Some(EnvelopeType::Cto);
     }
-    if phrase(&["livret", "a"]) {
+    // The Livret Bleu is the Livret A of Crédit Mutuel and CIC.
+    if phrase(&["livret", "a"]) || phrase(&["livret", "bleu"]) {
         return Some(EnvelopeType::LivretA);
     }
     if has("ldds") || has("ldd") || phrase(&["developpement", "durable"]) {

@@ -43,7 +43,10 @@ pub async fn save_account_envelope(
 }
 
 #[tauri::command]
-pub async fn delete_account_envelope(account_id: String, state: ProfileAccess) -> Result<(), String> {
+pub async fn delete_account_envelope(
+    account_id: String,
+    state: ProfileAccess,
+) -> Result<(), String> {
     let context = state.context()?;
     context
         .envelope_service()
