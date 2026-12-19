@@ -313,7 +313,7 @@ pub fn spending_read_tools() -> Vec<Arc<dyn AgentTool>> {
 /// declares its own read/write scopes.
 pub fn spending_access_tools() -> Vec<Arc<dyn AgentTool>> {
     let mut tools = spending_read_tools();
-    tools.extend::<[Arc<dyn AgentTool>; 14]>([
+    tools.extend::<[Arc<dyn AgentTool>; 15]>([
         Arc::new(spending_splits::PrepareSpendingSplits),
         Arc::new(spending_splits::CommitSpendingSplits),
         Arc::new(spending_splits::PrepareSpendingAllocationClear),
@@ -328,6 +328,7 @@ pub fn spending_access_tools() -> Vec<Arc<dyn AgentTool>> {
         Arc::new(spending_filters::ListSpendingFilters),
         Arc::new(spending_filters::PrepareSpendingFilterChange),
         Arc::new(spending_filters::CommitSpendingFilterChange),
+        Arc::new(spending_filters::SetSpendingCategoryExclusions),
     ]);
     tools
 }

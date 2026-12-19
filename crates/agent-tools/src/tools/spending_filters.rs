@@ -400,7 +400,7 @@ impl AgentTool for ListSpendingFilters {
         "list_spending_filters"
     }
     fn description(&self) -> &'static str {
-        "List the saved spending filters (Settings > Spending filters) with their account and category names, plus options: everything a filter can select, exactly as the Settings dialog offers it (the tracked spending accounts, and the spending categories not excluded in the Spending settings with their parentId, plus __uncategorized__). A filter's accounts or categories that are no longer selectable are flagged selectable=false; the Spending views ignore them. Use the option ids with prepare_spending_filter_change. get_spending_context gives the same tracked accounts, list_transaction_categories every category of every taxonomy. Read-only; works while Spending is disabled."
+        "List the saved spending filters (Settings > Spending filters) with their account and category names, plus options: everything a filter can select, exactly as the Settings dialog offers it (the tracked spending accounts, and the spending categories not excluded in the Spending settings with their parentId, plus __uncategorized__). A filter's accounts or categories that are no longer selectable are flagged selectable=false; the Spending views ignore them. Also lists excludedCategories, the categories the Spending settings leave out of every spending figure (change them with set_spending_category_exclusions). Use the option ids with prepare_spending_filter_change. get_spending_context gives the same tracked accounts, list_transaction_categories every category of every taxonomy. Read-only; works while Spending is disabled."
     }
     fn input_schema(&self) -> Value {
         json!({"type":"object","properties":{},"additionalProperties":false})
@@ -433,6 +433,7 @@ impl AgentTool for ListSpendingFilters {
         Ok(AgentToolResult {
             content: json!({
                 "spendingEnabled": options.settings.enabled,
+                "excludedCategories": options.settings.excluded_category_ids.iter().map(|id| json!({"id": id, "name": options.category_names.get(id)})).collect::<Vec<_>>(),
                 "filters": filters,
                 "options": options.options_json(),
                 "semantics": SEMANTICS,
@@ -615,6 +616,75 @@ impl AgentTool for CommitSpendingFilterChange {
                 "saved": proposed.as_ref().map(|filter| options.describe(filter)),
                 "deleted": proposed.is_none(),
                 "filters": saved.saved_filters.into_iter().map(|filter| json!({"id": filter.id, "name": filter.name})).collect::<Vec<_>>(),
+            }),
+        })
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ExclusionsArgs {
+    expected: Vec<String>,
+    excluded_category_ids: Vec<String>,
+}
+
+/// Which spending categories the Spending settings leave out (Settings >
+/// Spending > Categories): one reviewed replacement of the whole list.
+pub struct SetSpendingCategoryExclusions;
+
+#[async_trait::async_trait]
+impl AgentTool for SetSpendingCategoryExclusions {
+    fn name(&self) -> &'static str {
+        "set_spending_category_exclusions"
+    }
+    fn description(&self) -> &'static str {
+        "MUTATES data. Replace the spending categories excluded in the Spending settings: an excluded category (with its subcategories) is left out of every spending figure, chart, budget and list, and no saved filter can select it. Pass expected = the current excludedCategories ids from list_spending_filters (or get_spending_context), and excludedCategoryIds = the complete new list (empty to exclude nothing). Rejected if the list changed since it was read. Ids must be spending categories (list_transaction_categories, taxonomy spending_categories). Confirm the change with the user first: it changes every spending total."
+    }
+    fn input_schema(&self) -> Value {
+        let ids = json!({"type":"array","maxItems":500,"items":{"type":"string","minLength":1}});
+        json!({"type":"object","additionalProperties":false,"properties":{
+            "expected":{"allOf":[ids.clone()],"description":"The current excluded category ids, as read."},
+            "excludedCategoryIds":{"allOf":[ids],"description":"The complete new list of excluded spending category ids."}
+        },"required":["expected","excludedCategoryIds"]})
+    }
+    fn required_scopes(&self) -> &'static [AgentScope] {
+        &[AgentScope::SpendingRead, AgentScope::SpendingWrite]
+    }
+    fn access_level(&self) -> AgentToolAccess {
+        AgentToolAccess::Write
+    }
+    fn sanitize_args_for_audit(&self, _: &Value) -> Value {
+        json!({"exclusions":"[redacted]"})
+    }
+    async fn call(
+        &self,
+        env: Arc<dyn AgentEnvironment>,
+        args: Value,
+    ) -> Result<AgentToolResult, AgentToolError> {
+        let args: ExclusionsArgs = serde_json::from_value(args)
+            .map_err(|_| invalid("Invalid exclusions change; see the input schema"))?;
+        let options = load_options(env.as_ref()).await?;
+        if args
+            .excluded_category_ids
+            .iter()
+            .any(|id| !options.category_names.contains_key(id))
+        {
+            return Err(invalid(
+                "excludedCategoryIds must only hold spending category ids",
+            ));
+        }
+        let saved = env
+            .spending_settings_service()
+            .apply_excluded_categories_change(args.expected, args.excluded_category_ids)
+            .await
+            .map_err(|_| {
+                AgentToolError::ExecutionFailed(
+                    "Exclusions change rejected; the excluded categories changed since they were read. Read them again".into(),
+                )
+            })?;
+        Ok(AgentToolResult {
+            content: json!({
+                "excludedCategories": saved.excluded_category_ids.iter().map(|id| json!({"id": id, "name": options.category_names.get(id)})).collect::<Vec<_>>(),
             }),
         })
     }
@@ -949,6 +1019,51 @@ mod tests {
         )
         .await
         .unwrap()
+    }
+
+    #[tokio::test]
+    async fn exclusions_change_from_the_listed_list_and_free_categories_for_filters() {
+        let env = env().await;
+        let listed = call(&env, "list_spending_filters", json!({}))
+            .await
+            .unwrap();
+        assert_eq!(listed["excludedCategories"][0]["id"], "transfers");
+        // A filter cannot select an excluded category...
+        assert!(prepare(
+            &env,
+            json!({"filterId": null, "changes": {"name": "Moves", "categoryIds": ["transfers"]}})
+        )
+        .await
+        .is_err());
+        // ...a stale read or an unknown id is refused...
+        assert!(call(
+            &env,
+            "set_spending_category_exclusions",
+            json!({"expected": [], "excludedCategoryIds": []})
+        )
+        .await
+        .is_err());
+        assert!(call(
+            &env,
+            "set_spending_category_exclusions",
+            json!({"expected": ["transfers"], "excludedCategoryIds": ["nope"]})
+        )
+        .await
+        .is_err());
+        // ...and once it is no longer excluded, it can be.
+        let changed = call(
+            &env,
+            "set_spending_category_exclusions",
+            json!({"expected": ["transfers"], "excludedCategoryIds": []}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(changed["excludedCategories"], json!([]));
+        save(
+            &env,
+            json!({"filterId": null, "changes": {"name": "Moves", "categoryIds": ["transfers"]}}),
+        )
+        .await;
     }
 
     #[tokio::test]

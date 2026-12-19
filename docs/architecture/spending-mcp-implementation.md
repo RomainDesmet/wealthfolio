@@ -80,6 +80,10 @@ require `spending:write` as well, except budget commits, which require
   create, edit or deletion per review; `null` keeps every account or category,
   lists are never empty, names are unique. The commit compares the stored
   filter with the reviewed one inside the settings service lock.
+- Category exclusions: `set_spending_category_exclusions` replaces the whole
+  excluded list (shown by `list_spending_filters` as `excludedCategories`) when
+  the stored list still equals the one the caller read; ids must be spending
+  categories.
 - Import metadata: `prepare_spending_import_metadata` resolves
   taxonomy-qualified category/subcategory keys and event names/IDs against saved
   financial rows. Unknown/ambiguous inputs require review; no implicit

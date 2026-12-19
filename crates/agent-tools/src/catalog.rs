@@ -1434,6 +1434,7 @@ mod tests {
             "prepare_spending_import_metadata",
             "prepare_spending_filter_change",
             "commit_spending_filter_change",
+            "set_spending_category_exclusions",
         ] {
             let input = serde_json::json!({"confidential_unknown":"private amount and notes"});
             let tool = catalog.get(name).expect("registered workflow");
@@ -1479,6 +1480,10 @@ mod tests {
             (
                 "commit_spending_filter_change",
                 serde_json::json!({"expected":{"id":"f","name":"n","accountIds":null,"categoryIds":null}}),
+            ),
+            (
+                "set_spending_category_exclusions",
+                serde_json::json!({"expected":[]}),
             ),
         ] {
             let error = catalog

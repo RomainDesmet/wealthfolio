@@ -172,6 +172,27 @@ impl SpendingSettingsService {
         self.read_settings().await
     }
 
+    /// Replaces the excluded spending categories after review: the stored list
+    /// must still equal `expected` (order and repeats aside) when the change is
+    /// written, so a concurrent edit is rejected instead of being overwritten.
+    pub async fn apply_excluded_categories_change(
+        &self,
+        expected: Vec<String>,
+        proposed: Vec<String>,
+    ) -> Result<SpendingSettings> {
+        let _guard = self.op_lock.lock().await;
+        let current = self.read_settings().await?.excluded_category_ids;
+        anyhow::ensure!(
+            dedup_ids(current) == dedup_ids(expected),
+            "The excluded categories changed since they were reviewed"
+        );
+        let json = serde_json::to_string(&dedup_ids(proposed))?;
+        self.repo
+            .set_setting(SETTING_KEY_EXCLUDED_CATEGORY_IDS, &json)
+            .await?;
+        self.read_settings().await
+    }
+
     /// Auto-include a new CASH account in the spending-tracked set when spending
     /// is enabled. No-op when disabled.
     pub async fn auto_include_account(&self, account_id: &str) -> Result<()> {
@@ -360,6 +381,26 @@ mod tests {
             .await
             .is_err());
         assert_eq!(service.get().await.unwrap().saved_filters, vec![stored]);
+    }
+
+    #[tokio::test]
+    async fn excluded_categories_change_only_from_the_reviewed_list() {
+        let service = SpendingSettingsService::new(Arc::new(MemoryRepo::default()));
+        let saved = service
+            .apply_excluded_categories_change(vec![], vec!["b".into(), "a".into(), "b".into()])
+            .await
+            .unwrap();
+        assert_eq!(saved.excluded_category_ids, vec!["a", "b"]);
+        // Reviewed against an older list: rejected, nothing written.
+        assert!(service
+            .apply_excluded_categories_change(vec!["a".into()], vec![])
+            .await
+            .is_err());
+        let saved = service
+            .apply_excluded_categories_change(vec!["b".into(), "a".into()], vec![])
+            .await
+            .unwrap();
+        assert!(saved.excluded_category_ids.is_empty());
     }
 
     #[test]
