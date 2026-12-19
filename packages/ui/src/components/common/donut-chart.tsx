@@ -32,8 +32,8 @@ export function chartSliceColor(index: number): string {
 
 // A 1 px edge, the slice's colour 15% toward the text colour, sets each slice off
 // the card, the pale tail included.
-function sliceEdge(index: number): string {
-  return `color-mix(in oklab, ${chartSliceColor(index)} 85%, var(--foreground))`;
+function sliceEdge(color: string): string {
+  return `color-mix(in oklab, ${color} 85%, var(--foreground))`;
 }
 
 const PADDING_ANGLE = 4;
@@ -75,7 +75,8 @@ const ChartCenterLabel: React.FC<ChartCenterLabelProps> = ({ activeData, totalVa
 };
 
 interface DonutChartProps {
-  data: { name: string; value: number; currency: string }[];
+  /** `fill` sets a slice apart from the palette (a share that is not a category). */
+  data: { name: string; value: number; currency: string; fill?: string }[];
   activeIndex: number;
   onSectionClick?: (data: { name: string; value: number; currency: string }, index: number) => void;
   startAngle?: number;
@@ -207,11 +208,11 @@ export const DonutChart: React.FC<DonutChartProps> = ({
             />
           )}
           <Pie {...pieProps}>
-            {data.map((_, index) => (
+            {data.map((item, index) => (
               <Cell
                 key={`cell-${index}`}
-                fill={chartSliceColor(index)}
-                stroke={sliceEdge(index)}
+                fill={item.fill ?? chartSliceColor(index)}
+                stroke={sliceEdge(item.fill ?? chartSliceColor(index))}
                 strokeWidth={1}
                 style={{ cursor: onSectionClick ? "pointer" : "default" }}
               />

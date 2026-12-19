@@ -190,6 +190,7 @@ pub async fn migrate_legacy_classifications(
                                         category_id: category_id.clone(),
                                         weight,
                                         source: "migrated".to_string(),
+                                        as_of: None,
                                     };
 
                                     match taxonomy_service
@@ -248,6 +249,7 @@ pub async fn migrate_legacy_classifications(
                                         category_id: category_id.clone(),
                                         weight,
                                         source: "migrated".to_string(),
+                                        as_of: None,
                                     };
 
                                     match taxonomy_service

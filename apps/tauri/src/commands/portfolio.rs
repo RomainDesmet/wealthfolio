@@ -20,7 +20,7 @@ use wealthfolio_core::{
         account_supports_portfolio_scope, account_supports_purpose, Account, AccountPurpose,
         TrackingMode,
     },
-    allocation::{AllocationHoldings, PortfolioAllocations},
+    allocation::{AllocationHoldings, LookThroughExposure, PortfolioAllocations},
     health::HealthServiceTrait,
     holdings::{Holding, HoldingsListResponse, HoldingsScope},
     income::IncomeSummary,
@@ -392,6 +392,23 @@ pub async fn get_portfolio_allocations(
             .await
             .map_err(|e| e.to_string())
     }
+}
+
+/// Country and sector exposure of the scope, looking inside funds.
+#[tauri::command]
+pub async fn get_look_through_exposure(
+    state: ProfileAccess,
+    filter: AccountScopeInput,
+) -> Result<LookThroughExposure, String> {
+    let context = state.context()?;
+    let base_currency = context.get_base_currency();
+    let filter = filter.into_account_filter()?;
+    let resolved = resolve_holdings_scope(&filter, &context)?;
+    context
+        .allocation_service()
+        .get_look_through_exposure(&resolved.account_ids, &base_currency, &resolved.scope_id)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

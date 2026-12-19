@@ -762,5 +762,7 @@
       "cat_income_tax_refund": "退税"
     }
   },
-  "unknown": "未知"
+  "unknown": "未知",
+  "crypto": "加密资产",
+  "not_covered": "未覆盖"
 }

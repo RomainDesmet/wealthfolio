@@ -762,5 +762,7 @@
       "cat_income_tax_refund": "Tax Refund"
     }
   },
-  "unknown": "Unknown"
+  "unknown": "Unknown",
+  "crypto": "Crypto",
+  "not_covered": "Not covered"
 }

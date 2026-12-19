@@ -35,7 +35,17 @@
       "breakdown": "Breakdown",
       "top_units": "Top {{count}} items",
       "show_less": "Show less",
-      "show_all": "Show all"
+      "show_all": "Show all",
+      "lens_countries": "Countries",
+      "unit_countries": "countries",
+      "contributors": "Holdings behind this share",
+      "contributors_more_one": "and {{count}} more",
+      "contributors_more_other": "and {{count}} more",
+      "look_through": "Looking inside funds: {{covered}} identified",
+      "not_covered_share": "Not covered {{share}}",
+      "crypto_share": "Crypto {{share}}",
+      "complete_compositions": "Complete the compositions",
+      "manage_compositions": "Fund compositions"
     },
     "rails": {
       "target_allocation": "Target allocation",
@@ -155,7 +165,26 @@
     "holdings_count_other": "{{count}} holdings",
     "other_holdings_one": "{{count}} other holding",
     "other_holdings_other": "{{count}} other holdings",
-    "holdings_unavailable": "The holdings chart needs positive holding values and a portfolio without short positions."
+    "holdings_unavailable": "The holdings chart needs positive holding values and a portfolio without short positions.",
+    "score": {
+      "description": "How evenly the invested holdings are spread (cash left out), computed locally. Countries and sectors look inside funds and only count the part whose composition is known.",
+      "equal_lines_one": "line of equal weight",
+      "equal_lines_other": "lines of equal weight",
+      "sentence_one": "Out of {{count}} invested line (cash left out)",
+      "sentence_other": "Out of {{count}} invested lines (cash left out)",
+      "top_ten": "Top 10 lines",
+      "top_ten_hint_one": "Share of the invested value in the largest line ({{count}} in all).",
+      "top_ten_hint_other": "Share of the invested value in the {{count}} largest lines.",
+      "countries": "Equivalent countries",
+      "sectors": "Equivalent sectors",
+      "countries_total_one": "Spread over {{count}} country",
+      "countries_total_other": "Spread over {{count}} countries",
+      "sectors_total_one": "Spread over {{count}} sector",
+      "sectors_total_other": "Spread over {{count}} sectors",
+      "largest_of": "Largest: {{name}}, {{share}}",
+      "covered_part": "Measured on the {{share}} of invested value whose composition is known",
+      "no_composition": "No fund composition yet: import one in Settings › Classifications › Fund exposure."
+    }
   },
   "customize": {
     "edit": "Customize",

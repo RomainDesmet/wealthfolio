@@ -143,6 +143,9 @@ pub struct AssetTaxonomyAssignmentDB {
     pub source: String,
     pub created_at: String, // Schema uses Text
     pub updated_at: String, // Schema uses Text
+    /// ISO date (YYYY-MM-DD) the weights describe, when the source gives one.
+    #[serde(default)]
+    pub as_of: Option<String>,
 }
 
 /// Database model for creating a new assignment
@@ -158,6 +161,9 @@ pub struct NewAssetTaxonomyAssignmentDB {
     pub source: String,
     pub created_at: String, // Schema uses Text
     pub updated_at: String, // Schema uses Text
+    /// ISO date (YYYY-MM-DD) the weights describe, when the source gives one.
+    #[serde(default)]
+    pub as_of: Option<String>,
 }
 
 // Conversion to domain models
@@ -207,6 +213,10 @@ impl From<AssetTaxonomyAssignmentDB> for wealthfolio_core::taxonomies::AssetTaxo
             source: db.source,
             created_at: text_to_datetime(&db.created_at),
             updated_at: text_to_datetime(&db.updated_at),
+            as_of: db
+                .as_of
+                .as_deref()
+                .and_then(|date| chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d").ok()),
         }
     }
 }
@@ -263,6 +273,7 @@ impl From<wealthfolio_core::taxonomies::NewAssetTaxonomyAssignment>
             source: domain.source,
             created_at: now.clone(),
             updated_at: now,
+            as_of: domain.as_of.map(|date| date.format("%Y-%m-%d").to_string()),
         }
     }
 }

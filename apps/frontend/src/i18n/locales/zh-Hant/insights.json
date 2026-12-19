@@ -35,7 +35,16 @@
       "breakdown": "明細",
       "top_units": "前 {{count}} 項",
       "show_less": "顯示較少",
-      "show_all": "顯示全部"
+      "show_all": "顯示全部",
+      "lens_countries": "國家",
+      "unit_countries": "個國家",
+      "contributors": "構成此比例的持倉",
+      "contributors_more_other": "另有 {{count}} 項",
+      "look_through": "穿透基金：已辨識 {{covered}}",
+      "not_covered_share": "未涵蓋 {{share}}",
+      "crypto_share": "加密資產 {{share}}",
+      "complete_compositions": "補齊成分",
+      "manage_compositions": "基金成分"
     },
     "rails": {
       "target_allocation": "目標資產配置",
@@ -155,7 +164,21 @@
     "holdings_count_other": "{{count}} 個持倉",
     "other_holdings_one": "其他 {{count}} 個持倉",
     "other_holdings_other": "其他 {{count}} 個持倉",
-    "holdings_unavailable": "持倉圖表需要正的持倉價值，且投資組合中沒有空頭部位。"
+    "holdings_unavailable": "持倉圖表需要正的持倉價值，且投資組合中沒有空頭部位。",
+    "score": {
+      "description": "已投資持倉的分散程度（不含現金，於本機計算）。國家與產業會穿透基金，只計算成分已知的部分。",
+      "equal_lines_other": "檔等權持倉",
+      "sentence_other": "以 {{count}} 檔已投資持倉計（不含現金）",
+      "top_ten": "前 10 大持倉",
+      "top_ten_hint_other": "前 {{count}} 大持倉占投資金額的比例。",
+      "countries": "等效國家數",
+      "sectors": "等效產業數",
+      "countries_total_other": "分布於 {{count}} 個國家",
+      "sectors_total_other": "分布於 {{count}} 個產業",
+      "largest_of": "最大：{{name}}，{{share}}",
+      "covered_part": "依成分已知的 {{share}} 投資金額計算",
+      "no_composition": "尚無基金成分：可在 設定 › 分類 › 基金曝險 中匯入。"
+    }
   },
   "customize": {
     "edit": "自訂",

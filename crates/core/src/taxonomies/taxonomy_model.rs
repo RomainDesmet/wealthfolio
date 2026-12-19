@@ -1,6 +1,6 @@
 //! Domain models for taxonomies.
 
-use chrono::NaiveDateTime;
+use chrono::{NaiveDate, NaiveDateTime};
 use serde::{Deserialize, Serialize};
 
 /// A taxonomy is a classification scheme (e.g., "Asset Classes", "Industries (GICS)")
@@ -126,6 +126,9 @@ pub struct AssetTaxonomyAssignment {
     pub source: String,
     pub created_at: NaiveDateTime,
     pub updated_at: NaiveDateTime,
+    /// Date the weights describe (an issuer's composition date), when the source gives one.
+    #[serde(default)]
+    pub as_of: Option<NaiveDate>,
 }
 
 /// Data for creating a new asset taxonomy assignment
@@ -138,6 +141,9 @@ pub struct NewAssetTaxonomyAssignment {
     pub category_id: String,
     pub weight: i32, // basis points: 10000 = 100%
     pub source: String,
+    /// Date the weights describe, when the source gives one.
+    #[serde(default)]
+    pub as_of: Option<NaiveDate>,
 }
 
 impl Default for NewAssetTaxonomyAssignment {
@@ -149,6 +155,7 @@ impl Default for NewAssetTaxonomyAssignment {
             category_id: String::new(),
             weight: 10000, // 100%
             source: "manual".to_string(),
+            as_of: None,
         }
     }
 }

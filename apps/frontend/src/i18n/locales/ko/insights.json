@@ -35,7 +35,16 @@
       "breakdown": "세부 내역",
       "top_units": "상위 {{count}}개 항목",
       "show_less": "간략히 보기",
-      "show_all": "전체 보기"
+      "show_all": "전체 보기",
+      "lens_countries": "국가",
+      "unit_countries": "개국",
+      "contributors": "이 비중을 이루는 종목",
+      "contributors_more_other": "외 {{count}}개",
+      "look_through": "펀드 내부 보기: {{covered}} 확인",
+      "not_covered_share": "미파악 {{share}}",
+      "crypto_share": "암호화폐 {{share}}",
+      "complete_compositions": "구성 보완하기",
+      "manage_compositions": "펀드 구성"
     },
     "rails": {
       "target_allocation": "목표 배분",
@@ -153,7 +162,21 @@
     "holdings_count_other": "{{count}}개 종목",
     "other_holdings_one": "기타 {{count}}개 종목",
     "other_holdings_other": "기타 {{count}}개 종목",
-    "holdings_unavailable": "보유 종목 차트에는 양수 평가액과 공매도 포지션이 없는 포트폴리오가 필요합니다."
+    "holdings_unavailable": "보유 종목 차트에는 양수 평가액과 공매도 포지션이 없는 포트폴리오가 필요합니다.",
+    "score": {
+      "description": "투자 종목이 얼마나 고르게 분산되어 있는지(현금 제외, 기기에서 계산). 국가와 섹터는 펀드 내부를 보고 구성이 알려진 부분만 셉니다.",
+      "equal_lines_other": "동일 비중 종목과 같음",
+      "sentence_other": "투자 종목 {{count}}개 기준(현금 제외)",
+      "top_ten": "상위 10개 종목",
+      "top_ten_hint_other": "상위 {{count}}개 종목이 투자 금액에서 차지하는 비중.",
+      "countries": "실질 국가 수",
+      "sectors": "실질 섹터 수",
+      "countries_total_other": "{{count}}개국에 분산",
+      "sectors_total_other": "{{count}}개 섹터에 분산",
+      "largest_of": "최대: {{name}}, {{share}}",
+      "covered_part": "구성이 알려진 투자 금액 {{share}} 기준",
+      "no_composition": "아직 펀드 구성이 없습니다. 설정 › 분류 › 펀드 익스포저에서 가져오세요."
+    }
   },
   "customize": {
     "edit": "사용자 지정",

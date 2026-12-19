@@ -833,6 +833,15 @@ mod tests {
         ) -> CoreResult<TaxonomyHoldingContributions> {
             Ok(self.contributions.clone())
         }
+
+        async fn get_look_through_exposure(
+            &self,
+            _account_ids: &[String],
+            _base_currency: &str,
+            _aggregated_account_id: &str,
+        ) -> CoreResult<crate::portfolio::allocation::LookThroughExposure> {
+            unimplemented!("drift does not read the look-through exposure")
+        }
     }
 
     struct MockHoldingsService {

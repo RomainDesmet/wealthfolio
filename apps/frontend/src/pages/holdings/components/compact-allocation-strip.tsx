@@ -1,3 +1,4 @@
+import { syntheticCategoryColor } from "@/lib/exposure";
 import { getCategoryLabel } from "@/lib/taxonomy-labels";
 import type { TaxonomyAllocation } from "@/lib/types";
 import { chartSliceColor, PrivacyAmount, useNumberFormatting } from "@wealthfolio/ui";
@@ -85,8 +86,21 @@ export function CompactAllocationStrip({
       return ordered;
     }
 
-    // Security Types: sort by % descending, max 3, merge rest to Other
+    // Security Types: sort by % descending, max 3, merge rest to Other. Crypto and the
+    // not-covered share of a look-through stay out of it, last, in their own fills.
+    const synthetic = cats
+      .filter((c) => syntheticCategoryColor(c.categoryId))
+      .map((c) => ({
+        id: c.categoryId,
+        name: getCategoryLabel(t, allocation.taxonomyId, c.categoryId, c.categoryName),
+        label: getCategoryLabel(t, allocation.taxonomyId, c.categoryId, c.categoryName),
+        value: c.value,
+        percent: (c.value / total) * 100,
+        color: syntheticCategoryColor(c.categoryId) ?? "var(--chart-stone)",
+        isEmpty: false,
+      }));
     const sorted = cats
+      .filter((c) => !syntheticCategoryColor(c.categoryId))
       .map((c) => ({
         id: c.categoryId,
         name: getCategoryLabel(t, allocation.taxonomyId, c.categoryId, c.categoryName),
@@ -99,10 +113,13 @@ export function CompactAllocationStrip({
 
     const maxCategories = 3;
     if (sorted.length <= maxCategories) {
-      return sorted.map((c, i) => ({
-        ...c,
-        color: chartSliceColor(i),
-      }));
+      return [
+        ...sorted.map((c, i) => ({
+          ...c,
+          color: chartSliceColor(i),
+        })),
+        ...synthetic,
+      ];
     }
 
     const top = sorted.slice(0, maxCategories);
@@ -124,6 +141,7 @@ export function CompactAllocationStrip({
         color: "var(--chart-stone)",
         isEmpty: false,
       },
+      ...synthetic,
     ];
   }, [allocation, variant, t]);
 
@@ -175,7 +193,7 @@ export function CompactAllocationStrip({
                       className={`h-full transition-opacity ${isEmpty ? "" : "cursor-pointer hover:opacity-80"}`}
                       style={{
                         width: isEmpty ? "1px" : `${category.percent}%`,
-                        backgroundColor: isEmpty ? "var(--color-base-200)" : category.color,
+                        background: isEmpty ? "var(--color-base-200)" : category.color,
                         opacity: isEmpty ? 0.5 : 1,
                         // 1px separator via box-shadow (no extra DOM)
                         boxShadow: isLast ? "none" : "inset -1px 0 0 var(--background)",
@@ -253,7 +271,7 @@ export function CompactAllocationStrip({
                 <span
                   className="h-2.5 w-1 shrink-0 rounded-sm"
                   style={{
-                    backgroundColor: isEmpty ? "var(--color-base-200)" : category.color,
+                    background: isEmpty ? "var(--color-base-200)" : category.color,
                   }}
                 />
                 <span className="text-muted-foreground">{category.label}</span>

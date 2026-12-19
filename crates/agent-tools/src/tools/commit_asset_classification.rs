@@ -110,6 +110,7 @@ fn build_new_assignments(
                 category_id: category_id.to_string(),
                 weight: assignment.weight_basis_points,
                 source: AI_ASSIGNMENT_SOURCE.to_string(),
+                as_of: None,
             })
         })
         .collect()

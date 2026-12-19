@@ -5,6 +5,8 @@ import type { TaxonomyAllocation, CategoryAllocation } from "@/lib/types";
 const taxonomyNames: Record<string, string> = english.taxonomyNames;
 const categoryNames: Record<string, Record<string, string>> = english.categoryNames;
 
+const LOOK_THROUGH_TAXONOMIES = new Set(["regions", "industries_gics"]);
+
 /** Only unchanged built-in names are translated; custom and renamed records stay verbatim. */
 export function getTaxonomyLabel(t: TFunction, taxonomyId: string, name: string): string {
   return taxonomyNames[taxonomyId] === name
@@ -18,7 +20,14 @@ export function getCategoryLabel(
   categoryId: string,
   name: string,
 ): string {
-  if (categoryId === "__UNKNOWN__") return t("taxonomies:unknown");
+  if (categoryId === "__CRYPTO__") return t("taxonomies:crypto");
+  if (categoryId === "__UNKNOWN__") {
+    // Countries and sectors are looked for inside funds: what is missing is a composition not
+    // yet known, not an unknown category.
+    return LOOK_THROUGH_TAXONOMIES.has(taxonomyId)
+      ? t("taxonomies:not_covered")
+      : t("taxonomies:unknown");
+  }
   return categoryNames[taxonomyId]?.[categoryId] === name
     ? t(`taxonomies:categoryNames.${taxonomyId}.${categoryId}`, { defaultValue: name })
     : name;

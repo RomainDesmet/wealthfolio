@@ -842,6 +842,7 @@ impl AutoClassificationService {
                 category_id,
                 weight,
                 source: AUTO_SOURCE.to_string(),
+                as_of: None,
             })
             .collect();
         let replaced = self
@@ -1776,6 +1777,7 @@ mod tests {
             source: source.to_string(),
             created_at: now,
             updated_at: now,
+            as_of: None,
         }
     }
 

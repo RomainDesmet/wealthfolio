@@ -14,10 +14,12 @@ import type {
   Account,
   AccountValueSource,
   CategoryAllocation,
+  LookThroughExposure,
   PortfolioAllocations,
   TaxonomyAllocation,
 } from "@/lib/types";
-import { PortfolioExplorer } from "./portfolio-explorer";
+import { MemoryRouter } from "react-router-dom";
+import { EXPOSURE_SETTINGS_PATH, PortfolioExplorer } from "./portfolio-explorer";
 
 vi.mock("@/hooks/use-accounts-simple-performance", () => ({
   useAccountsSimplePerformance: () => ({ data: [] }),
@@ -265,4 +267,99 @@ describe("PortfolioExplorer collapsed row counts", () => {
       }
     },
   );
+});
+
+describe("PortfolioExplorer look-through lenses", () => {
+  function exposure(): LookThroughExposure {
+    const contributors = [
+      { assetId: "fund", symbol: "FUND", name: "World fund", value: 60 },
+      { assetId: "stock", symbol: "STK", name: "Single stock", value: 20 },
+    ];
+    return {
+      currency: "USD",
+      totalValue: 100,
+      assets: [],
+      countries: {
+        taxonomyId: "regions",
+        coveredValue: 80,
+        uncoveredValue: 15,
+        cryptoValue: 5,
+        categories: [
+          {
+            categoryId: "country_US",
+            categoryName: "United States",
+            color: "#1",
+            groupId: "R20",
+            groupName: "Americas",
+            value: 80,
+            percentage: 80,
+            contributors,
+          },
+          {
+            categoryId: "__UNKNOWN__",
+            categoryName: "Unknown",
+            color: "#2",
+            value: 15,
+            percentage: 15,
+            contributors: [],
+          },
+          {
+            categoryId: "__CRYPTO__",
+            categoryName: "Crypto",
+            color: "#3",
+            value: 5,
+            percentage: 5,
+            contributors: [],
+          },
+        ],
+      },
+      sectors: {
+        taxonomyId: "industries_gics",
+        coveredValue: 100,
+        uncoveredValue: 0,
+        cryptoValue: 0,
+        categories: [],
+      },
+    };
+  }
+
+  it("adds a Countries lens with the uncovered and crypto shares kept apart and last", async () => {
+    const i18n = createInstance();
+    await i18n.use(initReactI18next).init({
+      lng: "en",
+      interpolation: { escapeValue: false },
+      resources: { en: { common: enCommon, taxonomies: enTaxonomies, insights: enInsights } },
+    });
+    render(
+      <MemoryRouter>
+        <I18nextProvider i18n={i18n}>
+          <PortfolioExplorer
+            allocations={allocations()}
+            holdings={[]}
+            accounts={[]}
+            exposure={exposure()}
+            currency="USD"
+            onOpenAllocation={vi.fn()}
+          />
+        </I18nextProvider>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Countries" }));
+    const rows = screen.getAllByText(/^(United States|Not covered|Crypto)$/);
+    // The bar names the wide segments, then the list names every row, synthetic ones last.
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "United States",
+      "Not covered",
+      "United States",
+      "Not covered",
+      "Crypto",
+    ]);
+    // One country: the synthetic rows are not counted as countries.
+    expect(screen.getByText(/· 1 countries/)).toBeInTheDocument();
+    expect(screen.getByText("Looking inside funds: 80.0% identified")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Complete the compositions/ })).toHaveAttribute(
+      "href",
+      EXPOSURE_SETTINGS_PATH,
+    );
+  });
 });

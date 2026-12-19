@@ -6,6 +6,7 @@ import { useCurrentValuation } from "@/hooks/use-current-account-valuations";
 import { useHoldings } from "@/hooks/use-holdings";
 import { HoldingsScopeNotice } from "@/components/holdings-scope-notice";
 import { usePortfolioAllocations } from "@/hooks/use-portfolio-allocations";
+import { useLookThroughExposure } from "@/hooks/use-look-through-exposure";
 import { usePortfolios } from "@/hooks/use-portfolios";
 import { isAlternativeAssetKind } from "@/lib/constants";
 import { useSettingsContext } from "@/lib/settings-provider";
@@ -81,6 +82,7 @@ export function OverviewPage({
     { includeAccounts: true },
   );
   const { allocations, isLoading: allocationsLoading } = usePortfolioAllocations(accountFilter);
+  const { exposure } = useLookThroughExposure(accountFilter);
   const { accounts } = useAccounts();
   const { data: portfolios = [] } = usePortfolios();
   const { targets, isLoading: targetsLoading } = useAllocationTargets();
@@ -559,6 +561,7 @@ export function OverviewPage({
             ) : (
               <ConcentrationCard
                 holdings={portfolioHoldings}
+                exposure={exposure}
                 currency={baseCurrency}
                 isLoading={isLoading}
               />
@@ -583,6 +586,7 @@ export function OverviewPage({
                 accounts={accounts}
                 accountIds={filteredAccountIds}
                 accountValuations={currentValuation?.accounts}
+                exposure={exposure}
                 currency={baseCurrency}
                 isLoading={isLoading}
                 onOpenAllocation={openAllocationSheet}

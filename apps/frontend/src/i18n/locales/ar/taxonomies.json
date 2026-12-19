@@ -762,5 +762,7 @@
       "cat_income_tax_refund": "استرداد الضريبة"
     }
   },
-  "unknown": "غير معروف"
+  "unknown": "غير معروف",
+  "crypto": "عملات مشفّرة",
+  "not_covered": "غير مغطّى"
 }
