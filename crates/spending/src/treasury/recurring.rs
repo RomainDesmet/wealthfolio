@@ -3,7 +3,9 @@
 //!
 //! An operation recurs when the same account sees the same label (its merchant words) in
 //! the same direction, for close amounts, at a steady weekly, monthly or yearly rhythm, and
-//! the rhythm has not stopped. Everything else is read from the past year: how the balance
+//! the rhythm has not stopped. Interest is the exception to close amounts: it follows the
+//! balance and the rate, so its rhythm and label are enough. The Income tab's coming
+//! interest reads the same rhythms. Everything else is read from the past year: how the balance
 //! moved, recurring operations aside, over every window of as many days as the forecast
 //! looks ahead, which gives the projection its usual course and its uncertainty.
 
@@ -71,6 +73,8 @@ pub(crate) struct Movement {
     /// Signed: positive into the account.
     pub amount: f64,
     pub label: String,
+    /// Interest earned or charged: its amount may drift from one time to the next.
+    pub interest: bool,
 }
 
 /// A rhythm found in an account's movements.
@@ -322,14 +326,16 @@ fn rhythm(
     if (on_rhythm as f64) < 0.75 * gaps.len() as f64 {
         return None;
     }
-    // Close amounts: three out of four within a fifth of the median (sorts them).
+    // Close amounts: three out of four within a fifth of the median (sorts them). Interest
+    // grows and shrinks with the balance and the rate: its rhythm is enough.
     let mut amounts: Vec<f64> = group.iter().map(|movement| movement.amount).collect();
     let typical = median(&mut amounts);
     let close = amounts
         .iter()
         .filter(|amount| (*amount - typical).abs() <= 0.2 * typical.abs())
         .count();
-    if (close as f64) < 0.75 * amounts.len() as f64 {
+    let interest = group.iter().all(|movement| movement.interest);
+    if !interest && (close as f64) < 0.75 * amounts.len() as f64 {
         return None;
     }
     // Stopped: no occurrence for more than one and a half periods.
@@ -337,11 +343,21 @@ fn rhythm(
     if silence > cadence.period_days() * 3 / 2 + cadence.tolerance_days() {
         return None;
     }
-    let mut days: Vec<f64> = group
+    // The usual day of the month. A yearly one that changes month keeps to its latest
+    // date: the median day means nothing for one paid on 31 December one year and on
+    // 2 January the next.
+    let changes_month = group
         .iter()
-        .map(|movement| f64::from(movement.day.day()))
-        .collect();
-    let anchor_day = median(&mut days).round() as u32;
+        .any(|movement| movement.day.month() != last.day.month());
+    let anchor_day = if cadence == RecurrenceCadence::Yearly && changes_month {
+        last.day.day()
+    } else {
+        let mut days: Vec<f64> = group
+            .iter()
+            .map(|movement| f64::from(movement.day.day()))
+            .collect();
+        median(&mut days).round() as u32
+    };
     let mut recurrence = Recurrence {
         id: stable_id(&format!(
             "{account_id}|{}|{key}",
@@ -623,6 +639,14 @@ mod tests {
             day,
             amount,
             label: label.into(),
+            interest: false,
+        }
+    }
+
+    fn interest(account: &str, day: NaiveDate, amount: f64, label: &str) -> Movement {
+        Movement {
+            interest: true,
+            ..movement(account, day, amount, label)
         }
     }
 
@@ -735,6 +759,56 @@ mod tests {
             .collect();
         assert_eq!(detect(&stopped, date(2026, 5, 20)).len(), 1);
         assert!(detect(&stopped, date(2026, 6, 20)).is_empty());
+    }
+
+    #[test]
+    fn interest_recurs_on_its_rhythm_whatever_its_amount() {
+        // A passbook's yearly interest, paid on 31 December one year and on 2 January the
+        // next, nearly doubled by a larger balance and a higher rate.
+        let yearly = vec![
+            interest("passbook", date(2024, 12, 31), 150.0, "INTERETS 2024"),
+            interest("passbook", date(2026, 1, 2), 290.0, "INTERETS 2025"),
+        ];
+        let found = detect(&yearly, date(2026, 12, 19));
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].cadence, RecurrenceCadence::Yearly);
+        assert_eq!(found[0].amount, 220.0);
+        // Its latest date, a year on: not the middle of the month in between.
+        assert_eq!(found[0].next, date(2027, 1, 2));
+        // The same amounts as an ordinary operation are no rhythm.
+        let ordinary: Vec<Movement> = yearly
+            .iter()
+            .map(|m| Movement {
+                interest: false,
+                ..m.clone()
+            })
+            .collect();
+        assert!(detect(&ordinary, date(2026, 12, 19)).is_empty());
+
+        // Paid on 2 January, then on 31 December: next on 31 December.
+        let earlier = vec![
+            interest("passbook", date(2025, 1, 2), 150.0, "INTERETS 2024"),
+            interest("passbook", date(2025, 12, 31), 290.0, "INTERETS 2025"),
+        ];
+        assert_eq!(
+            detect(&earlier, date(2026, 12, 19))[0].next,
+            date(2026, 12, 31)
+        );
+
+        // Monthly interest that grows every month.
+        let monthly: Vec<Movement> = (1..=6)
+            .map(|month| {
+                interest(
+                    "savings",
+                    date(2026, month, 28),
+                    2.0 * f64::from(month),
+                    "INTERETS CREDITEURS",
+                )
+            })
+            .collect();
+        let found = detect(&monthly, date(2026, 7, 1));
+        assert_eq!(found[0].cadence, RecurrenceCadence::Monthly);
+        assert_eq!(found[0].next, date(2026, 7, 28));
     }
 
     #[test]

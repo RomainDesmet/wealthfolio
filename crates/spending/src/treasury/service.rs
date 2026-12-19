@@ -582,19 +582,14 @@ impl TreasuryService {
 
         // The forecast starts today whatever the period: each account's posted cash
         // movements of the last two years, in the base currency at the report's rate.
-        let since = add_months(month_start(today), -RECURRENCE_HISTORY_MONTHS);
+        let since = recurrence_history_start(today);
         let movements: Vec<Movement> = dated
             .iter()
             .filter(|(_, day)| *day >= since && *day <= today)
             .filter_map(|(activity, day)| {
                 let (_, book) = books.iter().find(|(id, _)| *id == activity.account_id)?;
                 let amount = net_amount(activity, &account_types) * book.rate;
-                Some(Movement {
-                    account_id: activity.account_id.clone(),
-                    day: *day,
-                    amount: decimal_to_f64(amount),
-                    label: activity.notes.clone().unwrap_or_default(),
-                })
+                Some(cash_movement(activity, *day, decimal_to_f64(amount)))
             })
             .collect();
         let starting: Vec<StartingBalance> = books
@@ -623,6 +618,26 @@ impl TreasuryService {
         report.account_ids = retained;
         report.calculation_quality = quality;
         Ok(report)
+    }
+}
+
+/// The first day the recurring operations are looked for from, on `today`.
+pub(crate) fn recurrence_history_start(today: NaiveDate) -> NaiveDate {
+    add_months(month_start(today), -RECURRENCE_HISTORY_MONTHS)
+}
+
+/// One activity's cash movement as the recurring operations are found in: `amount` is its
+/// signed effect on the account, in the forecast's currency. An activity without notes is
+/// labelled by its type, so unlabelled ones of an account can still form a rhythm.
+pub(crate) fn cash_movement(activity: &Activity, day: NaiveDate, amount: f64) -> Movement {
+    let notes = activity.notes.as_deref().map(str::trim).unwrap_or_default();
+    let kind = activity.effective_type();
+    Movement {
+        account_id: activity.account_id.clone(),
+        day,
+        amount,
+        label: if notes.is_empty() { kind } else { notes }.to_string(),
+        interest: kind == "INTEREST",
     }
 }
 
@@ -1209,6 +1224,21 @@ mod tests {
             created_at: Utc::now(),
             updated_at: Utc::now(),
         }
+    }
+
+    #[test]
+    fn a_movement_without_notes_is_named_by_its_type() {
+        let day = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap();
+        let unlabelled = cash_movement(&activity("INTEREST", None, None), day, 12.0);
+        assert_eq!(unlabelled.label, "INTEREST");
+        assert!(unlabelled.interest);
+        let labelled = Activity {
+            notes: Some("  INTERETS 2026 ".to_string()),
+            ..activity("DEPOSIT", None, None)
+        };
+        let movement = cash_movement(&labelled, day, 12.0);
+        assert_eq!(movement.label, "INTERETS 2026");
+        assert!(!movement.interest);
     }
 
     #[test]
