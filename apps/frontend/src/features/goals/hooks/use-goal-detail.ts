@@ -66,6 +66,7 @@ export function useGoalPlanMutations(goalId: string) {
     queryClient.invalidateQueries({ queryKey: [QueryKeys.GOALS] });
     queryClient.invalidateQueries({ queryKey: QueryKeys.saveUpOverview(goalId) });
     queryClient.invalidateQueries({ queryKey: QueryKeys.retirementOverview(goalId) });
+    queryClient.invalidateQueries({ queryKey: [QueryKeys.ALERTS] });
   };
 
   const savePlanMutation = useMutation({

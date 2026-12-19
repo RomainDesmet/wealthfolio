@@ -1,0 +1,158 @@
+{
+  "section": {
+    "heading": "알림",
+    "text": "계좌, 예산, 목표의 최근 수치가 보여 주는 내용입니다.",
+    "computed_at": "{{time}}에 계산됨",
+    "cache_hint": "몇 분 동안 유지되며, 페이지를 새로 고치면 다시 계산됩니다.",
+    "load_error": "알림을 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "empty": "현재 알림이 없습니다.",
+    "unavailable": "이번에 확인하지 못함: {{checks}}.",
+    "data_heading": "데이터 품질"
+  },
+  "severity": {
+    "error": "중요",
+    "warning": "주의",
+    "info": "참고"
+  },
+  "kind": {
+    "low_balance": "현금 흐름",
+    "unusual_spending": "지출",
+    "large_debit": "큰 출금",
+    "goal_compromised": "목표",
+    "envelope_nearly_full": "한도",
+    "concentration": "집중도",
+    "stale_account": "계좌 업데이트"
+  },
+  "link": {
+    "treasury": "현금 흐름 예측 열기",
+    "spending": "지출 보고서 열기",
+    "activity": "거래 열기",
+    "goal": "목표 열기",
+    "envelope": "계좌 유형 열기",
+    "holding": "보유 종목 열기",
+    "account": "계좌 열기"
+  },
+  "actions": {
+    "dismiss": "확인함으로 표시",
+    "restore": "다시 표시"
+  },
+  "dismissed": {
+    "toggle": "확인한 알림: {{n}}",
+    "hint": "수치가 크게 나빠질 때까지 숨겨집니다."
+  },
+  "toast": {
+    "dismissed": "알림을 확인함으로 표시했습니다",
+    "dismiss_failed": "알림을 확인함으로 표시하지 못했습니다",
+    "restored": "알림을 다시 표시했습니다",
+    "restore_failed": "알림을 다시 표시하지 못했습니다",
+    "settings_saved": "알림 설정을 저장했습니다",
+    "settings_failed": "알림 설정을 저장하지 못했습니다"
+  },
+  "badge": {
+    "title": "알림",
+    "count": "{{label}}: {{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "{{subject}} 잔액이 {{date}}경 {{floor}} 아래로 내려갈 것으로 예상됩니다",
+        "detail": "예상 최저 잔액: {{amount}}"
+      },
+      "below_threshold": {
+        "title": "생활비 계좌가 {{date}}경 {{floor}} 아래로 내려갈 것으로 예상됩니다",
+        "detail": "예상 최저 잔액: {{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "생활비 계좌가 {{date}}경 {{floor}} 아래로 내려갈 수 있습니다",
+        "detail": "예측 범위 하단: {{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} 잔액이 이미 {{floor}} 미만입니다",
+        "everyday_title": "일상 계좌 잔액이 이미 {{floor}} 미만입니다",
+        "account_detail": "오늘 잔액: {{amount}}",
+        "everyday_detail": "오늘 잔액: {{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "{{month}} '{{subject}}' 지출이 평소와 다릅니다",
+      "detail": "{{amount}}, 이전 12개월 중앙값({{median}})의 {{ratio}}배"
+    },
+    "large_debit": {
+      "title": "{{subject}}에서 {{amount}}의 평소와 다른 출금",
+      "detail": "{{date}} · 이 계좌의 평소 큰 출금({{usual}})의 {{ratio}}배"
+    },
+    "goal_compromised": {
+      "title": "목표 '{{subject}}': {{status}}",
+      "past_due": "목표일이 지났지만 목표를 달성하지 못했습니다",
+      "projected": "목표일 기준 예상 달성률 {{percent}}",
+      "pace": "현재 속도로는 목표일까지 목표에 도달하지 않습니다"
+    },
+    "envelope": {
+      "nearly_full_title": "{{subject}}: 납입 한도 {{percent}} 사용",
+      "full_title": "{{subject}}: 납입 한도 도달",
+      "detail": "{{limit}} 중 {{used}} 납입 · {{remaining}} 남음",
+      "shared_nearly_full_title": "{{subject}}: PEA + PEA-PME 공동 한도 {{percent}} 사용",
+      "shared_full_title": "{{subject}}: PEA + PEA-PME 공동 한도 도달"
+    },
+    "concentration": {
+      "title": "{{subject}}이(가) 투자의 {{percent}}를 차지합니다",
+      "detail": "{{threshold}} 기준 초과 · 직접 보유, 펀드 제외"
+    },
+    "stale_account": {
+      "title": "{{subject}} 계좌가 {{days}}일 동안 업데이트되지 않았습니다",
+      "detail": "마지막 업데이트 {{date}}; 보통 매달 업데이트됩니다"
+    }
+  },
+  "settings": {
+    "open": "알림 설정",
+    "title": "알림 설정",
+    "description": "표시할 알림과 기준값을 선택합니다. 알림은 앱 안에만 있으며 어디로도 전송되지 않습니다.",
+    "defaults": "기본값",
+    "save": "저장",
+    "unit": {
+      "days": "일",
+      "months": "개월"
+    },
+    "low_balance": {
+      "title": "낮은 잔액",
+      "description": "이미 0 미만인 계좌, 또는 자금 예측이 0이나 기준 아래로 내려가는 경우.",
+      "horizon": "예측 기간",
+      "threshold": "생활비 계좌 기준값",
+      "threshold_hint": "비워 두면 현금 흐름 탭의 기준값을 사용합니다."
+    },
+    "unusual_spending": {
+      "title": "평소와 다른 지출",
+      "description": "한 카테고리의 한 달 전체 지출을 이전 12개월 중앙값과 비교.",
+      "ratio": "중앙값 대비 배율",
+      "history": "필요한 이력 개월 수",
+      "min_excess": "최소 초과액",
+      "min_excess_hint": "기준 통화 기준."
+    },
+    "large_debit": {
+      "title": "평소와 다른 큰 출금",
+      "description": "계좌의 평소 큰 출금보다 훨씬 큰 출금.",
+      "multiple": "평소 대비 배수",
+      "window": "최근 기간"
+    },
+    "goal_compromised": {
+      "title": "목표",
+      "description": "상태가 위태로움으로 바뀐 저축 목표. 은퇴 목표는 포함되지 않습니다."
+    },
+    "envelope_nearly_full": {
+      "title": "계좌 유형 한도",
+      "description": "납입 한도(PEA, PEA-PME, PEL)에 거의 도달한 계좌 유형. 잔액 기준 한도가 있는 저축 계좌는 포함되지 않습니다.",
+      "percent": "기준"
+    },
+    "concentration": {
+      "title": "집중도",
+      "description": "직접 보유한 주식이나 암호자산이 투자에서 큰 비중을 차지하는 경우. 펀드는 포함되지 않습니다.",
+      "percent": "초과 기준"
+    },
+    "stale_account": {
+      "title": "업데이트되지 않은 계좌",
+      "description": "보통 매달 업데이트되는 계좌에 새 데이터가 없음.",
+      "days": "경과"
+    }
+  }
+}

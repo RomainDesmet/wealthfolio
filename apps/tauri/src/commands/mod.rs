@@ -4,6 +4,7 @@ pub mod addon;
 pub mod addon_network;
 pub mod ai_chat;
 pub mod ai_providers;
+pub mod alerts;
 pub mod allocation_targets;
 pub mod alternative_assets;
 pub mod asset;

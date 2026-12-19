@@ -1,0 +1,158 @@
+{
+  "section": {
+    "heading": "提醒",
+    "text": "您近期資料所反映的情況：帳戶、預算和目標。",
+    "computed_at": "計算於 {{time}}",
+    "cache_hint": "保留幾分鐘；重新整理頁面會重新計算。",
+    "load_error": "無法載入提醒。",
+    "retry": "重試",
+    "empty": "目前沒有提醒。",
+    "unavailable": "本次未檢查：{{checks}}。",
+    "data_heading": "資料品質"
+  },
+  "severity": {
+    "error": "重要",
+    "warning": "需留意",
+    "info": "供參考"
+  },
+  "kind": {
+    "low_balance": "現金",
+    "unusual_spending": "支出",
+    "large_debit": "大額扣款",
+    "goal_compromised": "目標",
+    "envelope_nearly_full": "上限",
+    "concentration": "集中度",
+    "stale_account": "帳戶更新"
+  },
+  "link": {
+    "treasury": "查看現金預測",
+    "spending": "查看支出報告",
+    "activity": "查看交易",
+    "goal": "查看目標",
+    "envelope": "開啟帳戶類型",
+    "holding": "查看持倉",
+    "account": "查看帳戶"
+  },
+  "actions": {
+    "dismiss": "標記為已讀",
+    "restore": "重新顯示"
+  },
+  "dismissed": {
+    "toggle": "已讀提醒：{{n}}",
+    "hint": "在數值明顯變差之前保持隱藏。"
+  },
+  "toast": {
+    "dismissed": "提醒已標記為已讀",
+    "dismiss_failed": "無法將提醒標記為已讀",
+    "restored": "提醒已重新顯示",
+    "restore_failed": "無法重新顯示提醒",
+    "settings_saved": "提醒設定已儲存",
+    "settings_failed": "無法儲存提醒設定"
+  },
+  "badge": {
+    "title": "提醒",
+    "count": "{{label}}：{{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "{{subject}} 預計約在 {{date}} 低於 {{floor}}",
+        "detail": "預計最低餘額：{{amount}}"
+      },
+      "below_threshold": {
+        "title": "您的日常帳戶預計約在 {{date}} 低於 {{floor}}",
+        "detail": "預計最低餘額：{{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "您的日常帳戶可能約在 {{date}} 低於 {{floor}}",
+        "detail": "預測區間下限：{{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} 已低於 {{floor}}",
+        "everyday_title": "您的日常帳戶已低於 {{floor}}",
+        "account_detail": "今日餘額：{{amount}}",
+        "everyday_detail": "今日餘額：{{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "{{month}}「{{subject}}」支出異常",
+      "detail": "{{amount}}，為前 12 個月中位數（{{median}}）的 {{ratio}} 倍"
+    },
+    "large_debit": {
+      "title": "{{subject}} 上有一筆 {{amount}} 的異常扣款",
+      "detail": "{{date}} · 為該帳戶常見大額扣款（{{usual}}）的 {{ratio}} 倍"
+    },
+    "goal_compromised": {
+      "title": "目標「{{subject}}」：{{status}}",
+      "past_due": "目標日期已過，目標尚未達成",
+      "projected": "預計到期可達目標的 {{percent}}",
+      "pace": "依目前進度，到期無法達成目標"
+    },
+    "envelope": {
+      "nearly_full_title": "{{subject}}：存入上限已用 {{percent}}",
+      "full_title": "{{subject}}：已達存入上限",
+      "detail": "已存入 {{used}}，上限 {{limit}} · 剩餘 {{remaining}}",
+      "shared_nearly_full_title": "{{subject}}：PEA + PEA-PME 共同上限已用 {{percent}}",
+      "shared_full_title": "{{subject}}：已達 PEA + PEA-PME 共同上限"
+    },
+    "concentration": {
+      "title": "{{subject}} 佔您投資的 {{percent}}",
+      "detail": "超過 {{threshold}} 的門檻 · 直接持有，不含基金"
+    },
+    "stale_account": {
+      "title": "{{subject}} 已 {{days}} 天未更新",
+      "detail": "最後更新於 {{date}}；通常每月更新"
+    }
+  },
+  "settings": {
+    "open": "提醒設定",
+    "title": "提醒設定",
+    "description": "選擇顯示哪些提醒及其門檻。提醒只在應用程式內顯示，不會傳送到任何地方。",
+    "defaults": "預設值",
+    "save": "儲存",
+    "unit": {
+      "days": "天",
+      "months": "個月"
+    },
+    "low_balance": {
+      "title": "餘額偏低",
+      "description": "帳戶已低於零，或資金預測將低於零或低於門檻。",
+      "horizon": "預測範圍",
+      "threshold": "日常帳戶門檻",
+      "threshold_hint": "留空：使用現金分頁中的門檻。"
+    },
+    "unusual_spending": {
+      "title": "異常支出",
+      "description": "某類別完整月份的支出，與前 12 個月的中位數比較。",
+      "ratio": "與中位數之比",
+      "history": "所需歷史月數",
+      "min_excess": "最低超出額",
+      "min_excess_hint": "以您的基礎貨幣計。"
+    },
+    "large_debit": {
+      "title": "異常大額扣款",
+      "description": "明顯高於該帳戶常見大額扣款的一筆扣款。",
+      "multiple": "常見值的倍數",
+      "window": "近期範圍"
+    },
+    "goal_compromised": {
+      "title": "目標",
+      "description": "狀態變為有風險的儲蓄目標。不包括退休目標。"
+    },
+    "envelope_nearly_full": {
+      "title": "帳戶類型上限",
+      "description": "存入上限（PEA、PEA-PME、PEL）即將用完的帳戶類型。依餘額設上限的儲蓄帳戶不包括在內。",
+      "percent": "起始於"
+    },
+    "concentration": {
+      "title": "集中度",
+      "description": "直接持有的某檔股票或加密資產在您的投資中占比很高。基金不計入。",
+      "percent": "高於"
+    },
+    "stale_account": {
+      "title": "帳戶未更新",
+      "description": "通常每月更新的帳戶沒有新資料。",
+      "days": "超過"
+    }
+  }
+}

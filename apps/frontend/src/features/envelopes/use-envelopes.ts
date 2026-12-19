@@ -42,11 +42,12 @@ export function useEnvelopeRules() {
 /** Saving or removing an envelope refreshes every envelope view (list and cards). */
 export function useEnvelopeMutations() {
   const queryClient = useQueryClient();
-  // Latent tax and fees read the envelopes too.
+  // Latent tax and fees read the envelopes too, and so do the ceiling alerts.
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: [QueryKeys.ACCOUNT_ENVELOPES] }),
       queryClient.invalidateQueries({ queryKey: [QueryKeys.ENVELOPE_FISCAL] }),
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.ALERTS] }),
     ]);
   const save = useMutation({
     mutationFn: ({ accountId, facts }: { accountId: string; facts: EnvelopeFacts }) =>
@@ -68,6 +69,7 @@ export function useEnvelopeRuleMutations() {
     return Promise.all([
       queryClient.invalidateQueries({ queryKey: [QueryKeys.ACCOUNT_ENVELOPES] }),
       queryClient.invalidateQueries({ queryKey: [QueryKeys.ENVELOPE_FISCAL] }),
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.ALERTS] }),
     ]);
   };
   const save = useMutation({

@@ -1,0 +1,158 @@
+{
+  "section": {
+    "heading": "Alerts",
+    "text": "What your recent figures show, from your accounts, budgets and goals.",
+    "computed_at": "Computed at {{time}}",
+    "cache_hint": "Kept a few minutes; the page's refresh computes them again.",
+    "load_error": "The alerts could not be loaded.",
+    "retry": "Retry",
+    "empty": "No alerts at the moment.",
+    "unavailable": "Not checked this time: {{checks}}.",
+    "data_heading": "Data quality"
+  },
+  "severity": {
+    "error": "Important",
+    "warning": "Worth watching",
+    "info": "For information"
+  },
+  "kind": {
+    "low_balance": "Treasury",
+    "unusual_spending": "Spending",
+    "large_debit": "Large debit",
+    "goal_compromised": "Goal",
+    "envelope_nearly_full": "Envelope ceiling",
+    "concentration": "Concentration",
+    "stale_account": "Account update"
+  },
+  "link": {
+    "treasury": "Open the Treasury forecast",
+    "spending": "Open the spending report",
+    "activity": "Open the transaction",
+    "goal": "Open the goal",
+    "envelope": "Open the envelopes",
+    "holding": "Open the holding",
+    "account": "Open the account"
+  },
+  "actions": {
+    "dismiss": "Mark as seen",
+    "restore": "Show again"
+  },
+  "dismissed": {
+    "toggle": "Seen alerts: {{n}}",
+    "hint": "Hidden until their figure gets significantly worse."
+  },
+  "toast": {
+    "dismissed": "Alert marked as seen",
+    "dismiss_failed": "The alert could not be marked as seen",
+    "restored": "Alert shown again",
+    "restore_failed": "The alert could not be shown again",
+    "settings_saved": "Alert settings saved",
+    "settings_failed": "The alert settings could not be saved"
+  },
+  "badge": {
+    "title": "Alerts",
+    "count": "{{label}}: {{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "{{subject}} would go below {{floor}} around {{date}}",
+        "detail": "Lowest projected balance: {{amount}}"
+      },
+      "below_threshold": {
+        "title": "Your everyday accounts would go below {{floor}} around {{date}}",
+        "detail": "Lowest projected balance: {{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "Your everyday accounts could go below {{floor}} around {{date}}",
+        "detail": "Low end of the forecast range: {{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} is already below {{floor}}",
+        "everyday_title": "Your everyday accounts are already below {{floor}}",
+        "account_detail": "Balance today: {{amount}}",
+        "everyday_detail": "Balance today: {{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "Unusual {{subject}} spending in {{month}}",
+      "detail": "{{amount}}, {{ratio}}× the median of the previous 12 months ({{median}})"
+    },
+    "large_debit": {
+      "title": "Unusual debit of {{amount}} on {{subject}}",
+      "detail": "{{date}} · {{ratio}}× the account's usual large debits ({{usual}})"
+    },
+    "goal_compromised": {
+      "title": "Goal “{{subject}}”: {{status}}",
+      "past_due": "The target date has passed without the goal being reached",
+      "projected": "Projected at {{percent}} of the target by its date",
+      "pace": "The current pace does not reach the target by its date"
+    },
+    "envelope": {
+      "nearly_full_title": "{{subject}}: payments ceiling {{percent}} used",
+      "full_title": "{{subject}}: payments ceiling reached",
+      "detail": "{{used}} paid in of {{limit}} · {{remaining}} left",
+      "shared_nearly_full_title": "{{subject}}: combined PEA + PEA-PME ceiling {{percent}} used",
+      "shared_full_title": "{{subject}}: combined PEA + PEA-PME ceiling reached"
+    },
+    "concentration": {
+      "title": "{{subject}} is {{percent}} of your investments",
+      "detail": "Above the {{threshold}} threshold · held directly, funds not counted"
+    },
+    "stale_account": {
+      "title": "{{subject}} has not been updated for {{days}} days",
+      "detail": "Last update on {{date}}; it usually updates every month"
+    }
+  },
+  "settings": {
+    "open": "Alert settings",
+    "title": "Alert settings",
+    "description": "Choose which alerts show and from which thresholds. Alerts stay in the app: nothing is sent anywhere.",
+    "defaults": "Default values",
+    "save": "Save",
+    "unit": {
+      "days": "days",
+      "months": "months"
+    },
+    "low_balance": {
+      "title": "Low balance",
+      "description": "An account already below zero, or the Treasury forecast going below zero or below a threshold.",
+      "horizon": "Horizon",
+      "threshold": "Threshold for everyday accounts",
+      "threshold_hint": "Empty: the threshold set in the Treasury tab."
+    },
+    "unusual_spending": {
+      "title": "Unusual spending",
+      "description": "A complete month's spending in a category, compared with its median over the 12 months before.",
+      "ratio": "Ratio to the median",
+      "history": "Months of history needed",
+      "min_excess": "Minimum excess",
+      "min_excess_hint": "In your base currency."
+    },
+    "large_debit": {
+      "title": "Large unusual debit",
+      "description": "A debit well above the account's usual large debits.",
+      "multiple": "Multiple of the usual",
+      "window": "Recent period"
+    },
+    "goal_compromised": {
+      "title": "Goals",
+      "description": "A savings goal whose status turns to Off track. Retirement goals are not included."
+    },
+    "envelope_nearly_full": {
+      "title": "Envelope ceilings",
+      "description": "An envelope whose payments ceiling (PEA, PEA-PME, PEL) is nearly used. Savings accounts capped on their balance are not included.",
+      "percent": "From"
+    },
+    "concentration": {
+      "title": "Concentration",
+      "description": "A stock or crypto-asset held directly weighing heavily in your investments. Funds are not counted.",
+      "percent": "Above"
+    },
+    "stale_account": {
+      "title": "Account not updated",
+      "description": "An account that usually updates every month showing nothing new.",
+      "days": "After"
+    }
+  }
+}
