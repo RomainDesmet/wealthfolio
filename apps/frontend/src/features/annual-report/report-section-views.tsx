@@ -209,9 +209,17 @@ export function PerformanceView({ data }: { data: PerformanceSection }) {
     <ReportSection id="performance" title={t("report:sections.performance")}>
       <div className="bilan-kpis">
         <Kpi
-          label={t("report:performance.twr")}
+          label={
+            data.total.twrIsRoi
+              ? t("performance:return_view.return_on_cost")
+              : t("report:performance.twr")
+          }
           value={f.percent(data.total.twr, { signed: true })}
-          sub={t("report:performance.twr_hint")}
+          sub={
+            data.total.twrIsRoi
+              ? t("report:performance.roi_note")
+              : t("report:performance.twr_hint")
+          }
           testId="bilan-twr"
         />
         <Kpi
@@ -257,13 +265,26 @@ export function PerformanceView({ data }: { data: PerformanceSection }) {
               {data.accounts.map((row) => (
                 <tr key={row.id}>
                   <th scope="row">{row.name}</th>
-                  <td className="num">{f.percent(row.twr, { signed: true })}</td>
+                  <td className="num" data-testid={`bilan-twr-${row.id}`}>
+                    {f.percent(row.twr, { signed: true })}
+                    {row.twrIsRoi ? (
+                      <span className="bilan-kpi-sub">
+                        {" "}
+                        {t("performance:return_view.return_on_cost_short")}*
+                      </span>
+                    ) : null}
+                  </td>
                   <td className="num">{f.percent(row.mwr, { signed: true })}</td>
                   <td className="num">{f.money(row.gain, c, { signed: true })}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {data.accounts.some((row) => row.twrIsRoi) ? (
+            <p className="bilan-note" data-testid="bilan-twr-roi-note">
+              * {t("performance:return_view.return_on_cost")} — {t("report:performance.roi_note")}
+            </p>
+          ) : null}
         </>
       ) : null}
     </ReportSection>

@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "Patrimonio neto a {{date}}",
     "performance": "Rentabilidad de las inversiones (TWR)",
+    "performance_roi": "Rentabilidad de las inversiones (ROI)",
     "savings_rate": "Tasa de ahorro",
     "spent": "{{amount}} gastados",
     "passive_income": "Ingresos pasivos recibidos",
@@ -85,6 +86,7 @@
     "whole_portfolio": "Toda la cartera",
     "twr": "Rentabilidad ponderada por el tiempo",
     "twr_hint": "sin el efecto de aportaciones y retiradas",
+    "roi_note": "rentabilidad ponderada por el tiempo no disponible aquí (cuentas seguidas por posiciones o cartera mixta): se muestra en su lugar la ganancia sobre el capital invertido.",
     "mwr": "Rentabilidad ponderada por el dinero",
     "mwr_hint": "tiene en cuenta la fecha de las aportaciones",
     "gain": "Ganancia del año",

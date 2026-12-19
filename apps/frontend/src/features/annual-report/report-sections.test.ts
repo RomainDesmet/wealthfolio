@@ -215,10 +215,17 @@ describe("performance section", () => {
       currency: "EUR",
       totalLabel: "All",
     })!;
-    expect(section.total).toMatchObject({ twr: 0.08, mwr: 0.07, gain: 4200, volatility: 0.12 });
+    expect(section.total).toMatchObject({
+      twr: 0.08,
+      twrIsRoi: false,
+      mwr: 0.07,
+      gain: 4200,
+      volatility: 0.12,
+    });
     expect(section.accounts.map((row) => row.name)).toEqual(["Broker", "Savings"]);
     // Un compte suivi par positions : le rendement sur le coût, pas de MWR.
-    expect(section.accounts[1]).toMatchObject({ twr: 0.03, mwr: null, gain: 120 });
+    expect(section.accounts[1]).toMatchObject({ twr: 0.03, twrIsRoi: true, mwr: null, gain: 120 });
+    expect(section.accounts[0].twrIsRoi).toBe(false);
   });
 });
 

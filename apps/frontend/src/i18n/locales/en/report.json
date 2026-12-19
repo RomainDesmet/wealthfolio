@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "Net worth on {{date}}",
     "performance": "Investment return (TWR)",
+    "performance_roi": "Investment return (ROI)",
     "savings_rate": "Savings rate",
     "spent": "{{amount}} spent",
     "passive_income": "Passive income received",
@@ -84,6 +85,7 @@
     "whole_portfolio": "Whole portfolio",
     "twr": "Time-weighted return",
     "twr_hint": "deposits and withdrawals set aside",
+    "roi_note": "time-weighted return unavailable here (holdings-tracked accounts or a mixed portfolio): the gain over the capital put in stands in.",
     "mwr": "Money-weighted return",
     "mwr_hint": "accounts for when money came in",
     "gain": "Gain over the year",

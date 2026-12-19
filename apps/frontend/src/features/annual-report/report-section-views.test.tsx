@@ -4,18 +4,25 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { fiscalOverview, pea } from "@/features/envelopes/fiscal-fixtures.test-data";
+import enPerformance from "@/i18n/locales/en/performance.json";
 import enReport from "@/i18n/locales/en/report.json";
 import type { NetWorthHistoryPoint, NetWorthResponse } from "@/lib/types";
 import { render, screen } from "@/test/render";
 
-import { EnvelopesView, IncomeView, NetWorthView } from "./report-section-views";
-import { buildEnvelopesSection, buildNetWorthSection, type IncomeSection } from "./report-sections";
+import { EnvelopesView, IncomeView, NetWorthView, PerformanceView } from "./report-section-views";
+import {
+  buildEnvelopesSection,
+  buildNetWorthSection,
+  type IncomeSection,
+  type PerformanceSection,
+} from "./report-sections";
 import { reportPeriod } from "./report-year";
 
 const TODAY = "2026-12-19";
 
 beforeAll(() => {
   i18n.addResourceBundle("en", "report", enReport, true, true);
+  i18n.addResourceBundle("en", "performance", enPerformance, true, true);
 });
 
 const point = (
@@ -69,6 +76,41 @@ describe("envelopes view", () => {
     render(<EnvelopesView data={data} period={reportPeriod(2019, TODAY)} />);
     expect(screen.getByText(/2 accounts/)).toBeInTheDocument();
     expect(screen.getAllByText("Reached after 2019")).toHaveLength(2);
+  });
+});
+
+describe("performance view", () => {
+  const row = (id: string, twr: number, twrIsRoi: boolean) => ({
+    id,
+    name: id,
+    twr,
+    twrIsRoi,
+    mwr: null,
+    gain: 100,
+  });
+  const section = (totalIsRoi: boolean): PerformanceSection => ({
+    currency: "EUR",
+    total: { ...row("total", 0.05, totalIsRoi), volatility: null, maxDrawdown: null },
+    accounts: [row("broker", 0.08, false), row("pea", 0.03, true)],
+  });
+
+  it("names a return on cost as such, never as TWR", () => {
+    render(<PerformanceView data={section(true)} />);
+    expect(screen.getByText("Return on investment (ROI)")).toBeInTheDocument();
+    expect(screen.queryByText("Time-weighted return")).not.toBeInTheDocument();
+    expect(screen.getByTestId("bilan-twr-pea")).toHaveTextContent("ROI*");
+    expect(screen.getByTestId("bilan-twr-broker")).not.toHaveTextContent("ROI");
+    expect(screen.getByTestId("bilan-twr-roi-note")).toHaveTextContent(
+      "time-weighted return unavailable here",
+    );
+  });
+
+  it("keeps the TWR label when the TWR is there", () => {
+    render(
+      <PerformanceView data={{ ...section(false), accounts: [row("broker", 0.08, false)] }} />,
+    );
+    expect(screen.getByText("Time-weighted return")).toBeInTheDocument();
+    expect(screen.queryByTestId("bilan-twr-roi-note")).not.toBeInTheDocument();
   });
 });
 

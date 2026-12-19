@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "Patrimônio líquido em {{date}}",
     "performance": "Retorno dos investimentos (TWR)",
+    "performance_roi": "Retorno dos investimentos (ROI)",
     "savings_rate": "Taxa de poupança",
     "spent": "{{amount}} gastos",
     "passive_income": "Renda passiva recebida",
@@ -85,6 +86,7 @@
     "whole_portfolio": "Carteira inteira",
     "twr": "Retorno ponderado pelo tempo",
     "twr_hint": "sem o efeito de aportes e resgates",
+    "roi_note": "retorno ponderado pelo tempo indisponível aqui (contas acompanhadas por posições ou carteira mista): em seu lugar, o ganho sobre o capital investido.",
     "mwr": "Retorno ponderado pelo dinheiro",
     "mwr_hint": "considera a data dos aportes",
     "gain": "Ganho do ano",

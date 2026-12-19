@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "{{date}} 的淨資產",
     "performance": "投資報酬（TWR）",
+    "performance_roi": "投資報酬（ROI）",
     "savings_rate": "儲蓄率",
     "spent": "支出 {{amount}}",
     "passive_income": "已收到的被動收入",
@@ -84,6 +85,7 @@
     "whole_portfolio": "整個投資組合",
     "twr": "時間加權報酬率",
     "twr_hint": "排除存提款影響",
+    "roi_note": "此處無法計算時間加權報酬率（依持倉追蹤的帳戶或混合組合），改為顯示相對投入本金的收益。",
     "mwr": "資金加權報酬率",
     "mwr_hint": "考量資金投入時間",
     "gain": "年度收益",

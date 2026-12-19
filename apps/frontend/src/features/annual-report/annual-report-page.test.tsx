@@ -321,6 +321,7 @@ describe("AnnualReportPage", () => {
           id: "total",
           name: "All",
           twr: 0.03,
+          twrIsRoi: false,
           mwr: 0.03,
           gain: 4600,
           volatility: null,

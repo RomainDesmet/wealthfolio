@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "{{date}} 的净资产",
     "performance": "投资回报（TWR）",
+    "performance_roi": "投资回报（ROI）",
     "savings_rate": "储蓄率",
     "spent": "支出 {{amount}}",
     "passive_income": "已收到的被动收入",
@@ -84,6 +85,7 @@
     "whole_portfolio": "整个投资组合",
     "twr": "时间加权回报率",
     "twr_hint": "剔除存取款影响",
+    "roi_note": "此处无法计算时间加权收益率（按持仓跟踪的账户或混合组合），改为显示相对投入本金的收益。",
     "mwr": "资金加权回报率",
     "mwr_hint": "考虑资金投入时间",
     "gain": "年度收益",

@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "Patrimoine net au {{date}}",
     "performance": "Performance des placements (TWR)",
+    "performance_roi": "Performance des placements (ROI)",
     "savings_rate": "Taux d'épargne",
     "spent": "{{amount}} dépensés",
     "passive_income": "Revenus passifs reçus",
@@ -85,6 +86,7 @@
     "whole_portfolio": "Tout le portefeuille",
     "twr": "Rendement pondéré par le temps",
     "twr_hint": "hors effet des versements et retraits",
+    "roi_note": "rendement pondéré par le temps indisponible ici (comptes suivis par positions ou portefeuille mixte) : le gain rapporté au capital investi en tient lieu.",
     "mwr": "Rendement pondéré par les flux",
     "mwr_hint": "tient compte de la date des versements",
     "gain": "Gain de l'année",

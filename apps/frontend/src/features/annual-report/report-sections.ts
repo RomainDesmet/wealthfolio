@@ -192,8 +192,13 @@ export function buildNetWorthSection(params: {
 export interface PerformanceRow {
   id: string;
   name: string;
-  /** Rendement pondéré par le temps, ratio. */
+  /** Rendement pondéré par le temps, ratio ; le retour sur investissement quand `twrIsRoi`. */
   twr: number | null;
+  /**
+   * Le TWR n'existe pas pour la portée (compte suivi par positions, portefeuille mixte) :
+   * `twr` porte le retour sur investissement, à nommer comme tel.
+   */
+  twrIsRoi: boolean;
   /** Rendement pondéré par les flux (TRI de la période), ratio. */
   mwr: number | null;
   /** Gain de la période, devise de base. */
@@ -218,10 +223,13 @@ export function performanceRow(
   name: string,
   result: PerformanceResult,
 ): PerformanceRow {
+  const twr = performanceViewReturn(result, "twr");
+  const roi = twr == null ? performanceViewReturn(result, "returnOnCost") : null;
   return {
     id,
     name,
-    twr: performanceViewReturn(result, "twr") ?? performanceViewReturn(result, "returnOnCost"),
+    twr: twr ?? roi,
+    twrIsRoi: roi != null,
     mwr: performanceViewReturn(result, "moneyWeighted"),
     gain: performancePeriodPnl(result),
   };

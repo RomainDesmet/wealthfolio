@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "{{date}} 순자산",
     "performance": "투자 수익률(TWR)",
+    "performance_roi": "투자 수익률(ROI)",
     "savings_rate": "저축률",
     "spent": "지출 {{amount}}",
     "passive_income": "받은 패시브 인컴",
@@ -84,6 +85,7 @@
     "whole_portfolio": "전체 포트폴리오",
     "twr": "시간가중 수익률",
     "twr_hint": "입출금 효과 제외",
+    "roi_note": "여기서는 시간가중수익률을 계산할 수 없습니다(보유 수량으로 관리하는 계좌 또는 혼합 포트폴리오). 대신 투자 원금 대비 이익을 표시합니다.",
     "mwr": "금액가중 수익률",
     "mwr_hint": "입금 시점 반영",
     "gain": "연간 수익",

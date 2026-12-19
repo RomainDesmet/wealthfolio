@@ -336,7 +336,9 @@ function Cover({
   if (perf?.total.twr != null) {
     keyFigures.push({
       key: "twr",
-      label: t("report:cover.performance"),
+      label: perf.total.twrIsRoi
+        ? t("report:cover.performance_roi")
+        : t("report:cover.performance"),
       value: f.percent(perf.total.twr, { signed: true }),
       sub:
         perf.total.gain != null

@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "Patrimonio netto al {{date}}",
     "performance": "Rendimento degli investimenti (TWR)",
+    "performance_roi": "Rendimento degli investimenti (ROI)",
     "savings_rate": "Tasso di risparmio",
     "spent": "{{amount}} spesi",
     "passive_income": "Reddito passivo ricevuto",
@@ -85,6 +86,7 @@
     "whole_portfolio": "Intero portafoglio",
     "twr": "Rendimento ponderato per il tempo",
     "twr_hint": "senza l'effetto di versamenti e prelievi",
+    "roi_note": "rendimento ponderato per il tempo non disponibile qui (conti seguiti per posizioni o portafoglio misto): al suo posto, il guadagno sul capitale investito.",
     "mwr": "Rendimento ponderato per il denaro",
     "mwr_hint": "tiene conto della data dei versamenti",
     "gain": "Guadagno dell'anno",

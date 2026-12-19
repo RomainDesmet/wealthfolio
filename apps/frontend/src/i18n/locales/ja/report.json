@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "{{date}} の純資産",
     "performance": "投資リターン（TWR）",
+    "performance_roi": "投資リターン（ROI）",
     "savings_rate": "貯蓄率",
     "spent": "支出 {{amount}}",
     "passive_income": "受け取った不労所得",
@@ -84,6 +85,7 @@
     "whole_portfolio": "ポートフォリオ全体",
     "twr": "時間加重収益率",
     "twr_hint": "入出金の影響を除く",
+    "roi_note": "ここでは時間加重収益率を算出できません（保有数量で管理する口座、または混在したポートフォリオ）。代わりに投資元本に対する利益を表示しています。",
     "mwr": "金額加重収益率",
     "mwr_hint": "入金のタイミングを反映",
     "gain": "年間の利益",

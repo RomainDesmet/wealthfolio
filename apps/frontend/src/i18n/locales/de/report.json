@@ -47,6 +47,7 @@
   "cover": {
     "net_worth": "Nettovermögen am {{date}}",
     "performance": "Rendite der Anlagen (TWR)",
+    "performance_roi": "Rendite der Anlagen (ROI)",
     "savings_rate": "Sparquote",
     "spent": "{{amount}} ausgegeben",
     "passive_income": "Erhaltenes passives Einkommen",
@@ -84,6 +85,7 @@
     "whole_portfolio": "Gesamtportfolio",
     "twr": "Zeitgewichtete Rendite",
     "twr_hint": "ohne Einfluss von Ein- und Auszahlungen",
+    "roi_note": "zeitgewichtete Rendite hier nicht verfügbar (positionsbasierte Konten oder gemischtes Portfolio): Ersatzweise der Gewinn im Verhältnis zum eingesetzten Kapital.",
     "mwr": "Geldgewichtete Rendite",
     "mwr_hint": "berücksichtigt den Zeitpunkt der Einzahlungen",
     "gain": "Gewinn im Jahr",
