@@ -498,8 +498,8 @@ fn proposed_fields(previewed: &PreviewedActivityUpdate) -> Vec<(&'static str, Va
             "notes",
             text_value(update.notes.as_ref().unwrap_or(&existing.notes).as_deref()),
         ),
-        ("description", text_value(description)),
         ("isExternal", json!(proposed_external(previewed))),
+        ("description", text_value(description)),
         (
             "status",
             json!(update.status.as_ref().unwrap_or(&existing.status)),
@@ -533,6 +533,11 @@ fn changed_fields(
     before: Vec<(&'static str, Value)>,
     after: Vec<(&'static str, Value)>,
 ) -> Vec<(&'static str, Value, Value)> {
+    debug_assert_eq!(
+        before.iter().map(|(field, _)| *field).collect::<Vec<_>>(),
+        after.iter().map(|(field, _)| *field).collect::<Vec<_>>(),
+        "both lists follow UPDATE_FIELDS"
+    );
     before
         .into_iter()
         .zip(after)
