@@ -2169,7 +2169,6 @@ const CategoryTreemapNodeMono: FC<CategoryTreemapNodeMonoProps> = ({
   name,
   amount = 0,
   pct = 0,
-  fill = "#7DB3D9",
   currency = "USD",
   accent,
   id,
@@ -2183,22 +2182,38 @@ const CategoryTreemapNodeMono: FC<CategoryTreemapNodeMonoProps> = ({
 
   const showName = width > 56 && height > 32;
   const labelFontSize = Math.max(9.5, Math.min(11.5, Math.min(width, height) * 0.11));
-  const amountFontSize = Math.max(11, Math.min(15, Math.min(width, height) * 0.15));
   const pctFontSize = 10;
   const padX = Math.max(10, width * 0.05);
   const padY = Math.max(10, height * 0.07);
 
-  const fillOpacity = 0.12 + Math.min(0.55, (pct / 30) * 0.55);
+  // Every tile wears its category's colour at one light tint: the size tells the
+  // share, so a big tile doesn't also turn dark. "Other" stays neutral.
+  const tint = accent || "var(--muted-foreground)";
+  const fillOpacity = accent ? 0.16 : 0.1;
   const dotR = Math.max(2.5, Math.min(4, Math.min(width, height) * 0.04));
   const showDot = accent && width > 40 && height > 28;
 
-  const amountText = isBalanceHidden ? "••••" : formatting.formatAmount(amount, currency);
   const pctText = numberFormatting.formatPercent(pct / 100, { digits: 1 });
+  // The amount is the tile's headline: as large as the tile allows, shrunk to
+  // fit whole, and compact (« 4,7 k € ») only where even small type can't fit.
+  const amountRoom = Math.max(0, width - padX * 2);
+  const fullAmount = isBalanceHidden ? "••••" : formatting.formatAmount(amount, currency);
+  const fits = (text: string, size: number) => text.length * size * 0.62 <= amountRoom;
+  const amountText =
+    fits(fullAmount, 11) || isBalanceHidden
+      ? fullAmount
+      : formatting.formatCompactAmount(amount, currency);
+  const amountFontSize = Math.max(
+    10,
+    Math.min(22, Math.min(width, height) * 0.2, amountRoom / (amountText.length * 0.62)),
+  );
+  // Too narrow even for the compact amount: the tooltip carries it.
+  const amountFits = fits(amountText, amountFontSize);
   // Estimate from the visible characters; right-to-left pages add bidi marks.
   const amountTextW = stripBidiControls(amountText).length * amountFontSize * 0.58;
   const pctTextW = stripBidiControls(pctText).length * pctFontSize * 0.6;
   const innerW = Math.max(0, width - padX * 2);
-  const showAmount = width > 60 && height > 48;
+  const showAmount = width > 60 && height > 48 && amountFits;
   const showPct = showAmount && height > 70 && amountTextW + pctTextW + 8 <= innerW;
 
   const isOther = id === "__other__";
@@ -2226,10 +2241,10 @@ const CategoryTreemapNodeMono: FC<CategoryTreemapNodeMonoProps> = ({
         height={Math.max(0, height - 2)}
         rx={5}
         ry={5}
-        fill={fill}
+        fill={tint}
         fillOpacity={fillOpacity}
-        stroke={fill}
-        strokeOpacity={0.4}
+        stroke={tint}
+        strokeOpacity={0.35}
         strokeWidth={0.75}
       />
       {showDot && (
