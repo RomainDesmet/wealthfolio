@@ -425,6 +425,7 @@ fn fixture_assignment(
         source: source.to_string(),
         created_at: fixture_ts(),
         updated_at: fixture_ts(),
+        as_of: None,
     }
 }
 

@@ -414,6 +414,7 @@ pub fn run() {
             commands::portfolio::get_asset_holdings,
             commands::portfolio::get_asset_lots,
             commands::portfolio::get_portfolio_allocations,
+            commands::portfolio::get_look_through_exposure,
             commands::portfolio::get_holdings_by_allocation,
             commands::portfolio::get_income_summary,
             commands::portfolio::get_historical_valuations,

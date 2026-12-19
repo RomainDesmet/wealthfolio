@@ -13,8 +13,8 @@ use crate::portfolio::holdings::{Holding, HoldingSummary, HoldingType, HoldingsS
 use crate::taxonomies::{AssetTaxonomyAssignment, Category, TaxonomyServiceTrait};
 
 use super::{
-    AllocationHoldings, CategoryAllocation, HoldingAllocationContribution, PortfolioAllocations,
-    TaxonomyAllocation, TaxonomyHoldingContributions,
+    AllocationHoldings, CategoryAllocation, HoldingAllocationContribution, LookThroughExposure,
+    PortfolioAllocations, TaxonomyAllocation, TaxonomyHoldingContributions,
 };
 
 const CUSTOM_GROUPS_TAXONOMY_ID: &str = "custom_groups";
@@ -43,11 +43,27 @@ pub const RESIDUAL_CATEGORY_SUFFIX: &str = ":__residual__";
 /// remainder — weights are stored in basis points, so a real remainder is at least this large.
 const RESIDUAL_CHILD_MIN_SHARE: Decimal = dec!(0.0001);
 
+/// Category of the part of a holding no classification describes: in the sector and country
+/// views, the share of a fund whose composition is not known ("not covered").
+pub const UNKNOWN_CATEGORY_ID: &str = "__UNKNOWN__";
+
+/// Category that groups crypto-assets in the sector and country views. A coin has no issuer
+/// country nor GICS sector; reporting it as its own line keeps it apart from the funds whose
+/// composition is merely missing.
+pub const CRYPTO_CATEGORY_ID: &str = "__CRYPTO__";
+
+const CRYPTO_CATEGORY_COLOR: &str = "#b67d2b";
+
+/// Taxonomies where an unclassified crypto-asset lands in [`CRYPTO_CATEGORY_ID`].
+fn separates_crypto(taxonomy_id: &str) -> bool {
+    matches!(taxonomy_id, "industries_gics" | "regions")
+}
+
 #[derive(Debug, Clone)]
-struct HoldingTaxonomyShare {
-    category_id: String,
-    assigned_category_id: String,
-    share: Decimal,
+pub(super) struct HoldingTaxonomyShare {
+    pub(super) category_id: String,
+    pub(super) assigned_category_id: String,
+    pub(super) share: Decimal,
 }
 
 /// Trait for allocation service.
@@ -96,12 +112,22 @@ pub trait AllocationServiceTrait: Send + Sync {
         taxonomy_id: &str,
         aggregated_account_id: &str,
     ) -> Result<TaxonomyHoldingContributions>;
+
+    /// Country and sector exposure of the invested holdings of `account_ids`, looking inside
+    /// funds through their weighted classifications. One account reads that account's holdings;
+    /// several are merged under `aggregated_account_id`, as the allocations are.
+    async fn get_look_through_exposure(
+        &self,
+        account_ids: &[String],
+        base_currency: &str,
+        aggregated_account_id: &str,
+    ) -> Result<LookThroughExposure>;
 }
 
 /// Service for computing taxonomy-based portfolio allocations.
 pub struct AllocationService {
-    holdings_service: Arc<dyn HoldingsServiceTrait>,
-    taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
+    pub(super) holdings_service: Arc<dyn HoldingsServiceTrait>,
+    pub(super) taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
     account_service: Option<Arc<dyn AccountServiceTrait>>,
 }
 
@@ -270,13 +296,16 @@ impl AllocationService {
         }
     }
 
-    fn category_display(
+    pub(super) fn category_display(
         category_by_id: &HashMap<&str, &Category>,
         category_id: &str,
         fallback_color: &str,
     ) -> (String, String) {
-        if category_id == "__UNKNOWN__" {
+        if category_id == UNKNOWN_CATEGORY_ID {
             return ("Unknown".to_string(), "#878580".to_string());
+        }
+        if category_id == CRYPTO_CATEGORY_ID {
+            return ("Crypto".to_string(), CRYPTO_CATEGORY_COLOR.to_string());
         }
 
         category_by_id
@@ -285,7 +314,7 @@ impl AllocationService {
             .unwrap_or_else(|| (category_id.to_string(), fallback_color.to_string()))
     }
 
-    fn holding_display(holding: &Holding) -> (String, String, String) {
+    pub(super) fn holding_display(holding: &Holding) -> (String, String, String) {
         let asset_id = holding
             .instrument
             .as_ref()
@@ -315,7 +344,34 @@ impl AllocationService {
         (asset_id, symbol, name)
     }
 
-    fn contribution_shares_for_holding(
+    /// Whether a holding is a crypto-asset, by its instrument type or its asset class.
+    pub(super) fn is_crypto_holding(
+        holding: &Holding,
+        assignments_by_asset: &HashMap<String, Vec<AssetTaxonomyAssignment>>,
+    ) -> bool {
+        let Some(instrument) = &holding.instrument else {
+            return false;
+        };
+        if instrument.instrument_type == Some(crate::assets::InstrumentType::Crypto) {
+            return true;
+        }
+        assignments_by_asset
+            .get(&instrument.id)
+            .is_some_and(|assignments| {
+                assignments.iter().any(|assignment| {
+                    assignment.taxonomy_id == "asset_classes"
+                        && assignment.category_id == "DIGITAL_ASSETS"
+                        && assignment.weight >= 5000
+                })
+            })
+    }
+
+    /// Splits a holding over the categories of a taxonomy. With `separate_crypto`, an
+    /// unclassified crypto-asset goes to [`CRYPTO_CATEGORY_ID`] instead of "Unknown" in the
+    /// sector and country taxonomies (the views); target drift and the rebalancing worksheet
+    /// keep "Unknown", which they leave out of every target.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn contribution_shares_for_holding(
         &self,
         holding: &Holding,
         taxonomy_id: &str,
@@ -323,6 +379,7 @@ impl AllocationService {
         top_level_map: &HashMap<&str, &str>,
         assignments_by_asset: &HashMap<String, Vec<AssetTaxonomyAssignment>>,
         cash_overrides: &HashMap<String, String>,
+        separate_crypto: bool,
     ) -> Vec<HoldingTaxonomyShare> {
         if holding.holding_type == HoldingType::Cash {
             let Some(default_cash_id) = Self::cash_category_id(taxonomy_id) else {
@@ -398,9 +455,17 @@ impl AllocationService {
             .unwrap_or_default();
 
         if taxonomy_assignments.is_empty() {
+            let category_id = if separate_crypto
+                && separates_crypto(taxonomy_id)
+                && Self::is_crypto_holding(holding, assignments_by_asset)
+            {
+                CRYPTO_CATEGORY_ID
+            } else {
+                UNKNOWN_CATEGORY_ID
+            };
             return vec![HoldingTaxonomyShare {
-                category_id: "__UNKNOWN__".to_string(),
-                assigned_category_id: "__UNKNOWN__".to_string(),
+                category_id: category_id.to_string(),
+                assigned_category_id: category_id.to_string(),
                 share: Decimal::ONE,
             }];
         }
@@ -498,7 +563,7 @@ impl AllocationService {
             .collect()
     }
 
-    fn collect_assignments_by_asset(
+    pub(super) fn collect_assignments_by_asset(
         &self,
         holdings: &[Holding],
     ) -> Result<HashMap<String, Vec<AssetTaxonomyAssignment>>> {
@@ -585,6 +650,7 @@ impl AllocationService {
                 &top_level_map,
                 assignments_by_asset,
                 cash_overrides,
+                true,
             );
 
             for share in shares {
@@ -638,14 +704,7 @@ impl AllocationService {
             .into_iter()
             .filter(|(_, value)| *value > Decimal::ZERO)
             .map(|(cat_id, value)| {
-                let (name, color) = if cat_id == "__UNKNOWN__" {
-                    ("Unknown".to_string(), "#878580".to_string())
-                } else {
-                    category_by_id
-                        .get(cat_id.as_str())
-                        .map(|c| (c.name.clone(), c.color.clone()))
-                        .unwrap_or_else(|| (cat_id.clone(), "#808080".to_string()))
-                };
+                let (name, color) = Self::category_display(&category_by_id, &cat_id, "#808080");
 
                 let percentage = if total_value > Decimal::ZERO {
                     (value / total_value * dec!(100)).round_dp(2)
@@ -974,6 +1033,7 @@ impl AllocationService {
                 &top_level_map,
                 &assignments_by_asset,
                 cash_overrides,
+                false,
             );
             let (asset_id, symbol, name) = Self::holding_display(holding);
             let mut value_by_category: BTreeMap<String, Decimal> = BTreeMap::new();
@@ -1069,14 +1129,10 @@ impl AllocationService {
         let residual_parent_id = category_id.strip_suffix(RESIDUAL_CATEGORY_SUFFIX);
         let lookup_id = residual_parent_id.unwrap_or(category_id);
 
-        let (category_name, category_color) = if lookup_id == "__UNKNOWN__" {
-            ("Unknown".to_string(), "#878580".to_string())
-        } else {
-            categories
-                .iter()
-                .find(|c| c.id == lookup_id)
-                .map(|c| (c.name.clone(), c.color.clone()))
-                .unwrap_or_else(|| (lookup_id.to_string(), taxonomy_color.clone()))
+        let (category_name, category_color) = {
+            let category_by_id: HashMap<&str, &Category> =
+                categories.iter().map(|c| (c.id.as_str(), c)).collect();
+            Self::category_display(&category_by_id, lookup_id, &taxonomy_color)
         };
         let category_name = if residual_parent_id.is_some() {
             format!("Other {category_name}")
@@ -1118,6 +1174,7 @@ impl AllocationService {
                 &top_level_map,
                 &assignments_by_asset,
                 cash_overrides,
+                true,
             );
 
             let matched_share: Decimal = shares
@@ -1314,12 +1371,34 @@ impl AllocationServiceTrait for AllocationService {
         )
         .await
     }
+
+    async fn get_look_through_exposure(
+        &self,
+        account_ids: &[String],
+        base_currency: &str,
+        aggregated_account_id: &str,
+    ) -> Result<LookThroughExposure> {
+        let holdings = match account_ids {
+            [account_id] => {
+                self.holdings_service
+                    .get_holdings(account_id, base_currency)
+                    .await?
+            }
+            _ => {
+                self.holdings_service
+                    .get_holdings_for_accounts(account_ids, base_currency, aggregated_account_id)
+                    .await?
+            }
+        };
+        self.compute_look_through_exposure(&holdings, base_currency)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::accounts::{Account, AccountUpdate, NewAccount};
+    use crate::portfolio::allocation::ExposureAssetKind;
     use crate::portfolio::holdings::holdings_model::{Instrument, MonetaryValue};
     use crate::taxonomies::{
         AssetTaxonomyAssignment, Category, NewAssetTaxonomyAssignment, NewCategory, NewTaxonomy,
@@ -1718,6 +1797,7 @@ mod tests {
             source: "manual".to_string(),
             created_at: now(),
             updated_at: now(),
+            as_of: None,
         }
     }
 
@@ -2346,6 +2426,205 @@ mod tests {
             .find(|c| c.category_id == "EQUITY")
             .expect("Equity category missing");
         assert!(equity.children.is_empty());
+    }
+
+    fn dated(mut assignment: AssetTaxonomyAssignment, source: &str) -> AssetTaxonomyAssignment {
+        assignment.source = source.to_string();
+        assignment.as_of = chrono::NaiveDate::from_ymd_opt(2026, 11, 30);
+        assignment
+    }
+
+    /// A fund 70 % United States / 10 % Japan (20 % not known), a US stock, a crypto-asset and
+    /// cash: the shape of the look-through views.
+    fn look_through_fixture() -> (Vec<Holding>, StaticTaxonomies) {
+        let holdings = vec![
+            make_holding("FUND", dec!(600)),
+            make_holding("STOCK", dec!(300)),
+            make_holding("COIN", dec!(100)),
+            make_cash_holding("USD", dec!(1000)),
+        ];
+        let regions = TaxonomyWithCategories {
+            taxonomy: make_taxonomy("regions", "Regions", true),
+            categories: vec![
+                make_category("R20", None),
+                make_category("country_US", Some("R20")),
+                make_category("R30", None),
+                make_category("country_JP", Some("R30")),
+            ],
+        };
+        let sectors = TaxonomyWithCategories {
+            taxonomy: make_taxonomy("industries_gics", "Sectors", true),
+            categories: vec![
+                make_category_for_taxonomy("industries_gics", "45", None),
+                make_category_for_taxonomy("industries_gics", "4510", Some("45")),
+            ],
+        };
+        let instruments = TaxonomyWithCategories {
+            taxonomy: make_taxonomy("instrument_type", "Instrument type", true),
+            categories: vec![
+                make_category_for_taxonomy("instrument_type", "ETP", None),
+                make_category_for_taxonomy("instrument_type", "ETF", Some("ETP")),
+                make_category_for_taxonomy("instrument_type", "EQUITY_SECURITY", None),
+                make_category_for_taxonomy(
+                    "instrument_type",
+                    "STOCK_COMMON",
+                    Some("EQUITY_SECURITY"),
+                ),
+            ],
+        };
+        let asset_classes = TaxonomyWithCategories {
+            taxonomy: make_taxonomy("asset_classes", "Asset classes", true),
+            categories: vec![make_category_for_taxonomy(
+                "asset_classes",
+                "DIGITAL_ASSETS",
+                None,
+            )],
+        };
+        let taxonomies = StaticTaxonomies {
+            taxonomies: vec![regions, sectors, instruments, asset_classes],
+            assignments_by_asset: HashMap::from([
+                (
+                    "FUND".to_string(),
+                    vec![
+                        dated(
+                            make_assignment("FUND", "regions", "country_US", 7000),
+                            "import",
+                        ),
+                        dated(
+                            make_assignment("FUND", "regions", "country_JP", 1000),
+                            "import",
+                        ),
+                        make_assignment("FUND", "industries_gics", "4510", 10000),
+                        make_auto_assign("FUND", "instrument_type", "ETF", 10000),
+                    ],
+                ),
+                (
+                    "STOCK".to_string(),
+                    vec![
+                        make_auto_assign("STOCK", "regions", "country_US", 10000),
+                        make_auto_assign("STOCK", "industries_gics", "45", 10000),
+                        make_auto_assign("STOCK", "instrument_type", "STOCK_COMMON", 10000),
+                    ],
+                ),
+                (
+                    "COIN".to_string(),
+                    vec![make_auto_assign(
+                        "COIN",
+                        "asset_classes",
+                        "DIGITAL_ASSETS",
+                        10000,
+                    )],
+                ),
+            ]),
+        };
+        (holdings, taxonomies)
+    }
+
+    #[tokio::test]
+    async fn look_through_weighs_countries_by_value_and_keeps_unknown_and_crypto_apart() {
+        let (holdings, taxonomies) = look_through_fixture();
+        let svc = AllocationService::new(Arc::new(NoopHoldings), Arc::new(taxonomies));
+        let exposure = svc.compute_look_through_exposure(&holdings, "USD").unwrap();
+
+        // Cash is left out: shares are of the invested value.
+        assert_eq!(exposure.total_value, dec!(1000));
+        let countries = &exposure.countries;
+        let rows: Vec<(&str, Decimal)> = countries
+            .categories
+            .iter()
+            .map(|row| (row.category_id.as_str(), row.value))
+            .collect();
+        assert_eq!(
+            rows,
+            vec![
+                ("country_US", dec!(720)),
+                ("country_JP", dec!(60)),
+                (UNKNOWN_CATEGORY_ID, dec!(120)),
+                (CRYPTO_CATEGORY_ID, dec!(100)),
+            ]
+        );
+        assert_eq!(countries.covered_value, dec!(780));
+        assert_eq!(countries.uncovered_value, dec!(120));
+        assert_eq!(countries.crypto_value, dec!(100));
+        let us = &countries.categories[0];
+        assert_eq!(us.percentage, dec!(72));
+        assert_eq!(us.group_id.as_deref(), Some("R20"));
+        let contributors: Vec<(&str, Decimal)> = us
+            .contributors
+            .iter()
+            .map(|row| (row.asset_id.as_str(), row.value))
+            .collect();
+        assert_eq!(
+            contributors,
+            vec![("FUND", dec!(420)), ("STOCK", dec!(300))]
+        );
+    }
+
+    #[tokio::test]
+    async fn look_through_rolls_sectors_up_and_describes_each_asset() {
+        let (holdings, taxonomies) = look_through_fixture();
+        let svc = AllocationService::new(Arc::new(NoopHoldings), Arc::new(taxonomies));
+        let exposure = svc.compute_look_through_exposure(&holdings, "USD").unwrap();
+
+        let sectors: Vec<(&str, Decimal)> = exposure
+            .sectors
+            .categories
+            .iter()
+            .map(|row| (row.category_id.as_str(), row.value))
+            .collect();
+        assert_eq!(
+            sectors,
+            vec![("45", dec!(900)), (CRYPTO_CATEGORY_ID, dec!(100))]
+        );
+
+        let kinds: Vec<(&str, ExposureAssetKind)> = exposure
+            .assets
+            .iter()
+            .map(|asset| (asset.asset_id.as_str(), asset.kind))
+            .collect();
+        assert_eq!(
+            kinds,
+            vec![
+                ("FUND", ExposureAssetKind::Fund),
+                ("STOCK", ExposureAssetKind::Stock),
+                ("COIN", ExposureAssetKind::Crypto),
+            ]
+        );
+        let fund = &exposure.assets[0];
+        assert_eq!(fund.countries.covered, dec!(0.8));
+        assert_eq!(fund.countries.categories, 2);
+        assert_eq!(fund.countries.sources, vec!["import".to_string()]);
+        assert_eq!(
+            fund.countries.as_of,
+            chrono::NaiveDate::from_ymd_opt(2026, 11, 30)
+        );
+        assert_eq!(fund.sectors.covered, dec!(1));
+        assert_eq!(fund.sectors.as_of, None);
+    }
+
+    #[tokio::test]
+    async fn allocations_show_crypto_apart_from_unknown_regions() {
+        let (holdings, taxonomies) = look_through_fixture();
+        let svc = AllocationService::new(Arc::new(NoopHoldings), Arc::new(taxonomies));
+        let allocations = svc
+            .compute_allocations_from_holdings(&holdings, "USD", &[])
+            .await
+            .unwrap();
+        let ids: Vec<&str> = allocations
+            .regions
+            .categories
+            .iter()
+            .map(|row| row.category_id.as_str())
+            .collect();
+        assert!(ids.contains(&CRYPTO_CATEGORY_ID), "{ids:?}");
+        let crypto = allocations
+            .regions
+            .categories
+            .iter()
+            .find(|row| row.category_id == CRYPTO_CATEGORY_ID)
+            .unwrap();
+        assert_eq!(crypto.value, dec!(100));
+        assert_eq!(crypto.category_name, "Crypto");
     }
 
     #[tokio::test]

@@ -42,6 +42,10 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
             post(handlers::get_portfolio_allocations),
         )
         .route(
+            "/allocations/exposure/query",
+            post(handlers::get_look_through_exposure),
+        )
+        .route(
             "/allocations/holdings",
             get(handlers::get_holdings_by_allocation_for_account),
         )

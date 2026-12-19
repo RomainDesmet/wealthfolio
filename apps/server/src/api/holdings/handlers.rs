@@ -10,7 +10,7 @@ use wealthfolio_core::{
     accounts::{AccountPurpose, AccountServiceTrait, TrackingMode},
     lots::AssetLotView,
     portfolio::{
-        allocation::{AllocationHoldings, PortfolioAllocations},
+        allocation::{AllocationHoldings, LookThroughExposure, PortfolioAllocations},
         holdings::{Holding, HoldingsListResponse, HoldingsScope},
         snapshot::{
             check_holdings_import as validate_holdings_import, holdings_import_data_source,
@@ -483,6 +483,24 @@ pub async fn get_portfolio_allocations(
             .await?
     };
     Ok(Json(allocations))
+}
+
+/// Country and sector exposure of the scope, looking inside funds.
+pub async fn get_look_through_exposure(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Json(body): Json<FilterBody>,
+) -> ApiResult<Json<LookThroughExposure>> {
+    let base = state
+        .base_currency
+        .read()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .clone();
+    let resolved = resolve_holdings_scope(&body.filter, &state)?;
+    let exposure = state
+        .allocation_service
+        .get_look_through_exposure(&resolved.account_ids, &base, &resolved.scope_id)
+        .await?;
+    Ok(Json(exposure))
 }
 
 pub async fn get_holdings_by_allocation(

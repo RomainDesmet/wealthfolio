@@ -127,6 +127,7 @@ diesel::table! {
         source -> Text,
         created_at -> Text,
         updated_at -> Text,
+        as_of -> Nullable<Text>,
     }
 }
 
