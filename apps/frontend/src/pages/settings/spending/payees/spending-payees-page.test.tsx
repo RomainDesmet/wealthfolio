@@ -472,6 +472,7 @@ it("saves only what changed, and refreshes what shows payees", async () => {
       QueryKeys.SPENDING_EVENTS,
       QueryKeys.SPENDING_TREASURY,
       QueryKeys.FINANCIAL_PROFILE,
+      QueryKeys.ALERTS,
     ]),
   );
 });
