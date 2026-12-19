@@ -5,6 +5,7 @@ use std::collections::HashMap;
 
 use crate::cash_activities::CashActivity;
 use crate::payees::ActivityPayees;
+use crate::refund_links::refund_original_ids;
 
 /// At least this many choices must agree, and be at least three in four of
 /// them, so a payee used for several things is left for the user to choose.
@@ -21,13 +22,18 @@ impl<'a> CategoryVotes<'a> {
     /// Single, bulk and confirmed assistant choices vote. What a rule, an
     /// import, the assistant or an earlier run set does not, so a result never
     /// supports itself, and neither does a split row, which has no one
-    /// category. Rows of merged payees vote for the payee shown.
+    /// category. Nor does a linked refund: its category is copied from the
+    /// purchases it names (stored as "manual"), so it would vote twice for one
+    /// choice. Rows of merged payees vote for the payee shown.
     pub fn new(
         activities: impl IntoIterator<Item = &'a CashActivity>,
         payees: &'a ActivityPayees,
     ) -> Self {
         let mut by_payee: HashMap<_, HashMap<_, usize>> = HashMap::new();
-        for row in activities.into_iter().filter(|row| row.splits.is_empty()) {
+        for row in activities
+            .into_iter()
+            .filter(|row| row.splits.is_empty() && refund_original_ids(&row.activity).is_empty())
+        {
             let Some(payee) = payees.payee(&row.activity.id) else {
                 continue;
             };
@@ -162,6 +168,23 @@ mod tests {
         let votes = CategoryVotes::new(&rows, &payees);
         assert_eq!(votes.by_payee[&("cafe", SPENDING)]["food"], 1);
         assert_eq!(votes.by_payee.len(), 1);
+    }
+
+    /// A linked refund carries its purchase's category, stored as "manual":
+    /// one choice by hand, not two.
+    #[tokio::test]
+    async fn a_linked_refund_does_not_vote_for_the_category_it_copied() {
+        let mut rows = vec![
+            row(0, "spending", &[("electronics", SPENDING, "manual")]),
+            row(1, "spending", &[("electronics", SPENDING, "manual")]),
+            row(2, "spending", &[]),
+        ];
+        rows[1].activity.metadata =
+            Some(json!({ crate::refund_links::REFUND_OF_METADATA_KEY: ["0"] }));
+        let payees = payees_of(&rows, |_| "cafe").await;
+        let votes = CategoryVotes::new(&rows, &payees);
+        assert_eq!(votes.category_for("cafe", SPENDING), None);
+        assert_eq!(votes.by_payee[&("cafe", SPENDING)]["electronics"], 1);
     }
 
     /// The rows of a merged payee count with those of the payee shown, and
