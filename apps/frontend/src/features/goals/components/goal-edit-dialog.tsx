@@ -28,18 +28,6 @@ export function GoalEditDialog({ goal, open, onClose }: Props) {
   const { t } = useTranslation();
   const { updateMutation } = useGoalMutations();
 
-  const goalTypeLabels = useMemo<Record<Goal["goalType"], string>>(
-    () => ({
-      retirement: t("goals:edit.type_retirement"),
-      education: t("goals:edit.type_education"),
-      home: t("goals:edit.type_home"),
-      car: t("goals:edit.type_car"),
-      wedding: t("goals:edit.type_wedding"),
-      custom_save_up: t("goals:edit.type_custom_save_up"),
-    }),
-    [t],
-  );
-
   const lifecycleOptions = useMemo<
     {
       value: Goal["statusLifecycle"];
@@ -134,7 +122,7 @@ export function GoalEditDialog({ goal, open, onClose }: Props) {
                   <p className="text-sm font-medium">{t("goals:edit.goal_type")}</p>
                   <p className="text-muted-foreground text-xs">{t("goals:edit.goal_type_hint")}</p>
                 </div>
-                <Badge variant="secondary">{goalTypeLabels[goal.goalType]}</Badge>
+                <Badge variant="secondary">{t(`goals:type.${goal.goalType}`)}</Badge>
               </div>
             </div>
 

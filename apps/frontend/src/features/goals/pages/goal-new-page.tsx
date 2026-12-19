@@ -20,14 +20,23 @@ import {
   CardHeader,
   CardTitle,
 } from "@wealthfolio/ui/components/ui/card";
-import { Icons } from "@wealthfolio/ui/components/ui/icons";
 import { Textarea } from "@wealthfolio/ui/components/ui/textarea";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useEffectOnChange } from "@/hooks/use-effect-on-change";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useCreateGoalFlow } from "../hooks/use-create-goal-flow";
+import { useGoalsInsights } from "../hooks/use-goal-insights";
 import { useGoals } from "../hooks/use-goals";
+import {
+  clampReserveMonths,
+  DEFAULT_RESERVE_MONTHS,
+  emergencyFundTarget,
+  GOAL_TYPES,
+  MAX_RESERVE_MONTHS,
+  MIN_RESERVE_MONTHS,
+} from "../insights/goal-types";
+import { useInsightFormatters } from "../insights/use-insight-formatters";
 import { toast } from "sonner";
 import {
   DEFAULT_RETIREMENT_PLAN,
@@ -53,7 +62,26 @@ interface GoalTemplate {
   description: string;
   icon: React.ReactNode;
   defaultTarget: number;
+  defaultHorizonMonths: number | null;
+  defaultAnnualReturn: number;
   requiresPlannerMode?: boolean;
+}
+
+/** `months` after `today`, as YYYY-MM-DD; empty for no date. */
+function dateInMonths(today: Date, months: number | null): string {
+  if (months == null) return "";
+  const date = new Date(today.getFullYear(), today.getMonth() + months, today.getDate());
+  return formatDateISO(date);
+}
+
+/** Whole months from today to the target date, at least one. */
+function monthsUntil(today: Date, targetDate: string): number | null {
+  if (!targetDate) return null;
+  const target = parseLocalDate(targetDate);
+  if (!Number.isFinite(target.getTime())) return null;
+  const months =
+    (target.getFullYear() - today.getFullYear()) * 12 + (target.getMonth() - today.getMonth());
+  return Math.max(1, months);
 }
 
 function hasRetirementGoal(goals: Goal[]): boolean {
@@ -91,6 +119,11 @@ export default function GoalNewPage() {
   const [description, setDescription] = useState("");
   const [targetAmount, setTargetAmount] = useState(0);
   const [targetDate, setTargetDate] = useState("");
+  const [monthlyContribution, setMonthlyContribution] = useState(0);
+  const [annualReturnPercent, setAnnualReturnPercent] = useState("");
+  const [reserveMonths, setReserveMonths] = useState(DEFAULT_RESERVE_MONTHS);
+  const { data: insights } = useGoalsInsights();
+  const monthlySpending = insights?.monthlySpending ?? null;
   const [retirementBirthYearMonth, setRetirementBirthYearMonth] = useState(
     defaultRetirementBirthYearMonth,
   );
@@ -99,58 +132,43 @@ export default function GoalNewPage() {
   );
 
   const goalTemplates = useMemo<GoalTemplate[]>(
-    () => [
-      {
-        type: "retirement",
-        title: t("goals:new.template_retirement_title"),
-        description: t("goals:new.template_retirement_description"),
-        icon: <Icons.Target className="h-6 w-6" />,
-        defaultTarget: 0,
-        requiresPlannerMode: true,
-      },
-      {
-        type: "education",
-        title: t("goals:new.template_education_title"),
-        description: t("goals:new.template_education_description"),
-        icon: <Icons.Briefcase className="h-6 w-6" />,
-        defaultTarget: 50000,
-      },
-      {
-        type: "home",
-        title: t("goals:new.template_home_title"),
-        description: t("goals:new.template_home_description"),
-        icon: <Icons.Home className="h-6 w-6" />,
-        defaultTarget: 100000,
-      },
-      {
-        type: "car",
-        title: t("goals:new.template_car_title"),
-        description: t("goals:new.template_car_description"),
-        icon: <Icons.Car className="h-6 w-6" />,
-        defaultTarget: 40000,
-      },
-      {
-        type: "wedding",
-        title: t("goals:new.template_wedding_title"),
-        description: t("goals:new.template_wedding_description"),
-        icon: <Icons.Star className="h-6 w-6" />,
-        defaultTarget: 30000,
-      },
-      {
-        type: "custom_save_up",
-        title: t("goals:new.template_custom_save_up_title"),
-        description: t("goals:new.template_custom_save_up_description"),
-        icon: <Icons.Wallet className="h-6 w-6" />,
-        defaultTarget: 10000,
-      },
-    ],
+    () =>
+      GOAL_TYPES.map((definition) => {
+        const Icon = definition.icon;
+        return {
+          type: definition.type,
+          title: t(`goals:new.template_${definition.type}_title`),
+          description: t(`goals:new.template_${definition.type}_description`),
+          icon: <Icon className="h-6 w-6" />,
+          defaultTarget: definition.defaultTarget,
+          defaultHorizonMonths: definition.defaultHorizonMonths,
+          defaultAnnualReturn: definition.defaultAnnualReturn,
+          requiresPlannerMode: definition.type === "retirement",
+        };
+      }),
     [t],
   );
 
   const retirementExists = hasRetirementGoal(goals);
   const template = goalTemplates.find((tmpl) => tmpl.type === selectedType);
   const isRetirement = selectedType === "retirement";
+  const isEmergencyFund = selectedType === "emergency_fund";
   const baseCurrency = settings?.baseCurrency ?? "USD";
+  const formatters = useInsightFormatters(baseCurrency);
+  // An emergency fund's target is its months of the Treasury tab's average spending.
+  const monthsTarget = isEmergencyFund
+    ? emergencyFundTarget(reserveMonths, monthlySpending?.averageMonthlySpending)
+    : null;
+  const effectiveTarget = monthsTarget ?? targetAmount;
+  const annualReturn = Number(annualReturnPercent.replace(",", ".")) / 100;
+  const annualReturnValid =
+    annualReturnPercent.trim() !== "" &&
+    Number.isFinite(annualReturn) &&
+    annualReturn >= 0 &&
+    annualReturn <= 0.5;
+  const monthsToDate = monthsUntil(today, targetDate);
+  const evenMonthly =
+    monthsToDate && effectiveTarget > 0 ? Math.ceil(effectiveTarget / monthsToDate) : null;
   const trimmedTitle = title.trim();
   const trimmedDescription = description.trim();
   const retirementBirthAge = ageFromBirthYearMonth(retirementBirthYearMonth, today);
@@ -183,21 +201,27 @@ export default function GoalNewPage() {
     setSelectedType(type);
     setPlannerMode("traditional");
     setTitle(nextTemplate.title);
-    setDescription(nextTemplate.description);
+    // The type's explanation stays on the template; the card quotes its own line meanwhile.
+    setDescription("");
     setTargetAmount(nextTemplate.defaultTarget);
-    setTargetDate("");
+    setTargetDate(dateInMonths(today, nextTemplate.defaultHorizonMonths));
+    setMonthlyContribution(0);
+    setAnnualReturnPercent(String(Math.round(nextTemplate.defaultAnnualReturn * 1000) / 10));
+    setReserveMonths(DEFAULT_RESERVE_MONTHS);
     setRetirementBirthYearMonth(defaultRetirementBirthYearMonth);
     setRetirementTargetAge(DEFAULT_TRADITIONAL_RETIREMENT_AGE);
   };
 
   const handleCreate = () => {
     if (!selectedType || !template || !trimmedTitle) return;
+    if (!isRetirement && !annualReturnValid) return;
+    const target = Math.max(0, effectiveTarget);
 
     const goalInput = {
       goalType: selectedType,
       title: trimmedTitle,
       description: trimmedDescription || undefined,
-      targetAmount: isRetirement ? undefined : Math.max(0, targetAmount),
+      targetAmount: isRetirement ? undefined : target,
       coverImageKey: selectedType,
       currency: baseCurrency,
       targetDate: !isRetirement && targetDate ? targetDate : undefined,
@@ -226,7 +250,17 @@ export default function GoalNewPage() {
             ),
           ),
         }
-      : undefined;
+      : {
+          // The same settings the save-up editor writes, so the first status is a real one.
+          planKind: "save_up" as const,
+          settingsJson: JSON.stringify({
+            targetDate: targetDate || undefined,
+            targetAmount: target,
+            monthlyContribution: Math.max(0, monthlyContribution),
+            expectedAnnualReturn: annualReturn,
+            ...(isEmergencyFund ? { reserveMonths } : {}),
+          }),
+        };
 
     createGoalFlow.mutate({
       goal: goalInput,
@@ -423,18 +457,68 @@ export default function GoalNewPage() {
 
                   {!isRetirement && (
                     <>
-                      <div className="space-y-2">
-                        <Label htmlFor="goal-target-amount">{t("goals:new.target_amount")}</Label>
-                        <MoneyInput
-                          name="goal-target-amount"
-                          aria-label={t("goals:new.target_amount")}
-                          value={targetAmount}
-                          onValueChange={(value) => setTargetAmount(value ?? 0)}
-                          thousandSeparator
-                          maxDecimalPlaces={2}
-                          className="w-full"
-                        />
-                      </div>
+                      {isEmergencyFund && (
+                        <div className="space-y-2 sm:col-span-2">
+                          <Label htmlFor="goal-reserve-months">
+                            {t("goals:insight.emergency.field_months")}
+                          </Label>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <Input
+                              id="goal-reserve-months"
+                              type="number"
+                              inputMode="decimal"
+                              min={MIN_RESERVE_MONTHS}
+                              max={MAX_RESERVE_MONTHS}
+                              step={0.5}
+                              value={reserveMonths}
+                              onChange={(event) => {
+                                const next = Number(event.target.value);
+                                if (Number.isFinite(next) && next > 0) {
+                                  setReserveMonths(clampReserveMonths(next));
+                                }
+                              }}
+                              className="w-28 tabular-nums"
+                            />
+                            {monthsTarget != null && monthlySpending && (
+                              <p className="text-sm" data-testid="emergency-fund-target">
+                                {t("goals:new.emergency_target", {
+                                  amount: formatters.amount(monthsTarget),
+                                  monthly: formatters.amount(
+                                    monthlySpending.averageMonthlySpending,
+                                  ),
+                                })}
+                              </p>
+                            )}
+                          </div>
+                          <p className="text-muted-foreground text-xs leading-relaxed">
+                            {monthlySpending
+                              ? t("goals:new.emergency_hint", {
+                                  from: monthlySpending.averageFrom
+                                    ? formatters.month(`${monthlySpending.averageFrom}-01`)
+                                    : "—",
+                                  to: monthlySpending.averageTo
+                                    ? formatters.month(`${monthlySpending.averageTo}-01`)
+                                    : "—",
+                                })
+                              : t("goals:insight.emergency.no_spending")}
+                          </p>
+                        </div>
+                      )}
+
+                      {monthsTarget == null && (
+                        <div className="space-y-2">
+                          <Label htmlFor="goal-target-amount">{t("goals:new.target_amount")}</Label>
+                          <MoneyInput
+                            name="goal-target-amount"
+                            aria-label={t("goals:new.target_amount")}
+                            value={targetAmount}
+                            onValueChange={(value) => setTargetAmount(value ?? 0)}
+                            thousandSeparator
+                            maxDecimalPlaces={2}
+                            className="w-full"
+                          />
+                        </div>
+                      )}
 
                       <div className="space-y-2">
                         <Label htmlFor="goal-target-date">{t("goals:new.target_date")}</Label>
@@ -445,7 +529,58 @@ export default function GoalNewPage() {
                         />
                       </div>
 
-                      <div className="text-muted-foreground flex items-end text-xs leading-relaxed">
+                      <div className="space-y-2">
+                        <Label htmlFor="goal-monthly-contribution">
+                          {t("goals:new.monthly_contribution")}
+                        </Label>
+                        <MoneyInput
+                          name="goal-monthly-contribution"
+                          aria-label={t("goals:new.monthly_contribution")}
+                          value={monthlyContribution}
+                          onValueChange={(value) => setMonthlyContribution(value ?? 0)}
+                          thousandSeparator
+                          maxDecimalPlaces={2}
+                          className="w-full"
+                        />
+                        {evenMonthly != null && (
+                          <p className="text-muted-foreground text-xs">
+                            {t("goals:new.even_monthly_hint", {
+                              amount: formatters.amount(evenMonthly),
+                            })}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="goal-annual-return">{t("goals:new.annual_return")}</Label>
+                        <div className="relative">
+                          <Input
+                            id="goal-annual-return"
+                            inputMode="decimal"
+                            value={annualReturnPercent}
+                            onChange={(event) =>
+                              setAnnualReturnPercent(event.target.value.replace(/[^\d.,]/g, ""))
+                            }
+                            className="w-full pe-8 tabular-nums"
+                            aria-invalid={!annualReturnValid}
+                          />
+                          <span className="text-muted-foreground pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-sm">
+                            %
+                          </span>
+                        </div>
+                        <p
+                          className={cn(
+                            "text-xs",
+                            annualReturnValid ? "text-muted-foreground" : "text-destructive",
+                          )}
+                        >
+                          {annualReturnValid
+                            ? t("goals:new.annual_return_hint")
+                            : t("goals:new.annual_return_invalid")}
+                        </p>
+                      </div>
+
+                      <div className="text-muted-foreground flex items-end text-xs leading-relaxed sm:col-span-2">
                         {t("goals:new.funding_hint")}
                       </div>
                     </>
@@ -473,7 +608,9 @@ export default function GoalNewPage() {
               <Button
                 className="flex-1"
                 onClick={handleCreate}
-                disabled={createGoalFlow.isPending || !trimmedTitle}
+                disabled={
+                  createGoalFlow.isPending || !trimmedTitle || (!isRetirement && !annualReturnValid)
+                }
               >
                 {createGoalFlow.isPending ? t("goals:new.creating") : t("goals:new.create_goal")}
               </Button>

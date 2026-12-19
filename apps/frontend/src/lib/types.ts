@@ -1093,7 +1093,13 @@ export interface SettingsContextType {
   setAccountsGrouped: (value: boolean) => void;
 }
 
-export type GoalType = "retirement" | "education" | "wedding" | "home" | "car" | "custom_save_up";
+export type GoalType =
+  | "retirement"
+  | "emergency_fund"
+  | "home"
+  | "education"
+  | "project"
+  | "custom_save_up";
 export type GoalLifecycle = "active" | "achieved" | "archived";
 export type GoalHealth = "on_track" | "at_risk" | "off_track" | "not_applicable";
 export type PlanKind = "retirement" | "save_up";
@@ -2919,6 +2925,25 @@ export interface TargetReconciliation {
   annualInvestmentFeeRate: number;
 }
 
+/** Where a goal stands; computed by crates/core/src/planning/goal_status.rs. */
+export type GoalProgressStatus = "reached" | "ahead" | "on_track" | "compromised" | "undetermined";
+
+export type RequiredReturnKind =
+  | "already_reached"
+  | "rate"
+  | "contributions_suffice"
+  | "impossible"
+  | "past_date"
+  | "no_target_date"
+  | "not_applicable";
+
+/** The annual return at which the planned contributions reach the target on time. */
+export interface RequiredReturnDTO {
+  kind: RequiredReturnKind;
+  /** Effective annual rate (0.03 = 3 %); see `RequiredReturnKind` for when it is set. */
+  annualRate: number | null;
+}
+
 export interface SaveUpOverviewDTO {
   currentValue: number;
   targetAmount: number;
@@ -2928,6 +2953,10 @@ export interface SaveUpOverviewDTO {
   requiredMonthlyContribution: number;
   projectedCompletionDate: string | null;
   trajectory: SaveUpTrajectoryPointDTO[];
+  status: GoalProgressStatus;
+  /** Projected share of the target on the target date; null without a date. */
+  projectedRatio: number | null;
+  requiredAnnualReturn: RequiredReturnDTO;
 }
 
 export interface SaveUpPreviewInputDTO {

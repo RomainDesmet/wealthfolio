@@ -70,12 +70,12 @@
     "years_left_one": "剩 {{count}} 年",
     "years_left_other": "剩 {{count}} 年",
     "years_months_left": "剩 {{years}} 年 {{months}} 個月",
-    "quote_car": "為未來的旅程",
     "quote_home": "一個屬於自己的家",
     "quote_education": "為下一段學習旅程",
     "quote_retirement": "悠長而從容的退休生活",
-    "quote_wedding": "值得紀念的那一天",
-    "quote_custom_save_up": "一點一滴累積"
+    "quote_custom_save_up": "一點一滴累積",
+    "quote_emergency_fund": "以備不時之需",
+    "quote_project": "為了接下來的事"
   },
   "dashboard": {
     "subtitle": "追蹤並規劃你的財務目標",
@@ -406,12 +406,6 @@
     "description_standard": "目標金額、目標日期與資金配置會保留在目標計畫中。",
     "goal_type": "目標類型",
     "goal_type_hint": "建立後便無法變更，以維持規劃工具的邏輯一致。",
-    "type_retirement": "退休",
-    "type_education": "教育",
-    "type_home": "購屋",
-    "type_car": "購車",
-    "type_wedding": "婚禮",
-    "type_custom_save_up": "儲蓄目標",
     "title_label": "標題",
     "title_placeholder": "目標名稱",
     "title_required": "標題為必填。",
@@ -436,14 +430,10 @@
     "subtitle": "選取你想要規劃的內容",
     "template_retirement_title": "退休",
     "template_retirement_description": "為退休後的生活預作準備",
-    "template_education_title": "教育",
-    "template_education_description": "準備學費、書籍與課程所需資金",
-    "template_home_title": "購屋",
-    "template_home_description": "為自己的房子準備頭期款",
-    "template_car_title": "購車",
-    "template_car_description": "為我的下一輛車準備的資金",
-    "template_wedding_title": "婚禮",
-    "template_wedding_description": "我們的婚禮日",
+    "template_education_title": "子女教育",
+    "template_education_description": "學費、住宿與學生生活，長期準備。",
+    "template_home_title": "購屋頭期款",
+    "template_home_description": "購屋的頭期款與費用，在簽約前存齊。",
     "template_custom_save_up_title": "儲蓄目標",
     "template_custom_save_up_description": "我正在為之儲蓄的某樣東西",
     "retirement_exists_error": "你已有一個進行中的退休目標。只能建立一個退休目標。",
@@ -469,9 +459,20 @@
     "retirement_age_description": "你預期停止工作的年齡",
     "target_amount": "目標金額",
     "target_date": "目標日期",
-    "funding_hint": "建立後，你可以選取資金帳戶與每月投入金額。",
+    "funding_hint": "建立後可以選擇為其供款的帳戶（例如儲蓄帳戶）。",
     "creating": "正在建立……",
-    "create_goal_button": "建立目標"
+    "create_goal_button": "建立目標",
+    "template_emergency_fund_title": "緊急預備金",
+    "template_emergency_fund_description": "應對意外的緩衝：幾個月的支出，隨時可用。目標跟隨你的平均支出。",
+    "template_project_title": "專案",
+    "template_project_description": "一趟旅行、一輛車、一場婚禮、一次裝修……在某個日期前存夠的金額。",
+    "emergency_target": "= {{amount}}（月均 {{monthly}}）",
+    "emergency_hint": "目標跟隨你的月均支出（{{from}} – {{to}}），即現金分頁用來除以現金的數字。",
+    "monthly_contribution": "計畫每月存入",
+    "even_monthly_hint": "從零開始，每月約 {{amount}} 可在日期前達到目標。",
+    "annual_return": "假設年報酬率",
+    "annual_return_hint": "用於預測；之後可修改。",
+    "annual_return_invalid": "介於 0 與 50 % 之間。"
   },
   "guide": {
     "title": "退休指南",
@@ -544,11 +545,11 @@
   },
   "type": {
     "retirement": "退休",
-    "education": "教育",
-    "home": "購屋",
-    "car": "購車",
-    "wedding": "婚禮",
-    "custom_save_up": "儲蓄目標"
+    "education": "子女教育",
+    "home": "購屋頭期款",
+    "custom_save_up": "儲蓄目標",
+    "emergency_fund": "緊急預備金",
+    "project": "專案"
   },
   "detail": {
     "not_found_title": "找不到目標",
@@ -741,19 +742,15 @@
     "headline_setup_prefix": "設定一個目標以",
     "headline_setup_emphasis": "追蹤",
     "headline_setup_suffix": " {{title}}。",
-    "status_reached": "已達成",
     "headline_reached_prefix": "你已",
     "headline_reached_emphasis": "達成",
     "headline_reached_suffix": " {{title}}。",
-    "status_on_track": "進度正常",
     "headline_on_track_prefix": "你",
     "headline_on_track_emphasis": "進度正常",
     "headline_on_track_suffix": "，將在 {{date}} 前達成 {{title}}。",
-    "status_at_risk": "可能無法達成",
     "headline_at_risk_prefix": "{{title}}",
     "headline_at_risk_emphasis": "接近",
     "headline_at_risk_suffix": "，但在 {{date}} 前仍無法完全達成。",
-    "status_off_track": "進度落後",
     "headline_off_track_prefix": "你",
     "headline_off_track_emphasis": "存在缺口",
     "headline_off_track_suffix": "，無法在 {{date}} 前達成 {{title}}。",
@@ -974,6 +971,72 @@
         "label": "退休初期市場下跌",
         "description": "模型假設退休第一年市場下跌30%。"
       }
+    }
+  },
+  "insight": {
+    "status": {
+      "reached": "已達成",
+      "ahead": "超前",
+      "on_track": "進展順利",
+      "compromised": "有風險",
+      "undetermined": "待完善"
+    },
+    "reason": {
+      "reached": "目標金額已存齊。",
+      "marked_achieved": "已標記為達成：其金額已固定。",
+      "projected_share": "依此速度，到目標日期你將達到目標的 {{percent}}。",
+      "completion_date": "依此速度，目標將在 {{date}} 達成。",
+      "never_reached": "依此速度，目標永遠無法達成。",
+      "past_due": "目標日期已過，已存齊目標的 {{percent}}。",
+      "success_probability": "在 {{percent}} 的模擬市場中，計畫可維持到 {{age}} 歲。",
+      "no_target": "未設定目標金額。",
+      "no_plan": "退休計畫尚未填寫。",
+      "valuation_unavailable": "關聯帳戶的價值無法取得（缺少價格或匯率）。"
+    },
+    "required_return": {
+      "label": "所需報酬率",
+      "rate": "每年 {{rate}}",
+      "contributions_suffice": "無需：存入已足夠",
+      "contributions_suffice_down_to": "無需：即使每年 {{rate}}，存入也足夠",
+      "impossible": "不增加存入則無法實現",
+      "already_reached": "已達成",
+      "past_date": "已過目標日期",
+      "no_target_date": "無目標日期",
+      "not_applicable": "—"
+    },
+    "per_month": "{{amount}}/月",
+    "metric": {
+      "assumed_return": "假設：每年 {{rate}}",
+      "required_monthly": "所需每月存入",
+      "planned_monthly": "計畫：{{amount}}",
+      "success_probability": "成功機率",
+      "success_probability_detail": "2,000 個模擬市場中計畫可維持的比例",
+      "projected_share": "目標日期的預測",
+      "projected_share_detail": "{{date}} 時占目標的比例",
+      "completion": "預計達成時間",
+      "completion_detail": "依計畫速度"
+    },
+    "next": {
+      "mark_achieved": "金額已存齊：標記為達成會固定其金額。",
+      "link_accounts": "尚無帳戶為此目標供款：關聯一個帳戶即可追蹤進度。",
+      "set_target_amount": "設定目標金額後即可計算狀態與所需報酬率。",
+      "set_target_date": "設定目標日期後即可計算所需報酬率與每月存入。",
+      "past_due": "調整日期或金額會重新計算狀態。",
+      "raise_monthly": "每月 {{amount}}（比計畫多 {{extra}}），目標將在目標日期達成。",
+      "or_later": "依目前速度，將在 {{date}} 達成。",
+      "raise_monthly_retirement": "每月 {{amount}}，可在計畫年齡存齊所需資本。",
+      "keep_pace": "依目前速度，目標將在 {{date}} 達成。",
+      "keep_pace_ahead": "依目前速度，目標將在 {{date}} 達成，早於目標日期。",
+      "keep_pace_undated": "依目前速度，目標保持在軌道上。",
+      "open_retirement_plan": "情境與調節項在下方的退休計畫中。",
+      "check_valuations": "健康中心會顯示缺少哪個價格或匯率。"
+    },
+    "emergency": {
+      "field_months": "支出月數",
+      "months_value": "{{months}} 個月",
+      "hint_months": "乘以現金分頁中的月均支出 {{amount}}。",
+      "basis": "目標：{{months}} 個月 × 月均支出 {{amount}}（{{from}} – {{to}}，與現金分頁相同）。",
+      "no_spending": "尚無完整月份的支出：以輸入的金額為目標。"
     }
   }
 }

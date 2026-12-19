@@ -70,12 +70,12 @@
     "years_left_one": "残り{{count}}年",
     "years_left_other": "残り{{count}}年",
     "years_months_left": "残り{{years}}年{{months}}ヶ月",
-    "quote_car": "これからの道のりのために",
     "quote_home": "帰る場所のために",
     "quote_education": "これからの学びのために",
     "quote_retirement": "ゆったりとした午後のために",
-    "quote_wedding": "忘れられない一日のために",
-    "quote_custom_save_up": "少しずつ、こつこつと"
+    "quote_custom_save_up": "少しずつ、こつこつと",
+    "quote_emergency_fund": "もしもの日のために",
+    "quote_project": "これからのために"
   },
   "dashboard": {
     "subtitle": "財務目標を追跡・計画",
@@ -406,12 +406,6 @@
     "description_standard": "目標金額、目標日、資金設定は目標プラン側で管理されます。",
     "goal_type": "目標タイプ",
     "goal_type_hint": "プランナーのロジックの一貫性を保つため、作成後は変更できません。",
-    "type_retirement": "老後資金",
-    "type_education": "教育資金",
-    "type_home": "住宅購入",
-    "type_car": "車の購入",
-    "type_wedding": "結婚式",
-    "type_custom_save_up": "貯蓄目標",
     "title_label": "タイトル",
     "title_placeholder": "目標名",
     "title_required": "タイトルは必須です。",
@@ -436,14 +430,10 @@
     "subtitle": "何のために計画するかを選択",
     "template_retirement_title": "老後資金",
     "template_retirement_description": "仕事を離れた後の人生を、長く続けるために",
-    "template_education_title": "教育資金",
-    "template_education_description": "学費・書籍・講座のための資金",
-    "template_home_title": "住宅購入",
-    "template_home_description": "マイホームの頭金",
-    "template_car_title": "車の購入",
-    "template_car_description": "次の車のための資金",
-    "template_wedding_title": "結婚式",
-    "template_wedding_description": "ふたりの結婚式のために",
+    "template_education_title": "子どもの教育費",
+    "template_education_description": "学費、住居、学生生活の費用を長期で準備します。",
+    "template_home_title": "住宅の頭金",
+    "template_home_description": "住宅購入の頭金と諸費用を、契約前に貯めます。",
     "template_custom_save_up_title": "貯蓄目標",
     "template_custom_save_up_description": "貯めたい何かのために",
     "retirement_exists_error": "有効な老後資金の目標がすでに存在します。老後資金の目標は1つのみ作成できます。",
@@ -469,9 +459,20 @@
     "retirement_age_description": "働くのをやめる予定の年齢",
     "target_amount": "目標金額",
     "target_date": "目標日",
-    "funding_hint": "資金に充てる口座と毎月の積立額は作成後に設定できます。",
+    "funding_hint": "積み立てる口座（普通預金など）は作成後に選べます。",
     "creating": "作成中...",
-    "create_goal_button": "目標を作成"
+    "create_goal_button": "目標を作成",
+    "template_emergency_fund_title": "生活防衛資金",
+    "template_emergency_fund_description": "予期せぬ出費への備え：すぐに使える数か月分の支出。目標は平均支出に連動します。",
+    "template_project_title": "プロジェクト",
+    "template_project_description": "旅行、車、結婚式、リフォーム… 期日までに貯める金額。",
+    "emergency_target": "= {{amount}}（平均 月{{monthly}}）",
+    "emergency_hint": "目標は月平均支出（{{from}} – {{to}}）に連動します。キャッシュタブが残高を割る数字です。",
+    "monthly_contribution": "予定の毎月の積立額",
+    "even_monthly_hint": "ゼロから始めると、毎月約{{amount}}で期日に目標に届きます。",
+    "annual_return": "想定年利回り",
+    "annual_return_hint": "予測に使います。後から変更できます。",
+    "annual_return_invalid": "0〜50 % の範囲です。"
   },
   "guide": {
     "title": "リタイアメントガイド",
@@ -544,11 +545,11 @@
   },
   "type": {
     "retirement": "老後資金",
-    "education": "教育資金",
-    "home": "住宅購入",
-    "car": "車の購入",
-    "wedding": "結婚式",
-    "custom_save_up": "貯蓄目標"
+    "education": "子どもの教育費",
+    "home": "住宅の頭金",
+    "custom_save_up": "貯蓄目標",
+    "emergency_fund": "生活防衛資金",
+    "project": "プロジェクト"
   },
   "detail": {
     "not_found_title": "目標が見つかりません",
@@ -741,19 +742,15 @@
     "headline_setup_prefix": "目標を設定して",
     "headline_setup_emphasis": "進捗を追跡",
     "headline_setup_suffix": "しましょう — {{title}}。",
-    "status_reached": "達成",
     "headline_reached_prefix": "目標を",
     "headline_reached_emphasis": "達成",
     "headline_reached_suffix": "しました — {{title}}。",
-    "status_on_track": "順調",
     "headline_on_track_prefix": "現在",
     "headline_on_track_emphasis": "順調",
     "headline_on_track_suffix": "です — {{title}}は{{date}}までに達成見込みです。",
-    "status_at_risk": "要注意",
     "headline_at_risk_prefix": "{{title}}は",
     "headline_at_risk_emphasis": "あと少し",
     "headline_at_risk_suffix": "ですが、{{date}}までには達成しきれない見込みです。",
-    "status_off_track": "遅れ",
     "headline_off_track_prefix": "このままでは",
     "headline_off_track_emphasis": "不足",
     "headline_off_track_suffix": "します — {{title}}は{{date}}までに達成できない見込みです。",
@@ -971,6 +968,72 @@
         "label": "退職初期の市場急落",
         "description": "退職1年目に市場が30%下落するモデルです。"
       }
+    }
+  },
+  "insight": {
+    "status": {
+      "reached": "達成",
+      "ahead": "前倒し",
+      "on_track": "順調",
+      "compromised": "未達のおそれ",
+      "undetermined": "要入力"
+    },
+    "reason": {
+      "reached": "目標額が貯まっています。",
+      "marked_achieved": "達成済みに設定：評価額は固定されています。",
+      "projected_share": "このペースでは、期日に目標の{{percent}}に達します。",
+      "completion_date": "このペースでは、{{date}}に目標に達します。",
+      "never_reached": "このペースでは、目標に達しません。",
+      "past_due": "期日を過ぎ、目標の{{percent}}が貯まっています。",
+      "success_probability": "シミュレーションした市場の{{percent}}で、プランは{{age}}歳まで持ちます。",
+      "no_target": "目標額が設定されていません。",
+      "no_plan": "退職プランがまだ入力されていません。",
+      "valuation_unavailable": "紐づく口座の評価額を取得できません（価格または為替レートがありません）。"
+    },
+    "required_return": {
+      "label": "必要な利回り",
+      "rate": "年{{rate}}",
+      "contributions_suffice": "不要：積立だけで足ります",
+      "contributions_suffice_down_to": "不要：年{{rate}}でも積立だけで足ります",
+      "impossible": "積立を増やさなければ不可能",
+      "already_reached": "達成済み",
+      "past_date": "期日を経過",
+      "no_target_date": "期日なし",
+      "not_applicable": "—"
+    },
+    "per_month": "月{{amount}}",
+    "metric": {
+      "assumed_return": "想定：年{{rate}}",
+      "required_monthly": "必要な毎月の積立額",
+      "planned_monthly": "予定：{{amount}}",
+      "success_probability": "成功確率",
+      "success_probability_detail": "シミュレーションした2,000の市場のうちプランが持つ割合",
+      "projected_share": "期日時点の予測",
+      "projected_share_detail": "{{date}}時点の目標に対する割合",
+      "completion": "予測達成時期",
+      "completion_detail": "予定のペースで"
+    },
+    "next": {
+      "mark_achieved": "目標額が貯まりました：達成済みにすると評価額が固定されます。",
+      "link_accounts": "この目標にはまだ口座がありません：口座を紐づけると進捗を追えます。",
+      "set_target_amount": "目標額があると、状況と必要な利回りを計算できます。",
+      "set_target_date": "期日があると、必要な利回りと積立額を計算できます。",
+      "past_due": "期日をずらすか金額を調整すると、状況が再計算されます。",
+      "raise_monthly": "毎月{{amount}}（予定より{{extra}}多く）で、期日に目標に達します。",
+      "or_later": "現在のペースでは{{date}}になります。",
+      "raise_monthly_retirement": "毎月{{amount}}で、予定の年齢に必要な資金が貯まります。",
+      "keep_pace": "現在のペースでは、{{date}}に目標に達します。",
+      "keep_pace_ahead": "現在のペースでは、期日より前の{{date}}に目標に達します。",
+      "keep_pace_undated": "現在のペースで、目標は計画どおりです。",
+      "open_retirement_plan": "シナリオと調整項目は下の退職プランにあります。",
+      "check_valuations": "ヘルスセンターで不足している価格や為替レートを確認できます。"
+    },
+    "emergency": {
+      "field_months": "支出の月数",
+      "months_value": "{{months}}か月",
+      "hint_months": "キャッシュタブの月平均支出{{amount}}を掛けます。",
+      "basis": "目標：{{months}}か月 × 月平均支出{{amount}}（{{from}} – {{to}}、キャッシュタブと同じ）。",
+      "no_spending": "まだ1か月分の支出データがありません：入力した金額が目標です。"
     }
   }
 }

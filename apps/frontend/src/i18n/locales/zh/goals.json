@@ -70,12 +70,12 @@
     "years_left_one": "剩 {{count}} 年",
     "years_left_other": "剩 {{count}} 年",
     "years_months_left": "剩 {{years}} 年 {{months}} 个月",
-    "quote_car": "为前方的旅途",
     "quote_home": "一个可以回归的地方",
     "quote_education": "为未来的学习",
     "quote_retirement": "悠长而从容的午后",
-    "quote_wedding": "值得铭记的一天",
-    "quote_custom_save_up": "一点一滴地积累"
+    "quote_custom_save_up": "一点一滴地积累",
+    "quote_emergency_fund": "以备不时之需",
+    "quote_project": "为了接下来的事"
   },
   "dashboard": {
     "subtitle": "跟踪并规划您的财务目标",
@@ -406,12 +406,6 @@
     "description_standard": "目标金额、目标日期和资金支持保留在目标计划中。",
     "goal_type": "目标类型",
     "goal_type_hint": "创建后固定，以保持规划器逻辑一致。",
-    "type_retirement": "退休",
-    "type_education": "教育",
-    "type_home": "购房",
-    "type_car": "购车",
-    "type_wedding": "婚礼",
-    "type_custom_save_up": "储蓄目标",
     "title_label": "标题",
     "title_placeholder": "目标名称",
     "title_required": "标题为必填项。",
@@ -436,14 +430,10 @@
     "subtitle": "选择您想要规划的内容",
     "template_retirement_title": "退休",
     "template_retirement_description": "我工作之后的生活——并让它长久延续",
-    "template_education_title": "教育",
-    "template_education_description": "用于学费、书籍和课程的资金",
-    "template_home_title": "购房",
-    "template_home_description": "为自己的房子支付首付",
-    "template_car_title": "购车",
-    "template_car_description": "为我的下一辆车准备的资金",
-    "template_wedding_title": "婚礼",
-    "template_wedding_description": "我们的婚礼日",
+    "template_education_title": "子女教育",
+    "template_education_description": "学费、住宿和学生生活，长期准备。",
+    "template_home_title": "购房首付",
+    "template_home_description": "购房的首付和费用，在签约前攒齐。",
     "template_custom_save_up_title": "储蓄目标",
     "template_custom_save_up_description": "我正在为之储蓄的某样东西",
     "retirement_exists_error": "您已有一个活跃的退休目标。仅允许一个退休目标。",
@@ -469,9 +459,20 @@
     "retirement_age_description": "您预期停止工作的年龄",
     "target_amount": "目标金额",
     "target_date": "目标日期",
-    "funding_hint": "创建后您可以选择资金账户和每月供款。",
+    "funding_hint": "创建后可以选择为其供款的账户（例如储蓄账户）。",
     "creating": "正在创建……",
-    "create_goal_button": "创建目标"
+    "create_goal_button": "创建目标",
+    "template_emergency_fund_title": "应急储备金",
+    "template_emergency_fund_description": "应对意外的缓冲：几个月的支出，随时可用。目标跟随你的平均支出。",
+    "template_project_title": "项目",
+    "template_project_description": "一次旅行、一辆车、一场婚礼、一次装修……在某个日期前攒够的金额。",
+    "emergency_target": "= {{amount}}（月均 {{monthly}}）",
+    "emergency_hint": "目标跟随你的月均支出（{{from}} – {{to}}），即现金标签页用来除以现金的数字。",
+    "monthly_contribution": "计划每月存入",
+    "even_monthly_hint": "从零开始，每月约 {{amount}} 可在日期前达到目标。",
+    "annual_return": "假设年回报率",
+    "annual_return_hint": "用于预测；之后可修改。",
+    "annual_return_invalid": "介于 0 和 50 % 之间。"
   },
   "guide": {
     "title": "退休指南",
@@ -544,11 +545,11 @@
   },
   "type": {
     "retirement": "退休",
-    "education": "教育",
-    "home": "购房",
-    "car": "购车",
-    "wedding": "婚礼",
-    "custom_save_up": "储蓄目标"
+    "education": "子女教育",
+    "home": "购房首付",
+    "custom_save_up": "储蓄目标",
+    "emergency_fund": "应急储备金",
+    "project": "项目"
   },
   "detail": {
     "not_found_title": "未找到目标",
@@ -741,19 +742,15 @@
     "headline_setup_prefix": "设置一个目标以",
     "headline_setup_emphasis": "跟踪",
     "headline_setup_suffix": " {{title}}。",
-    "status_reached": "已达成",
     "headline_reached_prefix": "您已",
     "headline_reached_emphasis": "达成",
     "headline_reached_suffix": " {{title}}。",
-    "status_on_track": "进展顺利",
     "headline_on_track_prefix": "您",
     "headline_on_track_emphasis": "进展顺利",
     "headline_on_track_suffix": "，将在 {{date}} 前达成 {{title}}。",
-    "status_at_risk": "有风险",
     "headline_at_risk_prefix": "{{title}}",
     "headline_at_risk_emphasis": "接近",
     "headline_at_risk_suffix": "，但在 {{date}} 前未完全覆盖。",
-    "status_off_track": "偏离轨道",
     "headline_off_track_prefix": "您",
     "headline_off_track_emphasis": "存在缺口",
     "headline_off_track_suffix": "，无法在 {{date}} 前达成 {{title}}。",
@@ -971,6 +968,72 @@
         "label": "退休初期市场下跌",
         "description": "模型假设退休第一年市场下跌30%。"
       }
+    }
+  },
+  "insight": {
+    "status": {
+      "reached": "已达成",
+      "ahead": "超前",
+      "on_track": "进展顺利",
+      "compromised": "有风险",
+      "undetermined": "待完善"
+    },
+    "reason": {
+      "reached": "目标金额已攒齐。",
+      "marked_achieved": "已标记为达成：其金额已固定。",
+      "projected_share": "按此速度，到目标日期你将达到目标的 {{percent}}。",
+      "completion_date": "按此速度，目标将在 {{date}} 达成。",
+      "never_reached": "按此速度，目标永远无法达成。",
+      "past_due": "目标日期已过，已攒齐目标的 {{percent}}。",
+      "success_probability": "在 {{percent}} 的模拟市场中，计划可维持到 {{age}} 岁。",
+      "no_target": "未设置目标金额。",
+      "no_plan": "退休计划尚未填写。",
+      "valuation_unavailable": "关联账户的价值不可用（缺少价格或汇率）。"
+    },
+    "required_return": {
+      "label": "所需回报率",
+      "rate": "每年 {{rate}}",
+      "contributions_suffice": "无需：存入已足够",
+      "contributions_suffice_down_to": "无需：即使每年 {{rate}}，存入也足够",
+      "impossible": "不增加存入则无法实现",
+      "already_reached": "已达成",
+      "past_date": "已过目标日期",
+      "no_target_date": "无目标日期",
+      "not_applicable": "—"
+    },
+    "per_month": "{{amount}}/月",
+    "metric": {
+      "assumed_return": "假设：每年 {{rate}}",
+      "required_monthly": "所需每月存入",
+      "planned_monthly": "计划：{{amount}}",
+      "success_probability": "成功概率",
+      "success_probability_detail": "2,000 个模拟市场中计划可维持的比例",
+      "projected_share": "目标日期的预测",
+      "projected_share_detail": "{{date}} 时占目标的比例",
+      "completion": "预计达成时间",
+      "completion_detail": "按计划速度"
+    },
+    "next": {
+      "mark_achieved": "金额已攒齐：标记为达成会固定其金额。",
+      "link_accounts": "尚无账户为此目标供款：关联一个账户即可跟踪进度。",
+      "set_target_amount": "设置目标金额后即可计算状态和所需回报率。",
+      "set_target_date": "设置目标日期后即可计算所需回报率和每月存入。",
+      "past_due": "调整日期或金额会重新计算状态。",
+      "raise_monthly": "每月 {{amount}}（比计划多 {{extra}}），目标将在目标日期达成。",
+      "or_later": "按当前速度，将在 {{date}} 达成。",
+      "raise_monthly_retirement": "每月 {{amount}}，可在计划年龄攒齐所需资本。",
+      "keep_pace": "按当前速度，目标将在 {{date}} 达成。",
+      "keep_pace_ahead": "按当前速度，目标将在 {{date}} 达成，早于目标日期。",
+      "keep_pace_undated": "按当前速度，目标保持在轨道上。",
+      "open_retirement_plan": "情景和调节项在下方的退休计划中。",
+      "check_valuations": "健康中心会显示缺少哪个价格或汇率。"
+    },
+    "emergency": {
+      "field_months": "支出月数",
+      "months_value": "{{months}} 个月",
+      "hint_months": "乘以现金标签页中的月均支出 {{amount}}。",
+      "basis": "目标：{{months}} 个月 × 月均支出 {{amount}}（{{from}} – {{to}}，与现金标签页相同）。",
+      "no_spending": "尚无完整月份的支出：以输入的金额为目标。"
     }
   }
 }

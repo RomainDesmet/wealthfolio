@@ -70,12 +70,12 @@
     "years_left_one": "{{count}} yr left",
     "years_left_other": "{{count}} yrs left",
     "years_months_left": "{{years}}y {{months}}m left",
-    "quote_car": "for the road ahead",
     "quote_home": "a place to come home to",
     "quote_education": "for learning ahead",
     "quote_retirement": "the long slow afternoon",
-    "quote_wedding": "the day to remember",
-    "quote_custom_save_up": "a little by a little"
+    "quote_custom_save_up": "a little by a little",
+    "quote_emergency_fund": "for rainy days",
+    "quote_project": "for what comes next"
   },
   "dashboard": {
     "subtitle": "Track and plan your financial goals",
@@ -406,12 +406,6 @@
     "description_standard": "Target amount, target date, and funding stay in the goal plan.",
     "goal_type": "Goal type",
     "goal_type_hint": "Fixed after creation so the planner logic stays consistent.",
-    "type_retirement": "Retirement",
-    "type_education": "Education",
-    "type_home": "Home Purchase",
-    "type_car": "Car Purchase",
-    "type_wedding": "Wedding",
-    "type_custom_save_up": "Savings Goal",
     "title_label": "Title",
     "title_placeholder": "Goal name",
     "title_required": "Title is required.",
@@ -436,14 +430,10 @@
     "subtitle": "Choose what you want to plan for",
     "template_retirement_title": "Retirement",
     "template_retirement_description": "My life after work — and making it last",
-    "template_education_title": "Education",
-    "template_education_description": "A fund for tuition, books, and courses",
-    "template_home_title": "Home Purchase",
-    "template_home_description": "A down payment on a place of my own",
-    "template_car_title": "Car Purchase",
-    "template_car_description": "Money for my next car",
-    "template_wedding_title": "Wedding",
-    "template_wedding_description": "Our wedding day",
+    "template_education_title": "Children's education",
+    "template_education_description": "Tuition, housing and student life, on a long horizon.",
+    "template_home_title": "Home down payment",
+    "template_home_description": "The down payment and fees of a home purchase, saved before signing.",
     "template_custom_save_up_title": "Savings Goal",
     "template_custom_save_up_description": "Something I'm saving for",
     "retirement_exists_error": "You already have an active retirement goal. Only one retirement goal is allowed.",
@@ -469,9 +459,20 @@
     "retirement_age_description": "The age you expect to stop working",
     "target_amount": "Target amount",
     "target_date": "Target date",
-    "funding_hint": "You can choose funding accounts and monthly contributions after creation.",
+    "funding_hint": "You can choose the accounts that fund it (savings accounts, for example) after creation.",
     "creating": "Creating...",
-    "create_goal_button": "Create Goal"
+    "create_goal_button": "Create Goal",
+    "template_emergency_fund_title": "Emergency fund",
+    "template_emergency_fund_description": "A cushion for the unexpected: a few months of spending, available at once. The target follows your average spending.",
+    "template_project_title": "Project",
+    "template_project_description": "A trip, a car, a wedding, renovations… an amount to save by a date.",
+    "emergency_target": "= {{amount}} ({{monthly}} a month on average)",
+    "emergency_hint": "The target follows your average monthly spending ({{from}} – {{to}}), the figure the Treasury tab divides your cash by.",
+    "monthly_contribution": "Planned monthly contribution",
+    "even_monthly_hint": "Starting from zero, about {{amount}} a month reaches the target by the date.",
+    "annual_return": "Assumed annual return",
+    "annual_return_hint": "Used for the projection; it can be changed later.",
+    "annual_return_invalid": "Between 0 and 50 %."
   },
   "guide": {
     "title": "Retirement guide",
@@ -544,11 +545,11 @@
   },
   "type": {
     "retirement": "Retirement",
-    "education": "Education",
-    "home": "Home Purchase",
-    "car": "Car Purchase",
-    "wedding": "Wedding",
-    "custom_save_up": "Savings Goal"
+    "education": "Children's education",
+    "home": "Home down payment",
+    "custom_save_up": "Savings Goal",
+    "emergency_fund": "Emergency fund",
+    "project": "Project"
   },
   "detail": {
     "not_found_title": "Goal not found",
@@ -741,19 +742,15 @@
     "headline_setup_prefix": "Set a target to",
     "headline_setup_emphasis": "track",
     "headline_setup_suffix": " {{title}}.",
-    "status_reached": "Reached",
     "headline_reached_prefix": "You've",
     "headline_reached_emphasis": "reached",
     "headline_reached_suffix": " {{title}}.",
-    "status_on_track": "On track",
     "headline_on_track_prefix": "You're",
     "headline_on_track_emphasis": "on track",
     "headline_on_track_suffix": " for {{title}} by {{date}}.",
-    "status_at_risk": "At risk",
     "headline_at_risk_prefix": "{{title}} is",
     "headline_at_risk_emphasis": "close",
     "headline_at_risk_suffix": " but not fully covered by {{date}}.",
-    "status_off_track": "Off track",
     "headline_off_track_prefix": "You're",
     "headline_off_track_emphasis": "short",
     "headline_off_track_suffix": " for {{title}} by {{date}}.",
@@ -974,6 +971,72 @@
         "label": "Early market crash",
         "description": "A 30% market drop is modeled in the first retirement year."
       }
+    }
+  },
+  "insight": {
+    "status": {
+      "reached": "Reached",
+      "ahead": "Ahead",
+      "on_track": "On track",
+      "compromised": "Off track",
+      "undetermined": "To complete"
+    },
+    "reason": {
+      "reached": "The target amount is saved.",
+      "marked_achieved": "Marked as achieved: its value is frozen.",
+      "projected_share": "At this pace, you reach {{percent}} of the goal by the target date.",
+      "completion_date": "At this pace, the goal is reached in {{date}}.",
+      "never_reached": "At this pace, the goal is never reached.",
+      "past_due": "The target date has passed with {{percent}} of the goal saved.",
+      "success_probability": "In {{percent}} of simulated markets, the plan lasts to age {{age}}.",
+      "no_target": "No target amount is set.",
+      "no_plan": "The retirement plan is not filled in yet.",
+      "valuation_unavailable": "A funding account's value is unavailable (missing price or exchange rate)."
+    },
+    "required_return": {
+      "label": "Required return",
+      "rate": "{{rate}} a year",
+      "contributions_suffice": "None: contributions are enough",
+      "contributions_suffice_down_to": "None: contributions are enough, even at {{rate}} a year",
+      "impossible": "Out of reach without more contributions",
+      "already_reached": "Already reached",
+      "past_date": "Target date passed",
+      "no_target_date": "Needs a target date",
+      "not_applicable": "—"
+    },
+    "per_month": "{{amount}}/month",
+    "metric": {
+      "assumed_return": "Assumed: {{rate}} a year",
+      "required_monthly": "Monthly contribution needed",
+      "planned_monthly": "Planned: {{amount}}",
+      "success_probability": "Probability of success",
+      "success_probability_detail": "Share of 2,000 simulated markets in which the plan holds",
+      "projected_share": "Projected by the target date",
+      "projected_share_detail": "Share of the target in {{date}}",
+      "completion": "Projected completion",
+      "completion_detail": "At the planned pace"
+    },
+    "next": {
+      "mark_achieved": "The amount is saved: marking the goal achieved freezes its value.",
+      "link_accounts": "No account funds this goal yet: linking one lets its progress be tracked.",
+      "set_target_amount": "A target amount lets the status and the required return be computed.",
+      "set_target_date": "A target date lets the required return and monthly contribution be computed.",
+      "past_due": "Moving the date or adjusting the amount recomputes the status.",
+      "raise_monthly": "With {{amount}} a month ({{extra}} more than planned), the goal is reached by the target date.",
+      "or_later": "At the current pace, it would be in {{date}}.",
+      "raise_monthly_retirement": "With {{amount}} a month, the required capital is reached at the planned age.",
+      "keep_pace": "At the current pace, the goal is reached in {{date}}.",
+      "keep_pace_ahead": "At the current pace, the goal is reached in {{date}}, ahead of the target date.",
+      "keep_pace_undated": "At the current pace, the goal stays on course.",
+      "open_retirement_plan": "The scenarios and levers are in the retirement plan below.",
+      "check_valuations": "The Health center shows which price or exchange rate is missing."
+    },
+    "emergency": {
+      "field_months": "Months of spending",
+      "months_value": "{{months}} months",
+      "hint_months": "Times the average monthly spending of {{amount}}, from the Treasury tab.",
+      "basis": "Target: {{months}} months × {{amount}} average monthly spending ({{from}} – {{to}}, as in the Treasury tab).",
+      "no_spending": "No complete month of spending yet: the amount entered is the target."
     }
   }
 }

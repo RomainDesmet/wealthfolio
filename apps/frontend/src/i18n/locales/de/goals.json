@@ -70,12 +70,12 @@
     "years_left_one": "Noch {{count}} Jahr",
     "years_left_other": "Noch {{count}} Jahre",
     "years_months_left": "Noch {{years}} J {{months}} M",
-    "quote_car": "für den Weg voraus",
     "quote_home": "ein Ort zum Nachhausekommen",
     "quote_education": "für das Lernen von morgen",
     "quote_retirement": "der lange, ruhige Nachmittag",
-    "quote_wedding": "der Tag zum Erinnern",
-    "quote_custom_save_up": "Stück für Stück"
+    "quote_custom_save_up": "Stück für Stück",
+    "quote_emergency_fund": "für schlechte Zeiten",
+    "quote_project": "für das, was kommt"
   },
   "dashboard": {
     "subtitle": "Verfolgen und planen Sie Ihre finanziellen Ziele",
@@ -406,12 +406,6 @@
     "description_standard": "Zielbetrag, Zieldatum und Finanzierung bleiben im Zielplan.",
     "goal_type": "Zieltyp",
     "goal_type_hint": "Nach der Erstellung festgelegt, damit die Planer-Logik konsistent bleibt.",
-    "type_retirement": "Ruhestand",
-    "type_education": "Ausbildung",
-    "type_home": "Immobilienkauf",
-    "type_car": "Autokauf",
-    "type_wedding": "Hochzeit",
-    "type_custom_save_up": "Sparziel",
     "title_label": "Titel",
     "title_placeholder": "Zielname",
     "title_required": "Titel ist erforderlich.",
@@ -436,14 +430,10 @@
     "subtitle": "Wählen Sie, wofür Sie planen möchten",
     "template_retirement_title": "Ruhestand",
     "template_retirement_description": "Mein Leben nach der Arbeit — und wie es reicht",
-    "template_education_title": "Ausbildung",
-    "template_education_description": "Ein Fonds für Studiengebühren, Bücher und Kurse",
-    "template_home_title": "Immobilienkauf",
-    "template_home_description": "Eine Anzahlung für ein eigenes Zuhause",
-    "template_car_title": "Autokauf",
-    "template_car_description": "Geld für mein nächstes Auto",
-    "template_wedding_title": "Hochzeit",
-    "template_wedding_description": "Unser Hochzeitstag",
+    "template_education_title": "Ausbildung der Kinder",
+    "template_education_description": "Studiengebühren, Wohnen und Studentenleben, auf lange Sicht.",
+    "template_home_title": "Eigenkapital Immobilie",
+    "template_home_description": "Eigenkapital und Nebenkosten eines Immobilienkaufs, vor der Unterschrift angespart.",
     "template_custom_save_up_title": "Sparziel",
     "template_custom_save_up_description": "Etwas, wofür ich spare",
     "retirement_exists_error": "Sie haben bereits ein aktives Ruhestandsziel. Es ist nur ein Ruhestandsziel erlaubt.",
@@ -469,9 +459,20 @@
     "retirement_age_description": "Das Alter, in dem Sie aufhören möchten zu arbeiten",
     "target_amount": "Zielbetrag",
     "target_date": "Zieldatum",
-    "funding_hint": "Sie können Finanzierungskonten und monatliche Beiträge nach der Erstellung auswählen.",
+    "funding_hint": "Die Konten, die es speisen (zum Beispiel Sparkonten), wählen Sie nach der Erstellung.",
     "creating": "Wird erstellt...",
-    "create_goal_button": "Ziel erstellen"
+    "create_goal_button": "Ziel erstellen",
+    "template_emergency_fund_title": "Notgroschen",
+    "template_emergency_fund_description": "Ein Polster für Unvorhergesehenes: einige Monate Ausgaben, sofort verfügbar. Das Ziel folgt Ihren durchschnittlichen Ausgaben.",
+    "template_project_title": "Projekt",
+    "template_project_description": "Eine Reise, ein Auto, eine Hochzeit, eine Renovierung… ein Betrag bis zu einem Datum.",
+    "emergency_target": "= {{amount}} (im Schnitt {{monthly}} pro Monat)",
+    "emergency_hint": "Das Ziel folgt Ihren durchschnittlichen Monatsausgaben ({{from}} – {{to}}), der Zahl, durch die der Tab Liquidität Ihr Guthaben teilt.",
+    "monthly_contribution": "Geplante Monatsrate",
+    "even_monthly_hint": "Bei null beginnend erreichen etwa {{amount}} pro Monat das Ziel zum Datum.",
+    "annual_return": "Angenommene jährliche Rendite",
+    "annual_return_hint": "Für die Projektion; später änderbar.",
+    "annual_return_invalid": "Zwischen 0 und 50 %."
   },
   "guide": {
     "title": "Ruhestandsleitfaden",
@@ -544,11 +545,11 @@
   },
   "type": {
     "retirement": "Ruhestand",
-    "education": "Ausbildung",
-    "home": "Immobilienkauf",
-    "car": "Autokauf",
-    "wedding": "Hochzeit",
-    "custom_save_up": "Sparziel"
+    "education": "Ausbildung der Kinder",
+    "home": "Eigenkapital Immobilie",
+    "custom_save_up": "Sparziel",
+    "emergency_fund": "Notgroschen",
+    "project": "Projekt"
   },
   "detail": {
     "not_found_title": "Ziel nicht gefunden",
@@ -741,19 +742,15 @@
     "headline_setup_prefix": "Legen Sie ein Ziel fest, um",
     "headline_setup_emphasis": "zu verfolgen",
     "headline_setup_suffix": " {{title}}.",
-    "status_reached": "Erreicht",
     "headline_reached_prefix": "Sie haben",
     "headline_reached_emphasis": "erreicht",
     "headline_reached_suffix": " {{title}}.",
-    "status_on_track": "Auf Kurs",
     "headline_on_track_prefix": "Sie sind",
     "headline_on_track_emphasis": "auf Kurs",
     "headline_on_track_suffix": " für {{title}} bis {{date}}.",
-    "status_at_risk": "Gefährdet",
     "headline_at_risk_prefix": "{{title}} ist",
     "headline_at_risk_emphasis": "nah dran",
     "headline_at_risk_suffix": " aber bis {{date}} nicht vollständig gedeckt.",
-    "status_off_track": "Nicht auf Kurs",
     "headline_off_track_prefix": "Sie sind",
     "headline_off_track_emphasis": "im Rückstand",
     "headline_off_track_suffix": " für {{title}} bis {{date}}.",
@@ -974,6 +971,72 @@
         "label": "Früher Markteinbruch",
         "description": "Im ersten Ruhestandsjahr wird ein Marktrückgang von 30 % modelliert."
       }
+    }
+  },
+  "insight": {
+    "status": {
+      "reached": "Erreicht",
+      "ahead": "Voraus",
+      "on_track": "Auf Kurs",
+      "compromised": "Gefährdet",
+      "undetermined": "Zu ergänzen"
+    },
+    "reason": {
+      "reached": "Der Zielbetrag ist angespart.",
+      "marked_achieved": "Als erreicht markiert: sein Wert ist eingefroren.",
+      "projected_share": "In diesem Tempo erreichen Sie zum Zieldatum {{percent}} des Ziels.",
+      "completion_date": "In diesem Tempo ist das Ziel im {{date}} erreicht.",
+      "never_reached": "In diesem Tempo wird das Ziel nie erreicht.",
+      "past_due": "Das Zieldatum ist vorbei, {{percent}} des Ziels sind angespart.",
+      "success_probability": "In {{percent}} der simulierten Märkte reicht der Plan bis zum Alter von {{age}}.",
+      "no_target": "Kein Zielbetrag festgelegt.",
+      "no_plan": "Der Ruhestandsplan ist noch nicht ausgefüllt.",
+      "valuation_unavailable": "Der Wert eines zugeordneten Kontos ist nicht verfügbar (Kurs oder Wechselkurs fehlt)."
+    },
+    "required_return": {
+      "label": "Erforderliche Rendite",
+      "rate": "{{rate}} pro Jahr",
+      "contributions_suffice": "Keine: die Einzahlungen reichen",
+      "contributions_suffice_down_to": "Keine: die Einzahlungen reichen, selbst bei {{rate}} pro Jahr",
+      "impossible": "Ohne höhere Einzahlungen unerreichbar",
+      "already_reached": "Bereits erreicht",
+      "past_date": "Zieldatum überschritten",
+      "no_target_date": "Ohne Zieldatum",
+      "not_applicable": "—"
+    },
+    "per_month": "{{amount}}/Monat",
+    "metric": {
+      "assumed_return": "Annahme: {{rate}} pro Jahr",
+      "required_monthly": "Nötige Monatsrate",
+      "planned_monthly": "Geplant: {{amount}}",
+      "success_probability": "Erfolgswahrscheinlichkeit",
+      "success_probability_detail": "Anteil der 2.000 simulierten Märkte, in denen der Plan hält",
+      "projected_share": "Zum Zieldatum projiziert",
+      "projected_share_detail": "Anteil des Ziels im {{date}}",
+      "completion": "Projizierte Erreichung",
+      "completion_detail": "Im geplanten Tempo"
+    },
+    "next": {
+      "mark_achieved": "Der Betrag ist angespart: als erreicht markiert, wird sein Wert eingefroren.",
+      "link_accounts": "Noch kein Konto speist dieses Ziel: mit einem zugeordneten Konto lässt sich der Fortschritt verfolgen.",
+      "set_target_amount": "Mit einem Zielbetrag lassen sich Status und erforderliche Rendite berechnen.",
+      "set_target_date": "Mit einem Zieldatum lassen sich erforderliche Rendite und Monatsrate berechnen.",
+      "past_due": "Ein neues Datum oder ein angepasster Betrag berechnet den Status neu.",
+      "raise_monthly": "Mit {{amount}} pro Monat ({{extra}} mehr als geplant) ist das Ziel zum Zieldatum erreicht.",
+      "or_later": "Im aktuellen Tempo wäre es im {{date}} so weit.",
+      "raise_monthly_retirement": "Mit {{amount}} pro Monat ist das nötige Kapital zum geplanten Alter erreicht.",
+      "keep_pace": "Im aktuellen Tempo ist das Ziel im {{date}} erreicht.",
+      "keep_pace_ahead": "Im aktuellen Tempo ist das Ziel im {{date}} erreicht, vor dem Zieldatum.",
+      "keep_pace_undated": "Im aktuellen Tempo bleibt das Ziel auf Kurs.",
+      "open_retirement_plan": "Szenarien und Hebel finden sich im Ruhestandsplan unten.",
+      "check_valuations": "Das Gesundheitszentrum zeigt, welcher Kurs oder Wechselkurs fehlt."
+    },
+    "emergency": {
+      "field_months": "Monate an Ausgaben",
+      "months_value": "{{months}} Monate",
+      "hint_months": "Mal die durchschnittlichen Monatsausgaben von {{amount}} aus dem Tab Liquidität.",
+      "basis": "Ziel: {{months}} Monate × {{amount}} durchschnittliche Monatsausgaben ({{from}} – {{to}}, wie im Tab Liquidität).",
+      "no_spending": "Noch kein vollständiger Ausgabenmonat: der eingegebene Betrag ist das Ziel."
     }
   }
 }

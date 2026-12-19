@@ -1044,10 +1044,10 @@ export interface Settings {
 
 export type GoalType =
   | 'retirement'
-  | 'education'
-  | 'wedding'
+  | 'emergency_fund'
   | 'home'
-  | 'car'
+  | 'education'
+  | 'project'
   | 'custom_save_up';
 export type GoalLifecycle = 'active' | 'achieved' | 'archived';
 export type GoalHealth = 'on_track' | 'at_risk' | 'off_track' | 'not_applicable';
