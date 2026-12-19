@@ -8,16 +8,22 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { formatZonedDateKey } from "@/features/spending/lib/timezone";
-import { useNetWorth } from "@/hooks/use-alternative-assets";
 import { useSettingsContext } from "@/lib/settings-provider";
 import { BackupCardHeader } from "@/pages/settings/exports/backup-ui";
 
 import { ReportYearSelect } from "./report-year-select";
 import { annualReportHref, defaultReportYear, selectableYears } from "./report-year";
+import { useCanPrint } from "./use-can-print";
+import { useReportStart } from "./use-report-start";
 
-/** « Bilan de l'année » dans l'en-tête de l'onglet Valeur nette : la dernière année complète. */
+/**
+ * « Bilan de l'année » dans l'en-tête de l'onglet Valeur nette : la dernière année
+ * complète. Absent de l'application mobile, qui ne sait pas imprimer.
+ */
 export function AnnualReportButton() {
   const { t } = useTranslation();
+  const canPrint = useCanPrint();
+  if (!canPrint) return null;
   return (
     <Link
       to={annualReportHref()}
@@ -32,14 +38,23 @@ export function AnnualReportButton() {
   );
 }
 
-/** La carte de Réglages › Sauvegarde et export : choisir l'année, ouvrir le bilan. */
+/**
+ * La carte de Réglages › Sauvegarde et export : choisir l'année, ouvrir le bilan. Absente
+ * de l'application mobile, comme le bouton.
+ */
 export function AnnualReportCard() {
+  const canPrint = useCanPrint();
+  return canPrint ? <AnnualReportCardContent /> : null;
+}
+
+function AnnualReportCardContent() {
   const { t } = useTranslation();
   const { settings } = useSettingsContext();
   const todayISO = formatZonedDateKey(new Date(), settings?.timezone);
-  const current = useNetWorth({ date: todayISO });
-  const years = selectableYears(todayISO, current.data?.oldestValuationDate);
-  const [year, setYear] = useState(defaultReportYear(todayISO));
+  const { startDate } = useReportStart();
+  const years = selectableYears(todayISO, startDate);
+  const [picked, setYear] = useState<number | null>(null);
+  const year = picked ?? defaultReportYear(todayISO, startDate);
 
   return (
     <Card className="overflow-hidden" data-testid="annual-report-card">

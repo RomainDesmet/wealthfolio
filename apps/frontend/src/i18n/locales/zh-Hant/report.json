@@ -75,7 +75,10 @@
       "market": "投資收益",
       "other_assets": "其他資產",
       "debt_repaid": "已償還債務"
-    }
+    },
+    "missing_fx": "缺少匯率：{{pairs}}。",
+    "incomplete_one": "{{count}} 天估值不完整：已不計入。",
+    "incomplete_other": "{{count}} 天估值不完整：已不計入。"
   },
   "performance": {
     "whole_portfolio": "整個投資組合",
@@ -120,20 +123,22 @@
     "forecast": "未來 12 個月預計",
     "forecast_sub": "其中 {{confirmed}} 已確認，{{from}} 至 {{to}}",
     "monthly": "每月已收被動收入",
-    "unconverted": "未計入，缺少匯率：{{currencies}}"
+    "unconverted": "未計入，缺少匯率：{{currencies}}",
+    "unconverted_history": "部分以 {{currencies}} 計的收入沒有匯率：本年度可能缺少其中一部分。"
   },
   "envelopes": {
     "col_envelope": "帳戶類型",
     "col_value": "價值",
     "col_tax": "潛在稅負",
     "col_fees": "年度費用",
-    "accounts": "{{n}} 個帳戶",
+    "accounts_one": "{{count}} 個帳戶",
+    "accounts_other": "{{count}} 個帳戶",
     "total": "合計",
     "tax_at_exit": "提領時課稅，未計算（退休儲蓄計畫）。",
     "milestones": "持有年限里程碑",
     "milestone_state": {
       "reachedInYear": "{{year}} 年達到",
-      "reachedSince": "之後達到",
+      "reachedSince": "{{year}} 年之後達成",
       "upcoming": "即將到來"
     },
     "milestone": "{{account}}（{{envelope}}）：{{date}} 滿 {{years}} 年"
@@ -181,14 +186,15 @@
   "notes": {
     "title": "來源與假設",
     "general": "資料來自 Wealthfolio，已換算為基準貨幣。這些是不考慮您個人情況的估算：既非投資建議，也非報稅資料。",
-    "net_worth": "淨資產：本年度第一次與最後一次估值；按類別的變化比較相同的兩個日期。",
+    "net_worth": "淨資產：從上一年 12 月 31 日到本年最後一天，使一年的期末即下一年的期初；估值不完整的日子不計入。按類別的變化比較同樣的兩個日期。",
     "performance": "時間加權報酬率（TWR）排除存提款；資金加權報酬率（MWR）考量其日期。兩者僅涵蓋本年度，未年化。",
-    "spending": "支出與收入：在「支出」中追蹤的帳戶與類別。儲蓄率 =（收入 − 支出）÷ 收入。",
+    "spending": "支出與收入：支出中追蹤的所有帳戶，不使用檢視篩選。儲蓄率 =（收入 − 支出）÷ 收入。",
     "treasury": "儲備：所追蹤帳戶的現金除以最多最近 12 個完整月份的月均支出。",
     "forecast": "預計被動收入：已公告或依過往配息推算的股利，以及定期利息。自今天起估算。",
     "envelopes": "潛在稅負：依已記錄的稅務規則，今天全部提領所需的成本。費用：一年基金與帳戶費用的估算。",
     "exposure": "曝險：穿透公布其分布的基金所看到的投資；等效數量是該分布相當於多少個等權重。",
-    "snapshot": "標有「截至 …」的部分沒有歷史紀錄：它們描述的是產生報告當天，而非年底。"
+    "snapshot": "標有「截至 …」的部分沒有歷史紀錄：它們描述的是產生報告當天，而非年底。",
+    "gain_gap": "「投資收益」（淨資產）與「年度收益」（績效）來自兩種計算：前者逐日讀取估值變化，後者讀取每個帳戶的收益；兩者略有差異屬正常。"
   },
   "entry": {
     "button": "年度報告",
@@ -198,5 +204,6 @@
     "card_hint": "報告會在獨立頁面中開啟；請在那裡使用「列印或儲存為 PDF」。",
     "open": "開啟報告",
     "year": "年份"
-  }
+  },
+  "loading_pending": "仍在讀取：{{sections}}"
 }

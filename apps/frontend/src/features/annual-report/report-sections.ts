@@ -4,11 +4,7 @@
 // `null` et le bilan la saute.
 
 import type { AccountFiscal, FiscalOverview } from "@/features/envelopes/fiscal-types";
-import {
-  groupFiscalByEnvelope,
-  NO_ENVELOPE,
-  type FiscalGroupKey,
-} from "@/features/envelopes/fiscal-format";
+import { groupFiscalByEnvelope, NO_ENVELOPE } from "@/features/envelopes/fiscal-format";
 import {
   debtState,
   listedLoans,
@@ -24,6 +20,7 @@ import {
   type ExposureConcentration,
 } from "@/lib/exposure";
 import { performancePeriodPnl, performanceSummaryReturn } from "@/lib/performance";
+import { isValuationComplete } from "@/lib/valuation";
 import type {
   Account,
   EnvelopeType,
@@ -78,18 +75,42 @@ export interface NetWorthSection {
   showPercent: boolean;
   assets: number;
   liabilities: number;
-  /** Le premier point de l'année puis le dernier de chaque mois. */
+  /** Le premier point (ouverture) puis le dernier de chaque mois. */
   curve: NetWorthPoint[];
   categories: NetWorthCategoryRow[];
   liabilitiesChange: Change;
   liabilitiesStart: number;
   velocity: Velocity | null;
+  /**
+   * Les jours dont la valorisation est incomplète (un cours ou un taux de change manque) :
+   * laissés de côté, comme l'écran Valeur nette qui les signale « À vérifier ».
+   */
+  incompleteDays: number;
+  /** Les paires de devises sans taux sur l'année, `EUR → USD`. */
+  missingFx: string[];
 }
+
+/**
+ * Le patrimoine se ventile par catégorie d'actifs ; les autres clés de la ventilation
+ * de l'historique sont les dettes, une par emprunt ou carte (`net_worth_service.rs`).
+ */
+const ASSET_CATEGORY_KEYS = new Set([
+  "cash",
+  "investments",
+  "properties",
+  "vehicles",
+  "collectibles",
+  "preciousMetals",
+  "otherAssets",
+]);
 
 /**
  * L'écran Valeur nette (`net-worth-content.tsx`) : historique lu par `parseHistory`,
  * variation par `deriveChange` entre le premier et le dernier point, catégories par
- * `seriesFor` sur les clés de la ventilation, origine de la variation par `computeVelocity`.
+ * `seriesFor`, origine de la variation par `computeVelocity`. L'historique part du
+ * 31 décembre précédent : la clôture d'une année est l'ouverture de la suivante.
+ * Un jour mal valorisé (total inconnu) est écarté et compté, pas une raison de taire
+ * toute l'année.
  */
 export function buildNetWorthSection(params: {
   history: NetWorthHistoryPoint[] | undefined;
@@ -97,7 +118,9 @@ export function buildNetWorthSection(params: {
   currency: string;
   categoryLabel: (category: string, name: string) => string;
 }): NetWorthSection | null {
-  const parsed = parseHistory(params.history);
+  const history = params.history ?? [];
+  const complete = history.filter((point) => isValuationComplete(point.valueStatus));
+  const parsed = parseHistory(complete);
   if (parsed.length < 2) return null;
   const first = parsed[0];
   const last = parsed[parsed.length - 1];
@@ -111,12 +134,22 @@ export function buildNetWorthSection(params: {
   }
   curve.push(...lastOfMonth.values());
 
-  const categories: NetWorthCategoryRow[] = (params.endSnapshot?.assets.breakdown ?? [])
-    .map((item) => {
-      const series = seriesFor(parsed, item.category);
+  // Les catégories présentes à l'ouverture ou à la clôture : une catégorie vendue dans
+  // l'année garde sa ligne, et la colonne d'ouverture fait le total de l'ouverture.
+  const names = new Map(
+    (params.endSnapshot?.assets.breakdown ?? []).map((item) => [item.category, item.name]),
+  );
+  const keys = new Set(
+    [...Object.keys(first.breakdown), ...Object.keys(last.breakdown), ...names.keys()].filter(
+      (key) => ASSET_CATEGORY_KEYS.has(key),
+    ),
+  );
+  const categories: NetWorthCategoryRow[] = [...keys]
+    .map((key) => {
+      const series = seriesFor(parsed, key);
       return {
-        key: item.category,
-        label: params.categoryLabel(item.category, item.name),
+        key,
+        label: params.categoryLabel(key, names.get(key) ?? key),
         start: series[0] ?? 0,
         end: series[series.length - 1] ?? 0,
         change: deriveChange(series, false),
@@ -124,6 +157,14 @@ export function buildNetWorthSection(params: {
     })
     .filter((row) => Math.abs(row.start) >= 1 || Math.abs(row.end) >= 1)
     .sort((a, b) => b.end - a.end);
+
+  const missingFx = [
+    ...new Set(
+      history.flatMap((point) =>
+        (point.missingFx ?? []).map((issue) => `${issue.fromCurrency} → ${issue.toCurrency}`),
+      ),
+    ),
+  ];
 
   return {
     currency: params.currency,
@@ -141,6 +182,8 @@ export function buildNetWorthSection(params: {
     curve,
     categories,
     velocity: computeVelocity(parsed),
+    incompleteDays: history.length - complete.length,
+    missingFx,
   };
 }
 
@@ -351,7 +394,13 @@ export interface IncomeSection {
   dividends: number | null;
   interest: number | null;
   months: { month: string; amount: number }[];
+  /**
+   * Devises sans taux de change. Le résumé de la période les donne pour l'année ; une
+   * année plus ancienne ne se lit que dans l'historique entier (`ALL`), qui ne dit pas
+   * de quelle année elles viennent : `unconvertedScope` le précise.
+   */
   unconvertedCurrencies: string[];
+  unconvertedScope: "year" | "history";
   forecast: {
     currency: string;
     total: number;
@@ -414,6 +463,7 @@ export function buildIncomeSection(params: {
     interest: period ? (period.byType?.INTEREST ?? 0) : null,
     months,
     unconvertedCurrencies: source?.unconvertedCurrencies ?? [],
+    unconvertedScope: period ? "year" : "history",
     forecast,
   };
 }
@@ -421,7 +471,7 @@ export function buildIncomeSection(params: {
 /* ------------------------------------------------------------------ Enveloppes */
 
 export interface EnvelopeRow {
-  key: FiscalGroupKey;
+  key: EnvelopeType;
   accountCount: number;
   value: number;
   latentTax: number;
@@ -462,7 +512,7 @@ export function buildEnvelopesSection(
   const accounts = overview?.accounts.filter((account) => account.envelopeType) ?? [];
   if (!overview || accounts.length === 0) return null;
   const rows: EnvelopeRow[] = groupFiscalByEnvelope(accounts)
-    .filter((group) => group.key !== NO_ENVELOPE)
+    .filter((group): group is typeof group & { key: EnvelopeType } => group.key !== NO_ENVELOPE)
     .map((group) => ({
       key: group.key,
       accountCount: group.accounts.length,

@@ -1,5 +1,4 @@
 import { RestoredPortfolioNotice } from "@/features/database-recovery/restored-portfolio-notice";
-import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes, matchPath, useLocation } from "react-router-dom";
 
 import { AppLayout } from "@/pages/layouts/app-layout";
@@ -8,10 +7,8 @@ import { OnboardingLayout } from "@/pages/layouts/onboarding-layout";
 import AuthCallbackPage from "@/features/wealthfolio-connect/pages/auth-callback-page";
 import useNavigationEventListener from "@/hooks/use-navigation-event-listener";
 import OnboardingPage from "./pages/onboarding/onboarding-page";
+import { AnnualReportRoute } from "@/features/annual-report/annual-report-route";
 import { ANNUAL_REPORT_PATH } from "@/features/annual-report/report-year";
-
-// Le bilan annuel se charge à part : il n'est utile qu'une fois par an.
-const AnnualReportPage = lazy(() => import("@/features/annual-report/annual-report-page"));
 
 function NavigationEventBridge() {
   useNavigationEventListener();
@@ -41,14 +38,7 @@ function AppRouteSwitch() {
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
       {/* Bilan patrimonial annuel : une feuille à imprimer, sans la navigation */}
-      <Route
-        path={ANNUAL_REPORT_PATH}
-        element={
-          <Suspense fallback={null}>
-            <AnnualReportPage />
-          </Suspense>
-        }
-      />
+      <Route path={ANNUAL_REPORT_PATH} element={<AnnualReportRoute />} />
 
       {/* Onboarding with dedicated layout */}
       <Route path="/onboarding" element={<OnboardingLayout />}>

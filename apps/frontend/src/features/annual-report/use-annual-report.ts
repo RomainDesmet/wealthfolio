@@ -24,7 +24,7 @@ import { useAccounts } from "@/hooks/use-accounts";
 import { useNetWorth, useNetWorthHistory } from "@/hooks/use-alternative-assets";
 import { useLookThroughExposure } from "@/hooks/use-look-through-exposure";
 import { useTaxonomy } from "@/hooks/use-taxonomies";
-import { PORTFOLIO_SCOPE_ID } from "@/lib/constants";
+import { AccountPurpose, PORTFOLIO_SCOPE_ID } from "@/lib/constants";
 import { getNetWorthCategoryLabel } from "@/lib/net-worth-category-label";
 import { QueryKeys } from "@/lib/query-keys";
 import { getCategoryLabel } from "@/lib/taxonomy-labels";
@@ -127,39 +127,44 @@ export function useAnnualReport(params: {
 }): AnnualReportData {
   const { period, currency, timezone } = params;
   const { t } = useTranslation();
-  const { startDate, endDate } = period;
+  const { openingDate, endDate } = period;
 
-  // Patrimoine net : l'historique de l'année, la ventilation au dernier jour.
-  const history = useNetWorthHistory({ startDate, endDate });
+  // Patrimoine net : du 31 décembre précédent (l'ouverture) au dernier jour ; la
+  // ventilation au dernier jour.
+  const history = useNetWorthHistory({ startDate: openingDate, endDate });
   const endSnapshot = useNetWorth({ date: endDate });
 
-  // Performance : tout le portefeuille, puis chaque compte, sur l'année.
+  // Performance : tout le portefeuille, puis chaque compte, d'une clôture à l'autre.
   const total = useQuery({
-    queryKey: ["performanceSummary", "annual-report", PORTFOLIO_SCOPE_ID, startDate, endDate],
+    queryKey: ["performanceSummary", "annual-report", PORTFOLIO_SCOPE_ID, openingDate, endDate],
     queryFn: () =>
       calculatePerformanceSummary({
         itemType: "account",
         itemId: PORTFOLIO_SCOPE_ID,
-        startDate,
+        startDate: openingDate,
         endDate,
         filter: ALL_ACCOUNTS,
       }),
   });
-  // Les comptes fermés depuis comptent aussi : l'année passée, ils détenaient peut-être des titres.
-  const accounts = useAccounts({ filterActive: false, includeArchived: true });
+  // Les comptes qui ont une performance (titres, espèces, crypto), actifs ou fermés depuis
+  // (l'an passé, un compte fermé détenait peut-être des titres) ; pas les archivés, que
+  // l'application range hors de la vue.
+  const accounts = useAccounts({ accountPurpose: AccountPurpose.PERFORMANCE, filterActive: false });
   const accountIds = useMemo(
     () => accounts.accounts.map((account) => account.id),
     [accounts.accounts],
   );
+  // Le lot par compte attend le total : le serveur (un Raspberry Pi) ne calcule pas les
+  // deux à la fois.
   const perAccount = useQuery({
-    queryKey: ["performanceSummaries", "annual-report", accountIds, startDate, endDate],
+    queryKey: ["performanceSummaries", "annual-report", accountIds, openingDate, endDate],
     queryFn: () =>
       calculatePerformanceSummaries(
         accountIds.map((id) => ({ accountIds: [id] })),
-        startDate,
+        openingDate,
         endDate,
       ),
-    enabled: accountIds.length > 0,
+    enabled: accountIds.length > 0 && total.isFetched,
   });
 
   // Dépenses et Trésorerie : seulement quand le module Dépenses est allumé.

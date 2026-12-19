@@ -75,7 +75,11 @@
       "market": "Gains des placements",
       "other_assets": "Autres actifs",
       "debt_repaid": "Dettes remboursées"
-    }
+    },
+    "missing_fx": "Taux de change manquant : {{pairs}}.",
+    "incomplete_one": "Valorisation incomplète sur {{count}} jour : il est laissé de côté.",
+    "incomplete_many": "Valorisation incomplète sur {{count}} de jours : ils sont laissés de côté.",
+    "incomplete_other": "Valorisation incomplète sur {{count}} jours : ils sont laissés de côté."
   },
   "performance": {
     "whole_portfolio": "Tout le portefeuille",
@@ -120,20 +124,23 @@
     "forecast": "Prévus sur les 12 prochains mois",
     "forecast_sub": "dont {{confirmed}} confirmés, du {{from}} au {{to}}",
     "monthly": "Revenus passifs reçus par mois",
-    "unconverted": "Non comptés, faute de taux de change : {{currencies}}"
+    "unconverted": "Non comptés, faute de taux de change : {{currencies}}",
+    "unconverted_history": "Des revenus en {{currencies}} n'ont pas de taux de change : une part peut manquer à cette année."
   },
   "envelopes": {
     "col_envelope": "Enveloppe",
     "col_value": "Valeur",
     "col_tax": "Impôt latent",
     "col_fees": "Frais annuels",
-    "accounts": "{{n}} comptes",
+    "accounts_one": "{{count}} compte",
+    "accounts_many": "{{count}} de comptes",
+    "accounts_other": "{{count}} comptes",
     "total": "Total",
     "tax_at_exit": "Imposé à la sortie, non calculé (PER).",
     "milestones": "Jalons d'ancienneté",
     "milestone_state": {
       "reachedInYear": "Atteint en {{year}}",
-      "reachedSince": "Atteint depuis",
+      "reachedSince": "Atteint après {{year}}",
       "upcoming": "À venir"
     },
     "milestone": "{{account}} ({{envelope}}) : {{years}} ans le {{date}}"
@@ -181,14 +188,15 @@
   "notes": {
     "title": "Sources et hypothèses",
     "general": "Chiffres tirés de Wealthfolio, convertis dans la devise de référence. Ce sont des estimations, hors situation personnelle : ni un conseil, ni une déclaration fiscale.",
-    "net_worth": "Patrimoine net : première et dernière valorisations de l'année ; la variation par catégorie compare les deux mêmes dates.",
+    "net_worth": "Patrimoine net : du 31 décembre de l'année précédente au dernier jour de l'année, pour que la clôture d'une année soit l'ouverture de la suivante ; les jours mal valorisés sont laissés de côté. La variation par catégorie compare les deux mêmes dates.",
     "performance": "Le rendement pondéré par le temps (TWR) écarte l'effet des versements et retraits ; le rendement pondéré par les flux (MWR) tient compte de leur date. Les deux couvrent l'année seule, sans annualisation.",
-    "spending": "Dépenses et revenus : les comptes et catégories suivis dans Dépenses. Taux d'épargne = (revenus − dépenses) ÷ revenus.",
+    "spending": "Dépenses et revenus : tous les comptes suivis dans Dépenses, sans filtre de vue. Taux d'épargne = (revenus − dépenses) ÷ revenus.",
     "treasury": "Réserve : les liquidités des comptes suivis divisées par la dépense mensuelle moyenne des 12 derniers mois complets au plus.",
     "forecast": "Revenus passifs prévus : dividendes annoncés ou extrapolés des versements passés, et intérêts réguliers. Une estimation, mesurée à partir d'aujourd'hui.",
     "envelopes": "Impôt latent : ce que coûterait un retrait total aujourd'hui selon les règles fiscales enregistrées. Frais : une estimation d'une année de frais des fonds et des enveloppes.",
     "exposure": "Exposition : les placements vus à travers les fonds qui publient leur répartition ; l'équivalent est le nombre de poids égaux auquel revient la répartition.",
-    "snapshot": "Les sections marquées « Situation au … » n'ont pas d'historique : elles décrivent le jour de l'édition, pas la fin de l'année."
+    "snapshot": "Les sections marquées « Situation au … » n'ont pas d'historique : elles décrivent le jour de l'édition, pas la fin de l'année.",
+    "gain_gap": "« Gains des placements » (patrimoine net) et « Gain de l'année » (performance) viennent de deux calculs : le premier lit l'écart des valorisations jour après jour, le second les gains de chaque compte ; un petit écart entre les deux est normal."
   },
   "entry": {
     "button": "Bilan de l'année",
@@ -198,5 +206,6 @@
     "card_hint": "Le bilan s'ouvre dans sa propre page ; utilisez-y « Imprimer ou enregistrer en PDF ».",
     "open": "Ouvrir le bilan",
     "year": "Année"
-  }
+  },
+  "loading_pending": "En cours : {{sections}}"
 }

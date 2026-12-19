@@ -75,7 +75,11 @@
       "market": "Guadagni degli investimenti",
       "other_assets": "Altre attività",
       "debt_repaid": "Debiti rimborsati"
-    }
+    },
+    "missing_fx": "Tasso di cambio mancante: {{pairs}}.",
+    "incomplete_one": "Valutazione incompleta per {{count}} giorno: è escluso.",
+    "incomplete_many": "Valutazione incompleta per {{count}} di giorni: sono esclusi.",
+    "incomplete_other": "Valutazione incompleta per {{count}} giorni: sono esclusi."
   },
   "performance": {
     "whole_portfolio": "Intero portafoglio",
@@ -120,20 +124,23 @@
     "forecast": "Previsto nei prossimi 12 mesi",
     "forecast_sub": "di cui {{confirmed}} confermati, dal {{from}} al {{to}}",
     "monthly": "Reddito passivo ricevuto per mese",
-    "unconverted": "Non conteggiate, senza tasso di cambio: {{currencies}}"
+    "unconverted": "Non conteggiate, senza tasso di cambio: {{currencies}}",
+    "unconverted_history": "Alcuni redditi in {{currencies}} non hanno un tasso di cambio: una parte può mancare in quest'anno."
   },
   "envelopes": {
     "col_envelope": "Contenitore",
     "col_value": "Valore",
     "col_tax": "Imposta latente",
     "col_fees": "Costi annui",
-    "accounts": "{{n}} conti",
+    "accounts_one": "{{count}} conto",
+    "accounts_many": "{{count}} di conti",
+    "accounts_other": "{{count}} conti",
     "total": "Totale",
     "tax_at_exit": "Tassato all'uscita, non calcolato (piano pensionistico).",
     "milestones": "Traguardi di anzianità",
     "milestone_state": {
       "reachedInYear": "Raggiunto nel {{year}}",
-      "reachedSince": "Raggiunto in seguito",
+      "reachedSince": "Raggiunto dopo il {{year}}",
       "upcoming": "In arrivo"
     },
     "milestone": "{{account}} ({{envelope}}): {{years}} anni il {{date}}"
@@ -181,14 +188,15 @@
   "notes": {
     "title": "Fonti e ipotesi",
     "general": "Dati di Wealthfolio, convertiti nella valuta di riferimento. Sono stime che non considerano la sua situazione personale: né una consulenza, né una dichiarazione fiscale.",
-    "net_worth": "Patrimonio netto: prima e ultima valutazione dell'anno; la variazione per categoria confronta le stesse due date.",
+    "net_worth": "Patrimonio netto: dal 31 dicembre dell'anno precedente all'ultimo giorno dell'anno, così la chiusura di un anno è l'apertura del successivo; i giorni con valutazione incompleta sono esclusi. La variazione per categoria confronta le stesse due date.",
     "performance": "Il rendimento ponderato per il tempo (TWR) esclude versamenti e prelievi; quello ponderato per il denaro (MWR) tiene conto delle loro date. Entrambi coprono solo l'anno, senza annualizzazione.",
-    "spending": "Spese ed entrate: i conti e le categorie seguiti in Spese. Tasso di risparmio = (entrate − spese) ÷ entrate.",
+    "spending": "Spese e redditi: tutti i conti seguiti in Spese, senza filtro di vista. Tasso di risparmio = (redditi − spese) ÷ redditi.",
     "treasury": "Riserva: la liquidità dei conti seguiti divisa per la spesa mensile media degli ultimi 12 mesi completi al massimo.",
     "forecast": "Reddito passivo previsto: dividendi annunciati o estrapolati dai pagamenti passati e interessi regolari. Una stima, misurata da oggi.",
     "envelopes": "Imposta latente: quanto costerebbe oggi un'uscita totale secondo le regole fiscali registrate. Costi: stima di un anno di costi dei fondi e dei contenitori.",
     "exposure": "Esposizione: gli investimenti visti attraverso i fondi che pubblicano la loro ripartizione; l'equivalente è il numero di pesi uguali a cui corrisponde la ripartizione.",
-    "snapshot": "Le sezioni contrassegnate «Situazione al …» non hanno storico: descrivono il giorno dell'emissione, non la fine dell'anno."
+    "snapshot": "Le sezioni contrassegnate «Situazione al …» non hanno storico: descrivono il giorno dell'emissione, non la fine dell'anno.",
+    "gain_gap": "«Guadagni degli investimenti» (patrimonio netto) e «Guadagno dell'anno» (rendimento) vengono da due calcoli: il primo legge la variazione delle valutazioni giorno per giorno, il secondo i guadagni di ogni conto; un piccolo scarto è normale."
   },
   "entry": {
     "button": "Bilancio dell'anno",
@@ -198,5 +206,6 @@
     "card_hint": "Il bilancio si apre in una pagina a sé; lì usi «Stampa o salva in PDF».",
     "open": "Apri il bilancio",
     "year": "Anno"
-  }
+  },
+  "loading_pending": "In corso: {{sections}}"
 }

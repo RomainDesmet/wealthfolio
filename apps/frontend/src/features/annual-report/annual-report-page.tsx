@@ -19,7 +19,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { formatZonedDateKey } from "@/features/spending/lib/timezone";
 import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
-import { useNetWorth } from "@/hooks/use-alternative-assets";
 import { useSettingsContext } from "@/lib/settings-provider";
 
 import "./annual-report.css";
@@ -40,12 +39,13 @@ import {
 } from "./report-section-views";
 import {
   ANNUAL_REPORT_YEAR_PARAM,
-  defaultReportYear,
-  parseReportYear,
   reportPeriod,
+  resolveReportYear,
   selectableYears,
   type ReportPeriod,
 } from "./report-year";
+import { useCanPrint } from "./use-can-print";
+import { useReportStart } from "./use-report-start";
 import {
   REPORT_SECTION_IDS,
   useAnnualReport,
@@ -64,21 +64,36 @@ const CHAPTERS: { id: string; sections: ReportSectionId[] }[] = [
 /** Le temps laissé au dialogue de confirmation pour disparaître avant l'impression. */
 const PRINT_DELAY_MS = 200;
 
+/** Les sections datées de l'année ; sans aucune d'elles, il n'y a pas encore de bilan. */
+const YEAR_SECTIONS: ReportSectionId[] = [
+  "netWorth",
+  "performance",
+  "spending",
+  "treasury",
+  "income",
+];
+
 export default function AnnualReportPage() {
+  const { settings } = useSettingsContext();
+  const todayISO = formatZonedDateKey(new Date(), settings?.timezone);
+  const start = useReportStart();
+  // Les années dépendent de la première opération : rien ne se lit avant de la connaître.
+  if (start.isLoading) return <div className="bilan-screen" aria-busy="true" />;
+  return <AnnualReport todayISO={todayISO} startDate={start.startDate} />;
+}
+
+function AnnualReport({ todayISO, startDate }: { todayISO: string; startDate: string | null }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { settings } = useSettingsContext();
   const timezone = settings?.timezone;
   const currency = settings?.baseCurrency ?? "USD";
-  const todayISO = formatZonedDateKey(new Date(), timezone);
-  const year =
-    parseReportYear(searchParams.get(ANNUAL_REPORT_YEAR_PARAM), todayISO) ??
-    defaultReportYear(todayISO);
+  const year = resolveReportYear(searchParams.get(ANNUAL_REPORT_YEAR_PARAM), todayISO, startDate);
   const period = useMemo(() => reportPeriod(year, todayISO), [year, todayISO]);
-  const current = useNetWorth({ date: todayISO });
-  const years = selectableYears(todayISO, current.data?.oldestValuationDate);
+  const years = selectableYears(todayISO, startDate);
   const data = useAnnualReport({ period, currency, timezone });
+  const canPrint = useCanPrint();
 
   const { isBalanceHidden } = useBalancePrivacy();
   const [revealForPrint, setRevealForPrint] = useState(false);
@@ -88,6 +103,8 @@ export default function AnnualReportPage() {
   const sectionCount = REPORT_SECTION_IDS.length;
   const settled = REPORT_SECTION_IDS.filter((id) => data[id].status !== "loading").length;
   const ready = settled === sectionCount;
+  const pending = REPORT_SECTION_IDS.filter((id) => data[id].status === "loading");
+  const empty = ready && YEAR_SECTIONS.every((id) => data[id].status !== "ready");
 
   useEffect(() => {
     const previous = document.title;
@@ -108,7 +125,15 @@ export default function AnnualReportPage() {
       setAskPrivacy(false);
       setRevealForPrint(reveal);
     });
-    window.setTimeout(() => window.print(), PRINT_DELAY_MS);
+    window.setTimeout(() => {
+      try {
+        window.print();
+      } finally {
+        // `print()` rend la main une fois le dialogue fermé ; `afterprint` ne vient pas
+        // partout (certaines vues web d'application) : les montants se cachent dès le retour.
+        setRevealForPrint(false);
+      }
+    }, PRINT_DELAY_MS);
   }, []);
 
   const onPrint = () => (isBalanceHidden ? setAskPrivacy(true) : print(false));
@@ -146,17 +171,19 @@ export default function AnnualReportPage() {
               setSearchParams({ [ANNUAL_REPORT_YEAR_PARAM]: String(next) }, { replace: true })
             }
           />
-          <Button
-            size="sm"
-            onClick={onPrint}
-            disabled={!ready}
-            aria-label={t("report:toolbar.print")}
-            title={t("report:toolbar.print")}
-            data-testid="bilan-print"
-          >
-            <PrinterIcon className="size-4" weight="duotone" aria-hidden />
-            <span className="bilan-print-label">{t("report:toolbar.print")}</span>
-          </Button>
+          {canPrint ? (
+            <Button
+              size="sm"
+              onClick={onPrint}
+              disabled={!ready || empty}
+              aria-label={t("report:toolbar.print")}
+              title={t("report:toolbar.print")}
+              data-testid="bilan-print"
+            >
+              <PrinterIcon className="size-4" weight="duotone" aria-hidden />
+              <span className="bilan-print-label">{t("report:toolbar.print")}</span>
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -164,15 +191,28 @@ export default function AnnualReportPage() {
         {!ready ? (
           <p className="bilan-notice" role="status">
             {t("report:loading", { done: settled, total: sectionCount })}
+            <span className="bilan-notice-detail" data-testid="bilan-pending">
+              {t("report:loading_pending", {
+                sections: pending.map((id) => t(`report:sections.${id}`)).join(", "),
+              })}
+            </span>
           </p>
         ) : null}
         {isBalanceHidden ? <p className="bilan-notice">{t("report:privacy.notice")}</p> : null}
-        {ready ? <MissingSections data={data} /> : null}
+        {ready && !empty ? <MissingSections data={data} /> : null}
       </div>
 
-      <ReportAmountsHiddenProvider hidden={amountsHidden}>
-        <ReportDocument data={data} period={period} currency={currency} />
-      </ReportAmountsHiddenProvider>
+      {empty ? (
+        <div className="bilan-sheet bilan-empty" data-testid="bilan-empty">
+          <div className="bilan-cover-kicker">{t("report:title")}</div>
+          <h1 className="bilan-cover-year">{period.year}</h1>
+          <p>{t("report:cover.empty")}</p>
+        </div>
+      ) : (
+        <ReportAmountsHiddenProvider hidden={amountsHidden}>
+          <ReportDocument data={data} period={period} currency={currency} />
+        </ReportAmountsHiddenProvider>
+      )}
 
       <AlertDialog open={askPrivacy} onOpenChange={setAskPrivacy}>
         <AlertDialogContent>
@@ -375,6 +415,7 @@ function Notes({ data, included }: { data: AnnualReportData; included: ReportSec
     "general",
     has("netWorth") ? "net_worth" : null,
     has("performance") ? "performance" : null,
+    data.netWorth.data?.velocity && data.performance.data?.total.gain != null ? "gain_gap" : null,
     has("spending") ? "spending" : null,
     has("treasury") ? "treasury" : null,
     data.income.data?.forecast ? "forecast" : null,

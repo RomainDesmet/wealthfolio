@@ -7,6 +7,7 @@ import {
   monthsOfYear,
   parseReportYear,
   reportPeriod,
+  resolveReportYear,
   selectableYears,
 } from "./report-year";
 
@@ -16,6 +17,24 @@ describe("report year", () => {
   it("defaults to the last complete year", () => {
     expect(defaultReportYear(TODAY)).toBe(2025);
     expect(defaultReportYear("2027-01-02")).toBe(2026);
+    expect(defaultReportYear(TODAY, "2019-04-02")).toBe(2025);
+  });
+
+  it("defaults to the current year for someone who started this year", () => {
+    expect(defaultReportYear(TODAY, "2026-02-01")).toBe(2026);
+    expect(selectableYears(TODAY, "2026-02-01")).toEqual([2026]);
+  });
+
+  it("keeps the address's year only when it is offered", () => {
+    expect(resolveReportYear("2023", TODAY, "2022-03-01")).toBe(2023);
+    expect(resolveReportYear("2019", TODAY, "2022-03-01")).toBe(2025);
+    expect(resolveReportYear("2025", TODAY, "2026-02-01")).toBe(2026);
+    expect(resolveReportYear(null, TODAY, null)).toBe(2025);
+  });
+
+  it("opens each year on the previous December 31, the close of the year before", () => {
+    expect(reportPeriod(2025, TODAY).openingDate).toBe("2024-12-31");
+    expect(reportPeriod(2025, TODAY).startDate).toBe("2025-01-01");
   });
 
   it("reads the year from the address, between 1970 and the current year", () => {
@@ -33,6 +52,7 @@ describe("report year", () => {
       year: 2026,
       isCurrent: true,
       startDate: "2026-01-01",
+      openingDate: "2025-12-31",
       endDate: TODAY,
       yearEnd: "2026-12-31",
       asOf: TODAY,

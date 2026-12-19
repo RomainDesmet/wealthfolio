@@ -71,7 +71,7 @@ describe("net worth section", () => {
       categoryLabel: (_, name) => name,
     });
 
-  it("is skipped without history, with one point, or with an incomplete valuation", () => {
+  it("is skipped without history, or without two well-valued days", () => {
     expect(build(undefined)).toBeNull();
     expect(build([point("2025-01-01", 100)])).toBeNull();
     expect(
@@ -80,6 +80,42 @@ describe("net worth section", () => {
         point("2025-12-31", 120, { valueStatus: "partialUnpriced" }),
       ]),
     ).toBeNull();
+  });
+
+  it("keeps the year when one day is badly valued, leaves that day out and says so", () => {
+    const section = build([
+      point("2024-12-31", 1000),
+      point("2025-06-30", 0, {
+        valueStatus: "partialUnpriced",
+        missingFx: [{ itemId: "a", fromCurrency: "USD", toCurrency: "EUR" }],
+      }),
+      point("2025-12-31", 1300),
+    ])!;
+    expect(section).not.toBeNull();
+    expect(section.incompleteDays).toBe(1);
+    expect(section.missingFx).toEqual(["USD → EUR"]);
+    expect(section.curve.map((p) => p.value)).toEqual([1000, 1300]);
+    expect(section.change.amount).toBe(300);
+  });
+
+  it("lists every asset category held at the opening or the close, so each column adds up", () => {
+    const section = buildNetWorthSection({
+      history: [
+        point("2024-12-31", 1000, { breakdown: { cash: 100, properties: 900 } }),
+        point("2025-12-31", 1200, { breakdown: { cash: 1200, "loan-1": 300 } }),
+      ],
+      endSnapshot: {
+        assets: { total: 1200, breakdown: [{ category: "cash", name: "Cash", value: 1200 }] },
+      } as unknown as NetWorthResponse,
+      currency: "EUR",
+      categoryLabel: (_, name) => name,
+    })!;
+    // Le bien vendu dans l'année garde sa ligne ; l'emprunt n'est pas une catégorie d'actifs.
+    expect(section.categories.map((row) => [row.key, row.start, row.end])).toEqual([
+      ["cash", 100, 1200],
+      ["properties", 900, 0],
+    ]);
+    expect(section.categories.reduce((sum, row) => sum + row.start, 0)).toBe(section.start.value);
   });
 
   it("keeps the first point and the last point of each month, and the year's change", () => {
@@ -310,7 +346,13 @@ describe("income section", () => {
       currentYear: 2026,
       currency: "EUR",
     })!;
-    expect(section).toMatchObject({ received: 100, dividends: 75, interest: 25, forecast: null });
+    expect(section).toMatchObject({
+      received: 100,
+      dividends: 75,
+      interest: 25,
+      forecast: null,
+      unconvertedScope: "year",
+    });
     expect(section.months[1]).toEqual({ month: "2025-02", amount: 100 });
   });
 
@@ -324,6 +366,8 @@ describe("income section", () => {
     })!;
     expect(section).toMatchObject({ received: 100, dividends: null, interest: null });
     expect(section.forecast).toMatchObject({ total: 600, confirmed: 150 });
+    // Les devises sans taux de l'historique entier ne sont pas forcément celles de 2021.
+    expect(section.unconvertedScope).toBe("history");
   });
 
   it("is skipped with nothing received and nothing expected", () => {

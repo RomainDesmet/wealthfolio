@@ -75,7 +75,10 @@
       "market": "Investment gains",
       "other_assets": "Other assets",
       "debt_repaid": "Debt repaid"
-    }
+    },
+    "missing_fx": "Missing exchange rate: {{pairs}}.",
+    "incomplete_one": "Incomplete valuation on {{count}} day: it is left out.",
+    "incomplete_other": "Incomplete valuation on {{count}} days: they are left out."
   },
   "performance": {
     "whole_portfolio": "Whole portfolio",
@@ -120,20 +123,22 @@
     "forecast": "Expected over the next 12 months",
     "forecast_sub": "{{confirmed}} confirmed, {{from}} to {{to}}",
     "monthly": "Passive income received by month",
-    "unconverted": "Not included, no exchange rate: {{currencies}}"
+    "unconverted": "Not included, no exchange rate: {{currencies}}",
+    "unconverted_history": "Income in {{currencies}} has no exchange rate: some of it may be missing from this year."
   },
   "envelopes": {
     "col_envelope": "Wrapper",
     "col_value": "Value",
     "col_tax": "Latent tax",
     "col_fees": "Yearly fees",
-    "accounts": "{{n}} accounts",
+    "accounts_one": "{{count}} account",
+    "accounts_other": "{{count}} accounts",
     "total": "Total",
     "tax_at_exit": "Taxed on withdrawal, not computed (retirement savings plan).",
     "milestones": "Seniority milestones",
     "milestone_state": {
       "reachedInYear": "Reached in {{year}}",
-      "reachedSince": "Reached since",
+      "reachedSince": "Reached after {{year}}",
       "upcoming": "Coming up"
     },
     "milestone": "{{account}} ({{envelope}}): {{years}} years on {{date}}"
@@ -181,14 +186,15 @@
   "notes": {
     "title": "Sources and assumptions",
     "general": "Figures from Wealthfolio, converted into the reporting currency. They are estimates that leave your personal situation aside: neither advice nor a tax return.",
-    "net_worth": "Net worth: the first and last valuations of the year; the change by category compares the same two dates.",
+    "net_worth": "Net worth: from December 31 of the previous year to the last day of the year, so one year's close is the next one's opening; days with an incomplete valuation are left out. The change by category compares the same two dates.",
     "performance": "Time-weighted return (TWR) sets deposits and withdrawals aside; money-weighted return (MWR) accounts for their dates. Both cover the year only, not annualised.",
-    "spending": "Spending and income: the accounts and categories followed in Spending. Savings rate = (income − spending) ÷ income.",
+    "spending": "Spending and income: all the accounts followed in Spending, without any view filter. Savings rate = (income − spending) ÷ income.",
     "treasury": "Cash reserve: the cash in the followed accounts divided by the average monthly spending of up to the last 12 complete months.",
     "forecast": "Passive income expected: dividends announced or extrapolated from past payments, and regular interest. An estimate, measured from today.",
     "envelopes": "Latent tax: what a full withdrawal would cost today under the tax rules on record. Fees: an estimate of a year of fund and wrapper fees.",
     "exposure": "Exposure: holdings seen through the funds that publish their breakdown; the equivalent count is the number of equal weights the spread amounts to.",
-    "snapshot": "Sections marked “As of …” have no history: they describe the day the report was issued, not the end of the year."
+    "snapshot": "Sections marked “As of …” have no history: they describe the day the report was issued, not the end of the year.",
+    "gain_gap": "“Investment gains” (net worth) and “Gain for the year” (performance) come from two calculations: the first reads the change in valuations day by day, the second each account's gains; a small gap between them is normal."
   },
   "entry": {
     "button": "Year report",
@@ -198,5 +204,6 @@
     "card_hint": "The report opens in its own page; use “Print or save as PDF” there.",
     "open": "Open the report",
     "year": "Year"
-  }
+  },
+  "loading_pending": "Still reading: {{sections}}"
 }

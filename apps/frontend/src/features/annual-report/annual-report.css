@@ -80,6 +80,15 @@
   padding: 0.5rem 0.75rem;
 }
 
+.bilan-notice-detail {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.bilan-empty p {
+  margin-top: 6mm;
+}
+
 .bilan-notice ul {
   margin: 0.25rem 0 0;
   padding-inline-start: 1.1rem;
@@ -305,6 +314,16 @@
   font-size: 8.5pt;
   color: var(--bilan-muted);
   margin: 1.5mm 0 0;
+}
+
+/* Un avertissement se lit sans couleur : filet épais et texte en gras. */
+.bilan-warning {
+  margin: 2mm 0 0;
+  padding: 1.5mm 3mm;
+  border-inline-start: 3px solid var(--bilan-warn);
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: var(--bilan-ink);
 }
 
 /* ------------------------------------------------------------ Tableaux */
@@ -553,8 +572,9 @@
 /* ------------------------------------------------------------ Impression */
 
 @media print {
-  html,
-  body {
+  /* Seulement quand le bilan est à l'écran : la feuille reste chargée après lui. */
+  html:has(.bilan-screen),
+  body:has(.bilan-screen) {
     background: #fff !important;
   }
 

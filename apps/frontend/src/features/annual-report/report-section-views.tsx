@@ -107,10 +107,19 @@ export function NetWorthView({ data, period }: { data: NetWorthSection; period: 
         />
       </div>
 
+      {data.incompleteDays > 0 ? (
+        <p className="bilan-warning" role="note" data-testid="bilan-net-worth-incomplete">
+          {t("report:net_worth.incomplete", { count: data.incompleteDays })}
+          {data.missingFx.length > 0
+            ? ` ${t("report:net_worth.missing_fx", { pairs: data.missingFx.join(", ") })}`
+            : null}
+        </p>
+      ) : null}
+
       <SubTitle>{t("report:net_worth.curve")}</SubTitle>
       <NetWorthCurve
         points={data.curve}
-        startDate={period.startDate}
+        startDate={data.start.date < period.startDate ? data.start.date : period.startDate}
         yearEnd={period.yearEnd}
         months={monthsOfYear(period.year)}
         hidden={f.hidden}
@@ -462,8 +471,13 @@ export function IncomeView({ data, period }: { data: IncomeSection; period: Repo
         </>
       ) : null}
       {data.unconvertedCurrencies.length > 0 ? (
-        <p className="bilan-note">
-          {t("report:income.unconverted", { currencies: data.unconvertedCurrencies.join(", ") })}
+        <p className="bilan-note" data-testid="bilan-income-unconverted">
+          {t(
+            data.unconvertedScope === "year"
+              ? "report:income.unconverted"
+              : "report:income.unconverted_history",
+            { currencies: data.unconvertedCurrencies.join(", ") },
+          )}
         </p>
       ) : null}
     </ReportSection>
@@ -498,11 +512,11 @@ export function EnvelopesView({ data, period }: { data: EnvelopesSection; period
           {data.rows.map((row) => (
             <tr key={row.key}>
               <th scope="row">
-                {row.key === "NONE" ? row.key : envelopeTypeLabel(t, row.key)}
+                {envelopeTypeLabel(t, row.key)}
                 {row.accountCount > 1 ? (
                   <span className="bilan-muted">
                     {" "}
-                    · {t("report:envelopes.accounts", { n: row.accountCount })}
+                    · {t("report:envelopes.accounts", { count: row.accountCount })}
                   </span>
                 ) : null}
               </th>

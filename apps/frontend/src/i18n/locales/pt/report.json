@@ -75,7 +75,11 @@
       "market": "Ganhos dos investimentos",
       "other_assets": "Outros ativos",
       "debt_repaid": "Dívida amortizada"
-    }
+    },
+    "missing_fx": "Taxa de câmbio em falta: {{pairs}}.",
+    "incomplete_one": "Avaliação incompleta em {{count}} dia: fica de fora.",
+    "incomplete_many": "Avaliação incompleta em {{count}} de dias: ficam de fora.",
+    "incomplete_other": "Avaliação incompleta em {{count}} dias: ficam de fora."
   },
   "performance": {
     "whole_portfolio": "Carteira inteira",
@@ -120,20 +124,23 @@
     "forecast": "Prevista nos próximos 12 meses",
     "forecast_sub": "{{confirmed}} confirmados, de {{from}} a {{to}}",
     "monthly": "Renda passiva recebida por mês",
-    "unconverted": "Não incluídas, sem taxa de câmbio: {{currencies}}"
+    "unconverted": "Não incluídas, sem taxa de câmbio: {{currencies}}",
+    "unconverted_history": "Há rendimentos em {{currencies}} sem taxa de câmbio: uma parte pode faltar neste ano."
   },
   "envelopes": {
     "col_envelope": "Conta",
     "col_value": "Valor",
     "col_tax": "Imposto latente",
     "col_fees": "Taxas anuais",
-    "accounts": "{{n}} contas",
+    "accounts_one": "{{count}} conta",
+    "accounts_many": "{{count}} de contas",
+    "accounts_other": "{{count}} contas",
     "total": "Total",
     "tax_at_exit": "Tributado no resgate, não calculado (plano de previdência).",
     "milestones": "Marcos de antiguidade",
     "milestone_state": {
       "reachedInYear": "Atingido em {{year}}",
-      "reachedSince": "Atingido depois",
+      "reachedSince": "Atingido depois de {{year}}",
       "upcoming": "Próximo"
     },
     "milestone": "{{account}} ({{envelope}}): {{years}} anos em {{date}}"
@@ -181,14 +188,15 @@
   "notes": {
     "title": "Fontes e premissas",
     "general": "Números do Wealthfolio, convertidos para a moeda de referência. São estimativas que não consideram sua situação pessoal: nem recomendação, nem declaração de imposto.",
-    "net_worth": "Patrimônio líquido: primeira e última avaliação do ano; a variação por categoria compara as mesmas duas datas.",
+    "net_worth": "Património líquido: de 31 de dezembro do ano anterior ao último dia do ano, para que o fecho de um ano seja a abertura do seguinte; os dias com avaliação incompleta ficam de fora. A variação por categoria compara as mesmas duas datas.",
     "performance": "O retorno ponderado pelo tempo (TWR) desconsidera aportes e resgates; o ponderado pelo dinheiro (MWR) considera suas datas. Ambos cobrem só o ano, sem anualizar.",
-    "spending": "Gastos e receitas: as contas e categorias acompanhadas em Gastos. Taxa de poupança = (receitas − gastos) ÷ receitas.",
+    "spending": "Despesas e rendimentos: todas as contas acompanhadas em Despesas, sem filtro de vista. Taxa de poupança = (rendimentos − despesas) ÷ rendimentos.",
     "treasury": "Reserva: o caixa das contas acompanhadas dividido pelo gasto mensal médio dos últimos 12 meses completos, no máximo.",
     "forecast": "Renda passiva prevista: dividendos anunciados ou extrapolados de pagamentos passados e juros regulares. Uma estimativa, medida a partir de hoje.",
     "envelopes": "Imposto latente: o que custaria hoje um resgate total pelas regras fiscais registradas. Taxas: estimativa de um ano de taxas de fundos e contas.",
     "exposure": "Exposição: os investimentos vistos através dos fundos que publicam sua distribuição; o equivalente é o número de pesos iguais a que a distribuição corresponde.",
-    "snapshot": "As seções marcadas “Situação em …” não têm histórico: descrevem o dia da emissão, não o fim do ano."
+    "snapshot": "As seções marcadas “Situação em …” não têm histórico: descrevem o dia da emissão, não o fim do ano.",
+    "gain_gap": "«Ganhos dos investimentos» (património líquido) e «Ganho do ano» (desempenho) vêm de dois cálculos: o primeiro lê a variação das avaliações dia a dia, o segundo os ganhos de cada conta; uma pequena diferença é normal."
   },
   "entry": {
     "button": "Relatório do ano",
@@ -198,5 +206,6 @@
     "card_hint": "O relatório abre em sua própria página; use lá “Imprimir ou salvar em PDF”.",
     "open": "Abrir o relatório",
     "year": "Ano"
-  }
+  },
+  "loading_pending": "Em curso: {{sections}}"
 }

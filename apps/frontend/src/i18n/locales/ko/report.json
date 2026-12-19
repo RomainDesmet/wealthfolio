@@ -75,7 +75,10 @@
       "market": "투자 수익",
       "other_assets": "기타 자산",
       "debt_repaid": "상환한 부채"
-    }
+    },
+    "missing_fx": "환율 없음: {{pairs}}.",
+    "incomplete_one": "{{count}}일의 평가가 불완전합니다: 제외했습니다.",
+    "incomplete_other": "{{count}}일의 평가가 불완전합니다: 제외했습니다."
   },
   "performance": {
     "whole_portfolio": "전체 포트폴리오",
@@ -120,20 +123,22 @@
     "forecast": "향후 12개월 예상",
     "forecast_sub": "확정 {{confirmed}} 포함, {{from}}~{{to}}",
     "monthly": "월별 패시브 인컴 수령액",
-    "unconverted": "환율이 없어 제외: {{currencies}}"
+    "unconverted": "환율이 없어 제외: {{currencies}}",
+    "unconverted_history": "{{currencies}} 수입 일부에 환율이 없습니다: 올해 금액에서 일부가 빠졌을 수 있습니다."
   },
   "envelopes": {
     "col_envelope": "계좌 유형",
     "col_value": "평가액",
     "col_tax": "잠재 세금",
     "col_fees": "연간 수수료",
-    "accounts": "계좌 {{n}}개",
+    "accounts_one": "계좌 {{count}}개",
+    "accounts_other": "계좌 {{count}}개",
     "total": "합계",
     "tax_at_exit": "인출 시 과세, 계산하지 않음(연금 저축).",
     "milestones": "보유 기간 이정표",
     "milestone_state": {
       "reachedInYear": "{{year}}년 도달",
-      "reachedSince": "이후 도달",
+      "reachedSince": "{{year}}년 이후 달성",
       "upcoming": "예정"
     },
     "milestone": "{{account}} ({{envelope}}): {{date}}에 {{years}}년"
@@ -181,14 +186,15 @@
   "notes": {
     "title": "출처와 가정",
     "general": "Wealthfolio의 수치를 기준 통화로 환산했습니다. 개인 상황을 고려하지 않은 추정치이며, 조언이나 세금 신고가 아닙니다.",
-    "net_worth": "순자산: 연중 첫 평가와 마지막 평가. 범주별 변화도 같은 두 날짜를 비교합니다.",
+    "net_worth": "순자산: 전년도 12월 31일부터 올해 마지막 날까지로, 한 해의 마감이 다음 해의 시작이 됩니다. 평가가 불완전한 날은 제외합니다. 카테고리별 변화는 같은 두 날짜를 비교합니다.",
     "performance": "시간가중 수익률(TWR)은 입출금을 제외하고, 금액가중 수익률(MWR)은 그 날짜를 반영합니다. 둘 다 해당 연도만 다루며 연율화하지 않습니다.",
-    "spending": "지출과 수입: '지출'에서 추적하는 계좌와 범주. 저축률 = (수입 − 지출) ÷ 수입.",
+    "spending": "지출과 수입: 지출에서 추적하는 모든 계좌, 보기 필터 없이. 저축률 = (수입 − 지출) ÷ 수입.",
     "treasury": "비상금: 추적 계좌의 현금을 최근 최대 12개 완료 월의 월평균 지출로 나눈 값.",
     "forecast": "예상 패시브 인컴: 발표되었거나 과거 지급에서 추정한 배당과 정기 이자. 오늘부터의 추정치입니다.",
     "envelopes": "잠재 세금: 기록된 세법 규칙에 따라 오늘 전액 인출할 때의 비용. 수수료: 펀드와 계좌 수수료 1년분 추정치.",
     "exposure": "노출: 구성 비중을 공개하는 펀드를 통해 본 투자. 실질 개수는 그 분포가 몇 개의 동일 비중에 해당하는지를 뜻합니다.",
-    "snapshot": "'… 기준'으로 표시된 섹션은 기록이 없어 연말이 아니라 작성일의 상황을 보여 줍니다."
+    "snapshot": "'… 기준'으로 표시된 섹션은 기록이 없어 연말이 아니라 작성일의 상황을 보여 줍니다.",
+    "gain_gap": "‘투자 수익’(순자산)과 ‘연간 수익’(성과)은 두 가지 계산에서 나옵니다. 앞의 것은 평가액 변화를 날마다, 뒤의 것은 계좌별 수익을 읽습니다. 둘 사이의 작은 차이는 정상입니다."
   },
   "entry": {
     "button": "연간 보고서",
@@ -198,5 +204,6 @@
     "card_hint": "보고서는 별도 페이지에서 열립니다. 그곳에서 '인쇄 또는 PDF로 저장'을 사용하세요.",
     "open": "보고서 열기",
     "year": "연도"
-  }
+  },
+  "loading_pending": "읽는 중: {{sections}}"
 }

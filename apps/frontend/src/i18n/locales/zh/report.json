@@ -75,7 +75,10 @@
       "market": "投资收益",
       "other_assets": "其他资产",
       "debt_repaid": "已偿还债务"
-    }
+    },
+    "missing_fx": "缺少汇率：{{pairs}}。",
+    "incomplete_one": "{{count}} 天估值不完整：已不计入。",
+    "incomplete_other": "{{count}} 天估值不完整：已不计入。"
   },
   "performance": {
     "whole_portfolio": "整个投资组合",
@@ -120,20 +123,22 @@
     "forecast": "未来 12 个月预计",
     "forecast_sub": "其中 {{confirmed}} 已确认，{{from}} 至 {{to}}",
     "monthly": "每月已收被动收入",
-    "unconverted": "未计入，缺少汇率：{{currencies}}"
+    "unconverted": "未计入，缺少汇率：{{currencies}}",
+    "unconverted_history": "部分以 {{currencies}} 计的收入没有汇率：本年度可能缺少其中一部分。"
   },
   "envelopes": {
     "col_envelope": "账户类型",
     "col_value": "价值",
     "col_tax": "潜在税负",
     "col_fees": "年度费用",
-    "accounts": "{{n}} 个账户",
+    "accounts_one": "{{count}} 个账户",
+    "accounts_other": "{{count}} 个账户",
     "total": "合计",
     "tax_at_exit": "取出时征税，未计算（养老储蓄计划）。",
     "milestones": "持有年限里程碑",
     "milestone_state": {
       "reachedInYear": "{{year}} 年达到",
-      "reachedSince": "之后达到",
+      "reachedSince": "{{year}} 年之后达成",
       "upcoming": "即将到来"
     },
     "milestone": "{{account}}（{{envelope}}）：{{date}} 满 {{years}} 年"
@@ -181,14 +186,15 @@
   "notes": {
     "title": "来源与假设",
     "general": "数据来自 Wealthfolio，已换算为基准货币。这些是不考虑您个人情况的估算：既非投资建议，也非纳税申报。",
-    "net_worth": "净资产：本年度第一次和最后一次估值；按类别的变化比较相同的两个日期。",
+    "net_worth": "净资产：从上一年 12 月 31 日到本年最后一天，使一年的期末即下一年的期初；估值不完整的日子不计入。按类别的变化比较同样的两个日期。",
     "performance": "时间加权回报率（TWR）剔除存取款；资金加权回报率（MWR）考虑其日期。两者仅涵盖本年度，未年化。",
-    "spending": "支出与收入：在“支出”中跟踪的账户和类别。储蓄率 =（收入 − 支出）÷ 收入。",
+    "spending": "支出与收入：支出中跟踪的所有账户，不使用视图筛选。储蓄率 =（收入 − 支出）÷ 收入。",
     "treasury": "储备：所跟踪账户的现金除以最多最近 12 个完整月份的月均支出。",
     "forecast": "预计被动收入：已公告或根据以往派息推算的股息，以及定期利息。从今天起估算。",
     "envelopes": "潜在税负：按已记录的税务规则，今天全部取出所需的成本。费用：一年基金和账户费用的估算。",
     "exposure": "敞口：穿透公布其分布的基金看到的投资；等效数量是该分布相当于多少个等权重。",
-    "snapshot": "标有“截至 …”的部分没有历史记录：它们描述的是生成报告当天，而非年末。"
+    "snapshot": "标有“截至 …”的部分没有历史记录：它们描述的是生成报告当天，而非年末。",
+    "gain_gap": "“投资收益”（净资产）与“年度收益”（业绩）来自两种计算：前者逐日读取估值变化，后者读取每个账户的收益；两者略有差异属正常。"
   },
   "entry": {
     "button": "年度报告",
@@ -198,5 +204,6 @@
     "card_hint": "报告会在单独页面中打开；请在那里使用“打印或保存为 PDF”。",
     "open": "打开报告",
     "year": "年份"
-  }
+  },
+  "loading_pending": "仍在读取：{{sections}}"
 }

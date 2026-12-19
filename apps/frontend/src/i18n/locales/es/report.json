@@ -75,7 +75,11 @@
       "market": "Ganancias de las inversiones",
       "other_assets": "Otros activos",
       "debt_repaid": "Deuda amortizada"
-    }
+    },
+    "missing_fx": "Falta el tipo de cambio: {{pairs}}.",
+    "incomplete_one": "Valoración incompleta en {{count}} día: se deja de lado.",
+    "incomplete_many": "Valoración incompleta en {{count}} de días: se dejan de lado.",
+    "incomplete_other": "Valoración incompleta en {{count}} días: se dejan de lado."
   },
   "performance": {
     "whole_portfolio": "Toda la cartera",
@@ -120,20 +124,23 @@
     "forecast": "Previstos en los próximos 12 meses",
     "forecast_sub": "{{confirmed}} confirmados, del {{from}} al {{to}}",
     "monthly": "Ingresos pasivos recibidos por mes",
-    "unconverted": "No incluidos, sin tipo de cambio: {{currencies}}"
+    "unconverted": "No incluidos, sin tipo de cambio: {{currencies}}",
+    "unconverted_history": "Hay ingresos en {{currencies}} sin tipo de cambio: puede faltar una parte en este año."
   },
   "envelopes": {
     "col_envelope": "Envoltorio",
     "col_value": "Valor",
     "col_tax": "Impuesto latente",
     "col_fees": "Comisiones anuales",
-    "accounts": "{{n}} cuentas",
+    "accounts_one": "{{count}} cuenta",
+    "accounts_many": "{{count}} de cuentas",
+    "accounts_other": "{{count}} cuentas",
     "total": "Total",
     "tax_at_exit": "Tributa al retirar, no calculado (plan de pensiones).",
     "milestones": "Hitos de antigüedad",
     "milestone_state": {
       "reachedInYear": "Alcanzado en {{year}}",
-      "reachedSince": "Alcanzado después",
+      "reachedSince": "Alcanzado después de {{year}}",
       "upcoming": "Próximo"
     },
     "milestone": "{{account}} ({{envelope}}): {{years}} años el {{date}}"
@@ -181,14 +188,15 @@
   "notes": {
     "title": "Fuentes e hipótesis",
     "general": "Cifras de Wealthfolio, convertidas a la moneda de referencia. Son estimaciones que no tienen en cuenta su situación personal: ni asesoramiento ni declaración fiscal.",
-    "net_worth": "Patrimonio neto: primera y última valoración del año; la variación por categoría compara las mismas dos fechas.",
+    "net_worth": "Patrimonio neto: del 31 de diciembre del año anterior al último día del año, para que el cierre de un año sea la apertura del siguiente; los días con valoración incompleta se dejan de lado. La variación por categoría compara las mismas dos fechas.",
     "performance": "La rentabilidad ponderada por el tiempo (TWR) aparta las aportaciones y retiradas; la ponderada por el dinero (MWR) tiene en cuenta sus fechas. Ambas cubren solo el año, sin anualizar.",
-    "spending": "Gastos e ingresos: las cuentas y categorías seguidas en Gastos. Tasa de ahorro = (ingresos − gastos) ÷ ingresos.",
+    "spending": "Gastos e ingresos: todas las cuentas seguidas en Gastos, sin filtro de vista. Tasa de ahorro = (ingresos − gastos) ÷ ingresos.",
     "treasury": "Reserva: la liquidez de las cuentas seguidas dividida por el gasto mensual medio de los 12 últimos meses completos como máximo.",
     "forecast": "Ingresos pasivos previstos: dividendos anunciados o extrapolados de pagos pasados e intereses regulares. Una estimación, medida desde hoy.",
     "envelopes": "Impuesto latente: lo que costaría hoy un retiro total según las reglas fiscales registradas. Comisiones: estimación de un año de comisiones de fondos y envoltorios.",
     "exposure": "Exposición: las inversiones vistas a través de los fondos que publican su reparto; el equivalente es el número de pesos iguales al que corresponde el reparto.",
-    "snapshot": "Las secciones marcadas «Situación a …» no tienen historial: describen el día de emisión, no el final del año."
+    "snapshot": "Las secciones marcadas «Situación a …» no tienen historial: describen el día de emisión, no el final del año.",
+    "gain_gap": "«Ganancias de las inversiones» (patrimonio neto) y «Ganancia del año» (rendimiento) proceden de dos cálculos: el primero lee la variación de las valoraciones día a día, el segundo las ganancias de cada cuenta; una pequeña diferencia es normal."
   },
   "entry": {
     "button": "Informe del año",
@@ -198,5 +206,6 @@
     "card_hint": "El informe se abre en su propia página; use allí «Imprimir o guardar en PDF».",
     "open": "Abrir el informe",
     "year": "Año"
-  }
+  },
+  "loading_pending": "En curso: {{sections}}"
 }
