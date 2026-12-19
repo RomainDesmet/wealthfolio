@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   trackedAccountIds: ["checking", "savings"] as string[],
   viewFilter: { accountIds: null as string[] | null, categoryIds: null as string[] | null },
   threshold: null as number | null,
+  // "elsewhere": left out on an account this report does not show.
+  dismissed: ["gym", "elsewhere"] as string[],
   saveSettings: vi.fn(),
 }));
 
@@ -106,7 +108,6 @@ function fixture(): TreasuryReport {
       averageMonthlySpending: 293.65,
       averageFrom: "2024-08",
       averageTo: "2025-07",
-      averageMonths: 12,
       history: [],
     },
     transfers: [
@@ -127,7 +128,6 @@ function fixture(): TreasuryReport {
         year: 2025,
         accountId: "savings",
         interest: 3,
-        averageBalance: 100,
         effectiveRate: 0.03,
         fees: 0,
         taxes: 0.9,
@@ -164,12 +164,6 @@ function fixture(): TreasuryReport {
           label: "Rent",
           cadence: "monthly",
           amount: -800,
-          minAmount: -800,
-          maxAmount: -800,
-          occurrences: 12,
-          lastDate: "2025-07-05",
-          nextDate: "2025-08-05",
-          dismissed: false,
         },
         {
           id: "gym",
@@ -177,12 +171,6 @@ function fixture(): TreasuryReport {
           label: "Gym",
           cadence: "weekly",
           amount: -12,
-          minAmount: -12,
-          maxAmount: -12,
-          occurrences: 8,
-          lastDate: "2025-07-28",
-          nextDate: "2025-08-04",
-          dismissed: true,
         },
       ],
       operations: [
@@ -235,7 +223,7 @@ vi.mock("../hooks/use-treasury-settings", () => ({
     settings: {
       liquidityLevels: {},
       lowBalanceThreshold: mocks.threshold,
-      dismissedRecurrences: ["gym"],
+      dismissedRecurrences: mocks.dismissed,
     },
   }),
   useUpdateTreasurySettings: () => ({ mutate: mocks.saveSettings }),
@@ -284,6 +272,7 @@ beforeEach(() => {
   mocks.trackedAccountIds = ["checking", "savings"];
   mocks.viewFilter = { accountIds: null, categoryIds: null };
   mocks.threshold = null;
+  mocks.dismissed = ["gym", "elsewhere"];
   mocks.saveSettings = vi.fn();
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
@@ -445,6 +434,9 @@ describe("TreasuryTabContent", () => {
     expect(operations).toHaveTextContent("every month");
     expect(operations).toHaveTextContent("−€800.00");
     expect(forecast).toHaveTextContent("An estimate, not a certainty");
+    expect(forecast).toHaveTextContent(
+      "Moves between your own accounts (to savings and back) are left out of that usual course",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "90 d" }));
     expect(within(operations).getAllByRole("listitem")).toHaveLength(2);
@@ -452,13 +444,22 @@ describe("TreasuryTabContent", () => {
 
   it("dismisses a wrongly found recurring operation, and restores it", () => {
     setup();
+    // Only the operation clicked: the server adds it to the others, those of the accounts
+    // this report does not show included.
     fireEvent.click(screen.getByRole("button", { name: "Leave “Rent” out of the forecast" }));
-    expect(mocks.saveSettings).toHaveBeenLastCalledWith({ dismissedRecurrences: ["gym", "rent"] });
+    expect(mocks.saveSettings).toHaveBeenLastCalledWith({ dismissRecurrences: ["rent"] });
 
     fireEvent.click(screen.getByRole("button", { name: "1 operation left out" }));
     expect(screen.getByTestId("treasury-forecast-dismissed")).toHaveTextContent("Gym");
     fireEvent.click(screen.getByRole("button", { name: "Restore" }));
-    expect(mocks.saveSettings).toHaveBeenLastCalledWith({ dismissedRecurrences: [] });
+    expect(mocks.saveSettings).toHaveBeenLastCalledWith({ restoreRecurrences: ["gym"] });
+  });
+
+  it("hides a dismissed operation at once, before the report is computed again", () => {
+    mocks.dismissed = ["gym", "rent"];
+    setup();
+    expect(screen.queryByTestId("treasury-forecast-operations")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2 operations left out" })).toBeInTheDocument();
   });
 
   it("warns when an account is expected under zero, as a possibility", () => {

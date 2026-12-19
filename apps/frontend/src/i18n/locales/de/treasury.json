@@ -153,7 +153,7 @@
     "dismissed_one": "{{count}} Buchung herausgenommen",
     "dismissed_other": "{{count}} Buchungen herausgenommen",
     "restore": "Wiederherstellen",
-    "honesty": "Eine Schätzung, keine Gewissheit: die im Verlauf gefundenen regelmäßigen Buchungen (gleicher Text, ähnlicher Betrag, wöchentlicher, monatlicher oder jährlicher Rhythmus) plus die übliche Entwicklung aller übrigen über ebenso viele Tage im vergangenen Jahr. Das Band zeigt, wo acht von zehn gleich langen Zeiträumen blieben.",
+    "honesty": "Eine Schätzung, keine Gewissheit: die im Verlauf gefundenen regelmäßigen Buchungen (gleicher Text, ähnlicher Betrag, wöchentlicher, monatlicher oder jährlicher Rhythmus) plus die übliche Entwicklung aller übrigen über ebenso viele Tage im vergangenen Jahr. Überträge zwischen Ihren eigenen Konten (zum Sparen und zurück) zählen dabei nicht mit: Sie entscheiden sie selbst. Das Band zeigt, wo acht von zehn gleich langen Zeiträumen blieben.",
     "alertExpected": "{{account}} könnte um den {{date}} unter null fallen, wenn sich die üblichen Buchungen wiederholen.",
     "alertPossible": "Das Alltagsgeld könnte um den {{date}} am unteren Ende der Spanne unter null fallen.",
     "noRange": "Weniger als ein Monat Verlauf: noch keine Spanne, nur die regelmäßigen Buchungen."

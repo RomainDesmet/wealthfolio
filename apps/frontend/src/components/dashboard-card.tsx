@@ -14,6 +14,8 @@ interface DashboardCardProps {
   padded?: boolean;
   /** Extra classes for the card body. */
   className?: string;
+  /** Fill the parent's height (a grid row), the body growing to match its neighbour. */
+  stretch?: boolean;
   children: ReactNode;
 }
 
@@ -29,10 +31,11 @@ export function DashboardCard({
   meta,
   padded = true,
   className,
+  stretch = false,
   children,
 }: DashboardCardProps) {
   return (
-    <div className="w-full">
+    <div className={cn("w-full", stretch && "flex h-full flex-col")}>
       {/* When the title and action don't fit on one row (a phone, a larger text size),
           the action wraps under the title, at the end, instead of running off the card. */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2">
@@ -52,7 +55,9 @@ export function DashboardCard({
           </div>
         )}
       </div>
-      <Card className={cn(padded && "p-3 md:p-4", className)}>{children}</Card>
+      <Card className={cn(padded && "p-3 md:p-4", stretch && "flex flex-1 flex-col", className)}>
+        {children}
+      </Card>
     </div>
   );
 }

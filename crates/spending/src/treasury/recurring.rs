@@ -71,6 +71,9 @@ pub(crate) struct Movement {
     /// Signed: positive into the account.
     pub amount: f64,
     pub label: String,
+    /// A transfer between two of the user's own accounts (to a passbook, a brokerage
+    /// account and back): it can recur, but it is not part of how the money usually moves.
+    pub own_transfer: bool,
 }
 
 /// A rhythm found in an account's movements.
@@ -84,17 +87,37 @@ pub(crate) struct Recurrence {
     pub cadence: RecurrenceCadence,
     /// The median amount, signed.
     pub amount: f64,
-    pub min_amount: f64,
-    pub max_amount: f64,
-    pub occurrences: usize,
-    pub last: NaiveDate,
-    /// The next expected date, never before tomorrow.
+    /// The next expected date, never before tomorrow (meaningless once stopped).
     pub next: NaiveDate,
+    /// Still going: the last occurrence is at most one and a half periods old. A stopped
+    /// rhythm (last year's rent, a former salary) is no longer expected, but its past
+    /// occurrences were no more part of the usual course than a running one's.
+    pub running: bool,
     /// The day of the month a monthly or yearly operation keeps to.
     anchor_day: u32,
     /// What its movements share: direction and label words.
     inflow: bool,
     key: String,
+}
+
+/// The label to show for the next occurrences: the latest one's, without the year numbers
+/// it carried ("INTERETS 2025" is next paid as "INTERETS"), which would read as the past.
+pub(crate) fn shown_label(label: &str) -> String {
+    let is_year = |word: &str| {
+        word.len() == 4
+            && word
+                .parse::<u32>()
+                .is_ok_and(|year| (1900..=2099).contains(&year))
+    };
+    let kept: Vec<&str> = label
+        .split_whitespace()
+        .filter(|word| !is_year(word))
+        .collect();
+    if kept.is_empty() {
+        label.trim().to_string()
+    } else {
+        kept.join(" ")
+    }
 }
 
 /// Month names and their short forms in the app's languages: a subscription labelled with
@@ -269,8 +292,8 @@ impl Recurrence {
     }
 }
 
-/// The rhythms in `movements` still running on `today`.
-pub(crate) fn detect(movements: &[Movement], today: NaiveDate) -> Vec<Recurrence> {
+/// Every rhythm in `movements`, running or stopped by `today`.
+fn rhythms(movements: &[Movement], today: NaiveDate) -> Vec<Recurrence> {
     let mut groups: BTreeMap<(String, bool, String), Vec<&Movement>> = BTreeMap::new();
     for movement in movements {
         if movement.amount == 0.0 || movement.day > today {
@@ -334,9 +357,7 @@ fn rhythm(
     }
     // Stopped: no occurrence for more than one and a half periods.
     let silence = (today - last.day).num_days();
-    if silence > cadence.period_days() * 3 / 2 + cadence.tolerance_days() {
-        return None;
-    }
+    let running = silence <= cadence.period_days() * 3 / 2 + cadence.tolerance_days();
     let mut days: Vec<f64> = group
         .iter()
         .map(|movement| f64::from(movement.day.day()))
@@ -348,21 +369,18 @@ fn rhythm(
             if inflow { "in" } else { "out" }
         )),
         account_id: account_id.to_string(),
-        label: last.label.trim().to_string(),
+        label: shown_label(&last.label),
         cadence,
         amount: typical,
-        min_amount: amounts.first().copied().unwrap_or(typical),
-        max_amount: amounts.last().copied().unwrap_or(typical),
-        occurrences: group.len(),
-        last: last.day,
         next: last.day,
+        running,
         anchor_day: anchor_day.max(1),
         inflow,
         key: key.to_string(),
     };
     let mut next = recurrence.after(last.day);
     // Later than the rhythm allows: skipped this time, expected at the next one.
-    while next + Duration::days(cadence.tolerance_days()) < today {
+    while running && next + Duration::days(cadence.tolerance_days()) < today {
         next = recurrence.after(next);
     }
     // A little late: still expected, from tomorrow.
@@ -478,8 +496,16 @@ pub(crate) fn project(
     today: NaiveDate,
 ) -> TreasuryForecast {
     let until = today + Duration::days(HORIZON_DAYS);
-    let recurrences = detect(movements, today);
+    let all = rhythms(movements, today);
+    let recurrences: Vec<&Recurrence> = all.iter().filter(|r| r.running).collect();
     let active: Vec<&Recurrence> = recurrences
+        .iter()
+        .copied()
+        .filter(|recurrence| !dismissed.contains(&recurrence.id))
+        .collect();
+    // Out of the usual course: every rhythm, the running ones, which the path carries, as
+    // the stopped ones, which no longer happen. Not a dismissed one: found wrongly.
+    let set_aside: Vec<&Recurrence> = all
         .iter()
         .filter(|recurrence| !dismissed.contains(&recurrence.id))
         .collect();
@@ -507,10 +533,16 @@ pub(crate) fn project(
             .then_with(|| a.recurrence_id.cmp(&b.recurrence_id))
     });
 
+    // What the range is read from: neither the rhythms set aside above, nor the moves
+    // between the user's own accounts, saved and taken back at will.
     let others: Vec<&Movement> = movements
         .iter()
-        .filter(|movement| movement.day <= today)
-        .filter(|movement| !active.iter().any(|recurrence| recurrence.matches(movement)))
+        .filter(|movement| movement.day <= today && !movement.own_transfer)
+        .filter(|movement| {
+            !set_aside
+                .iter()
+                .any(|recurrence| recurrence.matches(movement))
+        })
         .collect();
     // The path of a set of accounts: expected balance, and the range when there is one.
     let path = |ids: &[&str]| {
@@ -597,12 +629,6 @@ pub(crate) fn project(
                 label: recurrence.label.clone(),
                 cadence: recurrence.cadence,
                 amount: recurrence.amount,
-                min_amount: recurrence.min_amount,
-                max_amount: recurrence.max_amount,
-                occurrences: recurrence.occurrences as u32,
-                last_date: recurrence.last.to_string(),
-                next_date: recurrence.next.to_string(),
-                dismissed: dismissed.contains(&recurrence.id),
             })
             .collect(),
         operations,
@@ -612,6 +638,13 @@ pub(crate) fn project(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The rhythms still running on `today`, as the forecast lists them.
+    fn detect(movements: &[Movement], today: NaiveDate) -> Vec<Recurrence> {
+        let mut found = rhythms(movements, today);
+        found.retain(|recurrence| recurrence.running);
+        found
+    }
 
     fn date(y: i32, m: u32, d: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(y, m, d).unwrap()
@@ -623,6 +656,7 @@ mod tests {
             day,
             amount,
             label: label.into(),
+            own_transfer: false,
         }
     }
 
@@ -637,6 +671,9 @@ mod tests {
             label_key("vir salaire acme 12/2026")
         );
         assert_eq!(label_key("CB 12/03 4521"), None);
+        assert_eq!(shown_label("INTERETS 2025 LIVRET"), "INTERETS LIVRET");
+        assert_eq!(shown_label("  ABONNEMENT 11/2026 "), "ABONNEMENT 11/2026");
+        assert_eq!(shown_label("2025"), "2025");
         assert_eq!(
             label_key("PRLV ABONNEMENT GAZETTE MARS"),
             label_key("prlv abonnement gazette novembre")
@@ -671,8 +708,8 @@ mod tests {
         assert_eq!(found.len(), 2);
         let rent = &found[0];
         assert_eq!(
-            (rent.cadence, rent.amount, rent.occurrences),
-            (RecurrenceCadence::Monthly, -800.0, 5)
+            (rent.cadence, rent.amount),
+            (RecurrenceCadence::Monthly, -800.0)
         );
         assert_eq!(rent.next, date(2026, 12, 5));
         assert_eq!(
@@ -735,6 +772,10 @@ mod tests {
             .collect();
         assert_eq!(detect(&stopped, date(2026, 5, 20)).len(), 1);
         assert!(detect(&stopped, date(2026, 6, 20)).is_empty());
+        // Stopped, but still a rhythm: not the same as no rhythm at all.
+        let all = rhythms(&stopped, date(2026, 6, 20));
+        assert_eq!(all.len(), 1);
+        assert!(!all[0].running);
     }
 
     #[test]
@@ -870,9 +911,10 @@ mod tests {
             .unwrap()
             .id
             .clone();
-        let dismissed = [salary].into_iter().collect();
+        let dismissed = [salary.clone()].into_iter().collect();
         let without = project(&movements, &balances, &dismissed, today);
-        assert!(without.recurrences.iter().any(|r| r.dismissed));
+        // Still listed, so it can be restored.
+        assert!(without.recurrences.iter().any(|r| r.id == salary));
         assert_eq!(without.operations.len(), 3);
         assert!(without.everyday.high[60] > without.everyday.low[60]);
 
@@ -889,5 +931,82 @@ mod tests {
         let card = vec![start("current", 100.0, true, true)];
         let owed = project(&movements, &card, &Default::default(), today);
         assert_eq!(owed.accounts[0].first_below_zero, None);
+    }
+
+    #[test]
+    fn moves_between_own_accounts_stay_out_of_the_range_but_can_recur() {
+        let today = date(2026, 12, 1);
+        let mut movements = daily("current", date(2025, 12, 1), today, -10.0);
+        // Savings set aside whenever: large, irregular, between the user's own accounts.
+        for (month, day, amount) in [(2, 3, -4000.0), (5, 20, 2500.0), (9, 9, -6000.0)] {
+            movements.push(Movement {
+                own_transfer: true,
+                ..movement("current", date(2026, month, day), amount, "VIR VERS LIVRET")
+            });
+        }
+        // A standing order to the passbook: recurring, so expected.
+        for month in 1..=11 {
+            movements.push(Movement {
+                own_transfer: true,
+                ..movement(
+                    "current",
+                    date(2026, month, 10),
+                    -200.0,
+                    "VIR PERMANENT EPARGNE",
+                )
+            });
+        }
+        let balances = vec![StartingBalance {
+            account_id: "current".into(),
+            balance: 2000.0,
+            is_card: false,
+            is_everyday: true,
+        }];
+        let forecast = project(&movements, &balances, &Default::default(), today);
+        let everyday = &forecast.everyday;
+        // The bread alone: −10 a day, no spread; then the standing order on the 10th.
+        assert_eq!(
+            (everyday.low[30], everyday.high[30]),
+            (everyday.expected[30], everyday.expected[30])
+        );
+        assert_eq!(everyday.expected[30], 2000.0 - 300.0 - 200.0);
+        assert_eq!(forecast.operations[0].label, "VIR PERMANENT EPARGNE");
+        assert_eq!(forecast.operations[0].amount, -200.0);
+    }
+
+    #[test]
+    fn a_stopped_rhythm_leaves_the_usual_course_too() {
+        // One rent until June, another since July: the old one must not weigh on the range
+        // as if it still came on top of the new one.
+        let today = date(2026, 12, 1);
+        let mut movements = daily("current", date(2025, 12, 1), today, -10.0);
+        for month in 1..=6 {
+            movements.push(movement(
+                "current",
+                date(2026, month, 5),
+                -800.0,
+                "PRLV LOYER ANCIEN",
+            ));
+        }
+        for month in 7..=11 {
+            movements.push(movement(
+                "current",
+                date(2026, month, 5),
+                -900.0,
+                "PRLV LOYER NOUVEAU",
+            ));
+        }
+        let balances = vec![StartingBalance {
+            account_id: "current".into(),
+            balance: 4000.0,
+            is_card: false,
+            is_everyday: true,
+        }];
+        let forecast = project(&movements, &balances, &Default::default(), today);
+        assert_eq!(forecast.recurrences.len(), 1);
+        let everyday = &forecast.everyday;
+        assert_eq!(everyday.expected[30], 4000.0 - 300.0 - 900.0);
+        assert_eq!((everyday.low[30], everyday.high[30]), (2800.0, 2800.0));
+        assert_eq!(everyday.possibly_below_zero, None);
     }
 }

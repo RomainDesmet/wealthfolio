@@ -110,7 +110,6 @@ export interface TreasuryReserve {
   /** YYYY-MM, the complete months the average spans. */
   averageFrom: string | null;
   averageTo: string | null;
-  averageMonths: number;
   history: TreasuryReservePoint[];
 }
 
@@ -136,8 +135,7 @@ export interface TreasuryYearCharges {
   year: number;
   accountId: string;
   interest: number;
-  averageBalance: number;
-  /** interest / averageBalance, as observed (not annualised). */
+  /** Interest over the year's average balance, as observed (not annualised). */
   effectiveRate: number | null;
   fees: number;
   taxes: number;
@@ -158,8 +156,10 @@ export interface TreasurySettingsUpdate {
   /** Account id → level; null returns the account to its deduced level. */
   liquidityLevels?: Record<string, LiquidityLevel | null>;
   lowBalanceThreshold?: number | null;
-  /** Replaces the dismissed recurring operations. */
-  dismissedRecurrences?: string[];
+  /** Recurring operations to leave out of the forecast, added to those already left out. */
+  dismissRecurrences?: string[];
+  /** Recurring operations to take back into the forecast. */
+  restoreRecurrences?: string[];
 }
 
 export type RecurrenceCadence = "weekly" | "monthly" | "yearly";
@@ -207,12 +207,6 @@ export interface TreasuryRecurrence {
   cadence: RecurrenceCadence;
   /** Median amount, signed. */
   amount: number;
-  minAmount: number;
-  maxAmount: number;
-  occurrences: number;
-  lastDate: string;
-  nextDate: string;
-  dismissed: boolean;
 }
 
 export interface TreasuryExpectedOperation {
