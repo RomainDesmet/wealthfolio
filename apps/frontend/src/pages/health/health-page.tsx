@@ -4,6 +4,8 @@ import {
   useHealthStatus,
   useRunHealthChecks,
 } from "@/hooks/use-health";
+import { AlertsSection } from "@/features/alerts/components/alerts-section";
+import { useRefreshAlerts } from "@/features/alerts/hooks/use-alerts";
 import { HOVER_SLOT } from "@/lib/hover-slot";
 import type { FixAction, HealthCategory, HealthIssue, HealthSeverity } from "@/lib/types";
 import {
@@ -269,12 +271,13 @@ function HealthyState() {
 
 export default function HealthPage() {
   const formatting = useDateFormatting();
-  const { t } = useTranslation();
+  const { t } = useTranslation(["common", "health", "alerts"]);
   const [selectedSeverity, setSelectedSeverity] = useState<HealthSeverity | null>(null);
   const [selectedIssue, setSelectedIssue] = useState<HealthIssue | null>(null);
 
   const { data: status, isLoading, error } = useHealthStatus();
   const runChecksMutation = useRunHealthChecks();
+  const refreshAlerts = useRefreshAlerts();
   const dismissMutation = useDismissHealthIssue();
   const fixMutation = useExecuteHealthFix();
   // A fix that resolves the open issue removes it from the fresh status, so its
@@ -291,6 +294,7 @@ export default function HealthPage() {
 
   const handleRefresh = () => {
     runChecksMutation.mutate();
+    refreshAlerts.mutate();
   };
 
   const filteredIssues = status?.issues.filter((issue) => {
@@ -304,11 +308,11 @@ export default function HealthPage() {
         variant="ghost"
         size="sm"
         onClick={handleRefresh}
-        disabled={runChecksMutation.isPending}
+        disabled={runChecksMutation.isPending || refreshAlerts.isPending}
         className="h-8"
         aria-label={t("common:refresh")}
       >
-        {runChecksMutation.isPending ? (
+        {runChecksMutation.isPending || refreshAlerts.isPending ? (
           <Spinner className="h-4 w-4" />
         ) : (
           <Icons.RefreshCw className="h-4 w-4" />
@@ -349,7 +353,11 @@ export default function HealthPage() {
         text={t("health:page.text")}
         actions={headerActions}
       />
-      <PageContent className="mt-6">
+      <PageContent className="mt-6 space-y-8">
+        <AlertsSection />
+        <h2 id="data-quality-heading" className="mb-3 text-base font-semibold">
+          {t("alerts:section.data_heading")}
+        </h2>
         {isLoading ? (
           <div className="space-y-3">
             <Skeleton className="h-10 w-48 rounded-lg" />

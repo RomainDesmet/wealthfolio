@@ -18,6 +18,20 @@ vi.mock("@/adapters", async (importOriginal) => ({
   dismissHealthIssue: adapters.dismissHealthIssue,
 }));
 
+// The alerts have their own tests; here they are quiet.
+vi.mock("@/features/alerts/adapters/alerts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/alerts/adapters/alerts")>()),
+  getAlerts: vi.fn().mockResolvedValue({
+    computedAt: "2026-01-01T00:00:00Z",
+    baseCurrency: "EUR",
+    alerts: [],
+    dismissed: [],
+    counts: { error: 0, warning: 0, info: 0 },
+    unavailable: [],
+  }),
+  getAlertSettings: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock("@/context/auth-context", () => ({
   useAuth: () => ({ isAuthenticated: true, statusLoading: false }),
 }));

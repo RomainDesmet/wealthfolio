@@ -25,6 +25,7 @@
 //! - `insight` — reconciled period payload powering the Spending Insight dashboard.
 //! - `treasury` — the tracked accounts' cash balance, explained month by month.
 //! - `passive_income` — the interest and dividends expected over the next twelve months.
+//! - `alerts` — the Health Center's alerts, read from the other modules' figures.
 //! - `financial_profile` — the debt ratio, and the Overview's one-line-per-figure profile.
 
 mod activity_allocations;
@@ -32,6 +33,7 @@ pub mod activity_assignments;
 mod activity_classification;
 pub mod activity_events;
 pub mod activity_splits;
+pub mod alerts;
 pub mod analytics;
 pub mod budget;
 pub mod cash_activities;

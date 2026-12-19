@@ -144,6 +144,11 @@ pub trait AgentEnvironment: Send + Sync {
         None
     }
 
+    /// The Health Center's alerts. `None` where the host has none.
+    fn alerts_service(&self) -> Option<Arc<wealthfolio_spending::alerts::AlertsService>> {
+        None
+    }
+
     /// Get the debt ratio and financial profile, as the Liabilities tab and the Overview
     /// show them. `None` where the host has none.
     fn financial_profile_service(

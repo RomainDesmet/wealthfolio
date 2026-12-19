@@ -1,0 +1,158 @@
+{
+  "section": {
+    "heading": "アラート",
+    "text": "口座・予算・目標の最近の数値からわかること。",
+    "computed_at": "{{time}} に計算",
+    "cache_hint": "数分間保持されます。ページを更新すると再計算されます。",
+    "load_error": "アラートを読み込めませんでした。",
+    "retry": "再試行",
+    "empty": "現在アラートはありません。",
+    "unavailable": "今回は未確認：{{checks}}。",
+    "data_heading": "データ品質"
+  },
+  "severity": {
+    "error": "重要",
+    "warning": "要注意",
+    "info": "参考"
+  },
+  "kind": {
+    "low_balance": "キャッシュ",
+    "unusual_spending": "支出",
+    "large_debit": "高額の引き落とし",
+    "goal_compromised": "目標",
+    "envelope_nearly_full": "上限",
+    "concentration": "集中度",
+    "stale_account": "口座の更新"
+  },
+  "link": {
+    "treasury": "キャッシュ予測を開く",
+    "spending": "支出レポートを開く",
+    "activity": "取引を開く",
+    "goal": "目標を開く",
+    "envelope": "口座種別を開く",
+    "holding": "保有銘柄を開く",
+    "account": "口座を開く"
+  },
+  "actions": {
+    "dismiss": "確認済みにする",
+    "restore": "再表示"
+  },
+  "dismissed": {
+    "toggle": "確認済みのアラート：{{n}}",
+    "hint": "数値が大きく悪化するまで非表示です。"
+  },
+  "toast": {
+    "dismissed": "アラートを確認済みにしました",
+    "dismiss_failed": "アラートを確認済みにできませんでした",
+    "restored": "アラートを再表示しました",
+    "restore_failed": "アラートを再表示できませんでした",
+    "settings_saved": "アラート設定を保存しました",
+    "settings_failed": "アラート設定を保存できませんでした"
+  },
+  "badge": {
+    "title": "アラート",
+    "count": "{{label}}：{{n}}"
+  },
+  "text": {
+    "low_balance": {
+      "below_zero": {
+        "title": "{{subject}} は {{date}} ごろ {{floor}} を下回る見込みです",
+        "detail": "予測される最低残高：{{amount}}"
+      },
+      "below_threshold": {
+        "title": "日常用の口座が {{date}} ごろ {{floor}} を下回る見込みです",
+        "detail": "予測される最低残高：{{amount}} · {{subject}}"
+      },
+      "possibly_below": {
+        "title": "日常用の口座が {{date}} ごろ {{floor}} を下回る可能性があります",
+        "detail": "予測幅の下限：{{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} はすでに {{floor}} を下回っています",
+        "everyday_title": "日常用の口座はすでに {{floor}} を下回っています",
+        "account_detail": "本日の残高：{{amount}}",
+        "everyday_detail": "本日の残高：{{amount}} · {{subject}}"
+      }
+    },
+    "unusual_spending": {
+      "title": "{{month}} の「{{subject}}」の支出がいつもと異なります",
+      "detail": "{{amount}}、過去 12 か月の中央値（{{median}}）の {{ratio}} 倍"
+    },
+    "large_debit": {
+      "title": "{{subject}} で {{amount}} の普段と異なる引き落とし",
+      "detail": "{{date}} · この口座の通常の高額引き落とし（{{usual}}）の {{ratio}} 倍"
+    },
+    "goal_compromised": {
+      "title": "目標「{{subject}}」：{{status}}",
+      "past_due": "目標日を過ぎましたが、目標は未達成です",
+      "projected": "期日時点の予測は目標の {{percent}}",
+      "pace": "現在のペースでは期日に目標に届きません"
+    },
+    "envelope": {
+      "nearly_full_title": "{{subject}}：入金上限の {{percent}} を使用",
+      "full_title": "{{subject}}：入金上限に到達",
+      "detail": "{{limit}} のうち {{used}} を入金 · 残り {{remaining}}",
+      "shared_nearly_full_title": "{{subject}}：PEA + PEA-PME 共通上限の {{percent}} を使用",
+      "shared_full_title": "{{subject}}：PEA + PEA-PME 共通上限に到達"
+    },
+    "concentration": {
+      "title": "{{subject}} が投資の {{percent}} を占めています",
+      "detail": "しきい値 {{threshold}} を超過 · 直接保有、ファンドは含みません"
+    },
+    "stale_account": {
+      "title": "{{subject}} は {{days}} 日間更新されていません",
+      "detail": "最終更新は {{date}}；通常は毎月更新されています"
+    }
+  },
+  "settings": {
+    "open": "アラート設定",
+    "title": "アラート設定",
+    "description": "表示するアラートとそのしきい値を選びます。アラートはアプリ内のみで、どこにも送信されません。",
+    "defaults": "既定値",
+    "save": "保存",
+    "unit": {
+      "days": "日",
+      "months": "か月"
+    },
+    "low_balance": {
+      "title": "残高不足",
+      "description": "すでにゼロを下回っている口座、または資金予測がゼロやしきい値を下回る場合。",
+      "horizon": "予測期間",
+      "threshold": "日常用口座のしきい値",
+      "threshold_hint": "空欄：キャッシュタブのしきい値を使用。"
+    },
+    "unusual_spending": {
+      "title": "普段と異なる支出",
+      "description": "あるカテゴリの1か月分の支出を、過去 12 か月の中央値と比較。",
+      "ratio": "中央値に対する倍率",
+      "history": "必要な履歴の月数",
+      "min_excess": "最小超過額",
+      "min_excess_hint": "基準通貨で。"
+    },
+    "large_debit": {
+      "title": "普段と異なる高額の引き落とし",
+      "description": "口座の通常の高額引き落としを大きく上回る引き落とし。",
+      "multiple": "通常の倍率",
+      "window": "直近の期間"
+    },
+    "goal_compromised": {
+      "title": "目標",
+      "description": "状態が「未達のおそれ」になった貯蓄目標。老後の目標は含みません。"
+    },
+    "envelope_nearly_full": {
+      "title": "口座種別の上限",
+      "description": "入金上限（PEA、PEA-PME、PEL）にほぼ達した口座種別。残高に上限がある貯蓄口座は含みません。",
+      "percent": "以上"
+    },
+    "concentration": {
+      "title": "集中度",
+      "description": "直接保有する株式や暗号資産が投資の大きな割合を占める場合。ファンドは含みません。",
+      "percent": "超過"
+    },
+    "stale_account": {
+      "title": "更新されていない口座",
+      "description": "通常は毎月更新される口座に新しいデータがない。",
+      "days": "経過日数"
+    }
+  }
+}

@@ -47,6 +47,8 @@ export function useGoalMutations() {
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: [QueryKeys.GOALS] });
+    // A goal's status is one of the Health Center's alerts.
+    queryClient.invalidateQueries({ queryKey: [QueryKeys.ALERTS] });
   };
 
   const createMutation = useMutation({

@@ -24,6 +24,9 @@ vi.mock("@/adapters", () => ({
 vi.mock("@/hooks/use-health", () => ({
   useHealthStatus: () => ({ data: undefined, isLoading: false }),
 }));
+vi.mock("@/features/alerts/hooks/use-alerts", () => ({
+  useAlertsBadge: () => ({ data: undefined }),
+}));
 vi.mock("@/components/privacy-toggle", () => ({
   PrivacyToggle: () => <button onClick={uiMocks.togglePrivacy}>Hide Balance</button>,
 }));
