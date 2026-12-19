@@ -18,6 +18,7 @@ use crate::activity_classification::{
     activity_abs_amount, classify_activity_for_aggregation, decimal_to_f64, neutral_transfer_groups,
 };
 use crate::budget::service::category_meta;
+use crate::cash_activities::service::refund_links::bank_label;
 use crate::category_exclusions::{excluded_spending_native, ExclusionIndex};
 
 /// One debit as the Spending report counts it, in its account's currency.
@@ -32,6 +33,7 @@ pub struct SpendingDebit {
     pub amount: f64,
     /// The account's currency.
     pub currency: String,
+    /// The bank's text: the description, else the note.
     pub label: Option<String>,
 }
 
@@ -183,7 +185,7 @@ pub(crate) fn spending_debits_of(
                 day,
                 amount: decimal_to_f64(amount),
                 currency: currency.clone(),
-                label: a.notes.clone(),
+                label: bank_label(a).map(str::trim).map(str::to_string),
             })
         })
         .collect()
@@ -294,6 +296,26 @@ mod tests {
             .collect();
         assert_eq!(found, [("food", 40.0, "EUR"), ("abroad", 200.0, "EUR")]);
         assert_eq!(debits[0].account_name, "Current account");
+    }
+
+    #[test]
+    fn a_debit_is_labelled_by_its_bank_text() {
+        let mut described = activity("described", "WITHDRAWAL", 40, "EUR");
+        described.description = Some(" CARD SHOP 12/03 ".to_string());
+        described.notes = Some("my note".to_string());
+        let noted = activity("noted", "WITHDRAWAL", 30, "EUR");
+        let debits = spending_debits_of(
+            &[described, noted],
+            &accounts(),
+            &HashSet::new(),
+            &AssignmentsByActivity::new(),
+            &SplitsByActivity::new(),
+            &ExclusionIndex::from_parent_pairs(&[], std::iter::empty()),
+            &double_usd,
+            "Europe/Paris",
+        );
+        let labels: Vec<Option<&str>> = debits.iter().map(|d| d.label.as_deref()).collect();
+        assert_eq!(labels, [Some("CARD SHOP 12/03"), Some("Label")]);
     }
 
     #[test]
