@@ -1,0 +1,56 @@
+{
+  "caption": "現金",
+  "header": {
+    "since": "期初餘額"
+  },
+  "chart": {
+    "balance": "餘額",
+    "sinceStart": "自期初",
+    "empty": "這些帳戶在此期間沒有餘額。"
+  },
+  "lines": {
+    "opening": "{{date}} 餘額",
+    "closing": "{{date}} 餘額",
+    "income": "收入",
+    "spending": "支出",
+    "excludedSpending": "已排除類別",
+    "saved": "存入儲蓄",
+    "fromSavings": "從儲蓄取回",
+    "internalTransfers": "追蹤帳戶之間的轉帳",
+    "other": "其他變動",
+    "pending": "尚未入帳",
+    "unexplained": "無法解釋的差額"
+  },
+  "hints": {
+    "spending": "與「支出」分頁中這些帳戶和此期間的金額相同，已扣除退款。",
+    "excludedSpending": "依您的設定不計入支出，但這筆錢確實離開了您的帳戶。",
+    "internalTransfers": "在支出中為中性：其另一方在此選擇或此期間之外。",
+    "other": "未計為支出或收入的資金變動，例如既非退款也非獎勵的入帳。",
+    "pending": "已計入支出，但尚未在您的帳戶中入帳。",
+    "unexplained": "您的活動無法解釋的部分：缺少或被調整的活動、手動輸入的餘額。"
+  },
+  "months": {
+    "title": "逐月",
+    "month": "月份",
+    "income": "收入",
+    "spending": "支出",
+    "saving": "儲蓄",
+    "other": "其他",
+    "unexplained": "差額",
+    "change": "變動",
+    "closing": "餘額",
+    "total": "整個期間",
+    "openMonth": "查看本月活動"
+  },
+  "reconciliation": {
+    "title": "對帳",
+    "unexplainedNotice": "您的活動無法解釋餘額的全部變動。請將相關月份與其銀行對帳單核對：可能缺少一筆活動，或某筆活動已被調整。",
+    "sameAsSpending": "收入、支出和儲蓄與「支出」分頁中相同帳戶和期間的數值一致；其他各列是另外影響餘額的部分。",
+    "categoryFilterNote": "「支出」分頁的類別篩選在此不適用：每筆支出都會影響餘額。",
+    "missingFx": "部分金額缺少匯率，已被排除（{{currencies}}）。"
+  },
+  "empty": {
+    "noAccounts": "尚未追蹤任何支出帳戶：現金檢視使用相同的帳戶。"
+  },
+  "loadError": "無法載入現金資料。"
+}

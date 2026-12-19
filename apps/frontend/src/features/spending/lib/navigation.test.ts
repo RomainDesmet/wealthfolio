@@ -40,6 +40,19 @@ describe("buildCashflowUrl", () => {
       "/activities?tab=spending&category=cat_food&accounts=a1",
     );
   });
+
+  it("lists only the given activity types", () => {
+    expect(
+      buildCashflowUrl({
+        startDate: "2026-01-01",
+        endDate: "2026-01-31",
+        types: ["TRANSFER_IN", "TRANSFER_OUT"],
+      }),
+    ).toBe(
+      "/activities?tab=spending&from=2026-01-01&to=2026-01-31&types=TRANSFER_IN%2CTRANSFER_OUT",
+    );
+    expect(buildCashflowUrl({ types: [] })).toBe("/activities?tab=spending");
+  });
 });
 
 describe("spendingActivityHref", () => {

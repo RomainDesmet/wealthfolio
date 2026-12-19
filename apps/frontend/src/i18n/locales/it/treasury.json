@@ -1,0 +1,56 @@
+{
+  "caption": "Liquidità",
+  "header": {
+    "since": "da un saldo iniziale di"
+  },
+  "chart": {
+    "balance": "Saldo",
+    "sinceStart": "Dall'inizio",
+    "empty": "Nessun saldo per questi conti in questo periodo."
+  },
+  "lines": {
+    "opening": "Saldo al {{date}}",
+    "closing": "Saldo al {{date}}",
+    "income": "Entrate",
+    "spending": "Spese",
+    "excludedSpending": "Categorie escluse",
+    "saved": "Messo da parte",
+    "fromSavings": "Ripreso dai risparmi",
+    "internalTransfers": "Trasferimenti tra conti monitorati",
+    "other": "Altri movimenti",
+    "pending": "Non ancora contabilizzate",
+    "unexplained": "Differenza non spiegata"
+  },
+  "hints": {
+    "spending": "Lo stesso importo della scheda Spese per questi conti e questo periodo, al netto dei rimborsi.",
+    "excludedSpending": "Escluse dalle Spese dalle tue impostazioni, ma il denaro ha comunque lasciato i tuoi conti.",
+    "internalTransfers": "Neutri nelle Spese: l'altra metà è fuori da questa selezione o da questo periodo.",
+    "other": "Denaro che si è mosso senza contare come spesa o entrata, come un accredito che non è né un rimborso né un bonus.",
+    "pending": "Conteggiate nelle Spese, ma non ancora registrate sui tuoi conti.",
+    "unexplained": "Ciò che le tue attività non spiegano: un'attività mancante o modificata, un saldo inserito a mano."
+  },
+  "months": {
+    "title": "Mese per mese",
+    "month": "Mese",
+    "income": "Entrate",
+    "spending": "Spese",
+    "saving": "Risparmio",
+    "other": "Altro",
+    "unexplained": "Differenza",
+    "change": "Variazione",
+    "closing": "Saldo",
+    "total": "Periodo",
+    "openMonth": "Vedi le attività del mese"
+  },
+  "reconciliation": {
+    "title": "Riconciliazione",
+    "unexplainedNotice": "Le tue attività non spiegano tutta la variazione del saldo. Confronta il mese in questione con il suo estratto conto: probabilmente manca un'attività o è stata modificata.",
+    "sameAsSpending": "Entrate, Spese e risparmio sono quelli della scheda Spese per gli stessi conti e lo stesso periodo; le altre righe sono ciò che ha mosso il saldo in più.",
+    "categoryFilterNote": "Il filtro categorie della scheda Spese non si applica qui: ogni spesa pesa sul saldo.",
+    "missingFx": "Alcuni importi non hanno un tasso di cambio e sono esclusi ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "Nessun conto è ancora monitorato per le spese: la liquidità segue gli stessi conti."
+  },
+  "loadError": "Impossibile caricare la liquidità."
+}

@@ -427,6 +427,19 @@ async fn build_context(
             activity_events_repo.clone(),
         ));
 
+    // Spending: the tracked accounts' cash balance, explained month by month (Treasury tab).
+    let spending_treasury_service =
+        Arc::new(wealthfolio_spending::treasury::TreasuryService::new(
+            activity_repository.clone(),
+            account_repository.clone(),
+            analytics_assignment_repo.clone(),
+            activity_splits_repo.clone(),
+            spending_settings_service.clone(),
+            taxonomy_service.clone(),
+            fx_service.clone(),
+            valuation_repository.clone(),
+        ));
+
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
     let spending_insight_repo: Arc<dyn wealthfolio_spending::budget::BudgetRepositoryTrait> =
         Arc::new(
@@ -883,6 +896,7 @@ async fn build_context(
             category_merge_service,
             spending_analytics_service,
             spending_insight_service,
+            spending_treasury_service,
             data_export_service,
         },
         event_receiver,

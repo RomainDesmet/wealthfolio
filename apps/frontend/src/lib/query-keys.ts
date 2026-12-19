@@ -15,6 +15,7 @@ export const QueryKeys = {
   SPENDING_BUDGET: "spending_budget",
   SPENDING_REPORT: "spending_report",
   SPENDING_INSIGHT: "spending_insight",
+  SPENDING_TREASURY: "spending_treasury",
 
   // Activity related keys
   ACTIVITY_DATA: "activity-data",

@@ -1,0 +1,56 @@
+{
+  "caption": "キャッシュ",
+  "header": {
+    "since": "期首残高"
+  },
+  "chart": {
+    "balance": "残高",
+    "sinceStart": "期首から",
+    "empty": "この期間、これらの口座の残高はありません。"
+  },
+  "lines": {
+    "opening": "{{date}} の残高",
+    "closing": "{{date}} の残高",
+    "income": "収入",
+    "spending": "支出",
+    "excludedSpending": "除外カテゴリ",
+    "saved": "貯蓄へ",
+    "fromSavings": "貯蓄から戻した額",
+    "internalTransfers": "追跡口座間の振替",
+    "other": "その他の動き",
+    "pending": "未計上",
+    "unexplained": "説明のつかない差額"
+  },
+  "hints": {
+    "spending": "これらの口座とこの期間について「支出」タブと同じ金額です（返金差し引き後）。",
+    "excludedSpending": "設定により支出から除外されていますが、お金は実際に口座から出ています。",
+    "internalTransfers": "支出では中立：もう一方がこの選択またはこの期間の外にあります。",
+    "other": "支出にも収入にも数えられないお金の動き（返金でも特典でもない入金など）。",
+    "pending": "支出に計上済みですが、まだ口座に反映されていません。",
+    "unexplained": "アクティビティで説明できない部分：欠落または調整されたアクティビティ、手入力された残高。"
+  },
+  "months": {
+    "title": "月別",
+    "month": "月",
+    "income": "収入",
+    "spending": "支出",
+    "saving": "貯蓄",
+    "other": "その他",
+    "unexplained": "差額",
+    "change": "増減",
+    "closing": "残高",
+    "total": "期間合計",
+    "openMonth": "この月のアクティビティを見る"
+  },
+  "reconciliation": {
+    "title": "照合",
+    "unexplainedNotice": "アクティビティだけでは残高の増減をすべて説明できません。該当する月を銀行明細と照らし合わせてください。アクティビティが欠けているか、調整された可能性があります。",
+    "sameAsSpending": "収入・支出・貯蓄は、同じ口座と期間の「支出」タブの数値です。その他の行は、それ以外に残高を動かしたものです。",
+    "categoryFilterNote": "「支出」タブのカテゴリ絞り込みはここでは適用されません。すべての支出が残高に影響します。",
+    "missingFx": "一部の金額は為替レートがないため除外されています（{{currencies}}）。"
+  },
+  "empty": {
+    "noAccounts": "支出用に追跡している口座がまだありません。キャッシュは同じ口座を対象にします。"
+  },
+  "loadError": "キャッシュを読み込めませんでした。"
+}

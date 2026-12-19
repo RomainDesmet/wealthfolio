@@ -1,0 +1,56 @@
+{
+  "caption": "Treasury",
+  "header": {
+    "since": "from an opening balance of"
+  },
+  "chart": {
+    "balance": "Balance",
+    "sinceStart": "Since the start",
+    "empty": "No balance for these accounts in this period."
+  },
+  "lines": {
+    "opening": "Balance on {{date}}",
+    "closing": "Balance on {{date}}",
+    "income": "Income",
+    "spending": "Spending",
+    "excludedSpending": "Excluded categories",
+    "saved": "Set aside",
+    "fromSavings": "Brought back from savings",
+    "internalTransfers": "Transfers between tracked accounts",
+    "other": "Other movements",
+    "pending": "Not yet posted",
+    "unexplained": "Unexplained difference"
+  },
+  "hints": {
+    "spending": "The same amount as the Spending tab for these accounts and this period, refunds deducted.",
+    "excludedSpending": "Left out of Spending by your settings, but the money did leave your accounts.",
+    "internalTransfers": "Neutral in Spending: their other side is outside this selection or this period.",
+    "other": "Cash that moved without counting as spending or income, such as a credit that is neither a refund nor a bonus.",
+    "pending": "Counted in Spending, but not on your accounts yet.",
+    "unexplained": "What your activities don't explain: a missing or adjusted activity, a balance entered by hand."
+  },
+  "months": {
+    "title": "Month by month",
+    "month": "Month",
+    "income": "Income",
+    "spending": "Spending",
+    "saving": "Savings",
+    "other": "Other",
+    "unexplained": "Difference",
+    "change": "Change",
+    "closing": "Balance",
+    "total": "Period",
+    "openMonth": "See this month's activities"
+  },
+  "reconciliation": {
+    "title": "Reconciliation",
+    "unexplainedNotice": "Your activities don't explain the whole change in balance. Compare the month concerned with its bank statement: an activity is probably missing or was adjusted.",
+    "sameAsSpending": "Income, Spending and savings are those of the Spending tab for the same accounts and period; the other lines are what else moved the balance.",
+    "categoryFilterNote": "The Spending tab's category filter doesn't apply here: every expense weighs on the balance.",
+    "missingFx": "Some amounts have no exchange rate and are left out ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "No account is tracked for spending yet: Treasury follows the same accounts."
+  },
+  "loadError": "Couldn't load the treasury."
+}

@@ -1,0 +1,56 @@
+{
+  "caption": "현금 흐름",
+  "header": {
+    "since": "기초 잔액"
+  },
+  "chart": {
+    "balance": "잔액",
+    "sinceStart": "기초 대비",
+    "empty": "이 기간에 이 계좌들의 잔액이 없습니다."
+  },
+  "lines": {
+    "opening": "{{date}} 잔액",
+    "closing": "{{date}} 잔액",
+    "income": "수입",
+    "spending": "지출",
+    "excludedSpending": "제외된 카테고리",
+    "saved": "저축으로 이동",
+    "fromSavings": "저축에서 되찾음",
+    "internalTransfers": "추적 계좌 간 이체",
+    "other": "기타 변동",
+    "pending": "아직 반영 안 됨",
+    "unexplained": "설명되지 않은 차이"
+  },
+  "hints": {
+    "spending": "이 계좌들과 이 기간에 대한 지출 탭과 같은 금액이며, 환불이 차감되었습니다.",
+    "excludedSpending": "설정에 따라 지출에서 제외되었지만, 돈은 실제로 계좌에서 나갔습니다.",
+    "internalTransfers": "지출에서는 중립: 상대편이 이 선택이나 이 기간 밖에 있습니다.",
+    "other": "지출이나 수입으로 집계되지 않은 자금 이동(환불도 보너스도 아닌 입금 등).",
+    "pending": "지출에 집계되었지만 아직 계좌에 반영되지 않았습니다.",
+    "unexplained": "활동으로 설명되지 않는 부분: 누락되었거나 조정된 활동, 직접 입력한 잔액."
+  },
+  "months": {
+    "title": "월별",
+    "month": "월",
+    "income": "수입",
+    "spending": "지출",
+    "saving": "저축",
+    "other": "기타",
+    "unexplained": "차이",
+    "change": "변동",
+    "closing": "잔액",
+    "total": "기간 합계",
+    "openMonth": "이번 달 활동 보기"
+  },
+  "reconciliation": {
+    "title": "대사",
+    "unexplainedNotice": "활동만으로는 잔액 변동 전체를 설명할 수 없습니다. 해당 월을 은행 명세서와 비교해 보세요. 활동이 누락되었거나 조정되었을 가능성이 있습니다.",
+    "sameAsSpending": "수입, 지출, 저축은 같은 계좌와 기간의 지출 탭 수치입니다. 나머지 행은 그 밖에 잔액을 움직인 항목입니다.",
+    "categoryFilterNote": "지출 탭의 카테고리 필터는 여기에 적용되지 않습니다. 모든 지출이 잔액에 영향을 줍니다.",
+    "missingFx": "일부 금액은 환율이 없어 제외되었습니다({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "아직 지출용으로 추적하는 계좌가 없습니다. 현금 흐름은 같은 계좌를 따릅니다."
+  },
+  "loadError": "현금 흐름을 불러올 수 없습니다."
+}

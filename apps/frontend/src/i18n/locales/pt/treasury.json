@@ -1,0 +1,56 @@
+{
+  "caption": "Tesouraria",
+  "header": {
+    "since": "a partir de um saldo inicial de"
+  },
+  "chart": {
+    "balance": "Saldo",
+    "sinceStart": "Desde o início",
+    "empty": "Sem saldo para estas contas neste período."
+  },
+  "lines": {
+    "opening": "Saldo em {{date}}",
+    "closing": "Saldo em {{date}}",
+    "income": "Receitas",
+    "spending": "Gastos",
+    "excludedSpending": "Categorias excluídas",
+    "saved": "Poupado",
+    "fromSavings": "Retirado da poupança",
+    "internalTransfers": "Transferências entre contas acompanhadas",
+    "other": "Outros movimentos",
+    "pending": "Ainda não lançadas",
+    "unexplained": "Diferença não explicada"
+  },
+  "hints": {
+    "spending": "O mesmo valor da aba Gastos para estas contas e este período, com os reembolsos descontados.",
+    "excludedSpending": "Excluídas dos Gastos pelas suas configurações, mas o dinheiro saiu mesmo das suas contas.",
+    "internalTransfers": "Neutras nos Gastos: a outra metade está fora desta seleção ou deste período.",
+    "other": "Dinheiro que se movimentou sem contar como gasto nem receita, como um crédito que não é reembolso nem bônus.",
+    "pending": "Contadas nos Gastos, mas ainda não lançadas nas suas contas.",
+    "unexplained": "O que as suas atividades não explicam: uma atividade em falta ou ajustada, um saldo inserido manualmente."
+  },
+  "months": {
+    "title": "Mês a mês",
+    "month": "Mês",
+    "income": "Receitas",
+    "spending": "Gastos",
+    "saving": "Poupança",
+    "other": "Outros",
+    "unexplained": "Diferença",
+    "change": "Variação",
+    "closing": "Saldo",
+    "total": "Período",
+    "openMonth": "Ver as atividades do mês"
+  },
+  "reconciliation": {
+    "title": "Conciliação",
+    "unexplainedNotice": "As suas atividades não explicam toda a variação do saldo. Compare o mês em causa com o extrato: provavelmente falta uma atividade ou ela foi ajustada.",
+    "sameAsSpending": "Receitas, Gastos e poupança são os da aba Gastos para as mesmas contas e o mesmo período; as outras linhas são o que mais movimentou o saldo.",
+    "categoryFilterNote": "O filtro de categorias da aba Gastos não se aplica aqui: todo gasto pesa no saldo.",
+    "missingFx": "Alguns valores não têm taxa de câmbio e ficam de fora ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "Nenhuma conta é acompanhada para gastos ainda: a tesouraria segue as mesmas contas."
+  },
+  "loadError": "Não foi possível carregar a tesouraria."
+}

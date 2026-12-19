@@ -270,6 +270,7 @@ export const COMMANDS: CommandMap = {
   // Spending analytics
   get_spending_report: { method: "POST", path: "/spending/report" },
   get_spending_insight: { method: "POST", path: "/spending/insight" },
+  get_treasury_report: { method: "POST", path: "/spending/treasury" },
   // Health Center
   get_health_status: { method: "GET", path: "/health/status" },
   run_health_checks: { method: "POST", path: "/health/check" },
@@ -1644,7 +1645,8 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
     }
     // Spending analytics
     case "get_spending_report":
-    case "get_spending_insight": {
+    case "get_spending_insight":
+    case "get_treasury_report": {
       const { request } = payload as { request: Record<string, unknown> };
       body = JSON.stringify(request);
       break;

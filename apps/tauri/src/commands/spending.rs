@@ -28,6 +28,7 @@ use wealthfolio_spending::refund_links::{
     RefundLink, RefundLinkCandidate, RefundLinkCandidatesRequest,
 };
 use wealthfolio_spending::settings::{SpendingSettings, SpendingSettingsUpdate};
+use wealthfolio_spending::treasury::{TreasuryReport, TreasuryRequest};
 
 const MAX_BULK_CATEGORY_ASSIGNMENTS: usize = 1_000;
 
@@ -890,6 +891,21 @@ pub async fn get_spending_report(
         .monthly_report(request, &timezone, &base_currency)
         .await
         .map_err(|e| format!("Failed to compute spending report: {}", e))
+}
+
+#[tauri::command]
+pub async fn get_treasury_report(
+    request: TreasuryRequest,
+    state: ProfileAccess,
+) -> Result<TreasuryReport, String> {
+    let context = state.context()?;
+    let timezone = context.get_timezone();
+    let base_currency = context.get_base_currency();
+    context
+        .spending_treasury_service()
+        .report(request, &timezone, &base_currency)
+        .await
+        .map_err(|e| format!("Failed to compute treasury report: {}", e))
 }
 
 #[tauri::command]

@@ -1,0 +1,56 @@
+{
+  "caption": "Trésorerie",
+  "header": {
+    "since": "depuis un solde de départ de"
+  },
+  "chart": {
+    "balance": "Solde",
+    "sinceStart": "Depuis le début",
+    "empty": "Aucun solde pour ces comptes sur cette période."
+  },
+  "lines": {
+    "opening": "Solde au {{date}}",
+    "closing": "Solde au {{date}}",
+    "income": "Revenus",
+    "spending": "Dépenses",
+    "excludedSpending": "Catégories exclues",
+    "saved": "Mis de côté",
+    "fromSavings": "Repris de l'épargne",
+    "internalTransfers": "Virements entre comptes suivis",
+    "other": "Autres mouvements",
+    "pending": "Opérations non passées",
+    "unexplained": "Écart inexpliqué"
+  },
+  "hints": {
+    "spending": "Le même montant que l'onglet Dépenses pour ces comptes et cette période, remboursements déduits.",
+    "excludedSpending": "Écartées des Dépenses par vos réglages, mais l'argent a bien quitté vos comptes.",
+    "internalTransfers": "Neutres dans Dépenses : leur autre moitié est hors de cette sélection ou de cette période.",
+    "other": "De l'argent qui a bougé sans compter en dépense ni en revenu, comme un crédit qui n'est ni un remboursement ni une prime.",
+    "pending": "Comptées dans Dépenses, mais pas encore passées sur vos comptes.",
+    "unexplained": "Ce que vos opérations n'expliquent pas : une opération manquante ou ajustée, un solde saisi à la main."
+  },
+  "months": {
+    "title": "Mois par mois",
+    "month": "Mois",
+    "income": "Revenus",
+    "spending": "Dépenses",
+    "saving": "Épargne",
+    "other": "Autres",
+    "unexplained": "Écart",
+    "change": "Variation",
+    "closing": "Solde",
+    "total": "Sur la période",
+    "openMonth": "Voir les opérations du mois"
+  },
+  "reconciliation": {
+    "title": "Rapprochement",
+    "unexplainedNotice": "Vos opérations n'expliquent pas toute la variation du solde. Comparez le mois concerné avec son relevé : une opération manque probablement, ou a été ajustée.",
+    "sameAsSpending": "Revenus, Dépenses et épargne sont ceux de l'onglet Dépenses pour les mêmes comptes et la même période ; les autres lignes sont ce qui a fait bouger le solde en plus.",
+    "categoryFilterNote": "Le filtre de catégories de l'onglet Dépenses ne s'applique pas ici : toute dépense pèse sur le solde.",
+    "missingFx": "Certains montants n'ont pas de taux de change et sont laissés de côté ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "Aucun compte n'est encore suivi pour les dépenses : la trésorerie suit les mêmes comptes."
+  },
+  "loadError": "Impossible de charger la trésorerie."
+}

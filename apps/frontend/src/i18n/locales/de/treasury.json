@@ -1,0 +1,56 @@
+{
+  "caption": "Liquidität",
+  "header": {
+    "since": "ausgehend von einem Anfangssaldo von"
+  },
+  "chart": {
+    "balance": "Saldo",
+    "sinceStart": "Seit Beginn",
+    "empty": "Kein Saldo für diese Konten in diesem Zeitraum."
+  },
+  "lines": {
+    "opening": "Saldo am {{date}}",
+    "closing": "Saldo am {{date}}",
+    "income": "Einnahmen",
+    "spending": "Ausgaben",
+    "excludedSpending": "Ausgeschlossene Kategorien",
+    "saved": "Zurückgelegt",
+    "fromSavings": "Aus dem Ersparten zurückgeholt",
+    "internalTransfers": "Überweisungen zwischen erfassten Konten",
+    "other": "Sonstige Bewegungen",
+    "pending": "Noch nicht gebucht",
+    "unexplained": "Ungeklärte Differenz"
+  },
+  "hints": {
+    "spending": "Derselbe Betrag wie im Tab Ausgaben für diese Konten und diesen Zeitraum, abzüglich Erstattungen.",
+    "excludedSpending": "Durch deine Einstellungen aus den Ausgaben ausgeschlossen, aber das Geld hat deine Konten trotzdem verlassen.",
+    "internalTransfers": "In den Ausgaben neutral: Ihre Gegenbuchung liegt außerhalb dieser Auswahl oder dieses Zeitraums.",
+    "other": "Geld, das sich bewegt hat, ohne als Ausgabe oder Einnahme zu zählen, etwa eine Gutschrift, die weder Erstattung noch Prämie ist.",
+    "pending": "In den Ausgaben gezählt, aber noch nicht auf deinen Konten gebucht.",
+    "unexplained": "Was deine Aktivitäten nicht erklären: eine fehlende oder angepasste Aktivität, ein von Hand eingegebener Saldo."
+  },
+  "months": {
+    "title": "Monat für Monat",
+    "month": "Monat",
+    "income": "Einnahmen",
+    "spending": "Ausgaben",
+    "saving": "Sparen",
+    "other": "Sonstiges",
+    "unexplained": "Differenz",
+    "change": "Veränderung",
+    "closing": "Saldo",
+    "total": "Zeitraum",
+    "openMonth": "Aktivitäten dieses Monats ansehen"
+  },
+  "reconciliation": {
+    "title": "Abstimmung",
+    "unexplainedNotice": "Deine Aktivitäten erklären nicht die gesamte Saldoveränderung. Vergleiche den betroffenen Monat mit seinem Kontoauszug: Wahrscheinlich fehlt eine Aktivität oder sie wurde angepasst.",
+    "sameAsSpending": "Einnahmen, Ausgaben und Sparen entsprechen dem Tab Ausgaben für dieselben Konten und denselben Zeitraum; die übrigen Zeilen zeigen, was den Saldo sonst bewegt hat.",
+    "categoryFilterNote": "Der Kategoriefilter des Tabs Ausgaben gilt hier nicht: Jede Ausgabe belastet den Saldo.",
+    "missingFx": "Für einige Beträge fehlt ein Wechselkurs, sie werden ausgelassen ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "Noch kein Konto wird für Ausgaben erfasst: Die Liquidität folgt denselben Konten."
+  },
+  "loadError": "Liquidität konnte nicht geladen werden."
+}
