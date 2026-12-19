@@ -1,4 +1,5 @@
 import { useMonthsFormat } from "@/features/treasury/hooks/use-months-format";
+import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
 import {
   Card,
   CardContent,
@@ -18,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useFinancialProfile } from "../hooks/use-financial-profile";
+import { debtState } from "../lib/debt-ratio";
 import { NEUTRAL_COLOR } from "../lib/profile";
 import type { AllocationGroup } from "../types";
 import type { FinancialProfile } from "../types";
@@ -28,8 +30,13 @@ interface ProfileCardProps {
   onOpenAllocation?: () => void;
   /** The Overview shows a narrower scope: say the profile reads every account. */
   narrowedScope?: boolean;
-  /** Each family's color in the class chart, so the dots match its slices. */
+  /** Each family's color in the all-accounts class chart, so the dots match its slices. */
   allocationColors?: Partial<Record<AllocationGroup, string>>;
+  /**
+   * Shows the Overview's concentration card for all the accounts, the profile's scope. Without
+   * it, the line opens the holdings.
+   */
+  onOpenConcentration?: () => void;
 }
 
 /** Insights › Overview: one line per figure, each leading to the screen that computes it. */
@@ -37,6 +44,7 @@ export function ProfileCard({
   onOpenAllocation,
   narrowedScope = false,
   allocationColors,
+  onOpenConcentration,
 }: ProfileCardProps) {
   const { data, isLoading, isError } = useFinancialProfile();
   if (isError) return null;
@@ -47,6 +55,7 @@ export function ProfileCard({
       onOpenAllocation={onOpenAllocation}
       narrowedScope={narrowedScope}
       allocationColors={allocationColors}
+      onOpenConcentration={onOpenConcentration}
     />
   );
 }
@@ -57,6 +66,7 @@ export function ProfileView({
   onOpenAllocation,
   narrowedScope,
   allocationColors,
+  onOpenConcentration,
 }: ProfileCardProps & { profile?: FinancialProfile; isLoading: boolean }) {
   const { t } = useTranslation();
   return (
@@ -82,7 +92,7 @@ export function ProfileView({
             <RiskLine profile={profile} />
             <ReserveLine profile={profile} />
             <DebtLine profile={profile} />
-            <ConcentrationLine profile={profile} />
+            <ConcentrationLine profile={profile} onOpen={onOpenConcentration} />
           </div>
         )}
       </CardContent>
@@ -226,14 +236,24 @@ function RiskLine({ profile }: { profile: FinancialProfile }) {
 function ReserveLine({ profile }: { profile: FinancialProfile }) {
   const { t } = useTranslation();
   const formatMonths = useMonthsFormat();
-  const months = profile.reserve?.monthsCovered;
+  const reserve = profile.reserve;
+  const months = reserve?.monthsCovered;
+  // Not measured: no tracked account; no complete month of spending yet; or no spending.
+  const hint =
+    months != null
+      ? t("profile:card.reserveHint")
+      : !reserve
+        ? t("profile:card.reserveNone")
+        : !reserve.averageFrom
+          ? t("profile:card.reserveNoCompleteMonth")
+          : t("profile:card.reserveNoSpending");
   return (
     <Line
       icon={Icons.PiggyBank}
       label={t("profile:card.reserve")}
       testId="profile-reserve"
       to="/dashboard?tab=treasury"
-      hint={months != null ? t("profile:card.reserveHint") : t("profile:card.reserveNone")}
+      hint={hint}
       value={
         months != null ? (
           t("profile:card.reserveValue", { months: formatMonths(months) })
@@ -248,53 +268,74 @@ function ReserveLine({ profile }: { profile: FinancialProfile }) {
 function DebtLine({ profile }: { profile: FinancialProfile }) {
   const { t } = useTranslation();
   const numbers = useNumberFormatting();
+  const { isBalanceHidden } = useBalancePrivacy();
   const debt = profile.debt;
-  const reference = numbers.formatPercent(debt.reference, { digits: 0 });
+  const reference = numbers.formatPercent(debt?.reference ?? 0.35, { digits: 0 });
+  const percent = (value: number, digits: number) =>
+    isBalanceHidden ? "••••" : numbers.formatPercent(value, { digits });
+  const state = debt ? debtState(debt) : null;
+  // The Liabilities card shows the same states: 0 % only when nothing is owed.
   const value =
-    debt.loans.length === 0 ? (
+    !debt || state == null ? (
+      <Muted>{t("profile:card.notMeasured")}</Muted>
+    ) : state === "none" || state === "paidOff" ? (
       <>
-        {numbers.formatPercent(0, { digits: 0 })} <Muted>· {t("profile:card.noDebt")}</Muted>
+        {percent(0, 0)}{" "}
+        <Muted>· {state === "none" ? t("profile:card.noDebt") : t("profile:card.paidOff")}</Muted>
       </>
-    ) : debt.ratio == null ? (
-      <Muted>{t("profile:card.noIncome")}</Muted>
-    ) : (
-      <span className={cn(debt.ratio > debt.reference && "text-warning")}>
-        {numbers.formatPercent(debt.ratio, { digits: 1 })}{" "}
+    ) : state === "noPayment" ? (
+      <Muted>{t("profile:card.notMeasured")}</Muted>
+    ) : state === "ratio" && debt.ratio != null ? (
+      <span className={cn(!isBalanceHidden && debt.ratio > debt.reference && "text-warning")}>
+        {percent(debt.ratio, 1)}{" "}
         <Muted>· {t("profile:debt.referenceShort", { value: reference })}</Muted>
       </span>
+    ) : (
+      <Muted>{t("profile:card.noIncome")}</Muted>
     );
+  const hint = !debt
+    ? t("profile:card.debtUnavailable")
+    : state === "noPayment"
+      ? t("profile:debt.noPayment")
+      : t("profile:card.debtHint", { value: reference });
   return (
     <Line
       icon={Icons.Percent}
       label={t("profile:card.debt")}
       testId="profile-debt"
       to="/holdings?tab=liabilities"
-      hint={t("profile:card.debtHint", { value: reference })}
+      hint={hint}
       value={value}
     />
   );
 }
 
-function ConcentrationLine({ profile }: { profile: FinancialProfile }) {
+function ConcentrationLine({
+  profile,
+  onOpen,
+}: {
+  profile: FinancialProfile;
+  onOpen?: () => void;
+}) {
   const { t } = useTranslation();
   const numbers = useNumberFormatting();
+  const { isBalanceHidden } = useBalancePrivacy();
   const score = profile.concentration;
   const digits = score && score.effectiveLines < 10 ? 1 : 0;
-  const scrollToCard = () =>
-    document
-      .querySelector('[data-widget-id="concentration"]')
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
     <Line
       icon={Icons.Target}
       label={t("profile:card.concentration")}
       testId="profile-concentration"
-      onClick={scrollToCard}
+      onClick={onOpen}
+      to={onOpen ? undefined : "/holdings"}
       hint={
         score
           ? t("profile:card.concentrationHint", {
               lines: score.lines,
-              share: numbers.formatPercent(score.topTenShare, { digits: 0 }),
+              share: isBalanceHidden
+                ? "••••"
+                : numbers.formatPercent(score.topTenShare, { digits: 0 }),
             })
           : t("profile:card.concentrationNone")
       }

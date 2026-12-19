@@ -1019,7 +1019,6 @@ async fn initialize_profile_state(
             holdings_service.clone(),
             performance_service.clone(),
             portfolio_service.clone(),
-            account_service.clone(),
             fx_service.clone(),
             spending_treasury_service.clone(),
         ),

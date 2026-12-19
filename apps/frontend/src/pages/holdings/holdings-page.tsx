@@ -643,7 +643,8 @@ export const HoldingsPage = () => {
   // Liabilities content
   const liabilitiesContent = (
     <>
-      <DebtRatioCard />
+      {/* Without any liability the empty state below says it; the card would repeat it. */}
+      {!hasNoLiabilities && <DebtRatioCard />}
       {hasNoLiabilities ? (
         <div className="flex items-center justify-center py-16">
           <Empty>

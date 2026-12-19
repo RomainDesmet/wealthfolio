@@ -1,17 +1,14 @@
 {
   "debt": {
     "title": "부채 상환 비율",
-    "info": "월 소득 중 대출 상환에 쓰이는 비율입니다. 대출 상환액(세금·보험 포함)을 평균 월 소득으로 나눈 값입니다.",
+    "info": "월 소득 중 대출 상환에 쓰이는 비율입니다. 대출 상환액(세금·보험 포함)을 평소 월 소득(최근 완전한 달들의 중앙값)으로 나눈 값입니다.",
     "infoReference": "참고로 프랑스 은행은 차주 보험을 포함해 {{value}} 이내에서 대출합니다(금융안정고등위원회 HCSF, 2022년부터 구속력 있음). 정보 제공용입니다.",
     "source": "HCSF 출처",
-    "noDebt": "등록된 부채 없음 — 부채 상환 비율 {{ratio}}",
-    "noDebtBasis": "{{from}}부터 {{to}}까지의 평균 월 소득 {{amount}}(<accounts>지출에서 추적하는 계좌</accounts>)을 기준으로 계산됩니다.",
     "noIncome": "지출에서 추적하는 계좌에 최근 완전한 달의 소득이 없습니다.",
     "noIncomeLink": "지출 설정",
-    "accountsTitle": "지출에서 추적하는 계좌",
     "referenceShort": "기준 {{value}}",
     "reference": "은행이 사용하는 기준: {{value}}, 보험 포함.",
-    "noPayment": "계산에 쓸 상환 일정이 있는 부채가 없습니다.",
+    "noPayment": "측정 안 됨: 상환 중인 부채 중 상환액을 알 수 있는 것이 없습니다(상환 일정 없음 또는 환율 없음).",
     "zeroIncome": "{{from}}부터 {{to}}까지 기록된 소득이 없어 비율을 계산할 수 없습니다.",
     "payments": "상환액",
     "perMonth": "{{amount}}/월",
@@ -19,7 +16,7 @@
     "income": "월 소득",
     "remaining": "남은 원금",
     "remainingHint": "오늘 기준으로 모든 부채에서 아직 갚아야 할 금액입니다.",
-    "incomeBasis": "{{from}}부터 {{to}}까지의 평균 월 소득(완전한 달만, 최대 12개월): 지출 탭과 같은 소득입니다.",
+    "incomeBasis": "{{from}}부터 {{to}}까지의 월 소득 중앙값입니다(완전한 달, 최대 12개월). 예외적인 한 달은 이 값을 움직이지 않습니다.",
     "incomeAccounts": "계좌: {{accounts}}.",
     "endedCount": "상환 완료된 대출(계산 제외): {{ended}}.",
     "renewal": "금리 재조정 {{date}}",
@@ -35,7 +32,18 @@
       "accelerated_biweekly": "2주마다 {{amount}}(가속 상환), 연 26회."
     },
     "escrowIncluded": "회당 세금·보험 {{amount}} 포함.",
-    "missingRates": "{{currencies}} 환율이 없어 해당 금액은 제외되었습니다."
+    "missingRates": "{{currencies}} 환율이 없어 해당 금액은 제외되었습니다.",
+    "notMeasured": "측정 안 됨",
+    "paidOff": "대출을 모두 상환했습니다. 셀 상환액이 없습니다.",
+    "incomeNet": "계좌에 들어온 소득입니다(원천징수 후). 은행은 세전 순소득을 쓰므로, 표시된 비율이 은행 비율보다 조금 높을 수 있습니다.",
+    "incomeUnusual": "주황색은 평소와 크게 다른 달입니다. 대출 실행액이나 환급금이 포함되어 있다면 「반영할 소득」에서 해당 분류의 선택을 해제하세요.",
+    "incomePicker": {
+      "title": "부채 상환 비율에 반영할 소득",
+      "description": "정기 소득이 아닌 것은 선택을 해제하세요: 대출 실행액, 의료비 환급, 총매출… 지출 탭과 현금 흐름 탭은 바뀌지 않습니다.",
+      "all": "반영할 소득: 전체",
+      "allBut": "반영할 소득: {{categories}} 제외 전체",
+      "uncategorized": "분류 없음"
+    }
   },
   "card": {
     "title": "프로필",
@@ -57,10 +65,14 @@
     "debt": "부채 상환 비율",
     "noDebt": "부채 없음",
     "noIncome": "비교할 소득 없음",
-    "debtHint": "대출 상환액을 월 소득으로 나눈 값입니다. 은행은 {{value}}를 기준으로 삼습니다.",
+    "debtHint": "대출 상환액을 평소 월 소득으로 나눈 값입니다. 은행은 {{value}}를 기준으로 삼습니다.",
     "concentration": "집중도",
     "concentrationHint": "투자 종목 수(현금 제외): {{lines}}. 상위 10개 종목 비중은 {{share}}입니다.",
-    "concentrationNone": "측정할 투자 종목이 없습니다."
+    "concentrationNone": "측정할 투자 종목이 없습니다.",
+    "paidOff": "대출 상환 완료",
+    "debtUnavailable": "부채를 읽을 수 없습니다. 부채 상환 비율이 측정되지 않았습니다.",
+    "reserveNoCompleteMonth": "아직 측정되지 않았습니다. 추적 중인 계좌에 최소 한 달의 완전한 지출이 필요합니다.",
+    "reserveNoSpending": "아직 측정되지 않았습니다. 최근 완전한 달에 지출이 없습니다."
   },
   "groups": {
     "equity": "주식",

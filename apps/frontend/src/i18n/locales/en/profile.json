@@ -1,17 +1,14 @@
 {
   "debt": {
     "title": "Debt ratio",
-    "info": "The share of your monthly income that goes to loan payments: the payments of your loans, taxes and insurance included, divided by your average monthly income.",
+    "info": "The share of your monthly income that goes to loan payments: the payments of your loans, taxes and insurance included, divided by your usual monthly income (the median of your last complete months).",
     "infoReference": "For reference, French banks lend within a {{value}} ratio, borrower insurance included (High Council for Financial Stability, HCSF, binding since 2022). Shown for information only.",
     "source": "HCSF source",
-    "noDebt": "No debt recorded — debt ratio {{ratio}}",
-    "noDebtBasis": "It would be measured against your average monthly income of {{amount}}, from {{from}} to {{to}}, on <accounts>your tracked spending accounts</accounts>.",
     "noIncome": "No income in the last complete months of your tracked spending accounts.",
     "noIncomeLink": "Spending settings",
-    "accountsTitle": "Spending-tracked accounts",
     "referenceShort": "reference {{value}}",
     "reference": "Reference used by banks: {{value}}, insurance included.",
-    "noPayment": "None of your liabilities has a payment schedule to count.",
+    "noPayment": "Not measured: none of your open liabilities has a known payment (no schedule, or no exchange rate).",
     "zeroIncome": "No income recorded from {{from}} to {{to}}: the ratio cannot be computed.",
     "payments": "Payments",
     "perMonth": "{{amount}}/month",
@@ -19,7 +16,7 @@
     "income": "Monthly income",
     "remaining": "Remaining capital",
     "remainingHint": "What is left to repay on all your liabilities, as of today.",
-    "incomeBasis": "Average monthly income from {{from}} to {{to}} (complete months, twelve at most): the same income as the Spending tab.",
+    "incomeBasis": "Median monthly income from {{from}} to {{to}} (complete months, twelve at most): one exceptional month does not move it.",
     "incomeAccounts": "Accounts: {{accounts}}.",
     "renewal": "renewal {{date}}",
     "endsOn": "ends {{date}}",
@@ -35,7 +32,18 @@
     },
     "escrowIncluded": "Taxes and insurance of {{amount}} per payment included.",
     "missingRates": "No exchange rate for {{currencies}}: these amounts are left out.",
-    "endedCount": "Loans paid off, not counted: {{ended}}."
+    "endedCount": "Loans paid off, not counted: {{ended}}.",
+    "notMeasured": "not measured",
+    "paidOff": "Your loans are paid off: no payment left to count.",
+    "incomeNet": "Income received on your accounts (after tax withheld at source). Banks use net income before tax, so the ratio shown can be a little higher than theirs.",
+    "incomeUnusual": "In orange, months far from the usual. If a loan paid out or refunds are counted there, untick their category in “Income counted”.",
+    "incomePicker": {
+      "title": "Income counted in the debt ratio",
+      "description": "Untick what is not regular income: a loan paid out, health refunds, gross business turnover… The Spending and Treasury tabs do not change.",
+      "all": "Income counted: all",
+      "allBut": "Income counted: all but {{categories}}",
+      "uncategorized": "Uncategorized"
+    }
   },
   "card": {
     "title": "Profile",
@@ -57,10 +65,14 @@
     "debt": "Debt ratio",
     "noDebt": "no debt",
     "noIncome": "No income to compare",
-    "debtHint": "Loan payments divided by your monthly income. Banks use {{value}} as a reference.",
+    "debtHint": "Loan payments divided by your usual monthly income. Banks use {{value}} as a reference.",
     "concentration": "Concentration",
     "concentrationHint": "Invested lines (cash left out): {{lines}}. The 10 largest make up {{share}}.",
-    "concentrationNone": "No invested line to measure."
+    "concentrationNone": "No invested line to measure.",
+    "paidOff": "loans paid off",
+    "debtUnavailable": "Your liabilities could not be read: the debt ratio is not measured.",
+    "reserveNoCompleteMonth": "Not measured yet: it takes at least one complete month of spending on your tracked accounts.",
+    "reserveNoSpending": "Not measured yet: no spending in your last complete months."
   },
   "groups": {
     "equity": "Equities",

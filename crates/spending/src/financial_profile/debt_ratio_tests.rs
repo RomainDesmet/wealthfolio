@@ -6,7 +6,7 @@ use wealthfolio_core::assets::{AlternativeHolding, AssetKind};
 
 use super::*;
 use crate::treasury::{
-    TreasuryAccount, TreasuryFlows, TreasuryMonth, TreasuryReport, TreasuryReserve,
+    TreasuryIncome, TreasuryIncomeAccount, TreasuryIncomeMonth, TreasuryReserve,
 };
 
 fn date(text: &str) -> NaiveDate {
@@ -67,7 +67,7 @@ fn several_loans_add_their_monthly_payments() {
     let payments = monthly(&mortgage).unwrap() + monthly(&car).unwrap();
     // 900 a month, and 26 fortnightly 300 spread over twelve months: 650.
     assert!((payments - 1_550.0).abs() < 1e-9, "{payments}");
-    let ratio = debt_ratio_of(payments, Some(5_000.0)).unwrap();
+    let ratio = debt_ratio_of(payments, Some(5_000.0), 2).unwrap();
     assert!((ratio - 0.31).abs() < 1e-9, "{ratio}");
 }
 
@@ -128,11 +128,20 @@ fn a_manual_liability_shows_its_balance_but_no_payment() {
 
 #[test]
 fn zero_income_gives_no_ratio_unless_there_is_no_debt() {
-    assert_eq!(debt_ratio_of(900.0, Some(0.0)), None);
-    assert_eq!(debt_ratio_of(900.0, None), None);
-    assert_eq!(debt_ratio_of(0.0, Some(0.0)), Some(0.0));
-    assert_eq!(debt_ratio_of(0.0, None), Some(0.0));
-    assert_eq!(debt_ratio_of(0.0, Some(3_000.0)), Some(0.0));
+    assert_eq!(debt_ratio_of(900.0, Some(0.0), 1), None);
+    assert_eq!(debt_ratio_of(900.0, None, 1), None);
+    assert_eq!(debt_ratio_of(0.0, Some(0.0), 0), Some(0.0));
+    assert_eq!(debt_ratio_of(0.0, None, 0), Some(0.0));
+    assert_eq!(debt_ratio_of(0.0, Some(3_000.0), 0), Some(0.0));
+}
+
+#[test]
+fn open_debts_with_no_payment_counted_are_not_measured_rather_than_zero() {
+    // A liability tracked by hand (no schedule), or a loan whose currency has no rate: the
+    // payments are unknown, the ratio is not 0 %.
+    assert_eq!(debt_ratio_of(0.0, Some(3_000.0), 1), None);
+    // Paid-off loans only: nothing is owed, 0 %.
+    assert_eq!(debt_ratio_of(0.0, Some(3_000.0), 0), Some(0.0));
 }
 
 #[test]
@@ -167,57 +176,38 @@ fn loans_sort_active_first_by_capital() {
     assert_eq!(order, ["big", "small", "manual", "ended"]);
 }
 
-fn month(key: &str, income: f64) -> TreasuryMonth {
-    TreasuryMonth {
+fn month(key: &str, income: f64) -> TreasuryIncomeMonth {
+    TreasuryIncomeMonth {
         month: key.to_string(),
-        start_date: format!("{key}-01"),
-        end_date: format!("{key}-28"),
-        opening_balance: 0.0,
-        closing_balance: 0.0,
-        flows: TreasuryFlows {
-            income,
-            ..TreasuryFlows::default()
-        },
+        income,
+        counted_income: income,
     }
 }
 
-fn report(months: Vec<TreasuryMonth>, from: Option<&str>, to: Option<&str>) -> TreasuryReport {
-    TreasuryReport {
+fn report(
+    months: Vec<TreasuryIncomeMonth>,
+    from: Option<&str>,
+    to: Option<&str>,
+) -> TreasuryIncome {
+    TreasuryIncome {
         base_currency: "EUR".to_string(),
         calculation_quality: Default::default(),
-        account_ids: vec!["current".to_string()],
-        start_date: "2025-12-01".to_string(),
-        end_date: TODAY.to_string(),
-        opening_balance: 0.0,
-        closing_balance: 0.0,
-        flows: TreasuryFlows::default(),
-        months,
-        daily_balances: vec![],
-        accounts: vec![TreasuryAccount {
+        accounts: vec![TreasuryIncomeAccount {
             id: "current".to_string(),
             name: "Current account".to_string(),
-            account_type: "CASH".to_string(),
-            group: None,
-            currency: "EUR".to_string(),
-            level: crate::treasury::LiquidityLevel::Immediate,
-            level_is_set: false,
-            balances: vec![],
-            closing_balance: 0.0,
         }],
+        months,
         reserve: TreasuryReserve {
             average_from: from.map(str::to_string),
             average_to: to.map(str::to_string),
             ..TreasuryReserve::default()
         },
-        transfers: vec![],
-        transfer_accounts: vec![],
-        charges: vec![],
-        forecast: Default::default(),
+        excluded_income: vec![],
     }
 }
 
 #[test]
-fn income_averages_the_complete_months_only() {
+fn income_takes_the_complete_months_only() {
     // December 2025 is before the window, December 2026 is still running.
     let mut months = vec![month("2025-12", 99_999.0)];
     for index in 1..=11 {
@@ -225,14 +215,52 @@ fn income_averages_the_complete_months_only() {
     }
     months.push(month("2026-12", 50_000.0));
     let basis = income_basis(&report(months, Some("2026-01"), Some("2026-11"))).unwrap();
-    assert_eq!(basis.months, 11);
-    assert_eq!(basis.total, 33_000.0);
-    assert_eq!(basis.monthly_average, 3_000.0);
+    assert_eq!(basis.months.len(), 11);
+    assert_eq!(basis.monthly, 3_000.0);
     assert_eq!(
         (basis.from.as_str(), basis.to.as_str()),
         ("2026-01", "2026-11")
     );
     assert_eq!(basis.accounts[0].name, "Current account");
+}
+
+#[test]
+fn one_exceptional_month_does_not_move_the_income() {
+    // Eleven months of 2 500 and a loan of 30 000 paid out onto the current account in
+    // March: the mean would read 4 792 a month, the median keeps 2 500.
+    let mut months: Vec<_> = (1..=11)
+        .map(|index| month(&format!("2026-{index:02}"), 2_500.0))
+        .collect();
+    months[2].income = 32_500.0;
+    months[2].counted_income = 32_500.0;
+    let basis = income_basis(&report(months, Some("2026-01"), Some("2026-11"))).unwrap();
+    assert_eq!(basis.monthly, 2_500.0);
+    // The months stay listed, the exceptional one with them, for the card to show.
+    assert_eq!(basis.months[2].income, 32_500.0);
+}
+
+#[test]
+fn the_median_of_an_even_count_is_the_mean_of_the_middle_two() {
+    assert_eq!(median(&[1_000.0, 4_000.0, 2_000.0, 3_000.0]), Some(2_500.0));
+    assert_eq!(median(&[]), None);
+}
+
+#[test]
+fn the_ratio_divides_by_the_income_the_user_counts() {
+    // Health refunds left out: 2 800 counted of 3 000 each month.
+    let months: Vec<_> = (1..=3)
+        .map(|index| TreasuryIncomeMonth {
+            month: format!("2026-{index:02}"),
+            income: 3_000.0,
+            counted_income: 2_800.0,
+        })
+        .collect();
+    let mut income = report(months, Some("2026-01"), Some("2026-03"));
+    income.excluded_income = vec!["cat_income_reimbursements".to_string()];
+    let basis = income_basis(&income).unwrap();
+    assert_eq!(basis.monthly, 2_800.0);
+    assert_eq!(basis.months[0].total_income, 3_000.0);
+    assert_eq!(basis.excluded_categories, ["cat_income_reimbursements"]);
 }
 
 #[test]

@@ -6,8 +6,8 @@ use serde_json::Value;
 use wealthfolio_core::assets::loan::{escrow_amount, LoanFrequency};
 use wealthfolio_core::assets::AlternativeHolding;
 
-use super::model::{DebtLoan, DebtLoanStatus, IncomeAccount, IncomeBasis};
-use crate::treasury::TreasuryReport;
+use super::model::{DebtLoan, DebtLoanStatus, IncomeAccount, IncomeBasis, IncomeMonth};
+use crate::treasury::TreasuryIncome;
 
 /// Payments a year at `frequency`, as the loan engine schedules them.
 pub(crate) fn periods_per_year(frequency: LoanFrequency) -> f64 {
@@ -83,39 +83,61 @@ pub(crate) fn native_monthly_payment(loan: &DebtLoan) -> Option<f64> {
     ))
 }
 
-/// `monthly_payments / monthly_income`. Zero without payments, whatever the income; `None`
-/// with payments and no income (none known, or none earned) to divide them by.
-pub fn debt_ratio_of(monthly_payments: f64, monthly_income: Option<f64>) -> Option<f64> {
+/// `monthly_payments / monthly_income`. Zero when no liability is open, whatever the
+/// income. `None` when there is no income (none known, or none earned) to divide by, and when
+/// liabilities are open (`open_loans`: active or without a schedule) yet no payment counts:
+/// their payments are unknown, which is not a 0 % ratio.
+pub fn debt_ratio_of(
+    monthly_payments: f64,
+    monthly_income: Option<f64>,
+    open_loans: usize,
+) -> Option<f64> {
     if monthly_payments <= 0.0 {
-        return Some(0.0);
+        return (open_loans == 0).then_some(0.0);
     }
     monthly_income
         .filter(|income| *income > 0.0)
         .map(|income| monthly_payments / income)
 }
 
-/// The Spending report's income over the complete months the Treasury reserve averages its
-/// spending over: the last twelve, or the accounts' whole history when it is shorter. The
-/// report must start on or before that window's first month.
-pub(crate) fn income_basis(report: &TreasuryReport) -> Option<IncomeBasis> {
-    let from = report.reserve.average_from.clone()?;
-    let to = report.reserve.average_to.clone()?;
-    let months: Vec<_> = report
+/// The middle value, the mean of the two middle ones for an even count; `None` when empty.
+pub(crate) fn median(values: &[f64]) -> Option<f64> {
+    let mut sorted: Vec<f64> = values.iter().copied().filter(|v| v.is_finite()).collect();
+    if sorted.is_empty() {
+        return None;
+    }
+    sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let middle = sorted.len() / 2;
+    Some(if sorted.len().is_multiple_of(2) {
+        (sorted[middle - 1] + sorted[middle]) / 2.0
+    } else {
+        sorted[middle]
+    })
+}
+
+/// The counted income of the complete months the Treasury reserve averages its spending
+/// over (the last twelve, or the accounts' whole history when it is shorter), and their
+/// median. `income` must start on or before that window's first month.
+pub(crate) fn income_basis(income: &TreasuryIncome) -> Option<IncomeBasis> {
+    let from = income.reserve.average_from.clone()?;
+    let to = income.reserve.average_to.clone()?;
+    let months: Vec<IncomeMonth> = income
         .months
         .iter()
         .filter(|month| month.month >= from && month.month <= to)
+        .map(|month| IncomeMonth {
+            month: month.month.clone(),
+            income: month.counted_income,
+            total_income: month.income,
+        })
         .collect();
-    if months.is_empty() {
-        return None;
-    }
-    let total: f64 = months.iter().map(|month| month.flows.income).sum();
+    let values: Vec<f64> = months.iter().map(|month| month.income).collect();
     Some(IncomeBasis {
-        monthly_average: total / months.len() as f64,
-        total,
-        months: months.len() as u32,
+        monthly: median(&values)?,
+        months,
         from,
         to,
-        accounts: report
+        accounts: income
             .accounts
             .iter()
             .map(|account| IncomeAccount {
@@ -123,6 +145,7 @@ pub(crate) fn income_basis(report: &TreasuryReport) -> Option<IncomeBasis> {
                 name: account.name.clone(),
             })
             .collect(),
+        excluded_categories: income.excluded_income.clone(),
     })
 }
 

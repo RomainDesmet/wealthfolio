@@ -659,10 +659,13 @@ get_financial_profile              -- the Overview's profile and the Liabilities
 One line per figure, across all accounts: asset classes (crypto apart), the
 volatility and maximum drawdown the Performance tab measures over the last
 twelve months, the Treasury reserve in months of spending, the debt ratio
-(monthly loan payments over the Spending report's average monthly income of the
-last twelve complete months, beside the 35 % HCSF reference) with each loan, and
-the Overview's concentration score. Informative only. It needs `holdings:read`,
-`performance:read` and `spending:read`, since it reads all three.
+(monthly loan payments over the median monthly income the Spending report counts
+over the last twelve complete months, without the income categories the user
+leaves out, beside the 35 % HCSF reference) with each loan, and the Overview's
+concentration score. The ratio is null, never 0 %, while liabilities are open
+but none has a known payment. A section whose source fails is null; the others
+stay. Informative only. It needs `holdings:read`, `performance:read` and
+`spending:read`, since it reads all three.
 
 ### MCP-only Asset and Market Data Reads
 

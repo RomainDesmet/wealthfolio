@@ -1,15 +1,30 @@
 import type { DebtLoan, DebtRatio, FinancialProfile, IncomeBasis } from "../types";
 
+const MONTHS = [
+  "2025-01",
+  "2025-02",
+  "2025-03",
+  "2025-04",
+  "2025-05",
+  "2025-06",
+  "2025-07",
+  "2025-08",
+  "2025-09",
+  "2025-10",
+  "2025-11",
+  "2025-12",
+];
+
 export const INCOME: IncomeBasis = {
-  monthlyAverage: 4000,
-  total: 48000,
-  months: 12,
+  monthly: 4000,
+  months: MONTHS.map((month) => ({ month, income: 4000, totalIncome: 4000 })),
   from: "2025-01",
   to: "2025-12",
   accounts: [
     { id: "checking", name: "Everyday account" },
     { id: "savings", name: "Savings book" },
   ],
+  excludedCategories: [],
 };
 
 export function loan(overrides: Partial<DebtLoan> = {}): DebtLoan {

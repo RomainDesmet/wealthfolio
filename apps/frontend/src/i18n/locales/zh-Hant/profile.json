@@ -1,17 +1,14 @@
 {
   "debt": {
     "title": "負債收入比",
-    "info": "每月收入中用於償還貸款的比例：貸款月付（含稅費和保險）除以平均月收入。",
+    "info": "每月收入中用於償還貸款的比例：貸款月付（含稅費和保險）除以平常月收入（最近幾個完整月份的中位數）。",
     "infoReference": "作為參考，法國銀行在 {{value}} 的比例內放貸，含借款人保險（金融穩定高級委員會 HCSF，自 2022 年起具有約束力）。僅供參考。",
     "source": "HCSF 來源",
-    "noDebt": "未記錄任何負債 — 負債收入比 {{ratio}}",
-    "noDebtBasis": "將按 {{from}} 至 {{to}} 的平均月收入 {{amount}} 計算，依據<accounts>您在支出中追蹤的帳戶</accounts>。",
     "noIncome": "您在支出中追蹤的帳戶在最近幾個完整月份中沒有收入。",
     "noIncomeLink": "支出設定",
-    "accountsTitle": "在支出中追蹤的帳戶",
     "referenceShort": "參考 {{value}}",
     "reference": "銀行採用的參考值：{{value}}，含保險。",
-    "noPayment": "您的負債都沒有可計入的還款計畫。",
+    "noPayment": "未衡量：您的在還負債中沒有月付已知的（沒有還款計畫，或沒有匯率）。",
     "zeroIncome": "{{from}} 至 {{to}} 沒有收入紀錄：無法計算比例。",
     "payments": "月付",
     "perMonth": "{{amount}}/月",
@@ -19,7 +16,7 @@
     "income": "月收入",
     "remaining": "剩餘本金",
     "remainingHint": "截至今天，所有負債尚待償還的金額。",
-    "incomeBasis": "{{from}} 至 {{to}} 的平均月收入（僅完整月份，最多十二個月）：與支出分頁相同的收入。",
+    "incomeBasis": "{{from}}至{{to}}的月收入中位數（完整月份，最多十二個月）：個別特殊月份不會改變它。",
     "incomeAccounts": "帳戶：{{accounts}}。",
     "endedCount": "已還清的貸款（不計入）：{{ended}}。",
     "renewal": "利率重訂 {{date}}",
@@ -35,7 +32,18 @@
       "accelerated_biweekly": "每兩週 {{amount}}（加速），每年 26 期。"
     },
     "escrowIncluded": "其中每期稅費和保險 {{amount}}。",
-    "missingRates": "缺少 {{currencies}} 的匯率：這些金額未計入。"
+    "missingRates": "缺少 {{currencies}} 的匯率：這些金額未計入。",
+    "notMeasured": "未衡量",
+    "paidOff": "您的貸款已還清：沒有需要計入的月付。",
+    "incomeNet": "入帳的收入（已扣繳稅款）。銀行採用稅前淨收入，因此這裡顯示的比例可能略高於銀行的計算。",
+    "incomeUnusual": "橙色表示明顯偏離平常的月份。如果其中計入了貸款撥款或退款，請在「計入的收入」中取消勾選其類別。",
+    "incomePicker": {
+      "title": "計入負債收入比的收入",
+      "description": "取消勾選非經常性收入：貸款撥款、醫療退款、營業額總額等。支出和現金分頁不受影響。",
+      "all": "計入的收入：全部",
+      "allBut": "計入的收入：除{{categories}}外全部",
+      "uncategorized": "未分類"
+    }
   },
   "card": {
     "title": "概況",
@@ -57,10 +65,14 @@
     "debt": "負債收入比",
     "noDebt": "無負債",
     "noIncome": "沒有可比較的收入",
-    "debtHint": "貸款月付除以月收入。銀行以 {{value}} 作為參考。",
+    "debtHint": "貸款月付除以平常月收入。銀行以 {{value}} 作為參考。",
     "concentration": "集中度",
     "concentrationHint": "投資持倉數（不含現金）：{{lines}}。前 10 大持倉佔 {{share}}。",
-    "concentrationNone": "沒有可衡量的投資持倉。"
+    "concentrationNone": "沒有可衡量的投資持倉。",
+    "paidOff": "貸款已還清",
+    "debtUnavailable": "無法讀取您的負債：負債收入比未衡量。",
+    "reserveNoCompleteMonth": "尚未衡量：追蹤的帳戶至少需要一個完整月份的支出。",
+    "reserveNoSpending": "尚未衡量：最近幾個完整月份沒有支出。"
   },
   "groups": {
     "equity": "股票",

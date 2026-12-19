@@ -17,13 +17,20 @@ import {
 } from "@wealthfolio/ui";
 import { type Icon } from "@wealthfolio/ui/components/ui/icons";
 import type { ReactNode } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useDebtRatio } from "../hooks/use-financial-profile";
-import { debtGauge, debtState, endedLoanCount, listedLoans } from "../lib/debt-ratio";
+import {
+  debtGauge,
+  debtState,
+  endedLoanCount,
+  isUnusualMonth,
+  listedLoans,
+} from "../lib/debt-ratio";
 import type { DebtLoan, DebtRatio, IncomeBasis } from "../types";
-import { InfoPopover, InfoTitle } from "./info-title";
+import { IncomeCategoriesPicker } from "./income-categories-picker";
+import { InfoTitle } from "./info-title";
 
 /** The HCSF's page on its measure for home loans, the reference's official source. */
 export const HCSF_SOURCE_URL = "https://www.economie.gouv.fr/hcsf";
@@ -54,10 +61,13 @@ export function DebtRatioCard() {
   return <DebtRatioView debt={data} />;
 }
 
+/**
+ * Without any liability the Liabilities tab shows its own empty state: the card stays out
+ * rather than repeat it.
+ */
 export function DebtRatioView({ debt }: { debt: DebtRatio }) {
   const { t } = useTranslation();
-  const state = debtState(debt);
-  if (state === "none") return <NoDebt debt={debt} />;
+  if (debtState(debt) === "none") return null;
   return (
     <Card className="mb-6" data-testid="debt-ratio-card">
       <CardHeader className="pb-2">
@@ -80,6 +90,7 @@ function ReferenceExplanation({ reference }: { reference: number }) {
   return (
     <>
       <p>{t("profile:debt.info")}</p>
+      <p>{t("profile:debt.incomeNet")}</p>
       <p>
         {t("profile:debt.infoReference", {
           value: numbers.formatPercent(reference, { digits: 0 }),
@@ -92,94 +103,19 @@ function ReferenceExplanation({ reference }: { reference: number }) {
   );
 }
 
-/** "Calm" state: nothing owed, and what the ratio would rest on. */
-function NoDebt({ debt }: { debt: DebtRatio }) {
-  const { t } = useTranslation();
-  const numbers = useNumberFormatting();
-  return (
-    <Card className="mb-6" data-testid="debt-ratio-none">
-      <CardContent className="flex items-start gap-3 py-4">
-        <div className="bg-success/10 text-success flex size-9 shrink-0 items-center justify-center rounded-full">
-          <Icons.Check className="size-4" aria-hidden="true" />
-        </div>
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <p className="text-sm font-semibold">
-              {t("profile:debt.noDebt", { ratio: numbers.formatPercent(0, { digits: 0 }) })}
-            </p>
-            <InfoPopover label={t("profile:debt.title")}>
-              <ReferenceExplanation reference={debt.reference} />
-            </InfoPopover>
-          </div>
-          <p className="text-muted-foreground text-xs leading-snug">
-            {debt.income ? (
-              <IncomeSentence income={debt.income} currency={debt.baseCurrency} />
-            ) : (
-              <NoIncomeSentence />
-            )}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function IncomeSentence({ income, currency }: { income: IncomeBasis; currency: string }) {
-  const money = useMoney();
-  const monthLabel = useMonthLabel();
-  return (
-    <Trans
-      i18nKey="profile:debt.noDebtBasis"
-      values={{
-        amount: money(income.monthlyAverage, currency),
-        from: monthLabel(income.from, true),
-        to: monthLabel(income.to, true),
-      }}
-      components={{ accounts: <AccountsHint income={income} /> }}
-    />
-  );
-}
-
-function NoIncomeSentence() {
+function NoIncomeLink() {
   const { t } = useTranslation();
   return (
-    <>
-      {t("profile:debt.noIncome")}{" "}
-      <Link to="/settings/spending" className="hover:text-foreground underline underline-offset-2">
-        {t("profile:debt.noIncomeLink")}
-      </Link>
-    </>
-  );
-}
-
-/** The tracked accounts, named on hover. */
-function AccountsHint({ income, children }: { income: IncomeBasis; children?: ReactNode }) {
-  const { t } = useTranslation();
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        delay={250}
-        render={
-          <span className="decoration-muted-foreground/50 hover:text-foreground cursor-help underline decoration-dotted underline-offset-2 transition-colors" />
-        }
-      >
-        {children}
-      </TooltipTrigger>
-      <TooltipContent className="w-[min(18rem,calc(100vw-2rem))] text-xs leading-snug">
-        <p className="mb-1 font-medium">{t("profile:debt.accountsTitle")}</p>
-        <ul className="space-y-0.5">
-          {income.accounts.map((account) => (
-            <li key={account.id}>{account.name}</li>
-          ))}
-        </ul>
-      </TooltipContent>
-    </Tooltip>
+    <Link to="/settings/spending" className="hover:text-foreground underline underline-offset-2">
+      {t("profile:debt.noIncomeLink")}
+    </Link>
   );
 }
 
 function RatioSummary({ debt }: { debt: DebtRatio }) {
   const { t } = useTranslation();
   const numbers = useNumberFormatting();
+  const { isBalanceHidden } = useBalancePrivacy();
   const money = useMoney();
   const monthLabel = useMonthLabel();
   const state = debtState(debt);
@@ -187,105 +123,152 @@ function RatioSummary({ debt }: { debt: DebtRatio }) {
   const above = debt.ratio != null && debt.ratio > debt.reference;
   const gauge = debtGauge(ratio, debt.reference);
   const reference = numbers.formatPercent(debt.reference, { digits: 0 });
+  const shown =
+    debt.ratio == null
+      ? "—"
+      : isBalanceHidden
+        ? HIDDEN
+        : numbers.formatPercent(debt.ratio, { digits: 1 });
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:items-end">
-      <div className="space-y-2">
-        <div className="flex items-baseline gap-2">
-          <span className="text-3xl font-light tabular-nums" data-testid="debt-ratio-value">
-            {debt.ratio != null ? numbers.formatPercent(debt.ratio, { digits: 1 }) : "—"}
-          </span>
-          <span className="text-muted-foreground text-xs">
-            {t("profile:debt.referenceShort", { value: reference })}
-          </span>
-        </div>
-        {/* The bar and the bank reference on one scale. */}
-        <Tooltip>
-          <TooltipTrigger delay={250} render={<div className="cursor-default py-1" />}>
-            <div
-              className="bg-muted relative h-2 w-full overflow-visible rounded-full"
-              role="meter"
-              aria-valuemin={0}
-              aria-valuemax={Math.round(gauge.span * 100)}
-              aria-valuenow={Math.round(ratio * 100)}
-              aria-label={t("profile:debt.title")}
-            >
+    <div className="space-y-3">
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:items-end">
+        <div className="space-y-2">
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-light tabular-nums" data-testid="debt-ratio-value">
+              {shown}
+            </span>
+            <span className="text-muted-foreground text-xs">
+              {state === "noPayment"
+                ? t("profile:debt.notMeasured")
+                : t("profile:debt.referenceShort", { value: reference })}
+            </span>
+          </div>
+          {/* The bar and the bank reference on one scale; the bar hidden with the amounts. */}
+          <Tooltip>
+            <TooltipTrigger delay={250} render={<div className="cursor-default py-1" />}>
               <div
-                className={cn(
-                  "h-full rounded-full transition-[width] duration-500",
-                  above ? "bg-warning" : "bg-primary/80",
+                className="bg-muted relative h-2 w-full overflow-visible rounded-full"
+                role="meter"
+                aria-valuemin={0}
+                aria-valuemax={Math.round(gauge.span * 100)}
+                aria-valuenow={isBalanceHidden ? undefined : Math.round(ratio * 100)}
+                aria-label={t("profile:debt.title")}
+              >
+                {!isBalanceHidden && debt.ratio != null && (
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-[width] duration-500",
+                      above ? "bg-warning" : "bg-primary/80",
+                    )}
+                    style={{ width: `${gauge.fill}%` }}
+                    data-testid="debt-ratio-fill"
+                  />
                 )}
-                style={{ width: `${gauge.fill}%` }}
-              />
-              <div
-                className="border-foreground/60 absolute -top-1 h-4 border-l border-dashed"
-                style={{ insetInlineStart: `${gauge.mark}%` }}
-                data-testid="debt-ratio-mark"
-              />
-            </div>
-          </TooltipTrigger>
-          <TooltipContent className="w-[min(18rem,calc(100vw-2rem))] text-xs leading-snug">
-            {t("profile:debt.reference", { value: reference })}
-          </TooltipContent>
-        </Tooltip>
-        <p className="text-muted-foreground text-xs">
-          {state === "noPayment"
-            ? t("profile:debt.noPayment")
-            : state === "noIncome"
-              ? t("profile:debt.noIncome")
-              : state === "zeroIncome" && debt.income
-                ? t("profile:debt.zeroIncome", {
-                    from: monthLabel(debt.income.from, true),
-                    to: monthLabel(debt.income.to, true),
+                <div
+                  className="border-foreground/60 absolute -top-1 h-4 border-l border-dashed"
+                  style={{ insetInlineStart: `${gauge.mark}%` }}
+                  data-testid="debt-ratio-mark"
+                />
+              </div>
+            </TooltipTrigger>
+            <TooltipContent className="w-[min(18rem,calc(100vw-2rem))] text-xs leading-snug">
+              {t("profile:debt.reference", { value: reference })}
+            </TooltipContent>
+          </Tooltip>
+          <p className="text-muted-foreground text-xs" data-testid="debt-ratio-state">
+            {state === "paidOff"
+              ? t("profile:debt.paidOff")
+              : state === "noPayment"
+                ? t("profile:debt.noPayment")
+                : state === "noIncome"
+                  ? t("profile:debt.noIncome")
+                  : state === "zeroIncome" && debt.income
+                    ? t("profile:debt.zeroIncome", {
+                        from: monthLabel(debt.income.from, true),
+                        to: monthLabel(debt.income.to, true),
+                      })
+                    : t("profile:debt.reference", { value: reference })}
+            {state === "noIncome" && (
+              <>
+                {" "}
+                <NoIncomeLink />
+              </>
+            )}
+          </p>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <Part
+            label={t("profile:debt.payments")}
+            value={t("profile:debt.perMonth", {
+              amount: money(debt.monthlyPayments, debt.baseCurrency),
+            })}
+            hint={t("profile:debt.paymentsHint")}
+          />
+          <Part
+            label={t("profile:debt.income")}
+            value={
+              debt.income
+                ? t("profile:debt.perMonth", {
+                    amount: money(debt.income.monthly, debt.baseCurrency),
                   })
-                : t("profile:debt.reference", { value: reference })}
-        </p>
+                : "—"
+            }
+            hint={
+              debt.income ? (
+                <IncomeHint income={debt.income} currency={debt.baseCurrency} />
+              ) : (
+                <span>{t("profile:debt.noIncome")}</span>
+              )
+            }
+            testId="debt-ratio-income"
+          />
+          <Part
+            label={t("profile:debt.remaining")}
+            value={money(debt.remainingCapital, debt.baseCurrency)}
+            hint={t("profile:debt.remainingHint")}
+          />
+        </div>
       </div>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <Part
-          label={t("profile:debt.payments")}
-          value={t("profile:debt.perMonth", {
-            amount: money(debt.monthlyPayments, debt.baseCurrency),
-          })}
-          hint={t("profile:debt.paymentsHint")}
-        />
-        <Part
-          label={t("profile:debt.income")}
-          value={
-            debt.income
-              ? t("profile:debt.perMonth", {
-                  amount: money(debt.income.monthlyAverage, debt.baseCurrency),
-                })
-              : "—"
-          }
-          hint={
-            debt.income ? (
-              <IncomeHint income={debt.income} />
-            ) : (
-              <span>{t("profile:debt.noIncome")}</span>
-            )
-          }
-        />
-        <Part
-          label={t("profile:debt.remaining")}
-          value={money(debt.remainingCapital, debt.baseCurrency)}
-          hint={t("profile:debt.remainingHint")}
-        />
-      </div>
+      <IncomeCategoriesPicker />
     </div>
   );
 }
 
-function IncomeHint({ income }: { income: IncomeBasis }) {
+/** How the income is taken, then each complete month's, the ones far from the median marked. */
+function IncomeHint({ income, currency }: { income: IncomeBasis; currency: string }) {
   const { t } = useTranslation();
   const monthLabel = useMonthLabel();
+  const money = useMoney();
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <p>
         {t("profile:debt.incomeBasis", {
           from: monthLabel(income.from, true),
           to: monthLabel(income.to, true),
         })}
       </p>
+      <p className="opacity-80">{t("profile:debt.incomeNet")}</p>
+      <ul className="grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5" data-testid="debt-income-months">
+        {income.months.map((month) => {
+          const unusual = isUnusualMonth(month.income, income.monthly);
+          return (
+            <li key={month.month} className="contents">
+              <span className={cn(unusual && "text-warning font-medium")}>
+                {monthLabel(month.month)}
+              </span>
+              <span
+                className={cn("text-end tabular-nums", unusual && "text-warning font-medium")}
+                data-unusual={unusual || undefined}
+              >
+                {money(month.income, currency)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {income.months.some((month) => isUnusualMonth(month.income, income.monthly)) && (
+        <p className="opacity-80">{t("profile:debt.incomeUnusual")}</p>
+      )}
       <p className="opacity-80">
         {t("profile:debt.incomeAccounts", {
           accounts: income.accounts.map((account) => account.name).join(", "),
@@ -295,13 +278,26 @@ function IncomeHint({ income }: { income: IncomeBasis }) {
   );
 }
 
-function Part({ label, value, hint }: { label: string; value: string; hint: ReactNode }) {
+function Part({
+  label,
+  value,
+  hint,
+  testId,
+}: {
+  label: string;
+  value: string;
+  hint: ReactNode;
+  testId?: string;
+}) {
   return (
     <Tooltip>
       <TooltipTrigger
         delay={250}
         render={
-          <div className="hover:bg-muted/60 bg-muted/30 flex min-w-0 cursor-default items-baseline justify-between gap-3 rounded-lg border px-3 py-2 transition-colors sm:block" />
+          <div
+            className="hover:bg-muted/60 bg-muted/30 flex min-w-0 cursor-default items-baseline justify-between gap-3 rounded-lg border px-3 py-2 transition-colors sm:block"
+            data-testid={testId}
+          />
         }
       >
         <div className="text-muted-foreground truncate text-xs">{label}</div>
@@ -418,7 +414,7 @@ function PaymentCell({ loan, label }: { loan: DebtLoan; label: string }) {
       </TooltipTrigger>
       <TooltipContent className="w-[min(18rem,calc(100vw-2rem))] text-xs leading-snug">
         {t(`profile:debt.scheduled.${loan.frequency}`, {
-          amount: money(loan.paymentAmount, loan.currency),
+          amount: money(loan.paymentAmount + loan.escrowAmount, loan.currency),
         })}
         {loan.escrowAmount > 0 &&
           ` ${t("profile:debt.escrowIncluded", { amount: money(loan.escrowAmount, loan.currency) })}`}

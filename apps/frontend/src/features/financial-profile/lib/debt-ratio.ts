@@ -32,7 +32,9 @@ export function endedLoanCount(debt: DebtRatio): number {
 export type DebtState =
   /** No liability at all. */
   | "none"
-  /** Liabilities, but none with a payment to count (paid off, or tracked by hand). */
+  /** Liabilities, all paid off: nothing owed, 0 %. */
+  | "paidOff"
+  /** Open liabilities, but none with a payment to count (no schedule, no rate): not measured. */
   | "noPayment"
   /** A ratio to show. */
   | "ratio"
@@ -43,7 +45,14 @@ export type DebtState =
 
 export function debtState(debt: DebtRatio): DebtState {
   if (debt.loans.length === 0) return "none";
+  if (debt.loans.every((loan) => loan.status === "ended")) return "paidOff";
   if (debt.monthlyPayments <= 0) return "noPayment";
   if (debt.ratio != null) return "ratio";
   return debt.income ? "zeroIncome" : "noIncome";
+}
+
+/** The months whose income stands out from the median: more than half again, or under half. */
+export function isUnusualMonth(income: number, median: number): boolean {
+  if (median <= 0) return income > 0;
+  return income > median * 1.5 || income < median * 0.5;
 }

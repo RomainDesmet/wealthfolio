@@ -49,20 +49,37 @@ pub struct DebtLoan {
     pub renewal_date: Option<String>,
 }
 
-/// The tracked spending accounts' income the ratio divides by.
+/// The tracked spending accounts' income the ratio divides by: what reached the accounts,
+/// after the tax withheld at source. Banks take the net income before tax, so the ratio
+/// shown can be a little higher than theirs.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct IncomeBasis {
-    /// The Spending report's income, averaged over the complete months below.
-    pub monthly_average: f64,
-    pub total: f64,
-    pub months: u32,
-    /// "YYYY-MM", the first and last complete months counted: the last twelve, or fewer when
-    /// the accounts' history is shorter.
+    /// The median of the complete months' counted income: one exceptional month (a loan paid
+    /// out, a bonus, a transfer from savings taken for income) does not move it.
+    pub monthly: f64,
+    /// The complete months, oldest first: the last twelve, or fewer when the accounts'
+    /// history is shorter.
+    pub months: Vec<IncomeMonth>,
+    /// "YYYY-MM", the first and last of `months`.
     pub from: String,
     pub to: String,
     /// The accounts the Spending report reads, in the Spending settings' order.
     pub accounts: Vec<IncomeAccount>,
+    /// The income categories left out (Treasury settings); `__uncategorized__` is the income
+    /// with no category. Empty: every income counts.
+    pub excluded_categories: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IncomeMonth {
+    /// "YYYY-MM"
+    pub month: String,
+    /// The income counted, in the base currency.
+    pub income: f64,
+    /// The Spending report's income of the month, the categories left out included.
+    pub total_income: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -78,12 +95,14 @@ pub struct IncomeAccount {
 pub struct DebtRatio {
     /// Currency of every amount but the loans' native ones.
     pub base_currency: String,
-    /// `monthly_payments / income.monthly_average`, 0–1 and beyond. Zero without any payment;
-    /// `None` when there are payments but no income to divide them by.
+    /// `monthly_payments / income.monthly`, 0–1 and beyond. Zero without any open liability;
+    /// `None` when there is no income to divide by, or when liabilities are open but none
+    /// has a payment that counts (no schedule, no exchange rate): not measured, never 0 %.
     pub ratio: Option<f64>,
     /// The active loans' monthly payments, escrow included, in the base currency.
     pub monthly_payments: f64,
-    /// `None` when Spending is off, tracks no account, or has no complete month yet.
+    /// `None` when Spending is off, tracks no account, has no complete month yet, or its
+    /// report failed.
     pub income: Option<IncomeBasis>,
     /// [`HCSF_DEBT_RATIO_REFERENCE`].
     pub reference: f64,
@@ -91,6 +110,7 @@ pub struct DebtRatio {
     pub remaining_capital: f64,
     /// Largest remaining capital first; paid-off loans last.
     pub loans: Vec<DebtLoan>,
+    /// The loans' and the income's missing exchange rates together.
     pub calculation_quality: CalculationQuality,
 }
 
@@ -146,7 +166,8 @@ pub struct ReserveSummary {
     pub months_covered: Option<f64>,
     pub cash: f64,
     pub average_monthly_spending: f64,
-    /// "YYYY-MM": the complete months the average spending is taken over.
+    /// "YYYY-MM": the complete months the average spending is taken over; `None` before the
+    /// first complete month.
     pub average_from: Option<String>,
     pub average_to: Option<String>,
 }
@@ -171,13 +192,16 @@ pub struct FinancialProfile {
     pub base_currency: String,
     /// "YYYY-MM-DD", today in the user's timezone.
     pub as_of: String,
-    /// `None` when nothing is held.
+    /// `None` when nothing is held, when an account's holdings cannot be read in full, or
+    /// when the source failed.
     pub allocation: Option<AllocationSummary>,
     /// `None` when no account carries performance.
     pub risk: Option<RiskSummary>,
     /// `None` when Spending is off or tracks no account.
     pub reserve: Option<ReserveSummary>,
-    pub debt: DebtRatio,
-    /// `None` without an invested line, or with a short one.
+    /// `None` when the liabilities cannot be read.
+    pub debt: Option<DebtRatio>,
+    /// `None` without an invested line, with a short one, or when an account's holdings
+    /// cannot be read in full.
     pub concentration: Option<ConcentrationSummary>,
 }

@@ -11,7 +11,7 @@ pub mod service;
 pub use debt_ratio::debt_ratio_of;
 pub use model::{
     AllocationGroup, AllocationShare, AllocationSummary, ConcentrationSummary, DebtLoan,
-    DebtLoanStatus, DebtRatio, FinancialProfile, IncomeAccount, IncomeBasis, ReserveSummary,
-    RiskSummary, HCSF_DEBT_RATIO_REFERENCE,
+    DebtLoanStatus, DebtRatio, FinancialProfile, IncomeAccount, IncomeBasis, IncomeMonth,
+    ReserveSummary, RiskSummary, HCSF_DEBT_RATIO_REFERENCE,
 };
 pub use service::FinancialProfileService;

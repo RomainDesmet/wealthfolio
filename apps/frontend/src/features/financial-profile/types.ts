@@ -32,19 +32,37 @@ export interface IncomeAccount {
   name: string;
 }
 
+export interface IncomeMonth {
+  /** YYYY-MM */
+  month: string;
+  /** The income counted, in the base currency. */
+  income: number;
+  /** The Spending report's income, the categories left out included. */
+  totalIncome: number;
+}
+
+/** Income-category id that stands for the income with no category. */
+export const UNCATEGORIZED_INCOME = "__uncategorized__";
+
 export interface IncomeBasis {
-  monthlyAverage: number;
-  total: number;
-  months: number;
+  /** The median of the complete months' counted income. */
+  monthly: number;
+  /** The complete months, oldest first. */
+  months: IncomeMonth[];
   /** YYYY-MM */
   from: string;
   to: string;
   accounts: IncomeAccount[];
+  /** Income categories left out; `UNCATEGORIZED_INCOME` for the income with no category. */
+  excludedCategories: string[];
 }
 
 export interface DebtRatio {
   baseCurrency: string;
-  /** 0–1 and beyond; null with payments but no income. */
+  /**
+   * 0–1 and beyond. 0 only without an open liability; null when not measured: no income
+   * to divide by, or open liabilities none of whose payments counts.
+   */
   ratio: number | null;
   monthlyPayments: number;
   income: IncomeBasis | null;
@@ -52,6 +70,7 @@ export interface DebtRatio {
   reference: number;
   remainingCapital: number;
   loans: DebtLoan[];
+  /** The loans' and the income's missing exchange rates. */
   calculationQuality: { missingFxTransactions: number; missingFxCurrencies: string[] };
 }
 
@@ -83,6 +102,7 @@ export interface FinancialProfile {
     averageFrom: string | null;
     averageTo: string | null;
   } | null;
-  debt: DebtRatio;
+  /** null when the liabilities cannot be read. */
+  debt: DebtRatio | null;
   concentration: { lines: number; effectiveLines: number; topTenShare: number } | null;
 }

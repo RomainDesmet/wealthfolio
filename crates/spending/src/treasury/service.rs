@@ -12,15 +12,17 @@ use wealthfolio_core::fx::FxServiceTrait;
 use wealthfolio_core::portfolio::valuation::{ValuationRepositoryTrait, ValuationStatus};
 use wealthfolio_core::taxonomies::TaxonomyServiceTrait;
 use wealthfolio_core::utils::time_utils::{
-    activity_date_in_user_timezone, parse_user_timezone_or_default, user_today,
+    activity_date_in_user_timezone, local_date_start_utc, parse_user_timezone_or_default,
+    user_today,
 };
 
+use super::counted_income::{IncomeExclusions, INCOME_TAXONOMY};
 use super::levels::deduce_level;
 use super::model::{
     LiquidityLevel, TreasuryAccount, TreasuryCounterpart, TreasuryDailyBalance, TreasuryFlows,
-    TreasuryForecast, TreasuryMonth, TreasuryReport, TreasuryRequest, TreasuryReserve,
-    TreasuryReservePoint, TreasurySettings, TreasurySettingsUpdate, TreasuryTransfer,
-    TreasuryYearCharges,
+    TreasuryForecast, TreasuryIncome, TreasuryIncomeAccount, TreasuryIncomeMonth, TreasuryMonth,
+    TreasuryReport, TreasuryRequest, TreasuryReserve, TreasuryReservePoint, TreasurySettings,
+    TreasurySettingsUpdate, TreasuryTransfer, TreasuryYearCharges,
 };
 use super::recurring::{self, Movement, StartingBalance};
 use crate::activity_allocations::{group_assignments, group_splits};
@@ -58,6 +60,7 @@ pub struct TreasuryService {
 const SETTING_KEY_LIQUIDITY_LEVELS: &str = "treasury.liquidity_levels";
 const SETTING_KEY_LOW_BALANCE_THRESHOLD: &str = "treasury.low_balance_threshold";
 const SETTING_KEY_DISMISSED_RECURRENCES: &str = "treasury.dismissed_recurrences";
+const SETTING_KEY_DEBT_RATIO_EXCLUDED_INCOME: &str = "treasury.debt_ratio_excluded_income";
 /// The history the forecast looks for rhythms in: two years, so a yearly one shows twice.
 const RECURRENCE_HISTORY_MONTHS: i32 = 25;
 /// The reserve's average spans at most this many complete months.
@@ -124,6 +127,18 @@ impl TreasuryService {
                 }
             }
         }
+        if let Some(json) = self
+            .settings_repo
+            .get_setting(SETTING_KEY_DEBT_RATIO_EXCLUDED_INCOME)
+            .await?
+        {
+            match serde_json::from_str(&json) {
+                Ok(excluded) => settings.debt_ratio_excluded_income = excluded,
+                Err(error) => log::warn!(
+                    "Ignoring unreadable {SETTING_KEY_DEBT_RATIO_EXCLUDED_INCOME}: {error}"
+                ),
+            }
+        }
         Ok(settings)
     }
 
@@ -164,6 +179,13 @@ impl TreasuryService {
                 serde_json::to_string(&settings.dismissed_recurrences)?,
             ));
         }
+        if let Some(excluded) = patch.debt_ratio_excluded_income {
+            settings.debt_ratio_excluded_income = excluded;
+            values.push((
+                SETTING_KEY_DEBT_RATIO_EXCLUDED_INCOME.to_string(),
+                serde_json::to_string(&settings.debt_ratio_excluded_income)?,
+            ));
+        }
         if !values.is_empty() {
             self.settings_repo.set_settings(values).await?;
         }
@@ -179,11 +201,79 @@ impl TreasuryService {
         timezone: &str,
         base_currency: &str,
     ) -> Result<TreasuryReport> {
+        let today = user_today(parse_user_timezone_or_default(timezone));
+        Ok(self
+            .build(req, timezone, base_currency, today, Detail::Full)
+            .await?
+            .report)
+    }
+
+    /// The months from the first of the month twelve months before `today` to today, with
+    /// the income the debt ratio counts, and the reserve on `today`: the report's own
+    /// figures, without its daily balances, reserve history, transfers, charges or forecast.
+    pub async fn income_and_reserve(
+        &self,
+        today: NaiveDate,
+        timezone: &str,
+        base_currency: &str,
+    ) -> Result<TreasuryIncome> {
+        let tz = parse_user_timezone_or_default(timezone);
+        let first = add_months(month_start(today), -(RESERVE_MONTHS as i32));
+        let start = local_date_start_utc(first, tz)?;
+        let end = local_date_start_utc(today + Duration::days(1), tz)? - Duration::milliseconds(1);
+        let built = self
+            .build(
+                TreasuryRequest {
+                    start_date: start.to_rfc3339(),
+                    end_date: end.to_rfc3339(),
+                    account_ids: None,
+                },
+                timezone,
+                base_currency,
+                today,
+                Detail::MonthsAndReserve,
+            )
+            .await?;
+        let report = built.report;
+        Ok(TreasuryIncome {
+            base_currency: report.base_currency,
+            calculation_quality: report.calculation_quality,
+            accounts: report
+                .accounts
+                .into_iter()
+                .map(|account| TreasuryIncomeAccount {
+                    id: account.id,
+                    name: account.name,
+                })
+                .collect(),
+            months: report
+                .months
+                .iter()
+                .zip(built.counted_income)
+                .map(|(month, counted)| TreasuryIncomeMonth {
+                    month: month.month.clone(),
+                    income: month.flows.income,
+                    counted_income: decimal_to_f64(counted),
+                })
+                .collect(),
+            reserve: report.reserve,
+            excluded_income: built.excluded_income.into_iter().collect(),
+        })
+    }
+
+    async fn build(
+        &self,
+        req: TreasuryRequest,
+        timezone: &str,
+        base_currency: &str,
+        today: NaiveDate,
+        detail: Detail,
+    ) -> Result<Built> {
+        let full = detail == Detail::Full;
         let start = DateTime::parse_from_rfc3339(&req.start_date)?.with_timezone(&Utc);
         let end = DateTime::parse_from_rfc3339(&req.end_date)?.with_timezone(&Utc);
         let first_day = activity_date_in_user_timezone(start, timezone);
         let last_day = activity_date_in_user_timezone(end, timezone).max(first_day);
-        let today = user_today(parse_user_timezone_or_default(timezone));
         let windows = month_windows(first_day, last_day);
         let mut report = TreasuryReport {
             base_currency: base_currency.to_string(),
@@ -206,7 +296,7 @@ impl TreasuryService {
 
         let settings = self.settings.get().await?;
         if !settings.enabled || settings.account_ids.is_empty() {
-            return Ok(report);
+            return Ok(Built::empty(report));
         }
         let treasury_settings = self.settings().await?;
         let accounts = self
@@ -237,7 +327,7 @@ impl TreasuryService {
             .cloned()
             .collect();
         if retained.is_empty() {
-            return Ok(report);
+            return Ok(Built::empty(report));
         }
         let retained_set: HashSet<&str> = retained.iter().map(String::as_str).collect();
         let level_of = |account: &Account| -> Option<LiquidityLevel> {
@@ -295,12 +385,27 @@ impl TreasuryService {
             &settings.excluded_category_ids,
             &category_meta(&spending_categories),
         );
+        // The income the debt ratio counts: only the light report needs it.
+        let income_exclusions = if full {
+            IncomeExclusions::default()
+        } else {
+            let income_categories = self
+                .taxonomy_service
+                .get_taxonomy(INCOME_TAXONOMY)?
+                .map(|t| t.categories)
+                .unwrap_or_default();
+            IncomeExclusions::new(
+                &treasury_settings.debt_ratio_excluded_income,
+                &category_meta(&income_categories),
+            )
+        };
 
         let fx = self.fx_service.as_ref();
         // One rate per report, the spending report's convention, for flows and balances alike.
         let fx_as_of = end.date_naive();
         let mut quality = CalculationQuality::default();
         let mut month_sums = vec![FlowSums::default(); windows.len()];
+        let mut counted_income = vec![Decimal::ZERO; if full { 0 } else { windows.len() }];
         // The Spending figure of every month since `history_start`, for the reserve.
         let mut monthly_spending: BTreeMap<NaiveDate, Decimal> = BTreeMap::new();
         for (activity, day) in &scanned {
@@ -340,6 +445,26 @@ impl TreasuryService {
             if in_window {
                 if let Some(index) = month_index(first_day, *day).filter(|i| *i < windows.len()) {
                     month_sums[index].add(&converted);
+                    if !full {
+                        let counted = native.income
+                            - income_exclusions.excluded_native(
+                                &activity.id,
+                                native.income,
+                                &assignments,
+                                &splits,
+                            );
+                        if !counted.is_zero() {
+                            // The activity's rate exists: its flows were just converted.
+                            counted_income[index] += crate::fx::convert(
+                                fx,
+                                counted,
+                                &activity.currency,
+                                base_currency,
+                                fx_as_of,
+                            )
+                            .unwrap_or_default();
+                        }
+                    }
                 }
             }
         }
@@ -388,10 +513,14 @@ impl TreasuryService {
         report.closing_balance = decimal_to_f64(closing);
         report.flows = totals.finish(closing - opening);
 
-        let days: Vec<NaiveDate> = first_day
-            .iter_days()
-            .take_while(|day| *day <= last_day.min(today))
-            .collect();
+        let days: Vec<NaiveDate> = if full {
+            first_day
+                .iter_days()
+                .take_while(|day| *day <= last_day.min(today))
+                .collect()
+        } else {
+            vec![]
+        };
         report.daily_balances = days
             .iter()
             .map(|day| TreasuryDailyBalance {
@@ -435,7 +564,7 @@ impl TreasuryService {
             let mut reserve = reserve_figures(cash, average.as_ref());
             reserve.history = windows
                 .iter()
-                .filter(|(from, _)| *from <= today)
+                .filter(|(from, _)| full && *from <= today)
                 .map(|(from, to)| {
                     let day = (*to).min(today);
                     let (cash, average) = reserve_at(day);
@@ -451,6 +580,15 @@ impl TreasuryService {
                 .collect();
             reserve
         };
+        if !full {
+            report.account_ids = retained;
+            report.calculation_quality = quality;
+            return Ok(Built {
+                report,
+                counted_income,
+                excluded_income: treasury_settings.debt_ratio_excluded_income,
+            });
+        }
 
         // Transfers between the user's own accounts, at least one leg retained.
         let groups: Vec<String> = dated
@@ -642,7 +780,34 @@ impl TreasuryService {
 
         report.account_ids = retained;
         report.calculation_quality = quality;
-        Ok(report)
+        Ok(Built::empty(report))
+    }
+}
+
+/// How much of the report to build.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Detail {
+    Full,
+    /// The months' flows, the accounts and today's reserve: what the debt ratio and the
+    /// financial profile read.
+    MonthsAndReserve,
+}
+
+struct Built {
+    report: TreasuryReport,
+    /// Per month of the report, the income the debt ratio counts (`MonthsAndReserve` only).
+    counted_income: Vec<Decimal>,
+    excluded_income: std::collections::BTreeSet<String>,
+}
+
+impl Built {
+    fn empty(report: TreasuryReport) -> Self {
+        let months = report.months.len();
+        Self {
+            report,
+            counted_income: vec![Decimal::ZERO; months],
+            excluded_income: Default::default(),
+        }
     }
 }
 

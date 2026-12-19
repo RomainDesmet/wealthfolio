@@ -1,17 +1,14 @@
 {
   "debt": {
     "title": "Tasa de endeudamiento",
-    "info": "La parte de sus ingresos mensuales que se destina a pagar sus créditos: las cuotas de sus préstamos, impuestos y seguro incluidos, divididas entre sus ingresos mensuales medios.",
+    "info": "La parte de sus ingresos mensuales que se destina a pagar sus créditos: las cuotas de sus préstamos, impuestos y seguro incluidos, divididas entre sus ingresos mensuales habituales (la mediana de sus últimos meses completos).",
     "infoReference": "Como referencia, los bancos franceses prestan hasta una tasa del {{value}}, seguro del prestatario incluido (Alto Consejo de Estabilidad Financiera, HCSF, obligatorio desde 2022). Solo a título informativo.",
     "source": "Fuente HCSF",
-    "noDebt": "Ninguna deuda registrada — tasa de endeudamiento {{ratio}}",
-    "noDebtBasis": "Se calcularía sobre sus ingresos mensuales medios de {{amount}}, de {{from}} a {{to}}, en <accounts>sus cuentas seguidas en Gastos</accounts>.",
     "noIncome": "Ningún ingreso en los últimos meses completos de sus cuentas seguidas en Gastos.",
     "noIncomeLink": "Ajustes de gastos",
-    "accountsTitle": "Cuentas seguidas en Gastos",
     "referenceShort": "referencia {{value}}",
     "reference": "Referencia usada por los bancos: {{value}}, seguro incluido.",
-    "noPayment": "Ninguno de sus pasivos tiene un calendario de pagos que contar.",
+    "noPayment": "Sin medir: ninguno de sus pasivos en curso tiene una cuota conocida (sin calendario de pagos o sin tipo de cambio).",
     "zeroIncome": "Ningún ingreso registrado de {{from}} a {{to}}: la tasa no se puede calcular.",
     "payments": "Cuotas",
     "perMonth": "{{amount}}/mes",
@@ -19,7 +16,7 @@
     "income": "Ingresos mensuales",
     "remaining": "Capital pendiente",
     "remainingHint": "Lo que queda por devolver de todos sus pasivos, a día de hoy.",
-    "incomeBasis": "Ingresos mensuales medios de {{from}} a {{to}} (meses completos, doce como máximo): los mismos ingresos que la pestaña Gastos.",
+    "incomeBasis": "Ingresos mensuales medianos de {{from}} a {{to}} (meses completos, doce como máximo): un mes excepcional no los mueve.",
     "incomeAccounts": "Cuentas: {{accounts}}.",
     "endedCount": "Préstamos liquidados, no contados: {{ended}}.",
     "renewal": "revisión {{date}}",
@@ -35,7 +32,18 @@
       "accelerated_biweekly": "{{amount}} cada dos semanas (acelerado), 26 cuotas al año."
     },
     "escrowIncluded": "Incluye {{amount}} de impuestos y seguro por cuota.",
-    "missingRates": "Sin tipo de cambio para {{currencies}}: estos importes quedan fuera."
+    "missingRates": "Sin tipo de cambio para {{currencies}}: estos importes quedan fuera.",
+    "notMeasured": "sin medir",
+    "paidOff": "Sus préstamos están pagados: ya no queda ninguna cuota que contar.",
+    "incomeNet": "Ingresos cobrados en sus cuentas (tras la retención en origen). Los bancos toman los ingresos netos antes de impuestos, así que la tasa mostrada puede ser algo más alta que la suya.",
+    "incomeUnusual": "En naranja, los meses lejos de lo habitual. Si allí se cuentan un préstamo cobrado o reembolsos, desmarque su categoría en «Ingresos tenidos en cuenta».",
+    "incomePicker": {
+      "title": "Ingresos tenidos en cuenta para la tasa de endeudamiento",
+      "description": "Desmarque lo que no es un ingreso regular: un préstamo cobrado, reembolsos médicos, una facturación bruta… Las pestañas Gastos y Tesorería no cambian.",
+      "all": "Ingresos tenidos en cuenta: todos",
+      "allBut": "Ingresos tenidos en cuenta: todos salvo {{categories}}",
+      "uncategorized": "Sin categoría"
+    }
   },
   "card": {
     "title": "Perfil",
@@ -57,10 +65,14 @@
     "debt": "Tasa de endeudamiento",
     "noDebt": "sin deudas",
     "noIncome": "Sin ingresos para comparar",
-    "debtHint": "Sus cuotas de crédito divididas entre sus ingresos mensuales. Los bancos usan {{value}} como referencia.",
+    "debtHint": "Sus cuotas de crédito divididas entre sus ingresos mensuales habituales. Los bancos usan {{value}} como referencia.",
     "concentration": "Concentración",
     "concentrationHint": "Líneas invertidas (sin liquidez): {{lines}}. Las 10 mayores suponen {{share}}.",
-    "concentrationNone": "Ninguna línea invertida que medir."
+    "concentrationNone": "Ninguna línea invertida que medir.",
+    "paidOff": "préstamos pagados",
+    "debtUnavailable": "No se pudieron leer sus pasivos: la tasa de endeudamiento no está medida.",
+    "reserveNoCompleteMonth": "Aún sin medir: hace falta al menos un mes completo de gastos en sus cuentas seguidas.",
+    "reserveNoSpending": "Aún sin medir: ningún gasto en sus últimos meses completos."
   },
   "groups": {
     "equity": "Acciones",

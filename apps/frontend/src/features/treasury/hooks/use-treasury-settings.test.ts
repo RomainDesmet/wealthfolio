@@ -7,9 +7,21 @@ const SAVED: TreasurySettings = {
   liquidityLevels: { savings: "savings" },
   lowBalanceThreshold: 200,
   dismissedRecurrences: ["elsewhere", "gym"],
+  debtRatioExcludedIncome: ["cat_income_refunds"],
 };
 
 describe("applyTreasurySettings", () => {
+  it("replaces the income left out of the debt ratio, and keeps it when the change omits it", () => {
+    expect(
+      applyTreasurySettings(SAVED, {
+        debtRatioExcludedIncome: ["__uncategorized__", "cat_income_other"],
+      }),
+    ).toEqual({ ...SAVED, debtRatioExcludedIncome: ["__uncategorized__", "cat_income_other"] });
+    expect(
+      applyTreasurySettings(SAVED, { lowBalanceThreshold: 100 }).debtRatioExcludedIncome,
+    ).toEqual(["cat_income_refunds"]);
+  });
+
   it("adds and removes dismissed operations one by one, keeping the others", () => {
     expect(applyTreasurySettings(SAVED, { dismissRecurrences: ["rent"] })).toEqual({
       ...SAVED,
@@ -31,6 +43,7 @@ describe("applyTreasurySettings", () => {
       liquidityLevels: { checking: "immediate" },
       lowBalanceThreshold: null,
       dismissedRecurrences: ["elsewhere", "gym"],
+      debtRatioExcludedIncome: ["cat_income_refunds"],
     });
     expect(applyTreasurySettings(SAVED, {})).toEqual(SAVED);
   });

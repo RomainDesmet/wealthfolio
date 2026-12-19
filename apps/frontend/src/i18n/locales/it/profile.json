@@ -1,17 +1,14 @@
 {
   "debt": {
     "title": "Rapporto di indebitamento",
-    "info": "La quota del suo reddito mensile destinata al rimborso dei crediti: le rate dei suoi prestiti, tasse e assicurazione incluse, divise per il reddito mensile medio.",
+    "info": "La quota del suo reddito mensile destinata al rimborso dei crediti: le rate dei suoi prestiti, tasse e assicurazione incluse, divise per il reddito mensile abituale (la mediana degli ultimi mesi completi).",
     "infoReference": "Come riferimento, le banche francesi concedono prestiti entro un rapporto del {{value}}, assicurazione del mutuatario inclusa (Alto Consiglio per la stabilità finanziaria, HCSF, vincolante dal 2022). Solo a titolo informativo.",
     "source": "Fonte HCSF",
-    "noDebt": "Nessun debito registrato — rapporto di indebitamento {{ratio}}",
-    "noDebtBasis": "Sarebbe calcolato sul suo reddito mensile medio di {{amount}}, da {{from}} a {{to}}, sui <accounts>conti seguiti in Spese</accounts>.",
     "noIncome": "Nessun reddito negli ultimi mesi completi dei conti seguiti in Spese.",
     "noIncomeLink": "Impostazioni delle spese",
-    "accountsTitle": "Conti seguiti in Spese",
     "referenceShort": "riferimento {{value}}",
     "reference": "Riferimento usato dalle banche: {{value}}, assicurazione inclusa.",
-    "noPayment": "Nessuna delle sue passività ha un piano di ammortamento da contare.",
+    "noPayment": "Non misurato: nessuna delle sue passività in corso ha una rata nota (nessun piano di ammortamento o nessun tasso di cambio).",
     "zeroIncome": "Nessun reddito registrato da {{from}} a {{to}}: il rapporto non può essere calcolato.",
     "payments": "Rate",
     "perMonth": "{{amount}}/mese",
@@ -19,7 +16,7 @@
     "income": "Reddito mensile",
     "remaining": "Capitale residuo",
     "remainingHint": "Quanto resta da rimborsare su tutte le sue passività, a oggi.",
-    "incomeBasis": "Reddito mensile medio da {{from}} a {{to}} (mesi completi, al massimo dodici): lo stesso reddito della scheda Spese.",
+    "incomeBasis": "Reddito mensile mediano da {{from}} a {{to}} (mesi completi, al massimo dodici): un mese eccezionale non lo sposta.",
     "incomeAccounts": "Conti: {{accounts}}.",
     "endedCount": "Prestiti estinti, non contati: {{ended}}.",
     "renewal": "rinegoziazione {{date}}",
@@ -35,7 +32,18 @@
       "accelerated_biweekly": "{{amount}} ogni due settimane (accelerato), 26 rate l'anno."
     },
     "escrowIncluded": "Di cui {{amount}} di tasse e assicurazione per rata.",
-    "missingRates": "Nessun tasso di cambio per {{currencies}}: questi importi sono esclusi."
+    "missingRates": "Nessun tasso di cambio per {{currencies}}: questi importi sono esclusi.",
+    "notMeasured": "non misurato",
+    "paidOff": "I suoi prestiti sono rimborsati: nessuna rata da contare.",
+    "incomeNet": "Reddito incassato sui suoi conti (dopo la ritenuta alla fonte). Le banche considerano il reddito netto prima delle imposte, quindi il rapporto mostrato può essere un po' più alto del loro.",
+    "incomeUnusual": "In arancione, i mesi lontani dal solito. Se vi sono contati un prestito erogato o dei rimborsi, tolga la spunta alla loro categoria in «Redditi considerati».",
+    "incomePicker": {
+      "title": "Redditi considerati per il rapporto di indebitamento",
+      "description": "Tolga la spunta a ciò che non è un reddito regolare: un prestito erogato, rimborsi sanitari, un fatturato lordo… Le schede Spese e Liquidità non cambiano.",
+      "all": "Redditi considerati: tutti",
+      "allBut": "Redditi considerati: tutti tranne {{categories}}",
+      "uncategorized": "Senza categoria"
+    }
   },
   "card": {
     "title": "Profilo",
@@ -57,10 +65,14 @@
     "debt": "Rapporto di indebitamento",
     "noDebt": "nessun debito",
     "noIncome": "Nessun reddito da confrontare",
-    "debtHint": "Le rate dei crediti divise per il reddito mensile. Le banche usano {{value}} come riferimento.",
+    "debtHint": "Le rate dei crediti divise per il reddito mensile abituale. Le banche usano {{value}} come riferimento.",
     "concentration": "Concentrazione",
     "concentrationHint": "Posizioni investite (liquidità esclusa): {{lines}}. Le 10 maggiori pesano {{share}}.",
-    "concentrationNone": "Nessuna posizione investita da misurare."
+    "concentrationNone": "Nessuna posizione investita da misurare.",
+    "paidOff": "prestiti rimborsati",
+    "debtUnavailable": "Non è stato possibile leggere le sue passività: il rapporto di indebitamento non è misurato.",
+    "reserveNoCompleteMonth": "Non ancora misurato: serve almeno un mese completo di spese sui conti seguiti.",
+    "reserveNoSpending": "Non ancora misurato: nessuna spesa negli ultimi mesi completi."
   },
   "groups": {
     "equity": "Azioni",

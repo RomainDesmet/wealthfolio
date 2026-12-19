@@ -1,7 +1,9 @@
 use rust_decimal::Decimal;
 use serde_json::json;
-use wealthfolio_core::portfolio::allocation::{CategoryAllocation, TaxonomyAllocation};
-use wealthfolio_core::portfolio::holdings::Holding;
+use wealthfolio_core::portfolio::allocation::{
+    CategoryAllocation, PortfolioAllocations, TaxonomyAllocation,
+};
+use wealthfolio_core::portfolio::holdings::{Holding, HoldingsScope};
 
 use super::*;
 
@@ -121,4 +123,91 @@ fn effective_count_ignores_empty_and_negative_values() {
     assert_eq!(effective_count(&[]), 0.0);
     assert_eq!(effective_count(&[0.0, -3.0]), 0.0);
     assert!((effective_count(&[5.0, 5.0, 0.0]) - 2.0).abs() < 1e-9);
+}
+
+fn sources(holdings: Option<HoldingsScope>) -> ProfileSources {
+    let mut allocations = PortfolioAllocations::default();
+    allocations.asset_classes.categories = vec![category("EQUITY", 9_000), category("CASH", 1_000)];
+    ProfileSources {
+        base_currency: "EUR".to_string(),
+        as_of: "2026-12-19".to_string(),
+        allocations: Some(allocations),
+        holdings,
+        performance: None,
+        treasury: Some(crate::treasury::TreasuryIncome {
+            base_currency: "EUR".to_string(),
+            calculation_quality: Default::default(),
+            accounts: vec![crate::treasury::TreasuryIncomeAccount {
+                id: "current".to_string(),
+                name: "Current account".to_string(),
+            }],
+            months: vec![],
+            reserve: TreasuryReserve {
+                months_covered: Some(4.0),
+                cash: 8_000.0,
+                average_monthly_spending: 2_000.0,
+                ..TreasuryReserve::default()
+            },
+            excluded_income: vec![],
+        }),
+        debt: Some(DebtRatio {
+            base_currency: "EUR".to_string(),
+            ratio: Some(0.0),
+            monthly_payments: 0.0,
+            income: None,
+            reference: 0.35,
+            remaining_capital: 0.0,
+            loans: vec![],
+            calculation_quality: Default::default(),
+        }),
+    }
+}
+
+fn scope(incomplete: &[&'static str]) -> HoldingsScope {
+    HoldingsScope {
+        holdings: vec![
+            holding("a", Some("A"), 6_000.0, "security"),
+            holding("b", Some("B"), 3_000.0, "security"),
+        ],
+        incomplete_accounts: incomplete
+            .iter()
+            .map(
+                |id| wealthfolio_core::portfolio::holdings::IncompleteHoldingsAccount {
+                    account_id: id.to_string(),
+                    status: "unavailable",
+                    reason_code: "missing_inputs",
+                },
+            )
+            .collect(),
+    }
+}
+
+#[test]
+fn a_failed_source_leaves_only_its_own_line_empty() {
+    // The performance source failed: no risk line, every other line stays.
+    let profile = assemble_profile(sources(Some(scope(&[]))));
+    assert_eq!(profile.risk, None);
+    assert!(profile.allocation.is_some());
+    assert!(profile.concentration.is_some());
+    assert_eq!(profile.reserve.unwrap().months_covered, Some(4.0));
+    assert!(profile.debt.is_some());
+    // The liabilities failed too: no debt line, the reserve still there.
+    let mut failed = sources(Some(scope(&[])));
+    failed.debt = None;
+    let profile = assemble_profile(failed);
+    assert_eq!(profile.debt, None);
+    assert!(profile.reserve.is_some());
+}
+
+#[test]
+fn holdings_read_in_part_leave_the_classes_and_concentration_out() {
+    // One account's holdings cannot be read: its share is unknown, so neither the asset
+    // classes nor the concentration describe the portfolio.
+    let profile = assemble_profile(sources(Some(scope(&["broker"]))));
+    assert_eq!(profile.allocation, None);
+    assert_eq!(profile.concentration, None);
+    assert!(profile.reserve.is_some());
+    // Without the holdings at all, completeness is unknown: the same.
+    let profile = assemble_profile(sources(None));
+    assert_eq!(profile.allocation, None);
 }

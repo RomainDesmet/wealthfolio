@@ -6,24 +6,25 @@ import { getDebtRatio, getFinancialProfile } from "../adapters";
 import type { DebtRatio, FinancialProfile } from "../types";
 
 /**
- * The debt ratio, under the alternative holdings' key: adding, editing or repaying a
- * liability refreshes it with the Liabilities tab.
+ * The debt ratio, under its own key: the liability, Spending, treasury-settings and
+ * portfolio changes that move it invalidate `FINANCIAL_PROFILE`.
  */
 export function useDebtRatio(enabled = true) {
   return useQuery<DebtRatio, Error>({
-    queryKey: [QueryKeys.ALTERNATIVE_HOLDINGS, "debtRatio"],
+    queryKey: [QueryKeys.FINANCIAL_PROFILE, "debtRatio"],
     queryFn: getDebtRatio,
     enabled,
   });
 }
 
 /**
- * The Overview's profile, under the allocations' key: every change that refreshes the
- * allocations (holdings, prices, classifications) refreshes it too.
+ * The Overview's profile, under its own key, so that refreshing the allocations alone does
+ * not recompute every line: holdings, prices, classifications, liabilities, Spending and
+ * the treasury settings invalidate `FINANCIAL_PROFILE`.
  */
 export function useFinancialProfile(enabled = true) {
   return useQuery<FinancialProfile, Error>({
-    queryKey: [QueryKeys.PORTFOLIO_ALLOCATIONS, "financialProfile"],
+    queryKey: [QueryKeys.FINANCIAL_PROFILE, "profile"],
     queryFn: getFinancialProfile,
     enabled,
   });

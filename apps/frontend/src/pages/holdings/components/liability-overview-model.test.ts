@@ -99,6 +99,18 @@ describe("liability summary", () => {
     expect(summary.overall).toBeCloseTo(182474.16 / 683668, 6);
     expect(summary.monthly).toBeCloseTo((1589.49 * 26) / 12, 6);
   });
+
+  it("counts the taxes and insurance paid with each payment, as the debt ratio does", () => {
+    const model = liabilityCardModel(
+      holding(mortgage, { sub_type: "mortgage", escrow_amount: "45.5" }),
+      today,
+    );
+    expect(model).toMatchObject({ payment: 1589.49 + 45.5, escrow: 45.5 });
+    expect(liabilitySummary([model]).monthly).toBeCloseTo(((1589.49 + 45.5) * 26) / 12, 6);
+    // A loan tracked by hand has no payment, whatever escrow was once stored.
+    const manual = liabilityCardModel(holding(autoLoan, { escrow_amount: "30" }), today);
+    expect(manual).toMatchObject({ payment: null, escrow: 0 });
+  });
 });
 
 it("keeps a missing balance actionable without marking the loan paid off", () => {

@@ -14,6 +14,7 @@ export function invalidatePerformanceCaches(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: [QueryKeys.ASSET_HOLDINGS] });
   queryClient.invalidateQueries({ queryKey: [QueryKeys.ASSET_LOTS] });
   queryClient.invalidateQueries({ queryKey: [QueryKeys.PORTFOLIO_ALLOCATIONS] });
+  queryClient.invalidateQueries({ queryKey: [QueryKeys.FINANCIAL_PROFILE] });
   queryClient.invalidateQueries({ queryKey: [QueryKeys.ACCOUNTS_SUMMARY] });
   queryClient.invalidateQueries({ queryKey: [QueryKeys.NET_WORTH] });
   queryClient.invalidateQueries({ queryKey: [QueryKeys.NET_WORTH_HISTORY] });

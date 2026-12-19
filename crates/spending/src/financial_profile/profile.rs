@@ -2,15 +2,57 @@
 use std::collections::{BTreeMap, HashMap};
 
 use rust_decimal::prelude::ToPrimitive;
-use wealthfolio_core::portfolio::allocation::TaxonomyAllocation;
-use wealthfolio_core::portfolio::holdings::{Holding, HoldingType};
+use wealthfolio_core::portfolio::allocation::{PortfolioAllocations, TaxonomyAllocation};
+use wealthfolio_core::portfolio::holdings::{Holding, HoldingType, HoldingsScope};
 use wealthfolio_core::portfolio::performance::PerformanceResult;
 
 use super::model::{
-    AllocationGroup, AllocationShare, AllocationSummary, ConcentrationSummary, ReserveSummary,
-    RiskSummary,
+    AllocationGroup, AllocationShare, AllocationSummary, ConcentrationSummary, DebtRatio,
+    FinancialProfile, ReserveSummary, RiskSummary,
 };
-use crate::treasury::TreasuryReserve;
+use crate::treasury::{TreasuryIncome, TreasuryReserve};
+
+/// What each source gave; `None` where it failed (logged) or had nothing to read.
+pub(crate) struct ProfileSources {
+    pub base_currency: String,
+    pub as_of: String,
+    pub allocations: Option<PortfolioAllocations>,
+    pub holdings: Option<HoldingsScope>,
+    pub performance: Option<PerformanceResult>,
+    pub treasury: Option<TreasuryIncome>,
+    pub debt: Option<DebtRatio>,
+}
+
+/// One line per source: a source that failed leaves its own line empty, never the others.
+/// The asset classes and the concentration need every account's holdings: with one read in
+/// part, both lines would describe a portfolio that is not the user's, so they stay empty.
+pub(crate) fn assemble_profile(sources: ProfileSources) -> FinancialProfile {
+    let holdings_complete = sources
+        .holdings
+        .as_ref()
+        .is_some_and(|scope| scope.incomplete_accounts.is_empty());
+    FinancialProfile {
+        base_currency: sources.base_currency,
+        as_of: sources.as_of,
+        allocation: sources
+            .allocations
+            .as_ref()
+            .filter(|_| holdings_complete)
+            .and_then(|a| allocation_summary(&a.asset_classes)),
+        risk: sources.performance.as_ref().and_then(risk_summary),
+        reserve: sources
+            .treasury
+            .as_ref()
+            .filter(|treasury| !treasury.accounts.is_empty())
+            .map(|treasury| reserve_summary(&treasury.reserve)),
+        debt: sources.debt,
+        concentration: sources
+            .holdings
+            .as_ref()
+            .filter(|_| holdings_complete)
+            .and_then(|scope| line_concentration(&scope.holdings)),
+    }
+}
 
 /// The profile's family of a top-level asset class of the `asset_classes` taxonomy. Crypto has
 /// its own class there (`DIGITAL_ASSETS`, where coins are classified automatically).

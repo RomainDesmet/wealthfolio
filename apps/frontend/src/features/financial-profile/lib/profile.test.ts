@@ -11,7 +11,7 @@ function category(categoryId: string, value: number): CategoryAllocation {
     color: "#000000",
     value,
     percentage: 0,
-  } as CategoryAllocation;
+  };
 }
 
 function classes(categories: CategoryAllocation[]): TaxonomyAllocation {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DebtLoan, DebtRatio } from "../types";
-import { debtGauge, debtState, endedLoanCount, listedLoans } from "./debt-ratio";
+import { debtGauge, debtState, endedLoanCount, isUnusualMonth, listedLoans } from "./debt-ratio";
 
 function loan(overrides: Partial<DebtLoan>): DebtLoan {
   return {
@@ -37,12 +37,12 @@ function debt(overrides: Partial<DebtRatio>): DebtRatio {
 }
 
 const INCOME = {
-  monthlyAverage: 4000,
-  total: 48000,
-  months: 12,
+  monthly: 4000,
+  months: [{ month: "2025-01", income: 4000, totalIncome: 4000 }],
   from: "2025-01",
-  to: "2025-12",
+  to: "2025-01",
   accounts: [{ id: "checking", name: "Checking" }],
+  excludedCategories: [],
 };
 
 describe("debtGauge", () => {
@@ -81,11 +81,32 @@ describe("debtState", () => {
       debtState(
         debt({
           monthlyPayments: 100,
-          income: { ...INCOME, monthlyAverage: 0, total: 0 },
+          income: { ...INCOME, monthly: 0 },
           loans: [loan({})],
         }),
       ),
     ).toBe("zeroIncome");
+  });
+});
+
+describe("debtState of loans all paid off", () => {
+  it("reads 0 % only when nothing is owed, not when payments are unknown", () => {
+    expect(
+      debtState(debt({ ratio: 0, loans: [loan({ status: "ended", remainingCapital: 0 })] })),
+    ).toBe("paidOff");
+    // Open, with no payment known: the service sends no ratio, the card says not measured.
+    expect(debtState(debt({ ratio: null, loans: [loan({ monthlyPayment: null })] }))).toBe(
+      "noPayment",
+    );
+  });
+});
+
+describe("isUnusualMonth", () => {
+  it("marks the months far from the median", () => {
+    expect(isUnusualMonth(30000, 2500)).toBe(true);
+    expect(isUnusualMonth(1000, 2500)).toBe(true);
+    expect(isUnusualMonth(2700, 2500)).toBe(false);
+    expect(isUnusualMonth(0, 0)).toBe(false);
   });
 });
 

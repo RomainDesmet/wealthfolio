@@ -42,6 +42,8 @@ export async function invalidateAlternativeAssetQueries(queryClient: QueryClient
   await Promise.all(
     [
       QueryKeys.ALTERNATIVE_HOLDINGS,
+      // The debt ratio and the Profile card read the liabilities.
+      QueryKeys.FINANCIAL_PROFILE,
       // The asset record and its loan.
       QueryKeys.ASSET_DATA,
       // The Values table and chart on the asset page.
