@@ -143,6 +143,8 @@
     "cadence": {
       "weekly": "every week",
       "monthly": "every month",
+      "quarterly": "every quarter",
+      "semiAnnual": "every six months",
       "yearly": "every year"
     },
     "dismiss": "Leave “{{label}}” out of the forecast",
@@ -156,7 +158,8 @@
     "honesty": "An estimate, not a certainty: the regular operations found in the history (same label, close amount, weekly, monthly or yearly rhythm), plus how everything else usually moved over as many days in the past year. Moves between your own accounts (to savings and back) are left out of that usual course: you decide them. The band is where eight periods in ten of the same length stayed.",
     "alertExpected": "{{account}} could go below zero around {{date}} if the usual operations repeat.",
     "alertPossible": "Everyday money might go below zero around {{date}} at the low end of the likely range.",
-    "noRange": "Less than a month of history: no range yet, only the regular operations."
+    "noRange": "Less than a month of history: no range yet, only the regular operations.",
+    "unlabelledInterest": "Interest"
   },
   "loadError": "Couldn't load the treasury."
 }
