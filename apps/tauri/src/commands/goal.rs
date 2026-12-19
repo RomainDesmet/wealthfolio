@@ -4,8 +4,8 @@ use std::sync::Arc;
 use crate::context::ServiceContext;
 use log::{debug, warn};
 use wealthfolio_core::goals::{
-    Goal, GoalFundingRule, GoalFundingRuleInput, GoalPlan, GoalUpdate, GoalsInsights, NewGoal,
-    SaveGoalPlan,
+    Goal, GoalDefaults, GoalFundingRule, GoalFundingRuleInput, GoalPlan, GoalUpdate, GoalsInsights,
+    NewGoal, SaveGoalPlan,
 };
 use wealthfolio_core::planning::{
     compute_save_up_overview, validate_save_up_input, SaveUpInput, SaveUpOverview,
@@ -33,6 +33,14 @@ pub async fn get_goals_insights(state: ProfileAccess) -> Result<GoalsInsights, S
         .compute_goals_insights()
         .await
         .map_err(|e| e.to_string())
+}
+
+/// What a new goal starts from: the average monthly spending and each savings type's
+/// default return. Light: computes no goal.
+#[tauri::command]
+pub async fn get_goal_defaults(state: ProfileAccess) -> Result<GoalDefaults, String> {
+    let context = state.context()?;
+    Ok(context.goal_service().goal_defaults().await)
 }
 
 #[tauri::command]

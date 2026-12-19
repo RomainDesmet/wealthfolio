@@ -74,6 +74,7 @@ export const COMMANDS: CommandMap = {
   // Goals
   get_goals: { method: "GET", path: "/goals" },
   get_goals_insights: { method: "GET", path: "/goals/insights" },
+  get_goal_defaults: { method: "GET", path: "/goals/defaults" },
   get_goal: { method: "GET", path: "/goals" },
   create_goal: { method: "POST", path: "/goals" },
   update_goal: { method: "PUT", path: "/goals" },

@@ -738,7 +738,6 @@
     "hint_expected_annual_return": "Auf 0 % setzen für reine Bargeldziele",
     "per_month_suffix": "/Mon.",
     "your_target_date": "Ihrem Zieldatum",
-    "status_setup_needed": "Einrichtung erforderlich",
     "headline_setup_prefix": "Legen Sie ein Ziel fest, um",
     "headline_setup_emphasis": "zu verfolgen",
     "headline_setup_suffix": " {{title}}.",
@@ -985,13 +984,14 @@
       "reached": "Der Zielbetrag ist angespart.",
       "marked_achieved": "Als erreicht markiert: sein Wert ist eingefroren.",
       "projected_share": "In diesem Tempo erreichen Sie zum Zieldatum {{percent}} des Ziels.",
-      "completion_date": "In diesem Tempo ist das Ziel im {{date}} erreicht.",
-      "never_reached": "In diesem Tempo wird das Ziel nie erreicht.",
       "past_due": "Das Zieldatum ist vorbei, {{percent}} des Ziels sind angespart.",
       "success_probability": "In {{percent}} der simulierten Märkte reicht der Plan bis zum Alter von {{age}}.",
       "no_target": "Kein Zielbetrag festgelegt.",
       "no_plan": "Der Ruhestandsplan ist noch nicht ausgefüllt.",
-      "valuation_unavailable": "Der Wert eines zugeordneten Kontos ist nicht verfügbar (Kurs oder Wechselkurs fehlt)."
+      "valuation_unavailable": "Der Wert eines zugeordneten Kontos ist nicht verfügbar (Kurs oder Wechselkurs fehlt).",
+      "no_target_date": "Ohne Zieldatum lässt sich das Tempo nicht beurteilen: Fügen Sie ein Zieldatum hinzu.",
+      "no_target_date_completion": "In diesem Tempo wäre das Ziel im {{date}} erreicht; fügen Sie ein Zieldatum hinzu, um das Tempo zu beurteilen.",
+      "plan_to_fix": "Der Plan dieses Ziels enthält einen ungültigen Wert: Er muss korrigiert werden."
     },
     "required_return": {
       "label": "Erforderliche Rendite",
@@ -1002,7 +1002,8 @@
       "already_reached": "Bereits erreicht",
       "past_date": "Zieldatum überschritten",
       "no_target_date": "Ohne Zieldatum",
-      "not_applicable": "—"
+      "not_applicable": "—",
+      "negative_value": "Nicht berechenbar: Der aktuelle Wert ist negativ"
     },
     "per_month": "{{amount}}/Monat",
     "metric": {
@@ -1010,7 +1011,7 @@
       "required_monthly": "Nötige Monatsrate",
       "planned_monthly": "Geplant: {{amount}}",
       "success_probability": "Erfolgswahrscheinlichkeit",
-      "success_probability_detail": "Anteil der 2.000 simulierten Märkte, in denen der Plan hält",
+      "success_probability_detail": "Anteil der 5.000 simulierten Märkte, in denen der Plan hält",
       "projected_share": "Zum Zieldatum projiziert",
       "projected_share_detail": "Anteil des Ziels im {{date}}",
       "completion": "Projizierte Erreichung",
@@ -1029,7 +1030,8 @@
       "keep_pace_ahead": "Im aktuellen Tempo ist das Ziel im {{date}} erreicht, vor dem Zieldatum.",
       "keep_pace_undated": "Im aktuellen Tempo bleibt das Ziel auf Kurs.",
       "open_retirement_plan": "Szenarien und Hebel finden sich im Ruhestandsplan unten.",
-      "check_valuations": "Das Gesundheitszentrum zeigt, welcher Kurs oder Wechselkurs fehlt."
+      "check_valuations": "Das Gesundheitszentrum zeigt, welcher Kurs oder Wechselkurs fehlt.",
+      "fix_plan": "Den Plan öffnen und mit gültigen Werten speichern berechnet das Ziel neu."
     },
     "emergency": {
       "field_months": "Monate an Ausgaben",

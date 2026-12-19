@@ -17,6 +17,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useGoalMutations } from "../hooks/use-goals";
+import { goalTypeLabelKey } from "../insights/goal-types";
 
 interface Props {
   goal: Goal;
@@ -122,7 +123,9 @@ export function GoalEditDialog({ goal, open, onClose }: Props) {
                   <p className="text-sm font-medium">{t("goals:edit.goal_type")}</p>
                   <p className="text-muted-foreground text-xs">{t("goals:edit.goal_type_hint")}</p>
                 </div>
-                <Badge variant="secondary">{t(`goals:type.${goal.goalType}`)}</Badge>
+                <Badge variant="secondary">
+                  {t(goalTypeLabelKey(goal.goalType) ?? "goals:detail.goal_fallback")}
+                </Badge>
               </div>
             </div>
 

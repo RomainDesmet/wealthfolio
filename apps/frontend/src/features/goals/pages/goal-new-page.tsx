@@ -26,7 +26,7 @@ import { useEffectOnChange } from "@/hooks/use-effect-on-change";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useCreateGoalFlow } from "../hooks/use-create-goal-flow";
-import { useGoalsInsights } from "../hooks/use-goal-insights";
+import { useGoalDefaults } from "../hooks/use-goal-insights";
 import { useGoals } from "../hooks/use-goals";
 import {
   clampReserveMonths,
@@ -63,8 +63,12 @@ interface GoalTemplate {
   icon: React.ReactNode;
   defaultTarget: number;
   defaultHorizonMonths: number | null;
-  defaultAnnualReturn: number;
   requiresPlannerMode?: boolean;
+}
+
+/** A rate as the percent field shows it: 0.02 → "2". Empty until the default is known. */
+function returnPercentText(rate: number | undefined): string {
+  return rate == null ? "" : String(Math.round(rate * 1000) / 10);
 }
 
 /** `months` after `today`, as YYYY-MM-DD; empty for no date. */
@@ -122,8 +126,10 @@ export default function GoalNewPage() {
   const [monthlyContribution, setMonthlyContribution] = useState(0);
   const [annualReturnPercent, setAnnualReturnPercent] = useState("");
   const [reserveMonths, setReserveMonths] = useState(DEFAULT_RESERVE_MONTHS);
-  const { data: insights } = useGoalsInsights();
-  const monthlySpending = insights?.monthlySpending ?? null;
+  // One Treasury report and the backend's default returns: no goal is computed here.
+  const { data: goalDefaults } = useGoalDefaults();
+  const monthlySpending = goalDefaults?.monthlySpending ?? null;
+  const defaultReturnOf = (type: GoalType) => goalDefaults?.annualReturns[type];
   const [retirementBirthYearMonth, setRetirementBirthYearMonth] = useState(
     defaultRetirementBirthYearMonth,
   );
@@ -142,7 +148,6 @@ export default function GoalNewPage() {
           icon: <Icon className="h-6 w-6" />,
           defaultTarget: definition.defaultTarget,
           defaultHorizonMonths: definition.defaultHorizonMonths,
-          defaultAnnualReturn: definition.defaultAnnualReturn,
           requiresPlannerMode: definition.type === "retirement",
         };
       }),
@@ -206,11 +211,20 @@ export default function GoalNewPage() {
     setTargetAmount(nextTemplate.defaultTarget);
     setTargetDate(dateInMonths(today, nextTemplate.defaultHorizonMonths));
     setMonthlyContribution(0);
-    setAnnualReturnPercent(String(Math.round(nextTemplate.defaultAnnualReturn * 1000) / 10));
+    setAnnualReturnPercent(returnPercentText(defaultReturnOf(type)));
     setReserveMonths(DEFAULT_RESERVE_MONTHS);
     setRetirementBirthYearMonth(defaultRetirementBirthYearMonth);
     setRetirementTargetAge(DEFAULT_TRADITIONAL_RETIREMENT_AGE);
   };
+
+  // A type chosen before the defaults arrived: its return fills in once they do.
+  const selectedDefaultReturn = selectedType ? defaultReturnOf(selectedType) : undefined;
+  useEffectOnChange(() => {
+    if (selectedDefaultReturn == null) return;
+    setAnnualReturnPercent((current) =>
+      current === "" ? returnPercentText(selectedDefaultReturn) : current,
+    );
+  }, [selectedDefaultReturn]);
 
   const handleCreate = () => {
     if (!selectedType || !template || !trimmedTitle) return;

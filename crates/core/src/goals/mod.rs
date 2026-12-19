@@ -8,7 +8,7 @@ mod goals_service;
 mod goals_traits;
 
 pub use goal_insights::{
-    GoalInsight, GoalNextStep, GoalSpendingSource, GoalStatusReason, GoalsInsights,
+    GoalDefaults, GoalInsight, GoalNextStep, GoalSpendingSource, GoalStatusReason, GoalsInsights,
     MonthlySpendingReference,
 };
 pub use goals_model::{

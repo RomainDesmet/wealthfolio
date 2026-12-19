@@ -741,7 +741,6 @@
     "saving": "جارٍ الحفظ...",
     "savings_inputs": "مدخلات الادخار",
     "savings_plan": "خطة الادخار",
-    "status_setup_needed": "يلزم الإعداد",
     "summary_above_target": "فوق الهدف بحلول {{date}}.",
     "summary_per_month": "شهريًا،",
     "summary_prefix": "بمساهمتك الحالية البالغة",
@@ -1029,13 +1028,14 @@
       "reached": "المبلغ المستهدف مجموع.",
       "marked_achieved": "معلَّم كمتحقق: قيمته مثبتة.",
       "projected_share": "بهذه الوتيرة، تبلغ {{percent}} من الهدف في التاريخ المحدد.",
-      "completion_date": "بهذه الوتيرة، يتحقق الهدف في {{date}}.",
-      "never_reached": "بهذه الوتيرة، لا يتحقق الهدف أبدًا.",
       "past_due": "انقضى التاريخ المحدد وقد جُمع {{percent}} من الهدف.",
       "success_probability": "في {{percent}} من الأسواق المحاكاة، تصمد الخطة حتى سن {{age}}.",
       "no_target": "لم يُحدد مبلغ مستهدف.",
       "no_plan": "لم تُملأ خطة التقاعد بعد.",
-      "valuation_unavailable": "قيمة حساب مرتبط غير متاحة (سعر أو سعر صرف مفقود)."
+      "valuation_unavailable": "قيمة حساب مرتبط غير متاحة (سعر أو سعر صرف مفقود).",
+      "no_target_date": "بدون تاريخ مستهدف لا يمكن الحكم على الوتيرة: أضف تاريخًا مستهدفًا.",
+      "no_target_date_completion": "بهذه الوتيرة يتحقق الهدف في {{date}}؛ أضف تاريخًا مستهدفًا للحكم على الوتيرة.",
+      "plan_to_fix": "تحتوي خطة هذا الهدف على قيمة غير صالحة: يجب تصحيحها."
     },
     "required_return": {
       "label": "العائد المطلوب",
@@ -1046,7 +1046,8 @@
       "already_reached": "تحقق بالفعل",
       "past_date": "تجاوز التاريخ المحدد",
       "no_target_date": "دون تاريخ مستهدف",
-      "not_applicable": "—"
+      "not_applicable": "—",
+      "negative_value": "غير قابل للحساب: القيمة الحالية سالبة"
     },
     "per_month": "{{amount}}/شهريًا",
     "metric": {
@@ -1054,7 +1055,7 @@
       "required_monthly": "المساهمة الشهرية اللازمة",
       "planned_monthly": "المخطط: {{amount}}",
       "success_probability": "احتمال النجاح",
-      "success_probability_detail": "نسبة الأسواق المحاكاة الـ 2000 التي تصمد فيها الخطة",
+      "success_probability_detail": "نسبة الأسواق المحاكاة الـ 5000 التي تصمد فيها الخطة",
       "projected_share": "المتوقع في التاريخ المحدد",
       "projected_share_detail": "نسبة الهدف في {{date}}",
       "completion": "الإنجاز المتوقع",
@@ -1073,7 +1074,8 @@
       "keep_pace_ahead": "بالوتيرة الحالية، يتحقق الهدف في {{date}}، قبل التاريخ المحدد.",
       "keep_pace_undated": "بالوتيرة الحالية، يبقى الهدف على مساره.",
       "open_retirement_plan": "السيناريوهات والروافع موجودة في خطة التقاعد أدناه.",
-      "check_valuations": "يوضح مركز السلامة أي سعر أو سعر صرف مفقود."
+      "check_valuations": "يوضح مركز السلامة أي سعر أو سعر صرف مفقود.",
+      "fix_plan": "فتح الخطة وحفظها بقيم صالحة يعيد حساب الهدف."
     },
     "emergency": {
       "field_months": "أشهر من النفقات",

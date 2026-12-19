@@ -744,7 +744,6 @@
     "hint_expected_annual_return": "Réglez sur 0 % pour les objectifs en espèces",
     "per_month_suffix": "/mois",
     "your_target_date": "votre date cible",
-    "status_setup_needed": "Configuration requise",
     "headline_setup_prefix": "Définissez un objectif pour",
     "headline_setup_emphasis": "suivre",
     "headline_setup_suffix": " {{title}}.",
@@ -996,13 +995,14 @@
       "reached": "Le montant visé est réuni.",
       "marked_achieved": "Objectif marqué comme atteint : sa valeur est figée.",
       "projected_share": "À ce rythme, vous atteignez {{percent}} de l'objectif à la date prévue.",
-      "completion_date": "À ce rythme, l'objectif est atteint en {{date}}.",
-      "never_reached": "À ce rythme, l'objectif n'est jamais atteint.",
       "past_due": "La date prévue est passée, avec {{percent}} de l'objectif réuni.",
       "success_probability": "Dans {{percent}} des marchés simulés, le plan tient jusqu'à {{age}} ans.",
       "no_target": "Aucun montant cible n'est défini.",
       "no_plan": "Le plan retraite n'est pas encore renseigné.",
-      "valuation_unavailable": "La valeur d'un compte associé est indisponible (cours ou taux de change manquant)."
+      "valuation_unavailable": "La valeur d'un compte associé est indisponible (cours ou taux de change manquant).",
+      "no_target_date": "Sans date cible, le rythme ne peut pas être jugé : ajoutez une date cible.",
+      "no_target_date_completion": "À ce rythme, l'objectif serait atteint en {{date}} ; ajoutez une date cible pour juger du rythme.",
+      "plan_to_fix": "Le plan de cet objectif contient une valeur invalide : il est à corriger."
     },
     "required_return": {
       "label": "Rendement nécessaire",
@@ -1013,7 +1013,8 @@
       "already_reached": "Déjà atteint",
       "past_date": "Date prévue dépassée",
       "no_target_date": "Sans date cible",
-      "not_applicable": "—"
+      "not_applicable": "—",
+      "negative_value": "Non calculable : la valeur actuelle est négative"
     },
     "per_month": "{{amount}}/mois",
     "metric": {
@@ -1021,7 +1022,7 @@
       "required_monthly": "Versement mensuel nécessaire",
       "planned_monthly": "Prévu : {{amount}}",
       "success_probability": "Probabilité de réussite",
-      "success_probability_detail": "Part des 2 000 marchés simulés où le plan tient",
+      "success_probability_detail": "Part des 5 000 marchés simulés où le plan tient",
       "projected_share": "Projeté à la date prévue",
       "projected_share_detail": "Part de l'objectif en {{date}}",
       "completion": "Atteinte projetée",
@@ -1040,7 +1041,8 @@
       "keep_pace_ahead": "Au rythme actuel, l'objectif est atteint en {{date}}, avant la date prévue.",
       "keep_pace_undated": "Au rythme actuel, l'objectif reste sur sa trajectoire.",
       "open_retirement_plan": "Les scénarios et les leviers sont dans le plan retraite ci-dessous.",
-      "check_valuations": "Le centre de santé indique quel cours ou taux de change manque."
+      "check_valuations": "Le centre de santé indique quel cours ou taux de change manque.",
+      "fix_plan": "Ouvrir le plan et l'enregistrer avec des valeurs valides recalcule l'objectif."
     },
     "emergency": {
       "field_months": "Mois de dépenses",

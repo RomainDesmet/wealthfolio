@@ -133,6 +133,7 @@ it("exports the save-up projection only once the goal has one", async () => {
     status: "on_track",
     projectedRatio: 1.04,
     requiredAnnualReturn: { kind: "contributions_suffice", annualRate: -0.01 },
+    expectedAnnualReturn: 0.02,
     projectedValueAtTargetDate: 5200,
     requiredMonthlyContribution: 300,
     projectedCompletionDate: "2027-06-30",

@@ -744,7 +744,6 @@
     "hint_expected_annual_return": "Defina como 0% para metas em dinheiro puro",
     "per_month_suffix": "/mês",
     "your_target_date": "sua data alvo",
-    "status_setup_needed": "Configuração necessária",
     "headline_setup_prefix": "Defina uma meta para",
     "headline_setup_emphasis": "acompanhar",
     "headline_setup_suffix": " {{title}}.",
@@ -996,13 +995,14 @@
       "reached": "O valor da meta está reunido.",
       "marked_achieved": "Marcado como atingido: o seu valor fica fixado.",
       "projected_share": "A este ritmo, atinge {{percent}} da meta na data prevista.",
-      "completion_date": "A este ritmo, a meta é atingida em {{date}}.",
-      "never_reached": "A este ritmo, a meta nunca é atingida.",
       "past_due": "A data prevista passou com {{percent}} da meta reunidos.",
       "success_probability": "Em {{percent}} dos mercados simulados, o plano dura até aos {{age}} anos.",
       "no_target": "Nenhum valor de meta definido.",
       "no_plan": "O plano de reforma ainda não está preenchido.",
-      "valuation_unavailable": "O valor de uma conta associada não está disponível (falta um preço ou uma taxa de câmbio)."
+      "valuation_unavailable": "O valor de uma conta associada não está disponível (falta um preço ou uma taxa de câmbio).",
+      "no_target_date": "Sem data-alvo não é possível avaliar o ritmo: adicione uma data-alvo.",
+      "no_target_date_completion": "Neste ritmo, a meta seria atingida em {{date}}; adicione uma data-alvo para avaliar o ritmo.",
+      "plan_to_fix": "O plano desta meta contém um valor inválido: ele precisa ser corrigido."
     },
     "required_return": {
       "label": "Rendimento necessário",
@@ -1013,7 +1013,8 @@
       "already_reached": "Já atingido",
       "past_date": "Data prevista ultrapassada",
       "no_target_date": "Sem data da meta",
-      "not_applicable": "—"
+      "not_applicable": "—",
+      "negative_value": "Não calculável: o valor atual é negativo"
     },
     "per_month": "{{amount}}/mês",
     "metric": {
@@ -1021,7 +1022,7 @@
       "required_monthly": "Contribuição mensal necessária",
       "planned_monthly": "Prevista: {{amount}}",
       "success_probability": "Probabilidade de sucesso",
-      "success_probability_detail": "Parte dos 2.000 mercados simulados em que o plano se mantém",
+      "success_probability_detail": "Parte dos 5.000 mercados simulados em que o plano se mantém",
       "projected_share": "Projetado na data prevista",
       "projected_share_detail": "Parte da meta em {{date}}",
       "completion": "Conclusão projetada",
@@ -1040,7 +1041,8 @@
       "keep_pace_ahead": "Ao ritmo atual, a meta é atingida em {{date}}, antes da data prevista.",
       "keep_pace_undated": "Ao ritmo atual, a meta mantém a sua trajetória.",
       "open_retirement_plan": "Os cenários e as alavancas estão no plano de reforma abaixo.",
-      "check_valuations": "O centro de saúde indica que preço ou taxa de câmbio falta."
+      "check_valuations": "O centro de saúde indica que preço ou taxa de câmbio falta.",
+      "fix_plan": "Abrir o plano e salvá-lo com valores válidos recalcula a meta."
     },
     "emergency": {
       "field_months": "Meses de despesas",

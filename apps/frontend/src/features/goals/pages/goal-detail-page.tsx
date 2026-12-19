@@ -53,7 +53,7 @@ import { GoalEditDialog } from "../components/goal-edit-dialog";
 import { GoalFundingEditor } from "../components/goal-funding-editor";
 import { useGoalsInsights } from "../hooks/use-goal-insights";
 import { GoalInsightPanel } from "../insights/goal-insight-panel";
-import { goalTypeDefinition } from "../insights/goal-types";
+import { goalTypeLabelKey } from "../insights/goal-types";
 import { useInsightFormatters } from "../insights/use-insight-formatters";
 
 export default function GoalDetailPage() {
@@ -188,9 +188,7 @@ export default function GoalDetailPage() {
     );
   }
 
-  const typeLabel = goalTypeDefinition(goal.goalType)
-    ? t(`goals:type.${goal.goalType}`)
-    : t("goals:detail.goal_fallback");
+  const typeLabel = t(goalTypeLabelKey(goal.goalType) ?? "goals:detail.goal_fallback");
   const actionGroups = [
     {
       items: [
@@ -392,6 +390,7 @@ export default function GoalDetailPage() {
             plan={plan}
             overview={saveUpOverview}
             monthlySpending={insights?.monthlySpending}
+            defaultAnnualReturn={insights?.annualReturns[goal.goalType]}
           />
         ) : (
           <div className="flex flex-col items-center gap-4 py-12">

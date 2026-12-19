@@ -9,16 +9,21 @@
 use async_trait::async_trait;
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
-use crate::errors::Result;
+use crate::errors::{Error, Result};
 use crate::goals::goals_model::{AccountValuationMap, Goal};
 use crate::goals::goals_traits::GoalServiceTrait;
+use crate::goals::PreparedRetirementSimulationInput;
 use crate::planning::goal_status::{
     retirement_progress_status, solve_required_return, GoalProgressStatus, RequiredReturn,
     RequiredReturnKind,
 };
-use crate::planning::SaveUpOverview;
+use crate::planning::retirement::engine::{
+    project_retirement_with_mode_cached, required_capital_for, RequiredCapitalCache,
+};
+use crate::planning::retirement::{RetirementPlan, RetirementTimingMode};
+use crate::planning::{SaveUpOverview, DEFAULT_SAVE_UP_ANNUAL_RETURN};
 use crate::portfolio::fire::{
     compute_retirement_overview_with_mode, run_monte_carlo_with_mode_and_seed,
 };
@@ -26,16 +31,26 @@ use crate::portfolio::fire::{
 pub const GOAL_TYPE_RETIREMENT: &str = "retirement";
 /// « Épargne de précaution »: a target in months of spending.
 pub const GOAL_TYPE_EMERGENCY_FUND: &str = "emergency_fund";
-/// « Projet »: a trip, a car, a wedding…
-pub const GOAL_TYPE_PROJECT: &str = "project";
+/// The annual return a savings plan assumes until it names one, by goal type: prudent for
+/// short horizons and capital-guaranteed savings, higher for long ones. The one source the
+/// computations, the plan editor and the creation page all read.
+pub const DEFAULT_ANNUAL_RETURNS: [(&str, f64); 5] = [
+    (GOAL_TYPE_EMERGENCY_FUND, 0.02),
+    ("project", 0.02),
+    ("home", 0.03),
+    ("education", 0.04),
+    ("custom_save_up", DEFAULT_SAVE_UP_ANNUAL_RETURN),
+];
 /// The plan setting holding an emergency fund's months of spending.
 pub const RESERVE_MONTHS_SETTING: &str = "reserveMonths";
 /// Months an emergency fund covers when its plan names none: the upper end of the usual 3 to 6.
 pub const DEFAULT_RESERVE_MONTHS: f64 = 6.0;
 pub const MIN_RESERVE_MONTHS: f64 = 1.0;
 pub const MAX_RESERVE_MONTHS: f64 = 36.0;
-/// Simulated markets behind a retirement plan's probability of success.
-pub const INSIGHT_SIMULATIONS: u32 = 2_000;
+/// Simulated markets behind a retirement plan's probability of success: the Risk Lab's
+/// default. Drawn with the plan's own seed, as the Risk Lab's are, so both show the same
+/// probability.
+pub const RETIREMENT_SIMULATIONS: u32 = 5_000;
 
 /// The Spending tab's average monthly spending, as the Treasury tab computes it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -65,10 +80,8 @@ pub enum GoalStatusReason {
     MarkedAchieved,
     /// `projected_ratio` of the target is projected on the target date.
     ProjectedShare,
-    /// No target date: the projection reaches the target on `projected_completion_date`.
-    CompletionDate,
-    /// No target date, and the projection never reaches the target.
-    NeverReached,
+    /// No target date: there is no pace to judge until one is set.
+    NoTargetDate,
     /// The target date has passed without reaching the target.
     PastDue,
     /// Retirement: the plan succeeds in `success_probability` of the simulations.
@@ -77,6 +90,8 @@ pub enum GoalStatusReason {
     NoPlan,
     /// A funding account's value is unavailable (missing price or exchange rate).
     ValuationUnavailable,
+    /// The goal's plan holds a value the computation rejects (out of range, unreadable).
+    PlanToFix,
 }
 
 /// What the numbers point to, worded by the client as information, never as advice.
@@ -99,6 +114,8 @@ pub enum GoalNextStep {
     OpenRetirementPlan,
     /// A funding account's value is missing.
     CheckValuations,
+    /// Opening the plan and saving it again with valid values recomputes the goal.
+    FixPlan,
     None,
 }
 
@@ -126,12 +143,66 @@ pub struct GoalInsight {
     pub next_step: GoalNextStep,
 }
 
+/// What a new or edited goal starts from: the spending an emergency fund is sized on and
+/// the return each type of savings plan assumes.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GoalDefaults {
+    pub monthly_spending: Option<MonthlySpendingReference>,
+    /// Goal type → the annual return its savings plan assumes until it names one.
+    pub annual_returns: BTreeMap<String, f64>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GoalsInsights {
-    pub monthly_spending: Option<MonthlySpendingReference>,
+    #[serde(flatten)]
+    pub defaults: GoalDefaults,
     /// Active and achieved goals; archived ones are left out.
     pub goals: Vec<GoalInsight>,
+}
+
+/// The annual return a savings goal of this type assumes until its plan names one.
+pub fn default_annual_return(goal_type: &str) -> f64 {
+    DEFAULT_ANNUAL_RETURNS
+        .iter()
+        .find(|(kind, _)| *kind == goal_type)
+        .map_or(DEFAULT_SAVE_UP_ANNUAL_RETURN, |(_, rate)| *rate)
+}
+
+/// The plan's expected return, or its goal type's default.
+pub fn plan_annual_return(goal_type: &str, settings_json: Option<&str>) -> f64 {
+    settings_json
+        .and_then(|settings| plan_number(settings, "expectedAnnualReturn"))
+        .unwrap_or_else(|| default_annual_return(goal_type))
+}
+
+/// The Spending tab's average month, `None` when it cannot be read (logged, never fatal:
+/// an emergency fund then keeps the target last saved).
+pub async fn monthly_spending_or_none<S: GoalServiceTrait + ?Sized>(
+    service: &S,
+) -> Option<MonthlySpendingReference> {
+    service
+        .monthly_spending_reference()
+        .await
+        .unwrap_or_else(|error| {
+            log::warn!(
+                "Monthly spending unavailable for goals ({})",
+                crate::goals::summary_refresh_error_kind(&error)
+            );
+            None
+        })
+}
+
+/// The creation page's figures: one Treasury report, nothing per goal.
+pub async fn compute_goal_defaults<S: GoalServiceTrait + ?Sized>(service: &S) -> GoalDefaults {
+    GoalDefaults {
+        monthly_spending: monthly_spending_or_none(service).await,
+        annual_returns: DEFAULT_ANNUAL_RETURNS
+            .iter()
+            .map(|(kind, rate)| (kind.to_string(), *rate))
+            .collect(),
+    }
 }
 
 /// The months of spending an emergency fund's plan targets, within bounds.
@@ -215,54 +286,136 @@ pub fn save_up_insight(
         .as_deref()
         .and_then(|date| date.get(..10))
         .and_then(|date| NaiveDate::parse_from_str(date, "%Y-%m-%d").ok());
-    let past_due = target_date.is_some_and(|date| date <= as_of);
+    // Today's target date has not passed: the same rule as the savings contributions the
+    // retirement plan counts.
+    let past_due = target_date.is_some_and(|date| date < as_of);
     insight.required_monthly_contribution = target_date
         .filter(|_| !past_due)
         .map(|_| overview.required_monthly_contribution);
+    let has_target = overview.target_amount > 0.0;
 
     insight.status_reason = match overview.status {
-        GoalProgressStatus::Undetermined => GoalStatusReason::NoTarget,
         GoalProgressStatus::Reached => GoalStatusReason::Reached,
+        _ if !has_target => GoalStatusReason::NoTarget,
+        _ if target_date.is_none() => GoalStatusReason::NoTargetDate,
         _ if past_due => GoalStatusReason::PastDue,
-        _ if target_date.is_some() => GoalStatusReason::ProjectedShare,
-        _ if overview.projected_completion_date.is_some() => GoalStatusReason::CompletionDate,
-        _ => GoalStatusReason::NeverReached,
+        _ => GoalStatusReason::ProjectedShare,
     };
     insight.next_step = match overview.status {
-        GoalProgressStatus::Undetermined => GoalNextStep::SetTargetAmount,
         GoalProgressStatus::Reached if goal.status_lifecycle == "active" => {
             GoalNextStep::MarkAchieved
         }
         GoalProgressStatus::Reached => GoalNextStep::None,
+        _ if !has_target => GoalNextStep::SetTargetAmount,
         _ if !has_funding => GoalNextStep::LinkAccounts,
-        _ if past_due => GoalNextStep::PastDue,
         _ if target_date.is_none() => GoalNextStep::SetTargetDate,
+        _ if past_due => GoalNextStep::PastDue,
         GoalProgressStatus::Compromised => GoalNextStep::RaiseMonthly,
         _ => GoalNextStep::KeepPace,
     };
     insight
 }
 
+/// The plan is funded at the goal age: the projected portfolio covers the capital the
+/// retirement needs, as the overview and the Risk Lab judge it. One projection and one
+/// required capital, without the overview's other searches.
+pub(crate) fn funded_at_goal_age(
+    plan: &RetirementPlan,
+    current_portfolio: f64,
+    mode: RetirementTimingMode,
+    as_of: NaiveDate,
+) -> bool {
+    let goal_age = plan.personal.target_retirement_age;
+    let mut cache = RequiredCapitalCache::new();
+    let Some(required) = required_capital_for(plan, goal_age, &mut cache) else {
+        return false;
+    };
+    project_retirement_with_mode_cached(plan, current_portfolio, mode, &mut cache, as_of)
+        .year_by_year
+        .iter()
+        .find(|snapshot| snapshot.age == goal_age)
+        .is_some_and(|snapshot| snapshot.portfolio_value >= required)
+}
+
 /// The pre-retirement return at which the plan is funded at the goal age.
 fn retirement_required_return(
-    prepared: &crate::goals::PreparedRetirementSimulationInput,
+    prepared: &PreparedRetirementSimulationInput,
     as_of: NaiveDate,
 ) -> RequiredReturn {
-    let reaches = |rate: f64| {
-        let mut plan = prepared.plan.clone();
+    if prepared.current_portfolio < 0.0 {
+        return RequiredReturn::of(RequiredReturnKind::NegativeValue);
+    }
+    let plan = std::cell::RefCell::new(prepared.plan.clone());
+    solve_required_return(|rate| {
+        let mut plan = plan.borrow_mut();
         plan.investment.pre_retirement_annual_return = rate;
-        compute_retirement_overview_with_mode(
+        funded_at_goal_age(
             &plan,
             prepared.current_portfolio,
             prepared.planner_mode,
             as_of,
         )
-        .funded_at_goal_age
-    };
-    solve_required_return(reaches)
+    })
 }
 
-async fn retirement_insight<S: GoalServiceTrait + ?Sized>(
+/// A retirement plan's insight from its prepared input. CPU-bound (the overview, the
+/// simulations and the required return): callers run it off the async runtime.
+pub(crate) fn retirement_insight_from(
+    goal: &Goal,
+    prepared: &PreparedRetirementSimulationInput,
+    as_of: NaiveDate,
+) -> GoalInsight {
+    let overview = compute_retirement_overview_with_mode(
+        &prepared.plan,
+        prepared.current_portfolio,
+        prepared.planner_mode,
+        as_of,
+    );
+    let achieved = overview.status == "achieved";
+    let mut insight = blank_insight(goal, GoalProgressStatus::Reached, GoalStatusReason::Reached);
+    insight.planning_horizon_age = Some(prepared.plan.personal.planning_horizon_age);
+    insight.current_value = Some(prepared.current_portfolio);
+    insight.target_amount = overview
+        .required_capital_reachable
+        .then_some(overview.required_capital_at_goal_age);
+    insight.projected_ratio = insight
+        .target_amount
+        .filter(|target| *target > 0.0)
+        .map(|target| overview.portfolio_at_goal_age / target);
+    let monthly = prepared.plan.investment.monthly_contribution;
+    insight.monthly_contribution = Some(monthly);
+    insight.assumed_annual_return = Some(prepared.plan.investment.pre_retirement_annual_return);
+    insight.required_monthly_contribution =
+        Some(monthly + overview.required_additional_monthly_contribution.max(0.0));
+    if achieved {
+        // Funded already: no simulation or search to run.
+        insight.required_return = RequiredReturn::of(RequiredReturnKind::AlreadyReached);
+        return insight;
+    }
+    let simulations = run_monte_carlo_with_mode_and_seed(
+        &prepared.plan,
+        prepared.current_portfolio,
+        RETIREMENT_SIMULATIONS,
+        prepared.planner_mode,
+        None,
+    );
+    let status = retirement_progress_status(false, simulations.success_rate);
+    insight.status = status;
+    insight.status_reason = GoalStatusReason::SuccessProbability;
+    insight.success_probability = Some(simulations.success_rate);
+    insight.required_return = retirement_required_return(prepared, as_of);
+    insight.next_step = match status {
+        GoalProgressStatus::Compromised
+            if overview.required_additional_monthly_contribution > 0.5 =>
+        {
+            GoalNextStep::RaiseMonthly
+        }
+        _ => GoalNextStep::OpenRetirementPlan,
+    };
+    insight
+}
+
+pub(crate) async fn retirement_insight<S: GoalServiceTrait + ?Sized>(
     service: &S,
     goal: &Goal,
     valuations: &AccountValuationMap,
@@ -280,72 +433,32 @@ async fn retirement_insight<S: GoalServiceTrait + ?Sized>(
     let prepared = service
         .prepare_retirement_simulation_input(&goal.id, valuations)
         .await?;
-    let overview = service
-        .compute_retirement_overview(&goal.id, valuations)
-        .await?;
-    let achieved = overview.status == "achieved";
-    let simulations = run_monte_carlo_with_mode_and_seed(
-        &prepared.plan,
-        prepared.current_portfolio,
-        INSIGHT_SIMULATIONS,
-        prepared.planner_mode,
-        None,
-    );
-    let status = retirement_progress_status(achieved, simulations.success_rate);
-    let mut insight = blank_insight(goal, status, GoalStatusReason::SuccessProbability);
-    insight.success_probability = Some(simulations.success_rate);
-    insight.planning_horizon_age = Some(prepared.plan.personal.planning_horizon_age);
-    insight.current_value = Some(prepared.current_portfolio);
-    insight.target_amount = overview
-        .required_capital_reachable
-        .then_some(overview.required_capital_at_goal_age);
-    insight.projected_ratio = insight
-        .target_amount
-        .filter(|target| *target > 0.0)
-        .map(|target| overview.portfolio_at_goal_age / target);
-    let monthly = prepared.plan.investment.monthly_contribution;
-    insight.monthly_contribution = Some(monthly);
-    insight.assumed_annual_return = Some(prepared.plan.investment.pre_retirement_annual_return);
-    insight.required_monthly_contribution =
-        Some(monthly + overview.required_additional_monthly_contribution.max(0.0));
-    insight.required_return = if achieved {
-        RequiredReturn::of(RequiredReturnKind::AlreadyReached)
-    } else {
-        retirement_required_return(&prepared, as_of)
-    };
-    if achieved {
-        insight.status_reason = GoalStatusReason::Reached;
-    }
-    insight.next_step = match status {
-        GoalProgressStatus::Reached => GoalNextStep::None,
-        GoalProgressStatus::Compromised
-            if overview.required_additional_monthly_contribution > 0.5 =>
-        {
-            GoalNextStep::RaiseMonthly
-        }
-        _ => GoalNextStep::OpenRetirementPlan,
-    };
-    Ok(insight)
+    let goal = goal.clone();
+    tokio::task::spawn_blocking(move || retirement_insight_from(&goal, &prepared, as_of))
+        .await
+        .map_err(|error| Error::Unexpected(format!("Retirement insight task failed: {error}")))
 }
 
 async fn savings_insight<S: GoalServiceTrait + ?Sized>(
     service: &S,
     goal: &Goal,
     valuations: &AccountValuationMap,
+    spending: Option<&MonthlySpendingReference>,
     as_of: NaiveDate,
 ) -> Result<GoalInsight> {
     let overview = service
-        .compute_save_up_overview(&goal.id, valuations)
+        .compute_save_up_overview_with_spending(&goal.id, valuations, spending)
         .await?;
     let settings = service
         .get_goal_plan(&goal.id)?
-        .map(|plan| plan.settings_json)
-        .unwrap_or_default();
-    let monthly = plan_number(&settings, "monthlyContribution")
+        .map(|plan| plan.settings_json);
+    let monthly = settings
+        .as_deref()
+        .and_then(|settings| plan_number(settings, "monthlyContribution"))
         .filter(|v| *v > 0.0)
         .unwrap_or(0.0);
-    let assumed = plan_number(&settings, "expectedAnnualReturn")
-        .unwrap_or(crate::planning::DEFAULT_SAVE_UP_ANNUAL_RETURN);
+    let assumed = plan_annual_return(&goal.goal_type, settings.as_deref());
+    let settings = settings.unwrap_or_default();
     let has_funding = service
         .get_goal_funding(&goal.id)?
         .iter()
@@ -357,7 +470,40 @@ async fn savings_insight<S: GoalServiceTrait + ?Sized>(
     Ok(insight)
 }
 
-/// Every active and achieved goal's insight, in the goal list's order.
+/// The insight of a goal whose computation failed: a plan to correct, or a value that
+/// cannot be read.
+fn failed_insight(goal: &Goal, error: &Error) -> GoalInsight {
+    log::warn!(
+        "Goal insight unavailable for {} ({})",
+        goal.id,
+        crate::goals::summary_refresh_error_kind(error)
+    );
+    let (reason, next_step) = match error {
+        // Unreadable or out-of-range plan values: serde and validation errors alike.
+        Error::Validation(_) => (GoalStatusReason::PlanToFix, GoalNextStep::FixPlan),
+        _ => (
+            GoalStatusReason::ValuationUnavailable,
+            GoalNextStep::CheckValuations,
+        ),
+    };
+    let mut insight = blank_insight(goal, GoalProgressStatus::Undetermined, reason);
+    insight.next_step = next_step;
+    insight
+}
+
+/// A goal marked achieved: its value is frozen, nothing is computed.
+fn achieved_insight(goal: &Goal) -> GoalInsight {
+    let mut insight = blank_insight(
+        goal,
+        GoalProgressStatus::Reached,
+        GoalStatusReason::MarkedAchieved,
+    );
+    insight.required_return = RequiredReturn::of(RequiredReturnKind::AlreadyReached);
+    insight
+}
+
+/// Every active and achieved goal's insight, in the goal list's order. The Treasury
+/// report behind emergency funds is read once for the whole list.
 pub async fn compute_goals_insights<S: GoalServiceTrait + ?Sized>(
     service: &S,
     as_of: NaiveDate,
@@ -367,69 +513,40 @@ pub async fn compute_goals_insights<S: GoalServiceTrait + ?Sized>(
         .into_iter()
         .filter(|goal| goal.status_lifecycle != "archived")
         .collect();
-    let monthly_spending = match service.monthly_spending_reference().await {
-        Ok(spending) => spending,
-        Err(error) => {
-            log::warn!(
-                "Monthly spending unavailable for goal insights ({})",
-                crate::goals::summary_refresh_error_kind(&error)
-            );
-            None
-        }
-    };
+    let defaults = compute_goal_defaults(service).await;
     if goals.is_empty() {
         return Ok(GoalsInsights {
-            monthly_spending,
+            defaults,
             goals: vec![],
         });
     }
-    let valuations = service.current_valuation_map().await;
+    let valuations = if goals.iter().any(|goal| goal.status_lifecycle == "active") {
+        Some(service.current_valuation_map().await)
+    } else {
+        None
+    };
+    let spending = defaults.monthly_spending.as_ref();
     let mut insights = Vec::with_capacity(goals.len());
     for goal in &goals {
+        if goal.status_lifecycle == "achieved" {
+            insights.push(achieved_insight(goal));
+            continue;
+        }
         let computed = match &valuations {
-            Ok(valuations) if goal.goal_type == GOAL_TYPE_RETIREMENT => {
+            Some(Ok(valuations)) if goal.goal_type == GOAL_TYPE_RETIREMENT => {
                 retirement_insight(service, goal, valuations, as_of).await
             }
-            Ok(valuations) => savings_insight(service, goal, valuations, as_of).await,
-            Err(_) => Err(crate::errors::Error::Unexpected(
-                "Goal valuations are unavailable".into(),
-            )),
+            Some(Ok(valuations)) => {
+                savings_insight(service, goal, valuations, spending, as_of).await
+            }
+            _ => Err(Error::Unexpected("Goal valuations are unavailable".into())),
         };
-        let mut insight = computed.unwrap_or_else(|error| {
-            log::warn!(
-                "Goal insight unavailable for {} ({})",
-                goal.id,
-                crate::goals::summary_refresh_error_kind(&error)
-            );
-            let mut insight = blank_insight(
-                goal,
-                GoalProgressStatus::Undetermined,
-                GoalStatusReason::ValuationUnavailable,
-            );
-            insight.next_step = GoalNextStep::CheckValuations;
-            insight
-        });
-        if goal.status_lifecycle == "achieved" {
-            insight.status = GoalProgressStatus::Reached;
-            insight.status_reason = GoalStatusReason::MarkedAchieved;
-            insight.required_return = RequiredReturn::of(RequiredReturnKind::AlreadyReached);
-            insight.next_step = GoalNextStep::None;
-        }
-        insights.push(insight);
+        insights.push(computed.unwrap_or_else(|error| failed_insight(goal, &error)));
     }
     Ok(GoalsInsights {
-        monthly_spending,
+        defaults,
         goals: insights,
     })
-}
-
-/// Goal id → insight, for callers that decorate a goal list.
-pub fn insights_by_goal(insights: &GoalsInsights) -> HashMap<&str, &GoalInsight> {
-    insights
-        .goals
-        .iter()
-        .map(|insight| (insight.goal_id.as_str(), insight))
-        .collect()
 }
 
 #[cfg(test)]
@@ -450,7 +567,7 @@ mod tests {
     fn goal(lifecycle: &str, target_date: Option<&str>) -> Goal {
         Goal {
             id: "goal-1".into(),
-            goal_type: GOAL_TYPE_PROJECT.into(),
+            goal_type: "project".into(),
             title: "Trip".into(),
             description: None,
             target_amount: Some(10_000.0),
@@ -509,14 +626,8 @@ mod tests {
         assert_eq!(unfunded.next_step, GoalNextStep::LinkAccounts);
 
         let undated = insight_for(&goal("active", None), 2_000.0, 500.0, true);
-        assert_eq!(undated.status, GoalProgressStatus::OnTrack);
-        assert_eq!(undated.status_reason, GoalStatusReason::CompletionDate);
         assert_eq!(undated.next_step, GoalNextStep::SetTargetDate);
         assert_eq!(undated.required_monthly_contribution, None);
-
-        let never = insight_for(&goal("active", None), 2_000.0, 0.0, true);
-        assert_eq!(never.status, GoalProgressStatus::Compromised);
-        assert_eq!(never.status_reason, GoalStatusReason::NeverReached);
 
         let past = insight_for(&goal("active", Some("2025-06-01")), 2_000.0, 500.0, true);
         assert_eq!(past.status, GoalProgressStatus::Compromised);
@@ -531,6 +642,50 @@ mod tests {
         assert_eq!(
             comfortable.required_return.kind,
             RequiredReturnKind::ContributionsSuffice
+        );
+    }
+
+    #[test]
+    fn an_undated_goal_is_to_be_specified_with_a_target_date() {
+        // Reached in about 1.5 years at this pace: still no pace to judge without a date.
+        for monthly in [500.0, 0.0] {
+            let undated = insight_for(&goal("active", None), 2_000.0, monthly, true);
+            assert_eq!(undated.status, GoalProgressStatus::Undetermined);
+            assert_eq!(
+                serde_json::to_value(undated.status_reason).unwrap(),
+                "no_target_date"
+            );
+            assert_eq!(undated.next_step, GoalNextStep::SetTargetDate);
+        }
+        let reached = insight_for(&goal("active", None), 12_000.0, 0.0, true);
+        assert_eq!(reached.status, GoalProgressStatus::Reached);
+    }
+
+    #[test]
+    fn a_target_date_of_today_is_not_past_due() {
+        let today = insight_for(&goal("active", Some("2026-01-01")), 2_000.0, 300.0, true);
+        assert_eq!(today.status_reason, GoalStatusReason::ProjectedShare);
+        assert_eq!(today.next_step, GoalNextStep::RaiseMonthly);
+        // No month-end is left: the shortfall as one amount.
+        assert_eq!(today.required_monthly_contribution, Some(8_000.0));
+    }
+
+    #[test]
+    fn default_returns_follow_the_goal_type() {
+        assert_eq!(default_annual_return("emergency_fund"), 0.02);
+        assert_eq!(default_annual_return("project"), 0.02);
+        assert_eq!(default_annual_return("home"), 0.03);
+        assert_eq!(default_annual_return("education"), 0.04);
+        assert_eq!(default_annual_return("custom_save_up"), 0.05);
+        assert_eq!(default_annual_return("unknown"), 0.05);
+        assert_eq!(plan_annual_return("project", None), 0.02);
+        assert_eq!(
+            plan_annual_return("project", Some(r#"{"monthlyContribution":100}"#)),
+            0.02
+        );
+        assert_eq!(
+            plan_annual_return("project", Some(r#"{"expectedAnnualReturn":0.035}"#)),
+            0.035
         );
     }
 

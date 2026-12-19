@@ -744,7 +744,6 @@
     "hint_expected_annual_return": "Imposta a 0% per obiettivi in puro contante",
     "per_month_suffix": "/mese",
     "your_target_date": "la tua data obiettivo",
-    "status_setup_needed": "Configurazione necessaria",
     "headline_setup_prefix": "Imposta un obiettivo per",
     "headline_setup_emphasis": "monitorare",
     "headline_setup_suffix": " {{title}}.",
@@ -996,13 +995,14 @@
       "reached": "L'importo obiettivo è riunito.",
       "marked_achieved": "Segnato come raggiunto: il suo valore è congelato.",
       "projected_share": "A questo ritmo, raggiungi il {{percent}} dell'obiettivo alla data prevista.",
-      "completion_date": "A questo ritmo, l'obiettivo è raggiunto a {{date}}.",
-      "never_reached": "A questo ritmo, l'obiettivo non viene mai raggiunto.",
       "past_due": "La data prevista è passata con il {{percent}} dell'obiettivo riunito.",
       "success_probability": "Nel {{percent}} dei mercati simulati, il piano regge fino a {{age}} anni.",
       "no_target": "Nessun importo obiettivo definito.",
       "no_plan": "Il piano pensione non è ancora compilato.",
-      "valuation_unavailable": "Il valore di un conto associato non è disponibile (prezzo o tasso di cambio mancante)."
+      "valuation_unavailable": "Il valore di un conto associato non è disponibile (prezzo o tasso di cambio mancante).",
+      "no_target_date": "Senza data obiettivo il ritmo non si può valutare: aggiungi una data obiettivo.",
+      "no_target_date_completion": "A questo ritmo, l'obiettivo sarebbe raggiunto a {{date}}; aggiungi una data obiettivo per valutare il ritmo.",
+      "plan_to_fix": "Il piano di questo obiettivo contiene un valore non valido: va corretto."
     },
     "required_return": {
       "label": "Rendimento necessario",
@@ -1013,7 +1013,8 @@
       "already_reached": "Già raggiunto",
       "past_date": "Data prevista superata",
       "no_target_date": "Senza data obiettivo",
-      "not_applicable": "—"
+      "not_applicable": "—",
+      "negative_value": "Non calcolabile: il valore attuale è negativo"
     },
     "per_month": "{{amount}}/mese",
     "metric": {
@@ -1021,7 +1022,7 @@
       "required_monthly": "Versamento mensile necessario",
       "planned_monthly": "Previsto: {{amount}}",
       "success_probability": "Probabilità di successo",
-      "success_probability_detail": "Quota dei 2.000 mercati simulati in cui il piano regge",
+      "success_probability_detail": "Quota dei 5.000 mercati simulati in cui il piano regge",
       "projected_share": "Proiettato alla data prevista",
       "projected_share_detail": "Quota dell'obiettivo a {{date}}",
       "completion": "Raggiungimento proiettato",
@@ -1040,7 +1041,8 @@
       "keep_pace_ahead": "Al ritmo attuale, l'obiettivo è raggiunto a {{date}}, prima della data prevista.",
       "keep_pace_undated": "Al ritmo attuale, l'obiettivo resta sulla sua traiettoria.",
       "open_retirement_plan": "Gli scenari e le leve sono nel piano pensione qui sotto.",
-      "check_valuations": "Il centro salute indica quale prezzo o tasso di cambio manca."
+      "check_valuations": "Il centro salute indica quale prezzo o tasso di cambio manca.",
+      "fix_plan": "Aprire il piano e salvarlo con valori validi ricalcola l'obiettivo."
     },
     "emergency": {
       "field_months": "Mesi di spese",

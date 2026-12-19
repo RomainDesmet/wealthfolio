@@ -18,7 +18,18 @@ const mocks = vi.hoisted(() => ({
     averageTo: string | null;
     currency: string;
   },
+  // The backend's defaults; undefined while they load.
+  annualReturns: undefined as Record<string, number> | undefined,
+  insightsRequests: 0,
 }));
+
+const BACKEND_RETURNS = {
+  emergency_fund: 0.02,
+  project: 0.02,
+  home: 0.03,
+  education: 0.04,
+  custom_save_up: 0.05,
+};
 
 vi.mock("@/lib/settings-provider", () => ({
   useSettingsContext: () => ({ settings: mocks.settings }),
@@ -28,7 +39,15 @@ vi.mock("@/hooks/use-balance-privacy", () => ({
   useBalancePrivacy: () => ({ isBalanceHidden: false }),
 }));
 vi.mock("../hooks/use-goal-insights", () => ({
-  useGoalsInsights: () => ({ data: { monthlySpending: mocks.monthlySpending, goals: [] } }),
+  useGoalDefaults: () => ({
+    data: mocks.annualReturns
+      ? { monthlySpending: mocks.monthlySpending, annualReturns: mocks.annualReturns }
+      : undefined,
+  }),
+  useGoalsInsights: () => {
+    mocks.insightsRequests += 1;
+    return { data: undefined };
+  },
 }));
 vi.mock("../hooks/use-create-goal-flow", () => ({
   useCreateGoalFlow: () =>
@@ -41,7 +60,11 @@ afterEach(() => {
   mocks.mutate.mockClear();
   mocks.useCreateGoalFlow = null;
   mocks.monthlySpending = null;
+  mocks.annualReturns = BACKEND_RETURNS;
+  mocks.insightsRequests = 0;
 });
+
+mocks.annualReturns = BACKEND_RETURNS;
 
 interface CreatedGoal {
   goal: { goalType: string; targetAmount?: number; targetDate?: string };
@@ -129,6 +152,31 @@ it("starts a project with a save-up plan the status can be computed from", () =>
     monthlyContribution: 0,
     expectedAnnualReturn: 0.035,
   });
+});
+
+it("computes no goal's insight, only the light defaults", () => {
+  renderNewPage();
+  fireEvent.click(screen.getByText("Project", { exact: true }));
+  expect(mocks.insightsRequests).toBe(0);
+});
+
+it("starts from the backend's default return, also when it arrives after the choice", () => {
+  mocks.settings = { timezone: "UTC", baseCurrency: "EUR" };
+  mocks.annualReturns = undefined;
+  const view = renderNewPage();
+  fireEvent.click(screen.getByText("Project", { exact: true }));
+  expect(screen.getByLabelText("Assumed annual return")).toHaveValue("");
+  expect(screen.getByRole("button", { name: "Create Goal" })).toBeDisabled();
+
+  mocks.annualReturns = { ...BACKEND_RETURNS, project: 0.025 };
+  view.rerender(
+    <MemoryRouter>
+      <FormattingProvider locale="en-US">
+        <GoalNewPage />
+      </FormattingProvider>
+    </MemoryRouter>,
+  );
+  expect(screen.getByLabelText("Assumed annual return")).toHaveValue("2.5");
 });
 
 it("offers the French goal types in order, the generic save-up last", () => {

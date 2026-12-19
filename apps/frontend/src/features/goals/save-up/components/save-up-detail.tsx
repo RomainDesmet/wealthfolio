@@ -37,7 +37,6 @@ import {
   clampReserveMonths,
   DEFAULT_RESERVE_MONTHS,
   emergencyFundTarget,
-  goalTypeDefinition,
   MAX_RESERVE_MONTHS,
   MIN_RESERVE_MONTHS,
 } from "../../insights/goal-types";
@@ -121,9 +120,17 @@ interface Props {
   overview?: SaveUpOverviewDTO;
   /** The Treasury tab's average monthly spending, which sizes an emergency fund. */
   monthlySpending?: MonthlySpendingReference | null;
+  /** The backend's default return for this goal type, while no overview says which applies. */
+  defaultAnnualReturn?: number;
 }
 
-export default function SaveUpDetailPage({ goal, plan, overview, monthlySpending }: Props) {
+export default function SaveUpDetailPage({
+  goal,
+  plan,
+  overview,
+  monthlySpending,
+  defaultAnnualReturn,
+}: Props) {
   const amountFormatting = useAmountFormatting();
   const numberFormatting = useNumberFormatting();
   const dateFormatting = useDateFormatting();
@@ -149,10 +156,14 @@ export default function SaveUpDetailPage({ goal, plan, overview, monthlySpending
   const initialTargetDate = existingSettings.targetDate ?? goal.targetDate ?? "";
   const initialMonthlyContribution =
     existingSettings.monthlyContribution ?? existingSettings.plannedMonthlyContribution ?? 0;
-  const initialAnnualReturn =
+  // The plan's own return, else the one the backend assumed for this goal type: saving
+  // another field never writes a different rate than the one computed with.
+  const knownAnnualReturn =
     existingSettings.expectedAnnualReturn ??
-    goalTypeDefinition(goal.goalType)?.defaultAnnualReturn ??
-    0.05;
+    overview?.expectedAnnualReturn ??
+    defaultAnnualReturn ??
+    null;
+  const initialAnnualReturn = knownAnnualReturn ?? 0;
 
   // Editable fields
   const [draftTargetAmount, setTargetAmount] = useState(initialTargetAmount);
@@ -351,15 +362,9 @@ export default function SaveUpDetailPage({ goal, plan, overview, monthlySpending
           <CardContent className="p-0">
             <div className="p-6">
               <div className="min-w-0">
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.badgeClass}`}
-                  >
-                    {status.label}
-                  </span>
-                  <span className="text-muted-foreground text-xs font-medium tracking-[0.15em] uppercase">
-                    {t("goals:save_up.savings_plan")}
-                  </span>
+                {/* The status chip is the goal panel's, above: shown once on the page. */}
+                <div className="text-muted-foreground mb-2 text-xs font-medium tracking-[0.15em] uppercase">
+                  {t("goals:save_up.savings_plan")}
                 </div>
                 <h2 className="font-serif text-2xl leading-tight tracking-tight">
                   {status.headlinePrefix}{" "}
@@ -492,6 +497,8 @@ export default function SaveUpDetailPage({ goal, plan, overview, monthlySpending
           kicker={t("goals:save_up.plan_kicker")}
           title={t("goals:save_up.savings_inputs")}
           editing={isEditingPlan}
+          // Not before the assumed return is known: a save would write a guessed one.
+          editDisabled={knownAnnualReturn === null}
           onEdit={() => setIsEditingPlan(true)}
           onSave={handleSave}
           onCancel={handleCancelEdit}
@@ -640,11 +647,9 @@ export default function SaveUpDetailPage({ goal, plan, overview, monthlySpending
 // ─── Shared helpers ──────────────────────────────────────────────
 
 interface SaveUpStatus {
-  label: string;
   headlinePrefix: string;
   headlineEmphasis: string;
   headlineSuffix: string;
-  badgeClass: string;
   textClass: string;
   progressClass: string;
 }
@@ -671,11 +676,9 @@ function getSaveUpStatus(
 
   if (!targetAmount || !targetDate) {
     return {
-      label: t("goals:save_up.status_setup_needed"),
       headlinePrefix: t("goals:save_up.headline_setup_prefix"),
       headlineEmphasis: t("goals:save_up.headline_setup_emphasis"),
       headlineSuffix: t("goals:save_up.headline_setup_suffix", { title: goalTitle }),
-      badgeClass: "bg-muted text-muted-foreground",
       textClass: "text-muted-foreground",
       progressClass: "bg-muted-foreground/40",
     };
@@ -683,11 +686,9 @@ function getSaveUpStatus(
 
   if (currentValue >= targetAmount) {
     return {
-      label: t("goals:insight.status.reached"),
       headlinePrefix: t("goals:save_up.headline_reached_prefix"),
       headlineEmphasis: t("goals:save_up.headline_reached_emphasis"),
       headlineSuffix: t("goals:save_up.headline_reached_suffix", { title: goalTitle }),
-      badgeClass: "bg-success text-success-foreground",
       textClass: "text-success",
       progressClass: "bg-success",
     };
@@ -695,19 +696,12 @@ function getSaveUpStatus(
 
   if (projection?.health === "on_track") {
     return {
-      // « En avance » past a comfortable margin, as on the goal cards.
-      label: t(
-        projection.status === "ahead"
-          ? "goals:insight.status.ahead"
-          : "goals:insight.status.on_track",
-      ),
       headlinePrefix: t("goals:save_up.headline_on_track_prefix"),
       headlineEmphasis: t("goals:save_up.headline_on_track_emphasis"),
       headlineSuffix: t("goals:save_up.headline_on_track_suffix", {
         title: goalTitle,
         date: dateLabel,
       }),
-      badgeClass: "bg-success text-success-foreground",
       textClass: "text-success",
       progressClass: "bg-success",
     };
@@ -715,25 +709,21 @@ function getSaveUpStatus(
 
   if (projection?.health === "at_risk") {
     return {
-      label: t("goals:insight.status.compromised"),
       headlinePrefix: t("goals:save_up.headline_at_risk_prefix", { title: goalTitle }),
       headlineEmphasis: t("goals:save_up.headline_at_risk_emphasis"),
       headlineSuffix: t("goals:save_up.headline_at_risk_suffix", { date: dateLabel }),
-      badgeClass: "bg-warning-subtle text-warning-subtle-foreground",
       textClass: "text-warning-subtle-foreground",
       progressClass: "bg-warning",
     };
   }
 
   return {
-    label: t("goals:insight.status.compromised"),
     headlinePrefix: t("goals:save_up.headline_off_track_prefix"),
     headlineEmphasis: t("goals:save_up.headline_off_track_emphasis"),
     headlineSuffix: t("goals:save_up.headline_off_track_suffix", {
       title: goalTitle,
       date: dateLabel,
     }),
-    badgeClass: "bg-destructive-subtle text-destructive-subtle-foreground",
     textClass: "text-destructive",
     progressClass: "bg-destructive",
   };
@@ -886,6 +876,7 @@ function SidebarCard({
   pendingLabel,
   readContent,
   editContent,
+  editDisabled = false,
 }: {
   kicker: string;
   title: string;
@@ -898,6 +889,7 @@ function SidebarCard({
   pendingLabel?: string;
   readContent: React.ReactNode;
   editContent: React.ReactNode;
+  editDisabled?: boolean;
 }) {
   const { t } = useTranslation();
   const renderEditActions = () => (
@@ -926,8 +918,9 @@ function SidebarCard({
           <button
             type="button"
             onClick={onEdit}
+            disabled={editDisabled}
             aria-label={t("goals:save_up.edit_aria", { title })}
-            className="text-muted-foreground hover:text-foreground inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors"
+            className="text-muted-foreground hover:text-foreground inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
           >
             <Icons.Pencil className="h-3.5 w-3.5" />
             {t("common:edit")}

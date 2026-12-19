@@ -51,12 +51,13 @@ export function statusReasonText(t: TFn, insight: GoalInsight, fmt: InsightForma
       return t("goals:insight.reason.past_due", {
         percent: fmt.percent(insight.projectedRatio ?? 0, 0),
       });
-    case "completion_date":
+    case "no_target_date":
+      // « À préciser »: the pace has nothing to be judged against until a date is set.
       return insight.projectedCompletionDate
-        ? t("goals:insight.reason.completion_date", {
+        ? t("goals:insight.reason.no_target_date_completion", {
             date: fmt.month(insight.projectedCompletionDate),
           })
-        : t("goals:insight.reason.never_reached");
+        : t("goals:insight.reason.no_target_date");
     case "success_probability":
       return t("goals:insight.reason.success_probability", {
         percent: fmt.percent(insight.successProbability ?? 0, 0),
@@ -98,6 +99,8 @@ export function requiredReturnText(
       return { text: t("goals:insight.required_return.past_date"), tone: "muted" };
     case "no_target_date":
       return { text: t("goals:insight.required_return.no_target_date"), tone: "muted" };
+    case "negative_value":
+      return { text: t("goals:insight.required_return.negative_value"), tone: "muted" };
     default:
       return { text: t("goals:insight.required_return.not_applicable"), tone: "muted" };
   }

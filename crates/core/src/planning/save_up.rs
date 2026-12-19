@@ -72,6 +72,9 @@ pub struct SaveUpOverview {
     pub projected_ratio: Option<f64>,
     /// The annual return at which the planned contribution reaches the target on time.
     pub required_annual_return: RequiredReturn,
+    /// The return the projection assumes: the plan's, or its goal type's default. The
+    /// plan editor starts from it.
+    pub expected_annual_return: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -404,8 +407,13 @@ fn required_annual_return(
     let Some(target_date) = target_date else {
         return RequiredReturn::of(RequiredReturnKind::NoTargetDate);
     };
-    if target_date <= as_of {
+    if target_date < as_of {
         return RequiredReturn::of(RequiredReturnKind::PastDate);
+    }
+    // A negative balance shrinks faster as the return rises: the projection no longer
+    // grows with the rate, and the bisection would answer at random.
+    if input.current_value < 0.0 {
+        return RequiredReturn::of(RequiredReturnKind::NegativeValue);
     }
     let points = checkpoints(as_of, target_date, Some(target_date));
     solve_required_return(|rate| {
@@ -520,7 +528,6 @@ pub fn compute_save_up_overview(input: &SaveUpInput, as_of: chrono::NaiveDate) -
         target_date,
         as_of,
         projected_value,
-        projected_completion_date.is_some(),
     );
 
     SaveUpOverview {
@@ -535,6 +542,7 @@ pub fn compute_save_up_overview(input: &SaveUpInput, as_of: chrono::NaiveDate) -
         status,
         projected_ratio,
         required_annual_return: required_annual_return(input, as_of, target_date),
+        expected_annual_return: rate,
     }
 }
 
@@ -977,7 +985,7 @@ mod tests {
             undated.required_annual_return.kind,
             RequiredReturnKind::NoTargetDate
         );
-        assert_eq!(undated.status, GoalProgressStatus::OnTrack);
+        assert_eq!(undated.status, GoalProgressStatus::Undetermined);
 
         let untargeted =
             compute_save_up_overview(&input(400.0, 0.0, Some("2028-01-01"), 100.0, 0.05), AS_OF);
@@ -986,6 +994,34 @@ mod tests {
             RequiredReturnKind::NotApplicable
         );
         assert_eq!(untargeted.status, GoalProgressStatus::Undetermined);
+    }
+
+    #[test]
+    fn a_target_date_of_today_has_not_passed() {
+        let today = compute_save_up_overview(
+            &input(400.0, 1_000.0, Some("2026-01-01"), 100.0, 0.05),
+            AS_OF,
+        );
+        assert_ne!(
+            serde_json::to_value(today.required_annual_return.kind).unwrap(),
+            "past_date"
+        );
+        assert_eq!(today.projected_ratio, Some(0.4));
+    }
+
+    #[test]
+    fn a_negative_current_value_gets_no_required_return() {
+        // Overdrawn by 1 000 with 450 a month for two years: the overdraft compounds
+        // against the contributions, so the projection need not grow with the rate.
+        let overview = compute_save_up_overview(
+            &input(-1_000.0, 10_000.0, Some("2028-01-01"), 450.0, 0.02),
+            AS_OF,
+        );
+        assert_eq!(overview.required_annual_return.annual_rate, None);
+        assert_eq!(
+            serde_json::to_value(overview.required_annual_return.kind).unwrap(),
+            "negative_value"
+        );
     }
 
     #[test]

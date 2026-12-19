@@ -67,6 +67,27 @@ function insight(overrides: Partial<GoalInsight> = {}): GoalInsight {
 }
 
 describe("insight texts", () => {
+  it("asks for a target date before judging the pace, and offers no rate on a negative value", () => {
+    const undated = insight({
+      status: "undetermined",
+      statusReason: "no_target_date",
+      targetDate: null,
+    });
+    expect(statusReasonText(t, undated, fmt)).toBe(
+      "At this pace, the goal would be reached in 2031-02; add a target date to judge the pace.",
+    );
+    expect(statusReasonText(t, { ...undated, projectedCompletionDate: null }, fmt)).toBe(
+      "Without a target date the pace can't be judged: add a target date.",
+    );
+    expect(requiredReturnText(t, { kind: "negative_value", annualRate: null }, fmt)).toEqual({
+      text: "Not computable: the current value is negative",
+      tone: "muted",
+    });
+    expect(
+      statusReasonText(t, insight({ status: "undetermined", statusReason: "plan_to_fix" }), fmt),
+    ).toBe("This goal's plan holds an invalid value: it needs correcting.");
+  });
+
   it("explains the status by the share projected at the target date", () => {
     expect(statusReasonText(t, insight(), fmt)).toBe(
       "At this pace, you reach 92% of the goal by the target date.",

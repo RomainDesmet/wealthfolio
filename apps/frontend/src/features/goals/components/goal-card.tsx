@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { GoalInsightSummary } from "../insights/goal-insight-summary";
 import { GoalStatusChip } from "../insights/goal-status-chip";
-import { goalTypeDefinition } from "../insights/goal-types";
+import { goalTypeDefinition, goalTypeLabelKey } from "../insights/goal-types";
 import { statusTone } from "../insights/insight-text";
 import type { GoalInsight } from "../insights/types";
 import { useInsightFormatters } from "../insights/use-insight-formatters";
@@ -86,7 +86,8 @@ export function GoalCard({ goal, insight }: { goal: Goal; insight?: GoalInsight 
 
   const currency = settings?.baseCurrency ?? goal.currency ?? "USD";
   const insightFormatters = useInsightFormatters(currency);
-  const typeName = goalTypeDefinition(goal.goalType) ? t(`goals:type.${goal.goalType}`) : null;
+  const typeKey = goalTypeLabelKey(goal.goalType);
+  const typeName = typeKey ? t(typeKey) : null;
   // Not repeated over a title that already says it (« Objectif d'épargne » twice).
   const typeLabel =
     typeName && typeName.localeCompare(goal.title.trim(), undefined, { sensitivity: "base" }) !== 0

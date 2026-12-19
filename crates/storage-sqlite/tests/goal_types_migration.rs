@@ -1,10 +1,14 @@
-//! The French goal types migration: car and wedding goals become projects, and keep
-//! their picture.
+//! The French goal types migration: car and wedding goals become projects, keep their
+//! picture and move their updated_at; the down migration restores exactly what changed.
 #![allow(clippy::unwrap_used, reason = "test code")]
 
 use diesel::connection::SimpleConnection;
 use diesel::prelude::*;
 use diesel::sql_types::Text;
+
+const UP: &str = include_str!("../migrations/2026-12-19-000050_goal_types_projet/up.sql");
+const DOWN: &str = include_str!("../migrations/2026-12-19-000050_goal_types_projet/down.sql");
+const BEFORE: &str = "2026-01-01T00:00:00Z";
 
 #[derive(QueryableByName, Debug, PartialEq)]
 struct Row {
@@ -14,64 +18,87 @@ struct Row {
     goal_type: String,
     #[diesel(sql_type = diesel::sql_types::Nullable<Text>)]
     cover_image_key: Option<String>,
+    #[diesel(sql_type = Text)]
+    updated_at: String,
 }
 
 fn rows(conn: &mut SqliteConnection) -> Vec<Row> {
-    diesel::sql_query("SELECT id, goal_type, cover_image_key FROM goals ORDER BY id")
+    diesel::sql_query("SELECT id, goal_type, cover_image_key, updated_at FROM goals ORDER BY id")
         .load(conn)
         .unwrap()
 }
 
-fn row(id: &str, goal_type: &str, cover: Option<&str>) -> Row {
-    Row {
-        id: id.into(),
-        goal_type: goal_type.into(),
-        cover_image_key: cover.map(str::to_string),
-    }
+/// (id, goal_type, cover_image_key, updated_at moved)
+fn summary(rows: &[Row]) -> Vec<(&str, &str, Option<&str>, bool)> {
+    rows.iter()
+        .map(|row| {
+            (
+                row.id.as_str(),
+                row.goal_type.as_str(),
+                row.cover_image_key.as_deref(),
+                row.updated_at != BEFORE,
+            )
+        })
+        .collect()
 }
 
-#[test]
-fn car_and_wedding_goals_become_projects_and_back() {
+fn database() -> SqliteConnection {
     let mut conn = SqliteConnection::establish(":memory:").unwrap();
-    conn.batch_execute(
+    conn.batch_execute(&format!(
         "CREATE TABLE goals (
             id TEXT PRIMARY KEY NOT NULL,
             goal_type TEXT NOT NULL,
-            cover_image_key TEXT
+            cover_image_key TEXT,
+            updated_at TEXT NOT NULL
         );
-        INSERT INTO goals (id, goal_type, cover_image_key) VALUES
-            ('a-car', 'car', 'car'),
-            ('b-wedding', 'wedding', NULL),
-            ('c-custom', 'custom_save_up', 'custom_save_up'),
-            ('d-home', 'home', 'home'),
-            ('e-retirement', 'retirement', NULL);",
-    )
-    .unwrap();
-
-    conn.batch_execute(include_str!(
-        "../migrations/2026-12-19-000050_goal_types_projet/up.sql"
+        INSERT INTO goals (id, goal_type, cover_image_key, updated_at) VALUES
+            ('a-car', 'car', 'car', '{BEFORE}'),
+            ('b-wedding', 'wedding', NULL, '{BEFORE}'),
+            ('c-custom', 'custom_save_up', 'custom_save_up', '{BEFORE}'),
+            ('d-project', 'project', 'project', '{BEFORE}'),
+            ('e-retirement', 'retirement', NULL, '{BEFORE}');"
     ))
     .unwrap();
-    assert_eq!(
-        rows(&mut conn),
-        [
-            row("a-car", "project", Some("car")),
-            row("b-wedding", "project", Some("wedding")),
-            row("c-custom", "custom_save_up", Some("custom_save_up")),
-            row("d-home", "home", Some("home")),
-            row("e-retirement", "retirement", None),
-        ]
-    );
+    conn
+}
 
-    conn.batch_execute(include_str!(
-        "../migrations/2026-12-19-000050_goal_types_projet/down.sql"
-    ))
-    .unwrap();
+#[test]
+fn car_and_wedding_goals_become_projects_and_move_for_sync() {
+    let mut conn = database();
+    conn.batch_execute(UP).unwrap();
     assert_eq!(
-        rows(&mut conn)[..2],
+        summary(&rows(&mut conn)),
         [
-            row("a-car", "car", Some("car")),
-            row("b-wedding", "wedding", Some("wedding")),
+            ("a-car", "project", Some("car"), true),
+            ("b-wedding", "project", Some("wedding"), true),
+            ("c-custom", "custom_save_up", Some("custom_save_up"), false),
+            ("d-project", "project", Some("project"), false),
+            ("e-retirement", "retirement", None, false),
         ]
     );
+}
+
+#[test]
+fn down_restores_only_what_up_changed() {
+    let mut conn = database();
+    conn.batch_execute(UP).unwrap();
+    conn.batch_execute(DOWN).unwrap();
+    assert_eq!(
+        summary(&rows(&mut conn)),
+        [
+            ("a-car", "car", Some("car"), true),
+            // The wedding had no cover image: it has none again.
+            ("b-wedding", "wedding", None, true),
+            ("c-custom", "custom_save_up", Some("custom_save_up"), false),
+            // A project from before the migration stays a project.
+            ("d-project", "project", Some("project"), false),
+            ("e-retirement", "retirement", None, false),
+        ]
+    );
+    let undo_left: i64 = diesel::select(diesel::dsl::sql::<diesel::sql_types::BigInt>(
+        "(SELECT COUNT(*) FROM sqlite_master WHERE name = 'goal_types_projet_undo')",
+    ))
+    .get_result(&mut conn)
+    .unwrap();
+    assert_eq!(undo_left, 0);
 }

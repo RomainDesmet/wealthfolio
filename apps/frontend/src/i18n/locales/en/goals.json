@@ -738,7 +738,6 @@
     "hint_expected_annual_return": "Set to 0% for pure cash goals",
     "per_month_suffix": "/mo",
     "your_target_date": "your target date",
-    "status_setup_needed": "Setup needed",
     "headline_setup_prefix": "Set a target to",
     "headline_setup_emphasis": "track",
     "headline_setup_suffix": " {{title}}.",
@@ -985,13 +984,14 @@
       "reached": "The target amount is saved.",
       "marked_achieved": "Marked as achieved: its value is frozen.",
       "projected_share": "At this pace, you reach {{percent}} of the goal by the target date.",
-      "completion_date": "At this pace, the goal is reached in {{date}}.",
-      "never_reached": "At this pace, the goal is never reached.",
       "past_due": "The target date has passed with {{percent}} of the goal saved.",
       "success_probability": "In {{percent}} of simulated markets, the plan lasts to age {{age}}.",
       "no_target": "No target amount is set.",
       "no_plan": "The retirement plan is not filled in yet.",
-      "valuation_unavailable": "A funding account's value is unavailable (missing price or exchange rate)."
+      "valuation_unavailable": "A funding account's value is unavailable (missing price or exchange rate).",
+      "no_target_date": "Without a target date the pace can't be judged: add a target date.",
+      "no_target_date_completion": "At this pace, the goal would be reached in {{date}}; add a target date to judge the pace.",
+      "plan_to_fix": "This goal's plan holds an invalid value: it needs correcting."
     },
     "required_return": {
       "label": "Required return",
@@ -1002,7 +1002,8 @@
       "already_reached": "Already reached",
       "past_date": "Target date passed",
       "no_target_date": "Needs a target date",
-      "not_applicable": "—"
+      "not_applicable": "—",
+      "negative_value": "Not computable: the current value is negative"
     },
     "per_month": "{{amount}}/month",
     "metric": {
@@ -1010,7 +1011,7 @@
       "required_monthly": "Monthly contribution needed",
       "planned_monthly": "Planned: {{amount}}",
       "success_probability": "Probability of success",
-      "success_probability_detail": "Share of 2,000 simulated markets in which the plan holds",
+      "success_probability_detail": "Share of 5,000 simulated markets in which the plan holds",
       "projected_share": "Projected by the target date",
       "projected_share_detail": "Share of the target in {{date}}",
       "completion": "Projected completion",
@@ -1029,7 +1030,8 @@
       "keep_pace_ahead": "At the current pace, the goal is reached in {{date}}, ahead of the target date.",
       "keep_pace_undated": "At the current pace, the goal stays on course.",
       "open_retirement_plan": "The scenarios and levers are in the retirement plan below.",
-      "check_valuations": "The Health center shows which price or exchange rate is missing."
+      "check_valuations": "The Health center shows which price or exchange rate is missing.",
+      "fix_plan": "Opening the plan and saving it with valid values recomputes the goal."
     },
     "emergency": {
       "field_months": "Months of spending",

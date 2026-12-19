@@ -10,8 +10,8 @@
 //!   [`ON_TRACK_SUCCESS_PROBABILITY`] of the simulations succeed);
 //! - `compromised`: the projection falls short, or the date has passed.
 //!
-//! `undetermined` covers what cannot be judged: no target amount, no plan, or a funding
-//! account whose value is unavailable.
+//! `undetermined` (« À préciser ») covers what cannot be judged: no target amount, no target
+//! date, no plan, a plan to correct, or a funding account whose value is unavailable.
 //!
 //! The required return is the effective annual rate at which the planned contributions
 //! and the current value reach the target on the target date, found by bisection on the
@@ -73,6 +73,9 @@ pub enum RequiredReturnKind {
     Impossible,
     /// The target date has passed.
     PastDate,
+    /// The current value is negative: the balance then shrinks faster as the return rises,
+    /// so no single return answers the question.
+    NegativeValue,
     /// Without a target date there is no deadline to solve for.
     NoTargetDate,
     /// No target amount.
@@ -145,17 +148,17 @@ pub fn solve_required_return(reaches: impl Fn(f64) -> bool) -> RequiredReturn {
 
 /// A savings goal's status from its projection.
 ///
-/// `projected_at_target` is the projected value on the target date, `completion` the
-/// first date the projection reaches the target. Returns the status and, for a dated
-/// goal, the projected share of the target reached on the date (the current share once
-/// the date has passed).
+/// `projected_at_target` is the projected value on the target date. Returns the status
+/// and, for a dated goal, the projected share of the target reached on the date (the
+/// current share once the date has passed). Without a target date there is no pace to
+/// judge: the goal is `undetermined` until it is reached. A target date of today has not
+/// passed yet, as for the savings contributions the retirement plan counts.
 pub fn save_up_progress_status(
     current_value: f64,
     target_amount: f64,
     target_date: Option<NaiveDate>,
     as_of: NaiveDate,
     projected_at_target: f64,
-    has_completion_date: bool,
 ) -> (GoalProgressStatus, Option<f64>) {
     if target_amount.is_nan() || target_amount <= 0.0 {
         return (GoalProgressStatus::Undetermined, None);
@@ -167,14 +170,9 @@ pub fn save_up_progress_status(
         );
     }
     let Some(target_date) = target_date else {
-        let status = if has_completion_date {
-            GoalProgressStatus::OnTrack
-        } else {
-            GoalProgressStatus::Compromised
-        };
-        return (status, None);
+        return (GoalProgressStatus::Undetermined, None);
     };
-    if target_date <= as_of {
+    if target_date < as_of {
         return (
             GoalProgressStatus::Compromised,
             Some(current_value / target_amount),
@@ -258,8 +256,7 @@ mod tests {
     #[test]
     fn statuses_follow_the_projected_share_of_the_target() {
         let td = Some(date(2028, 1, 1));
-        let status =
-            |projected: f64| save_up_progress_status(500.0, 1_000.0, td, AS_OF, projected, true);
+        let status = |projected: f64| save_up_progress_status(500.0, 1_000.0, td, AS_OF, projected);
         assert_eq!(status(1_200.0), (GoalProgressStatus::Ahead, Some(1.2)));
         assert_eq!(status(1_100.0).0, GoalProgressStatus::Ahead);
         assert_eq!(status(1_099.0).0, GoalProgressStatus::OnTrack);
@@ -271,29 +268,38 @@ mod tests {
     fn reached_past_due_undated_and_untargeted_goals() {
         let td = Some(date(2028, 1, 1));
         assert_eq!(
-            save_up_progress_status(1_000.0, 1_000.0, td, AS_OF, 0.0, true).0,
+            save_up_progress_status(1_000.0, 1_000.0, td, AS_OF, 0.0).0,
             GoalProgressStatus::Reached
         );
         assert_eq!(
-            save_up_progress_status(400.0, 1_000.0, Some(date(2025, 6, 1)), AS_OF, 400.0, true),
+            save_up_progress_status(400.0, 1_000.0, Some(date(2025, 6, 1)), AS_OF, 400.0),
             (GoalProgressStatus::Compromised, Some(0.4))
         );
-        // The target date is today and the money is not there.
+        // The target date is today and the money is not there: judged on the day's
+        // projection, not as a passed date.
         assert_eq!(
-            save_up_progress_status(400.0, 1_000.0, Some(AS_OF), AS_OF, 400.0, false).0,
-            GoalProgressStatus::Compromised
+            save_up_progress_status(400.0, 1_000.0, Some(AS_OF), AS_OF, 400.0),
+            (GoalProgressStatus::Compromised, Some(0.4))
         );
         assert_eq!(
-            save_up_progress_status(400.0, 1_000.0, None, AS_OF, 0.0, true),
-            (GoalProgressStatus::OnTrack, None)
+            save_up_progress_status(400.0, 1_000.0, Some(AS_OF), AS_OF, 1_000.0),
+            (GoalProgressStatus::OnTrack, Some(1.0))
         );
         assert_eq!(
-            save_up_progress_status(400.0, 1_000.0, None, AS_OF, 0.0, false).0,
-            GoalProgressStatus::Compromised
-        );
-        assert_eq!(
-            save_up_progress_status(400.0, 0.0, td, AS_OF, 0.0, false).0,
+            save_up_progress_status(400.0, 0.0, td, AS_OF, 0.0).0,
             GoalProgressStatus::Undetermined
+        );
+    }
+
+    #[test]
+    fn an_undated_goal_is_to_be_specified_until_reached() {
+        assert_eq!(
+            save_up_progress_status(400.0, 1_000.0, None, AS_OF, 0.0),
+            (GoalProgressStatus::Undetermined, None)
+        );
+        assert_eq!(
+            save_up_progress_status(1_000.0, 1_000.0, None, AS_OF, 0.0),
+            (GoalProgressStatus::Reached, Some(1.0))
         );
     }
 

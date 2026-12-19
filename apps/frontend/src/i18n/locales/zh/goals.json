@@ -738,7 +738,6 @@
     "hint_expected_annual_return": "纯现金目标请设为 0%",
     "per_month_suffix": "/月",
     "your_target_date": "您的目标日期",
-    "status_setup_needed": "需要设置",
     "headline_setup_prefix": "设置一个目标以",
     "headline_setup_emphasis": "跟踪",
     "headline_setup_suffix": " {{title}}。",
@@ -982,13 +981,14 @@
       "reached": "目标金额已攒齐。",
       "marked_achieved": "已标记为达成：其金额已固定。",
       "projected_share": "按此速度，到目标日期你将达到目标的 {{percent}}。",
-      "completion_date": "按此速度，目标将在 {{date}} 达成。",
-      "never_reached": "按此速度，目标永远无法达成。",
       "past_due": "目标日期已过，已攒齐目标的 {{percent}}。",
       "success_probability": "在 {{percent}} 的模拟市场中，计划可维持到 {{age}} 岁。",
       "no_target": "未设置目标金额。",
       "no_plan": "退休计划尚未填写。",
-      "valuation_unavailable": "关联账户的价值不可用（缺少价格或汇率）。"
+      "valuation_unavailable": "关联账户的价值不可用（缺少价格或汇率）。",
+      "no_target_date": "没有目标日期，无法判断进度：请添加目标日期。",
+      "no_target_date_completion": "按此进度，目标将在 {{date}} 达成；请添加目标日期以判断进度。",
+      "plan_to_fix": "此目标的计划包含无效值，需要修正。"
     },
     "required_return": {
       "label": "所需回报率",
@@ -999,7 +999,8 @@
       "already_reached": "已达成",
       "past_date": "已过目标日期",
       "no_target_date": "无目标日期",
-      "not_applicable": "—"
+      "not_applicable": "—",
+      "negative_value": "无法计算：当前价值为负"
     },
     "per_month": "{{amount}}/月",
     "metric": {
@@ -1007,7 +1008,7 @@
       "required_monthly": "所需每月存入",
       "planned_monthly": "计划：{{amount}}",
       "success_probability": "成功概率",
-      "success_probability_detail": "2,000 个模拟市场中计划可维持的比例",
+      "success_probability_detail": "5,000 个模拟市场中计划可维持的比例",
       "projected_share": "目标日期的预测",
       "projected_share_detail": "{{date}} 时占目标的比例",
       "completion": "预计达成时间",
@@ -1026,7 +1027,8 @@
       "keep_pace_ahead": "按当前速度，目标将在 {{date}} 达成，早于目标日期。",
       "keep_pace_undated": "按当前速度，目标保持在轨道上。",
       "open_retirement_plan": "情景和调节项在下方的退休计划中。",
-      "check_valuations": "健康中心会显示缺少哪个价格或汇率。"
+      "check_valuations": "健康中心会显示缺少哪个价格或汇率。",
+      "fix_plan": "打开计划并以有效值保存，即可重新计算目标。"
     },
     "emergency": {
       "field_months": "支出月数",

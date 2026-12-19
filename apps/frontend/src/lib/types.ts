@@ -2998,6 +2998,7 @@ export type RequiredReturnKind =
   | "contributions_suffice"
   | "impossible"
   | "past_date"
+  | "negative_value"
   | "no_target_date"
   | "not_applicable";
 
@@ -3021,6 +3022,8 @@ export interface SaveUpOverviewDTO {
   /** Projected share of the target on the target date; null without a date. */
   projectedRatio: number | null;
   requiredAnnualReturn: RequiredReturnDTO;
+  /** The return the projection assumes: the plan's, or its goal type's default. */
+  expectedAnnualReturn: number;
 }
 
 export interface SaveUpPreviewInputDTO {

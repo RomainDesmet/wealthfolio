@@ -13,13 +13,13 @@ export type GoalStatusReason =
   | "reached"
   | "marked_achieved"
   | "projected_share"
-  | "completion_date"
-  | "never_reached"
+  | "no_target_date"
   | "past_due"
   | "success_probability"
   | "no_target"
   | "no_plan"
-  | "valuation_unavailable";
+  | "valuation_unavailable"
+  | "plan_to_fix";
 
 export type GoalNextStep =
   | "mark_achieved"
@@ -31,6 +31,7 @@ export type GoalNextStep =
   | "keep_pace"
   | "open_retirement_plan"
   | "check_valuations"
+  | "fix_plan"
   | "none";
 
 /** Mirrors crates/core/src/goals/goal_insights.rs `GoalInsight`. */
@@ -54,7 +55,13 @@ export interface GoalInsight {
   nextStep: GoalNextStep;
 }
 
-export interface GoalsInsights {
+/** What a new or edited goal starts from: mirrors `GoalDefaults` in goal_insights.rs. */
+export interface GoalDefaults {
   monthlySpending: MonthlySpendingReference | null;
+  /** Goal type → the annual return its savings plan assumes until it names one. */
+  annualReturns: Record<string, number>;
+}
+
+export interface GoalsInsights extends GoalDefaults {
   goals: GoalInsight[];
 }

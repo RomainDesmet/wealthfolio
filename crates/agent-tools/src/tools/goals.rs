@@ -29,7 +29,7 @@ pub struct GoalDto {
     /// reached, ahead, on_track, compromised or undetermined.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<String>,
-    /// Why: projected_share, completion_date, never_reached, past_due, success_probability…
+    /// Why: projected_share, no_target_date, past_due, success_probability, plan_to_fix…
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status_reason: Option<String>,
     /// Projected share of the target at the target date (1.0 = 100 %).
@@ -43,7 +43,8 @@ pub struct GoalDto {
     /// The return the plan assumes (0.03 = 3 % a year).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub assumed_annual_return: Option<f64>,
-    /// already_reached, rate, contributions_suffice, impossible, past_date, no_target_date.
+    /// already_reached, rate, contributions_suffice, impossible, past_date, no_target_date,
+    /// negative_value.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub required_return_kind: Option<String>,
     /// The annual return needed to reach the target on time with the planned contributions.

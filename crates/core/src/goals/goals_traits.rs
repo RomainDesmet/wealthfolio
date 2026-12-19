@@ -1,7 +1,7 @@
 //! Goal service and repository trait definitions.
 
 use crate::errors::Result;
-use crate::goals::goal_insights::{GoalsInsights, MonthlySpendingReference};
+use crate::goals::goal_insights::{GoalDefaults, GoalsInsights, MonthlySpendingReference};
 use crate::goals::goals_model::{
     AccountValuationMap, Goal, GoalFundingRule, GoalFundingRuleInput, GoalPlan, GoalSummaryUpdate,
     GoalUpdate, NewGoal, PreparedRetirementSimulationInput, SaveGoalPlan,
@@ -93,10 +93,27 @@ pub trait GoalServiceTrait: Send + Sync {
         valuation_map: &AccountValuationMap,
     ) -> Result<SaveUpOverview>;
 
+    /// The overview with the Treasury tab's average month already read: a list of goals
+    /// reads it once, not once per emergency fund.
+    async fn compute_save_up_overview_with_spending(
+        &self,
+        goal_id: &str,
+        valuation_map: &AccountValuationMap,
+        _spending: Option<&MonthlySpendingReference>,
+    ) -> Result<SaveUpOverview> {
+        self.compute_save_up_overview(goal_id, valuation_map).await
+    }
+
     /// The Spending tab's average monthly spending, which sizes an emergency fund.
     /// `None` without a spending source or a complete month of spending.
     async fn monthly_spending_reference(&self) -> Result<Option<MonthlySpendingReference>> {
         Ok(None)
+    }
+
+    /// What a new goal starts from: the average monthly spending and the default return
+    /// of each type of savings plan. Light: no goal is computed.
+    async fn goal_defaults(&self) -> GoalDefaults {
+        crate::goals::goal_insights::compute_goal_defaults(self).await
     }
 
     /// Status, required return and next step of every active and achieved goal.

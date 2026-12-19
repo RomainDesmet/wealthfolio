@@ -744,7 +744,6 @@
     "hint_expected_annual_return": "Ponlo al 0% para objetivos de efectivo puro",
     "per_month_suffix": "/mes",
     "your_target_date": "tu fecha objetivo",
-    "status_setup_needed": "Configuración necesaria",
     "headline_setup_prefix": "Define un objetivo para",
     "headline_setup_emphasis": "seguir",
     "headline_setup_suffix": " {{title}}.",
@@ -996,13 +995,14 @@
       "reached": "El importe objetivo está reunido.",
       "marked_achieved": "Marcado como alcanzado: su valor queda fijado.",
       "projected_share": "A este ritmo, alcanza el {{percent}} del objetivo en la fecha prevista.",
-      "completion_date": "A este ritmo, el objetivo se alcanza en {{date}}.",
-      "never_reached": "A este ritmo, el objetivo nunca se alcanza.",
       "past_due": "La fecha prevista ha pasado con el {{percent}} del objetivo reunido.",
       "success_probability": "En el {{percent}} de los mercados simulados, el plan dura hasta los {{age}} años.",
       "no_target": "No hay importe objetivo definido.",
       "no_plan": "El plan de jubilación aún no está completado.",
-      "valuation_unavailable": "El valor de una cuenta asociada no está disponible (falta un precio o un tipo de cambio)."
+      "valuation_unavailable": "El valor de una cuenta asociada no está disponible (falta un precio o un tipo de cambio).",
+      "no_target_date": "Sin fecha objetivo no se puede juzgar el ritmo: añade una fecha objetivo.",
+      "no_target_date_completion": "A este ritmo, el objetivo se alcanzaría en {{date}}; añade una fecha objetivo para juzgar el ritmo.",
+      "plan_to_fix": "El plan de este objetivo contiene un valor no válido: hay que corregirlo."
     },
     "required_return": {
       "label": "Rentabilidad necesaria",
@@ -1013,7 +1013,8 @@
       "already_reached": "Ya alcanzado",
       "past_date": "Fecha prevista superada",
       "no_target_date": "Sin fecha objetivo",
-      "not_applicable": "—"
+      "not_applicable": "—",
+      "negative_value": "No calculable: el valor actual es negativo"
     },
     "per_month": "{{amount}}/mes",
     "metric": {
@@ -1021,7 +1022,7 @@
       "required_monthly": "Aportación mensual necesaria",
       "planned_monthly": "Prevista: {{amount}}",
       "success_probability": "Probabilidad de éxito",
-      "success_probability_detail": "Parte de los 2.000 mercados simulados en los que el plan se sostiene",
+      "success_probability_detail": "Parte de los 5.000 mercados simulados en los que el plan se sostiene",
       "projected_share": "Proyectado a la fecha prevista",
       "projected_share_detail": "Parte del objetivo en {{date}}",
       "completion": "Alcance proyectado",
@@ -1040,7 +1041,8 @@
       "keep_pace_ahead": "Al ritmo actual, el objetivo se alcanza en {{date}}, antes de la fecha prevista.",
       "keep_pace_undated": "Al ritmo actual, el objetivo sigue su trayectoria.",
       "open_retirement_plan": "Los escenarios y las palancas están en el plan de jubilación de abajo.",
-      "check_valuations": "El centro de salud indica qué precio o tipo de cambio falta."
+      "check_valuations": "El centro de salud indica qué precio o tipo de cambio falta.",
+      "fix_plan": "Abrir el plan y guardarlo con valores válidos recalcula el objetivo."
     },
     "emergency": {
       "field_months": "Meses de gastos",
