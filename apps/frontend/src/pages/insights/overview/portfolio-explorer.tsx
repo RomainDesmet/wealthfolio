@@ -1,10 +1,14 @@
-import { localizeAllocation } from "@/lib/taxonomy-labels";
+import { getCategoryLabel, localizeAllocation } from "@/lib/taxonomy-labels";
+import { CRYPTO_COLOR, mergeContributors, UNCOVERED_COLOR } from "@/lib/exposure";
 import type { TFunction } from "i18next";
 import { useAccountsSimplePerformance } from "@/hooks/use-accounts-simple-performance";
 import type {
   Account,
   AccountValueSource,
+  ExposureBreakdown,
+  ExposureContributor,
   Holding,
+  LookThroughExposure,
   PortfolioAllocations,
   TaxonomyAllocation,
 } from "@/lib/types";
@@ -15,9 +19,13 @@ import {
   Icons,
   PrivacyAmount,
   Skeleton,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   useNumberFormatting,
 } from "@wealthfolio/ui";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactElement } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   fallbackPalette,
@@ -30,7 +38,9 @@ import {
   buildBreakdownTree,
   currencyLensItems,
   OTHER_COLOR,
+  paletteColor,
   toBreakdownNodes,
+  withSyntheticRows,
   type BreakdownNode,
 } from "./allocation-derivations";
 import { LensSwitcher } from "./lens-switcher";
@@ -42,10 +52,15 @@ interface PortfolioExplorerProps {
   /** In-scope account ids — drives per-account valuations for the Accounts/Groups lenses. */
   accountIds?: string[];
   accountValuations?: AccountValueSource[];
+  /** Country and sector exposure inside funds; drives the Countries lens and the coverage line. */
+  exposure?: LookThroughExposure;
   currency: string;
   isLoading?: boolean;
   onOpenAllocation: (allocation: TaxonomyAllocation, categoryId?: string) => void;
 }
+
+/** Where fund compositions are imported and corrected. */
+export const EXPOSURE_SETTINGS_PATH = "/settings/taxonomies/exposure";
 
 interface Lens {
   key: string;
@@ -56,6 +71,10 @@ interface Lens {
   count?: number;
   /** Taxonomy backing the lens; when present, leaf rows open the detail sheet. */
   allocation?: TaxonomyAllocation;
+  /** Look-through lens (sectors, countries, regions): its coverage of the invested value. */
+  lookThrough?: { breakdown: ExposureBreakdown; totalValue: number };
+  /** Assets behind each row, by row id (look-through lenses). */
+  contributors?: Map<string, ExposureContributor[]>;
 }
 
 function sumOfCategories(allocation: TaxonomyAllocation | undefined): number {
@@ -75,9 +94,12 @@ function collapseWeights(
   topN: number,
   otherLabel: string,
 ): BreakdownNode[] {
-  if (nodes.length <= topN + 1) return nodes;
-  const top = nodes.slice(0, topN);
-  const rest = nodes.slice(topN);
+  // "Not covered" and crypto rows stay visible and last: they are not small categories.
+  const real = nodes.filter((node) => !node.synthetic);
+  const synthetic = nodes.filter((node) => node.synthetic);
+  if (real.length <= topN + 1) return nodes;
+  const top = real.slice(0, topN);
+  const rest = real.slice(topN);
   return [
     ...top,
     {
@@ -88,7 +110,147 @@ function collapseWeights(
       color: OTHER_COLOR,
       depth: 0,
     },
+    ...synthetic,
   ];
+}
+
+function realCount(nodes: BreakdownNode[]): number {
+  return nodes.filter((node) => !node.synthetic).length;
+}
+
+/** Lens rows from a look-through breakdown, flat (one row per country). */
+function exposureNodes(
+  breakdown: ExposureBreakdown,
+  taxonomyId: string,
+  t: TFunction,
+): BreakdownNode[] {
+  return withSyntheticRows(
+    breakdown.categories
+      .filter((category) => category.value > 0)
+      .map((category, index) => ({
+        id: category.categoryId,
+        name: getCategoryLabel(t, taxonomyId, category.categoryId, category.categoryName),
+        value: category.value,
+        percentage: category.percentage,
+        color: paletteColor(index),
+        depth: 0,
+      })),
+  );
+}
+
+function contributorsById(breakdown: ExposureBreakdown): Map<string, ExposureContributor[]> {
+  return new Map(
+    breakdown.categories.map((category) => [category.categoryId, category.contributors]),
+  );
+}
+
+/** Region rows gather their countries' contributors; country rows keep their own. */
+function regionContributors(countries: ExposureBreakdown): Map<string, ExposureContributor[]> {
+  const map = contributorsById(countries);
+  const byGroup = new Map<string, typeof countries.categories>();
+  for (const category of countries.categories) {
+    const group = category.groupId ?? category.categoryId;
+    byGroup.set(group, [...(byGroup.get(group) ?? []), category]);
+  }
+  for (const [group, categories] of byGroup) {
+    if (!map.has(group) || categories.length > 1) map.set(group, mergeContributors(categories));
+  }
+  return map;
+}
+
+const TOOLTIP_CONTRIBUTORS = 5;
+
+/** Which holdings make up a look-through row, as shares of the row (no amounts). */
+function ContributorsTooltip({
+  contributors,
+  total,
+  children,
+}: {
+  contributors: ExposureContributor[];
+  total: number;
+  children: ReactElement;
+}) {
+  const { t } = useTranslation();
+  const numbers = useNumberFormatting();
+  const shown = contributors.slice(0, TOOLTIP_CONTRIBUTORS);
+  const hidden = contributors.length - shown.length;
+  return (
+    <Tooltip>
+      <TooltipTrigger delay={250} render={children} />
+      <TooltipContent side="top" align="start" className="max-w-72 px-3 py-2">
+        <div className="mb-1 font-semibold">{t("insights:insights.explorer.contributors")}</div>
+        <ul className="space-y-0.5">
+          {shown.map((contributor) => (
+            <li key={contributor.assetId} className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate">{contributor.name || contributor.symbol}</span>
+              <span className="shrink-0 tabular-nums opacity-80">
+                {numbers.formatPercent(total > 0 ? contributor.value / total : 0, { digits: 0 })}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {hidden > 0 && (
+          <div className="mt-1 opacity-70">
+            {t("insights:insights.explorer.contributors_more", { count: hidden })}
+          </div>
+        )}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** How much of the invested value a look-through lens describes, with a way to complete it. */
+function CoverageLine({
+  breakdown,
+  totalValue,
+}: {
+  breakdown: ExposureBreakdown;
+  totalValue: number;
+}) {
+  const { t } = useTranslation();
+  const numbers = useNumberFormatting();
+  if (totalValue <= 0) return null;
+  // Same precision as the rows below, so the line and the list agree.
+  const share = (value: number) => numbers.formatPercent(value / totalValue, { digits: 1 });
+  return (
+    <div className="text-muted-foreground mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+      <span className="inline-flex items-center gap-1">
+        <Icons.Eye className="size-3.5" aria-hidden="true" />
+        {t("insights:insights.explorer.look_through", { covered: share(breakdown.coveredValue) })}
+      </span>
+      {breakdown.uncoveredValue > 0 && (
+        <span className="inline-flex items-center gap-1">
+          <span
+            className="inline-block size-2.5 rounded-sm"
+            style={{ background: UNCOVERED_COLOR }}
+            aria-hidden="true"
+          />
+          {t("insights:insights.explorer.not_covered_share", {
+            share: share(breakdown.uncoveredValue),
+          })}
+        </span>
+      )}
+      {breakdown.cryptoValue > 0 && (
+        <span className="inline-flex items-center gap-1">
+          <span
+            className="inline-block size-2.5 rounded-sm"
+            style={{ background: CRYPTO_COLOR }}
+            aria-hidden="true"
+          />
+          {t("insights:insights.explorer.crypto_share", { share: share(breakdown.cryptoValue) })}
+        </span>
+      )}
+      <Link
+        to={EXPOSURE_SETTINGS_PATH}
+        className="text-foreground/80 hover:text-foreground ms-auto inline-flex items-center gap-0.5 font-medium underline-offset-2 hover:underline"
+      >
+        {breakdown.uncoveredValue > 0
+          ? t("insights:insights.explorer.complete_compositions")
+          : t("insights:insights.explorer.manage_compositions")}
+        <Icons.ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+      </Link>
+    </div>
+  );
 }
 
 function SegmentedBar({ nodes }: { nodes: BreakdownNode[] }) {
@@ -103,7 +265,14 @@ function SegmentedBar({ nodes }: { nodes: BreakdownNode[] }) {
   const labelColors = useMemo(
     () =>
       readableLabelColors(
-        nodes.map((node) => node.color),
+        // A textured fill is read by its base colour.
+        nodes.map((node) =>
+          node.synthetic === "crypto"
+            ? "var(--chart-stone)"
+            : node.synthetic === "uncovered"
+              ? "var(--muted)"
+              : node.color,
+        ),
         palette,
       ),
     [nodes, palette],
@@ -156,6 +325,21 @@ function taxonomyLens(
   };
 }
 
+/** Adds the look-through coverage and contributors to a sector or country lens. */
+function lookThroughLens(
+  lens: Lens,
+  exposure: LookThroughExposure | undefined,
+  breakdown: ExposureBreakdown | undefined,
+  contributors: Map<string, ExposureContributor[]> | undefined,
+): Lens {
+  return {
+    ...lens,
+    nodes: withSyntheticRows(lens.nodes),
+    lookThrough: exposure && breakdown ? { breakdown, totalValue: exposure.totalValue } : undefined,
+    contributors,
+  };
+}
+
 /** Accounts lens: rows are groups, so the count has to reach through to the accounts. */
 function accountsLens(label: string, unit: string, nodes: BreakdownNode[]): Lens {
   return {
@@ -174,6 +358,7 @@ export function PortfolioExplorer({
   accounts,
   accountIds,
   accountValuations,
+  exposure,
   currency,
   isLoading,
   onOpenAllocation,
@@ -207,19 +392,45 @@ export function PortfolioExplorer({
         t("insights:insights.explorer.unit_accounts"),
         accountTreeWeights(accountValues, scopedAccounts),
       ),
-      taxonomyLens(
-        "sectors",
-        t("insights:insights.explorer.lens_sectors"),
-        t("insights:insights.explorer.unit_sectors"),
-        allocations?.sectors,
-        t,
+      lookThroughLens(
+        taxonomyLens(
+          "sectors",
+          t("insights:insights.explorer.lens_sectors"),
+          t("insights:insights.explorer.unit_sectors"),
+          allocations?.sectors,
+          t,
+        ),
+        exposure,
+        exposure?.sectors,
+        exposure ? contributorsById(exposure.sectors) : undefined,
       ),
-      taxonomyLens(
-        "regions",
-        t("insights:insights.explorer.lens_regions"),
-        t("insights:insights.explorer.unit_regions"),
-        allocations?.regions,
-        t,
+      ...(exposure
+        ? [
+            lookThroughLens(
+              {
+                key: "countries",
+                label: t("insights:insights.explorer.lens_countries"),
+                unit: t("insights:insights.explorer.unit_countries"),
+                nodes: exposureNodes(exposure.countries, "regions", t),
+                allocation: allocations?.regions,
+              },
+              exposure,
+              exposure.countries,
+              contributorsById(exposure.countries),
+            ),
+          ]
+        : []),
+      lookThroughLens(
+        taxonomyLens(
+          "regions",
+          t("insights:insights.explorer.lens_regions"),
+          t("insights:insights.explorer.unit_regions"),
+          allocations?.regions,
+          t,
+        ),
+        exposure,
+        exposure?.countries,
+        exposure ? regionContributors(exposure.countries) : undefined,
       ),
       taxonomyLens(
         "risk",
@@ -257,7 +468,7 @@ export function PortfolioExplorer({
       }
     }
     return list;
-  }, [allocations, holdings, scopedAccounts, accountValues, t]);
+  }, [allocations, holdings, scopedAccounts, accountValues, exposure, t]);
 
   const active = lenses.find((l) => l.key === activeKey) ?? lenses[0];
 
@@ -287,9 +498,9 @@ export function PortfolioExplorer({
   }
 
   const total = sumValue(active.nodes);
-  const collapsible = active.nodes.length > COLLAPSED_TOP_N + 1;
+  const collapsible = realCount(active.nodes) > COLLAPSED_TOP_N + 1;
   const otherLabel = t("insights:insights.explorer.other_units", {
-    count: active.nodes.length - COLLAPSED_TOP_N,
+    count: realCount(active.nodes) - COLLAPSED_TOP_N,
   });
   const barWeights = collapsible
     ? collapseWeights(active.nodes, COLLAPSED_TOP_N, otherLabel)
@@ -313,6 +524,7 @@ export function PortfolioExplorer({
           }
         : undefined;
 
+    const contributors = active.contributors?.get(node.id);
     const row = (
       <div
         key={node.id}
@@ -344,12 +556,18 @@ export function PortfolioExplorer({
           ) : (
             <span className="w-3.5 shrink-0" />
           )}
-          <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: node.color }} />
+          <span
+            className={cn(
+              "h-3 w-3 shrink-0 rounded-sm",
+              node.synthetic === "uncovered" && "ring-muted-foreground/40 ring-1 ring-inset",
+            )}
+            style={{ background: node.color }}
+          />
           <span
             className={cn(
               "truncate text-sm",
               node.depth ? "text-muted-foreground font-medium" : "text-foreground font-semibold",
-              isOther && "text-muted-foreground font-medium",
+              (isOther || node.synthetic) && "text-muted-foreground font-medium",
             )}
           >
             {node.name}
@@ -367,10 +585,17 @@ export function PortfolioExplorer({
       </div>
     );
 
+    const shown = contributors?.length ? (
+      <ContributorsTooltip key={node.id} contributors={contributors} total={node.value}>
+        {row}
+      </ContributorsTooltip>
+    ) : (
+      row
+    );
     if (hasChildren && isOpen) {
-      return [row, ...(node.children ?? []).flatMap((child) => renderNode(child))];
+      return [shown, ...(node.children ?? []).flatMap((child) => renderNode(child))];
     }
-    return [row];
+    return [shown];
   }
 
   return (
@@ -398,10 +623,16 @@ export function PortfolioExplorer({
             <span className="text-sm font-bold">{active.label}</span>
             <span className="text-muted-foreground text-xs tabular-nums">
               <PrivacyAmount value={total} currency={currency} /> ·{" "}
-              {active.count ?? active.nodes.length} {active.unit}
+              {active.count ?? realCount(active.nodes)} {active.unit}
             </span>
           </div>
           <SegmentedBar nodes={barWeights} />
+          {active.lookThrough && (
+            <CoverageLine
+              breakdown={active.lookThrough.breakdown}
+              totalValue={active.lookThrough.totalValue}
+            />
+          )}
           <div className="mt-4 mb-1 flex items-baseline justify-between">
             <span className="text-muted-foreground text-2xs font-semibold tracking-wider uppercase">
               {collapsible && !showAll

@@ -762,5 +762,7 @@
       "cat_income_tax_refund": "Rimborso fiscale"
     }
   },
-  "unknown": "Sconosciuto"
+  "unknown": "Sconosciuto",
+  "crypto": "Cripto",
+  "not_covered": "Non coperto"
 }

@@ -654,6 +654,7 @@ impl TaxonomyRepositoryTrait for TaxonomyRepository {
                     .set((
                         asset_taxonomy_assignments::weight.eq(&db.weight),
                         asset_taxonomy_assignments::source.eq(&db.source),
+                        asset_taxonomy_assignments::as_of.eq(&db.as_of),
                     ))
                     .returning(AssetTaxonomyAssignmentDB::as_returning())
                     .get_result(tx.conn())
@@ -836,5 +837,56 @@ mod tests {
             .expect("get category")
             .expect("category exists");
         assert_eq!(stored.parent_id, None);
+    }
+
+    #[tokio::test]
+    async fn imported_weights_keep_their_composition_date() {
+        let (repo, _dir) = setup_repo();
+        diesel::sql_query(
+            "INSERT INTO assets (id, kind, quote_mode, quote_ccy) \
+             VALUES ('fund', 'INVESTMENT', 'MARKET', 'EUR')",
+        )
+        .execute(&mut get_connection(&repo.pool).expect("connection"))
+        .expect("insert asset");
+        let as_of = chrono::NaiveDate::from_ymd_opt(2026, 11, 30);
+        let new = |category_id: &str, weight: i32| NewAssetTaxonomyAssignment {
+            id: None,
+            asset_id: "fund".to_string(),
+            taxonomy_id: "regions".to_string(),
+            category_id: category_id.to_string(),
+            weight,
+            source: "import".to_string(),
+            as_of,
+        };
+
+        repo.replace_asset_assignments(
+            "fund",
+            "regions",
+            vec![new("country_US", 7000), new("country_JP", 600)],
+        )
+        .await
+        .expect("replace assignments");
+
+        let stored = repo.get_asset_assignments("fund").expect("assignments");
+        assert_eq!(stored.len(), 2);
+        assert!(stored
+            .iter()
+            .all(|row| row.as_of == as_of && row.source == "import"));
+
+        // A manual edit of one weight drops the date: it no longer describes a composition.
+        repo.upsert_assignment(NewAssetTaxonomyAssignment {
+            source: "manual".to_string(),
+            as_of: None,
+            ..new("country_US", 7500)
+        })
+        .await
+        .expect("upsert assignment");
+        let us = repo
+            .get_asset_assignments("fund")
+            .expect("assignments")
+            .into_iter()
+            .find(|row| row.category_id == "country_US")
+            .expect("country_US");
+        assert_eq!((us.weight, us.as_of), (7500, None));
     }
 }

@@ -36,7 +36,18 @@
       "breakdown": "Répartition",
       "top_units": "Les {{count}} principaux éléments",
       "show_less": "Afficher moins",
-      "show_all": "Tout afficher"
+      "show_all": "Tout afficher",
+      "lens_countries": "Pays",
+      "unit_countries": "pays",
+      "contributors": "Lignes qui y contribuent",
+      "contributors_more_one": "et {{count}} autre",
+      "contributors_more_many": "et {{count}} autres",
+      "contributors_more_other": "et {{count}} autres",
+      "look_through": "Fonds vus de l'intérieur : {{covered}} identifiés",
+      "not_covered_share": "Non couvert {{share}}",
+      "crypto_share": "Crypto {{share}}",
+      "complete_compositions": "Compléter les compositions",
+      "manage_compositions": "Compositions des fonds"
     },
     "rails": {
       "target_allocation": "Répartition cible",
@@ -162,7 +173,31 @@
     "other_holdings_one": "{{count}} autre position",
     "other_holdings_many": "{{count}} autres positions",
     "other_holdings_other": "{{count}} autres positions",
-    "holdings_unavailable": "Le graphique des positions nécessite des valeurs positives et un portefeuille sans positions à découvert."
+    "holdings_unavailable": "Le graphique des positions nécessite des valeurs positives et un portefeuille sans positions à découvert.",
+    "score": {
+      "description": "Dans quelle mesure les lignes investies sont réparties (hors liquidités), calculé localement. Les pays et secteurs regardent à l'intérieur des fonds et ne comptent que la part dont la composition est connue.",
+      "equal_lines_one": "ligne de même poids",
+      "equal_lines_many": "lignes de même poids",
+      "equal_lines_other": "lignes de même poids",
+      "sentence_one": "Sur {{count}} ligne investie (hors liquidités)",
+      "sentence_many": "Sur {{count}} lignes investies (hors liquidités)",
+      "sentence_other": "Sur {{count}} lignes investies (hors liquidités)",
+      "top_ten": "10 premières lignes",
+      "top_ten_hint_one": "Part de la valeur investie dans la plus grosse ligne ({{count}} ligne en tout).",
+      "top_ten_hint_many": "Part de la valeur investie dans les {{count}} plus grosses lignes.",
+      "top_ten_hint_other": "Part de la valeur investie dans les {{count}} plus grosses lignes.",
+      "countries": "Pays équivalents",
+      "sectors": "Secteurs équivalents",
+      "countries_total_one": "Réparti sur {{count}} pays",
+      "countries_total_many": "Réparti sur {{count}} pays",
+      "countries_total_other": "Réparti sur {{count}} pays",
+      "sectors_total_one": "Réparti sur {{count}} secteur",
+      "sectors_total_many": "Réparti sur {{count}} secteurs",
+      "sectors_total_other": "Réparti sur {{count}} secteurs",
+      "largest_of": "Le plus important : {{name}}, {{share}}",
+      "covered_part": "Mesuré sur les {{share}} de la valeur investie dont la composition est connue",
+      "no_composition": "Aucune composition de fonds pour l'instant : à importer dans Paramètres › Classifications › Exposition des fonds."
+    }
   },
   "customize": {
     "edit": "Personnaliser",

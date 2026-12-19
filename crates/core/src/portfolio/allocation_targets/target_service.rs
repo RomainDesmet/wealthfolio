@@ -836,6 +836,7 @@ mod tests {
                 source: assignment.source,
                 created_at: chrono::Utc::now().naive_utc(),
                 updated_at: chrono::Utc::now().naive_utc(),
+                as_of: None,
             })
         }
 
@@ -857,6 +858,7 @@ mod tests {
                     source: assignment.source,
                     created_at: now,
                     updated_at: now,
+                    as_of: assignment.as_of,
                 })
                 .collect())
         }

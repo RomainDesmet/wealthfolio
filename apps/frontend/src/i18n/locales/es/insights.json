@@ -36,7 +36,18 @@
       "breakdown": "Desglose",
       "top_units": "Los {{count}} elementos principales",
       "show_less": "Mostrar menos",
-      "show_all": "Mostrar todo"
+      "show_all": "Mostrar todo",
+      "lens_countries": "Países",
+      "unit_countries": "países",
+      "contributors": "Posiciones que contribuyen",
+      "contributors_more_one": "y {{count}} más",
+      "contributors_more_many": "y {{count}} más",
+      "contributors_more_other": "y {{count}} más",
+      "look_through": "Fondos vistos por dentro: {{covered}} identificado",
+      "not_covered_share": "No cubierto {{share}}",
+      "crypto_share": "Cripto {{share}}",
+      "complete_compositions": "Completar las composiciones",
+      "manage_compositions": "Composiciones de los fondos"
     },
     "rails": {
       "target_allocation": "Asignación objetivo",
@@ -162,7 +173,31 @@
     "other_holdings_one": "{{count}} otra posición",
     "other_holdings_many": "{{count}} otras posiciones",
     "other_holdings_other": "{{count}} otras posiciones",
-    "holdings_unavailable": "El gráfico de posiciones requiere valores positivos y una cartera sin posiciones cortas."
+    "holdings_unavailable": "El gráfico de posiciones requiere valores positivos y una cartera sin posiciones cortas.",
+    "score": {
+      "description": "Qué tan repartidas están las posiciones invertidas (sin efectivo), calculado localmente. Países y sectores miran dentro de los fondos y solo cuentan la parte cuya composición se conoce.",
+      "equal_lines_one": "posición de igual peso",
+      "equal_lines_many": "posiciones de igual peso",
+      "equal_lines_other": "posiciones de igual peso",
+      "sentence_one": "Sobre {{count}} posición invertida (sin efectivo)",
+      "sentence_many": "Sobre {{count}} posiciones invertidas (sin efectivo)",
+      "sentence_other": "Sobre {{count}} posiciones invertidas (sin efectivo)",
+      "top_ten": "10 mayores posiciones",
+      "top_ten_hint_one": "Parte del valor invertido en la mayor posición ({{count}} en total).",
+      "top_ten_hint_many": "Parte del valor invertido en las {{count}} mayores posiciones.",
+      "top_ten_hint_other": "Parte del valor invertido en las {{count}} mayores posiciones.",
+      "countries": "Países equivalentes",
+      "sectors": "Sectores equivalentes",
+      "countries_total_one": "Repartido en {{count}} país",
+      "countries_total_many": "Repartido en {{count}} países",
+      "countries_total_other": "Repartido en {{count}} países",
+      "sectors_total_one": "Repartido en {{count}} sector",
+      "sectors_total_many": "Repartido en {{count}} sectores",
+      "sectors_total_other": "Repartido en {{count}} sectores",
+      "largest_of": "El mayor: {{name}}, {{share}}",
+      "covered_part": "Medido sobre el {{share}} del valor invertido con composición conocida",
+      "no_composition": "Aún no hay composición de fondos: impórtela en Ajustes › Clasificaciones › Exposición de los fondos."
+    }
   },
   "customize": {
     "edit": "Personalizar",

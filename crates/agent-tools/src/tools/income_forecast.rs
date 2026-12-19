@@ -46,6 +46,8 @@ struct PaymentDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     cadence: Option<PaymentCadence>,
     account_name: String,
+    /// The holding's name, or the bank's wording for interest (none when it gave none).
+    #[serde(skip_serializing_if = "String::is_empty")]
     label: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     symbol: Option<String>,
@@ -67,7 +69,7 @@ impl AgentTool for GetIncomeForecast {
     }
 
     fn description(&self) -> &'static str {
-        "Passive income expected over the next twelve months (the current month's remaining days and the eleven after it), month by month and payment by payment, in the base currency: interest from the savings accounts' recurring interest payments, dividends from each holding's past dividends and the quantity held today. Each payment is either confirmed (an announced dividend, a dividend whose ex-date has passed, or a payment already recorded with a date to come) or estimated (extrapolated from past payments). Present estimates as estimates, never as certain, and give no investment advice. dividendLookupsFailed lists holdings whose dividends could not be checked."
+        "Passive income expected over the next twelve months (from tomorrow: the current month's remaining days and the eleven after it, or the twelve after it on a month's last day), month by month and payment by payment, in the base currency: interest from the savings accounts' recurring interest payments, dividends from each holding's past dividends and the quantity held today. Each payment is either confirmed (an announced dividend, a dividend whose ex-date has passed, or a payment already recorded with a date to come) or estimated (extrapolated from past payments). Dividends are before withholding tax when they come from market data or the withholding is recorded, as recorded otherwise. Present estimates as estimates, never as certain, and give no investment advice. dividendLookupsFailed lists holdings whose dividends could not be checked."
     }
 
     fn input_schema(&self) -> Value {

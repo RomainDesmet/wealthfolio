@@ -762,5 +762,7 @@
       "cat_income_reimbursements": "Reembolsos"
     }
   },
-  "unknown": "Desconhecido"
+  "unknown": "Desconhecido",
+  "crypto": "Cripto",
+  "not_covered": "Não coberto"
 }

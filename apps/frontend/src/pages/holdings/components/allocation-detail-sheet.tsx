@@ -17,6 +17,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { getHoldingsByAllocation } from "@/adapters";
 import { namedChild, namedChildren } from "@/lib/allocation-children";
+import { syntheticCategoryColor, syntheticLast } from "@/lib/exposure";
 import { TickerAvatar } from "@/components/ticker-avatar";
 import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
 import { useEffectOnChange } from "@/hooks/use-effect-on-change";
@@ -194,7 +195,10 @@ export function AllocationDetailSheet({
     [onOpenChange],
   );
 
-  const categories = allocation?.categories ?? [];
+  // Crypto and the not-covered share come last, in their own fills, as in the Insights lenses.
+  const categories = useMemo(() => syntheticLast(allocation?.categories ?? []), [allocation]);
+  const rowColor = (category: CategoryAllocation, index: number) =>
+    syntheticCategoryColor(category.categoryId) ?? chartSliceColor(index);
   const hasData = categories.length > 0;
   const displayAllocation = useMemo(
     () => (allocation ? localizeAllocation(t, allocation) : undefined),
@@ -213,7 +217,10 @@ export function AllocationDetailSheet({
         (child) => child.categoryId === selectedCategoryId,
       ),
   );
-  const selectedColor = selectedIndex >= 0 ? chartSliceColor(selectedIndex) : undefined;
+  const selectedColor =
+    selectedIndex >= 0 && !syntheticCategoryColor(categories[selectedIndex].categoryId)
+      ? chartSliceColor(selectedIndex)
+      : undefined;
 
   return (
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
@@ -275,7 +282,7 @@ export function AllocationDetailSheet({
                       {/* Color dot + name */}
                       <div
                         className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: chartSliceColor(idx) }}
+                        style={{ background: rowColor(category, idx) }}
                       />
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">
                         {getCategoryLabel(

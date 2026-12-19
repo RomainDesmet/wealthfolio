@@ -61,8 +61,18 @@ describe("built-in taxonomy labels", () => {
 
   it("uses synthetic identity, rather than a name, for unknown allocations", () => {
     const t = i18n.getFixedT("zh");
-    expect(getCategoryLabel(t, "regions", "__UNKNOWN__", "Unknown")).toBe("未知");
+    expect(getCategoryLabel(t, "asset_classes", "__UNKNOWN__", "Unknown")).toBe("未知");
     expect(getCategoryLabel(t, "custom_groups", "my-category", "Unknown")).toBe("Unknown");
+  });
+
+  it("names the look-through rows: funds not yet covered and crypto apart", () => {
+    const t = i18n.getFixedT("en");
+    expect(getCategoryLabel(t, "regions", "__UNKNOWN__", "Unknown")).toBe("Not covered");
+    expect(getCategoryLabel(t, "industries_gics", "__UNKNOWN__", "Unknown")).toBe("Not covered");
+    expect(getCategoryLabel(t, "asset_classes", "__UNKNOWN__", "Unknown")).toBe("Unknown");
+    expect(getCategoryLabel(i18n.getFixedT("zh"), "regions", "__CRYPTO__", "Crypto")).toBe(
+      "加密资产",
+    );
   });
 
   it("creates a localized view without changing nested data, IDs, colors, or amounts", () => {

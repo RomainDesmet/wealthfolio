@@ -159,7 +159,7 @@
     "dismissed_many": "{{count}} operazioni escluse",
     "dismissed_other": "{{count}} operazioni escluse",
     "restore": "Ripristina",
-    "honesty": "Una stima, non una certezza: le operazioni regolari trovate nello storico (stessa descrizione, importo simile, ritmo settimanale, mensile o annuale), più come si è mosso di solito il resto sullo stesso numero di giorni nell'ultimo anno. La banda mostra dove sono rimasti otto periodi su dieci della stessa durata.",
+    "honesty": "Una stima, non una certezza: le operazioni regolari trovate nello storico (stessa descrizione, importo simile, ritmo settimanale, mensile o annuale), più come si è mosso di solito il resto sullo stesso numero di giorni nell'ultimo anno. I trasferimenti tra i suoi conti (verso il risparmio e ritorno) restano fuori da questo andamento abituale: li decide lei. La banda mostra dove sono rimasti otto periodi su dieci della stessa durata.",
     "alertExpected": "{{account}} potrebbe scendere sotto zero verso il {{date}} se le operazioni abituali si ripetono.",
     "alertPossible": "Il denaro di tutti i giorni potrebbe scendere sotto zero verso il {{date}} nella parte bassa dell'intervallo probabile.",
     "noRange": "Meno di un mese di storico: ancora nessun intervallo, solo le operazioni regolari."

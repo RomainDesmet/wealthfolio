@@ -2153,9 +2153,11 @@ export interface AssetTaxonomyAssignment {
   taxonomyId: string;
   categoryId: string;
   weight: number; // basis points: 10000 = 100%
-  source: string; // "manual", "provider", "inferred"
+  source: string; // "manual", "AUTO" (provider profile), "import" (fund composition file), "ai"
   createdAt: string;
   updatedAt: string;
+  /** ISO date (YYYY-MM-DD) the weights describe, e.g. an issuer's composition date. */
+  asOf?: string | null;
 }
 
 /**
@@ -2197,6 +2199,8 @@ export interface NewAssetTaxonomyAssignment {
   categoryId: string;
   weight: number; // basis points: 10000 = 100%
   source: string;
+  /** ISO date (YYYY-MM-DD) the weights describe. */
+  asOf?: string | null;
 }
 
 /**
@@ -2287,6 +2291,69 @@ export interface PortfolioAllocations {
   securityTypes: TaxonomyAllocation;
   customGroups: TaxonomyAllocation[];
   totalValue: number;
+}
+
+/** Look-through exposure: the invested portfolio by country and sector, inside funds. */
+export type ExposureAssetKind = "fund" | "stock" | "crypto" | "other";
+
+export interface ExposureCoverage {
+  /** Share of the asset the classification describes, 0–1. */
+  covered: number;
+  categories: number;
+  /** "import", "manual", "AUTO", "ai"… */
+  sources: string[];
+  /** Oldest composition date (YYYY-MM-DD) among the weights that carry one. */
+  asOf?: string | null;
+  /** A fund's automatic country (one country, often its domicile) was set aside. */
+  autoIgnored?: boolean;
+}
+
+export interface AssetExposure {
+  assetId: string;
+  symbol: string;
+  name: string;
+  exchangeMic?: string | null;
+  kind: ExposureAssetKind;
+  value: number;
+  countries: ExposureCoverage;
+  sectors: ExposureCoverage;
+}
+
+export interface ExposureContributor {
+  assetId: string;
+  symbol: string;
+  name: string;
+  value: number;
+}
+
+export interface ExposureCategory {
+  categoryId: string;
+  categoryName: string;
+  color: string;
+  /** Continent of a country. */
+  groupId?: string | null;
+  groupName?: string | null;
+  value: number;
+  /** Share of the invested total, 0–100. */
+  percentage: number;
+  contributors: ExposureContributor[];
+}
+
+export interface ExposureBreakdown {
+  taxonomyId: string;
+  /** Real categories first, then the "__UNKNOWN__" (not covered) and "__CRYPTO__" rows. */
+  categories: ExposureCategory[];
+  coveredValue: number;
+  uncoveredValue: number;
+  cryptoValue: number;
+}
+
+export interface LookThroughExposure {
+  currency: string;
+  totalValue: number;
+  countries: ExposureBreakdown;
+  sectors: ExposureBreakdown;
+  assets: AssetExposure[];
 }
 
 export interface MigrationResult {

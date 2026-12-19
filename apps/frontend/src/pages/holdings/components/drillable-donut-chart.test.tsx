@@ -28,6 +28,26 @@ describe("DrillableDonutChart", () => {
     );
     expect(container.textContent).toContain("Americas");
   });
+
+  it("opens on a real region when crypto is the largest share", () => {
+    const crypto = {
+      categoryId: "__CRYPTO__",
+      categoryName: "Crypto-assets",
+      color: "#878580",
+      value: 900000,
+      percentage: 58,
+    } as TaxonomyAllocation["categories"][number];
+    const { container } = render(
+      <DrillableDonutChart
+        title="Regions"
+        allocation={regions([crypto, AMERICAS])}
+        baseCurrency="USD"
+      />,
+    );
+    // Crypto is listed last, so the first slice and its label are a region.
+    expect(container.textContent).toContain("Americas");
+    expect(container.textContent).not.toContain("Crypto-assets");
+  });
 });
 
 describe("DonutChart center label", () => {

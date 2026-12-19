@@ -73,6 +73,9 @@ pub struct PassiveIncomePayment {
     pub past_max: Option<f64>,
     /// How many past payments the estimate is read from.
     pub past_payments: u32,
+    /// For estimated interest: the amount is the latest payment's, not the usual one (a
+    /// yearly or quarterly rhythm, whose past payments followed older balances and rates).
+    pub amount_from_last: bool,
     /// The Treasury tab's recurring operation, for interest.
     pub recurrence_id: Option<String>,
 }

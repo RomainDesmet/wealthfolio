@@ -880,6 +880,7 @@ fn eval_assignment(
         source: "manual".to_string(),
         created_at: NaiveDateTime::default(),
         updated_at: NaiveDateTime::default(),
+        as_of: None,
     }
 }
 

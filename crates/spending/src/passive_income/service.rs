@@ -1,9 +1,11 @@
 use std::collections::{BTreeMap, HashMap};
+use std::future::Future;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration as StdDuration, Instant};
 
 use anyhow::Result;
 use chrono::{DateTime, Duration, NaiveDate, Utc};
+use futures::stream::{self, StreamExt};
 use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
 use wealthfolio_core::accounts::{Account, AccountRepositoryTrait};
@@ -21,8 +23,8 @@ use wealthfolio_core::utils::time_utils::{
     activity_date_in_user_timezone, parse_user_timezone_or_default, user_today,
 };
 
-use super::dividends::{self, Announcement, PerShare};
-use super::forecast::{assemble, drop_replaced_estimates, horizon_end};
+use super::dividends::{self, Announcement, ComingDividend, PerShare};
+use super::forecast::{assemble, cadence_days, drop_replaced_estimates, horizon_end};
 use super::interest::{InterestSchedule, ReceivedInterest, TreasuryRhythms};
 use super::model::{
     PassiveIncomeForecast, PassiveIncomePayment, PassiveIncomeSource, PaymentStatus,
@@ -39,6 +41,15 @@ const FAILED_LOOKUP_TTL: StdDuration = StdDuration::from_secs(15 * 60);
 /// The dividend history read for a holding: two years and a little, so a yearly payer
 /// shows twice.
 const DIVIDEND_HISTORY_DAYS: i64 = 800;
+/// How long one holding's lookup may take: past it, its dividends are missing, the rest of
+/// the forecast is not held up.
+const LOOKUP_TIMEOUT: StdDuration = StdDuration::from_secs(10);
+/// How many holdings are looked up at the same time.
+const LOOKUPS_AT_ONCE: usize = 4;
+const TIMED_OUT: &str = "the lookup took too long";
+/// A holding traded within these days may have been sold after an ex-date whose payment is
+/// still to come (four months at most from the ex-date to the payment).
+const DIVIDEND_STILL_OWED_DAYS: i64 = 130;
 
 /// A holding's dividends per share and the next one announced, as the providers know them.
 #[derive(Debug, Clone)]
@@ -136,28 +147,24 @@ impl PassiveIncomeService {
             }
         };
 
-        // Interest: the rhythms of the interest received (see `interest`).
+        // Interest: the rhythms of the interest received (see `interest`), and the payments
+        // already recorded with a date to come.
         let since = recurrence_history_start(today);
         let mut received = Vec::new();
-        let mut payments: Vec<PassiveIncomePayment> = Vec::new();
+        let mut recorded = Vec::new();
         for (activity, day) in &dated {
             if activity.effective_type() != "INTEREST" {
                 continue;
             }
             if *day > today {
-                // Already recorded, with a date to come.
                 if *day <= until && is_coming(activity) {
                     let native = decimal_to_f64(activity.amount.unwrap_or_default().abs());
                     if let Some(amount) = to_base(native, &activity.currency) {
-                        payments.push(recorded_payment(
+                        recorded.push(ReceivedInterest {
                             activity,
-                            *day,
-                            PassiveIncomeSource::Interest,
+                            day: *day,
                             amount,
-                            native,
-                            account_name(&activity.account_id),
-                            None,
-                        ));
+                        });
                     }
                 }
                 continue;
@@ -181,14 +188,38 @@ impl PassiveIncomeService {
         let schedule = TreasuryRhythms {
             dismissed: self.treasury.settings().await?.dismissed_recurrences,
         };
-        payments.extend(schedule.coming(&received, today, until, base_currency, &account_name));
+        let interest = schedule.coming(
+            &received,
+            &recorded,
+            today,
+            until,
+            base_currency,
+            &account_name,
+        );
+        let mut payments: Vec<PassiveIncomePayment> = interest.estimates;
+        for (payment, rhythm) in recorded.iter().zip(interest.recorded_rhythms) {
+            let native = decimal_to_f64(payment.activity.amount.unwrap_or_default().abs());
+            payments.push(PassiveIncomePayment {
+                recurrence_id: rhythm,
+                ..recorded_payment(
+                    payment.activity,
+                    payment.day,
+                    PassiveIncomeSource::Interest,
+                    payment.amount,
+                    native,
+                    account_name(&payment.activity.account_id),
+                    None,
+                )
+            });
+        }
 
-        // Dividends: the holdings held today.
+        // Dividends: the holdings held today, and those sold since a dividend they are
+        // still owed (its ex-date passed, or the payment already recorded).
         let snapshots = self
             .snapshot_repo
             .get_all_latest_snapshots(account_ids)
             .map_err(|e| anyhow::anyhow!(e.to_string()))?;
-        let positions = held_positions(&snapshots);
+        let positions = dividend_holdings(held_positions(&snapshots), &dated, today);
         let asset_ids: Vec<String> = {
             let mut ids: Vec<String> = positions.keys().map(|(_, asset)| asset.clone()).collect();
             ids.sort();
@@ -218,15 +249,23 @@ impl PassiveIncomeService {
                     .push((activity, *day));
             }
         }
-        let mut provider: HashMap<String, Result<ProviderDividends, String>> = HashMap::new();
-        for asset in assets.values() {
-            if asks_providers(asset) {
-                provider.insert(
-                    asset.id.clone(),
-                    self.provider_dividends(asset, today).await,
-                );
-            }
-        }
+        let looked_up: Vec<&Asset> = assets
+            .values()
+            .filter(|asset| asks_providers(asset))
+            .collect();
+        let provider: HashMap<String, Result<ProviderDividends, String>> =
+            lookups_at_once(looked_up, LOOKUP_TIMEOUT, |asset| {
+                self.provider_dividends(asset, today)
+            })
+            .await
+            .into_iter()
+            .map(|(asset, found)| {
+                if found.as_ref().err().map(String::as_str) == Some(TIMED_OUT) {
+                    self.remember(&asset.id, None);
+                }
+                (asset.id.clone(), found)
+            })
+            .collect();
 
         let mut holdings_checked = 0;
         let mut failed = Vec::new();
@@ -234,7 +273,10 @@ impl PassiveIncomeService {
             let Some(asset) = assets.get(asset_id) else {
                 continue;
             };
-            holdings_checked += 1;
+            let is_held = *quantity > 0.0;
+            if is_held {
+                holdings_checked += 1;
+            }
             let own: Vec<(&Activity, NaiveDate)> = paid
                 .get(&(account_id.as_str(), asset_id.as_str()))
                 .cloned()
@@ -261,10 +303,10 @@ impl PassiveIncomeService {
                 quantity: *quantity,
             };
 
-            // Recorded with a date to come: confirmed, at its amount.
+            // Recorded with a date to come: confirmed, at its amount before withholding.
             for (activity, day) in &own {
                 if *day > today && *day <= until && is_coming(activity) {
-                    let native = decimal_to_f64(activity.amount.unwrap_or_default().abs());
+                    let native = recorded_gross(activity);
                     if let Some(amount) = to_base(native, &activity.currency) {
                         payments.push(recorded_payment(
                             activity,
@@ -322,9 +364,10 @@ impl PassiveIncomeService {
                         .iter()
                         .map(|(a, day)| RecordedDividend {
                             day: *day,
-                            amount: decimal_to_f64(a.amount.unwrap_or_default().abs()),
+                            amount: recorded_gross(a),
                             quantity: a.quantity.map(decimal_to_f64),
                             unit_price: a.unit_price.map(decimal_to_f64),
+                            in_cash: is_cash_dividend(a),
                         })
                         .collect::<Vec<_>>(),
                     |day| self.quantity_on(account_id, asset_id, day),
@@ -340,14 +383,25 @@ impl PassiveIncomeService {
             } else {
                 if let Some(Err(error)) = provider.get(asset_id) {
                     log::debug!("No dividend data for {asset_id}: {error}");
-                    failed.push(symbol.unwrap_or_else(|| asset_id.clone()));
+                    if is_held {
+                        failed.push(symbol.unwrap_or_else(|| asset_id.clone()));
+                    }
                 }
                 None
             };
             let Some((projection, currency)) = coming else {
                 continue;
             };
+            let recorded_days: Vec<NaiveDate> = own
+                .iter()
+                .filter(|(activity, _)| is_coming(activity))
+                .map(|(_, day)| *day)
+                .collect();
+            let margin = (cadence_days(projection.cadence) / 4).min(20);
             for dividend in projection.coming {
+                if already_recorded(&dividend, &recorded_days, margin) {
+                    continue;
+                }
                 let Some(quantity) =
                     entitled_quantity(dividend.ex_date, today, holding.quantity, |day| {
                         self.quantity_on(account_id, asset_id, day)
@@ -384,6 +438,7 @@ impl PassiveIncomeService {
                     past_min: None,
                     past_max: None,
                     past_payments: projection.past_payments,
+                    amount_from_last: false,
                     recurrence_id: None,
                 });
             }
@@ -470,12 +525,42 @@ impl PassiveIncomeService {
             }
             Err(error) => Err(error.to_string()),
         };
+        self.remember(&asset.id, found.clone().ok());
+        found
+    }
+
+    /// Keeps a holding's lookup, `None` when it failed.
+    fn remember(&self, asset_id: &str, found: Option<ProviderDividends>) {
         self.lookups
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .insert(asset.id.clone(), (Instant::now(), found.clone().ok()));
-        found
+            .insert(asset_id.to_string(), (Instant::now(), found));
     }
+}
+
+/// `lookup` of each key, `LOOKUPS_AT_ONCE` at a time, each given `limit` at most: one that
+/// hangs fails alone, as `TIMED_OUT`.
+async fn lookups_at_once<K, V, F, Fut>(
+    keys: Vec<K>,
+    limit: StdDuration,
+    lookup: F,
+) -> Vec<(K, Result<V, String>)>
+where
+    K: Copy,
+    F: Fn(K) -> Fut,
+    Fut: Future<Output = Result<V, String>>,
+{
+    stream::iter(keys)
+        .map(|key| {
+            let found = tokio::time::timeout(limit, lookup(key));
+            async move {
+                let found = found.await.unwrap_or_else(|_| Err(TIMED_OUT.to_string()));
+                (key, found)
+            }
+        })
+        .buffer_unordered(LOOKUPS_AT_ONCE)
+        .collect()
+        .await
 }
 
 /// The quantity of each holding (account, asset) the accounts hold today: one sold to
@@ -495,6 +580,34 @@ fn held_positions(
         }
     }
     positions
+}
+
+/// The holdings a dividend may come from, with the quantity held today: those held, and
+/// those sold to zero since a dividend they are still owed, its ex-date passed or its
+/// payment recorded with a date to come. A sale within the last `DIVIDEND_STILL_OWED_DAYS`
+/// may have followed an ex-date whose payment is still on its way.
+fn dividend_holdings(
+    held: BTreeMap<(String, String), f64>,
+    dated: &[(&Activity, NaiveDate)],
+    today: NaiveDate,
+) -> BTreeMap<(String, String), f64> {
+    let recently = today - Duration::days(DIVIDEND_STILL_OWED_DAYS);
+    let mut holdings = BTreeMap::new();
+    for (activity, day) in dated {
+        let Some(asset_id) = activity.asset_id.as_deref() else {
+            continue;
+        };
+        let may_be_owed = if *day > today {
+            activity.effective_type() == "DIVIDEND"
+        } else {
+            *day > recently
+        };
+        if may_be_owed {
+            holdings.insert((activity.account_id.clone(), asset_id.to_string()), 0.0);
+        }
+    }
+    holdings.extend(held);
+    holdings
 }
 
 /// Whether the providers are asked for a holding's dividends: a listed security priced
@@ -544,13 +657,13 @@ fn recorded_payment(
         account_name,
         asset_id: holding.map(|h| h.asset_id.to_string()),
         symbol: holding.and_then(|h| h.symbol.clone()),
+        // Interest is named by the bank's wording, or by the screens: never by its type.
         label: holding.map(|h| h.label.clone()).unwrap_or_else(|| {
             activity
                 .notes
                 .as_deref()
                 .map(str::trim)
-                .filter(|notes| !notes.is_empty())
-                .unwrap_or("INTEREST")
+                .unwrap_or_default()
                 .to_string()
         }),
         amount,
@@ -558,17 +671,20 @@ fn recorded_payment(
         native_currency: activity.currency.clone(),
         ex_date: None,
         amount_per_share: None,
-        quantity: holding.map(|h| h.quantity),
+        quantity: holding
+            .map(|h| h.quantity)
+            .filter(|quantity| *quantity > 0.0),
         past_min: None,
         past_max: None,
         past_payments: 0,
+        amount_from_last: false,
         recurrence_id: None,
     }
 }
 
 /// The shares a dividend is paid on: those held the evening before its ex-date when that
-/// has passed (a holding bought since gets nothing, one partly sold since is still paid on
-/// what it held), today's for one still to come.
+/// has passed (a holding bought since gets nothing, one partly or wholly sold since is
+/// still paid on what it held), today's for one still to come.
 fn entitled_quantity(
     ex_date: NaiveDate,
     today: NaiveDate,
@@ -576,24 +692,69 @@ fn entitled_quantity(
     quantity_on: impl Fn(NaiveDate) -> Option<f64>,
 ) -> Option<f64> {
     if ex_date > today {
-        return Some(held_today);
+        return Some(held_today).filter(|held| *held > 0.0);
     }
     quantity_on(ex_date - Duration::days(1)).filter(|held| *held > 0.0)
 }
 
-/// A dividend the user recorded: its total and, when the import kept them, the shares and
-/// the amount per share.
+/// Whether the user already recorded the payment of `dividend`, paid or to come: a dividend
+/// of the holding from its ex-date to a little after its expected payment (`margin` days),
+/// or, when only the ex-date is known, to the latest such a payment usually comes.
+fn already_recorded(dividend: &ComingDividend, recorded: &[NaiveDate], margin: i64) -> bool {
+    let end = if dividend.date_is_payment {
+        dividend.date + Duration::days(margin)
+    } else {
+        dividend.ex_date + Duration::days(60)
+    };
+    recorded
+        .iter()
+        .any(|day| *day >= dividend.ex_date && *day <= end)
+}
+
+/// Whether a recorded dividend was paid in cash: a reinvested one (DRIP) or one paid in
+/// shares keeps the shares' price as its unit price, not the dividend per share.
+fn is_cash_dividend(activity: &Activity) -> bool {
+    activity
+        .subtype
+        .as_deref()
+        .is_none_or(|subtype| subtype.trim().is_empty())
+}
+
+/// What a recorded dividend paid before withholding, as the market data gives it: its
+/// amount (for one reinvested, the shares' value) and the tax withheld, when recorded.
+fn recorded_gross(activity: &Activity) -> f64 {
+    let amount = activity
+        .amount
+        .map(|amount| amount.abs())
+        .filter(|amount| !amount.is_zero())
+        .or_else(|| {
+            activity
+                .quantity?
+                .abs()
+                .checked_mul(activity.unit_price?.abs())
+        })
+        .unwrap_or_default();
+    let tax = activity.tax.unwrap_or_default().abs();
+    decimal_to_f64(amount.checked_add(tax).unwrap_or(amount))
+}
+
+/// A dividend the user recorded: its total before withholding and, when the import kept
+/// them, the shares and the amount per share.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct RecordedDividend {
     pub day: NaiveDate,
     pub amount: f64,
     pub quantity: Option<f64>,
     pub unit_price: Option<f64>,
+    /// Paid in cash: only then is `unit_price` the dividend per share.
+    pub in_cash: bool,
 }
 
-/// Each recorded dividend per share: its own amount per share when it has one, else its
-/// total over the quantity held that day (`quantity_on`). One without either is left out:
-/// a dividend paid on fewer shares than today's must not be counted on today's.
+/// Each recorded dividend per share: a cash dividend's own amount per share when the import
+/// kept it, else its total over the shares held the day before it was paid (`quantity_on`):
+/// those the dividend was owed on, not the ones it bought when reinvested. One without
+/// either is left out: a dividend paid on fewer shares than today's must not be counted on
+/// today's. The ex-date is not known here; the day before the payment is the nearest.
 pub(crate) fn per_share_from_payments(
     recorded: &[RecordedDividend],
     quantity_on: impl Fn(NaiveDate) -> Option<f64>,
@@ -603,11 +764,14 @@ pub(crate) fn per_share_from_payments(
         .filter_map(|dividend| {
             let own = dividend
                 .unit_price
-                .filter(|price| *price > 0.0)
+                .filter(|price| dividend.in_cash && *price > 0.0)
                 .filter(|_| dividend.quantity.is_some_and(|q| q > 0.0));
             let amount = match own {
                 Some(price) => price,
-                None => dividend.amount / quantity_on(dividend.day).filter(|q| *q > 0.0)?,
+                None => {
+                    let held = quantity_on(dividend.day - Duration::days(1));
+                    dividend.amount / held.filter(|q| *q > 0.0)?
+                }
             };
             (amount > 0.0).then_some(PerShare {
                 day: dividend.day,
@@ -633,6 +797,7 @@ mod tests {
             amount,
             quantity: None,
             unit_price: None,
+            in_cash: true,
         }
     }
 
@@ -672,6 +837,7 @@ mod tests {
                 amount: 30.0,
                 quantity: Some(10.0),
                 unit_price: Some(3.0),
+                in_cash: true,
             },
             recorded(date(2026, 10, 1), 30.0),
         ];
@@ -706,6 +872,145 @@ mod tests {
             entitled_quantity(date(2027, 3, 2), today, 30.0, held),
             Some(30.0)
         );
+        // Sold to zero since the ex-date: still owed what was held then, nothing after.
+        assert_eq!(
+            entitled_quantity(date(2026, 12, 2), today, 0.0, before),
+            Some(10.0)
+        );
+        assert_eq!(
+            entitled_quantity(date(2027, 3, 2), today, 0.0, before),
+            None
+        );
+    }
+
+    #[test]
+    fn a_reinvested_dividend_is_counted_per_share_owed_not_at_the_share_price() {
+        // 200 shares; the dividend, 100, bought 2 more at 50 on the day it was paid.
+        let paid = date(2026, 9, 20);
+        let drip = RecordedDividend {
+            day: paid,
+            amount: 100.0,
+            quantity: Some(2.0),
+            unit_price: Some(50.0),
+            in_cash: false,
+        };
+        let held = |day: NaiveDate| Some(if day < paid { 200.0 } else { 202.0 });
+        assert_eq!(
+            per_share_from_payments(&[drip], held),
+            vec![PerShare {
+                day: paid,
+                amount: 0.5
+            }]
+        );
+    }
+
+    fn dividend_activity(subtype: Option<&str>) -> Activity {
+        Activity {
+            id: "d".to_string(),
+            account_id: "broker".to_string(),
+            asset_id: Some("asset".to_string()),
+            activity_type: "DIVIDEND".to_string(),
+            activity_type_override: None,
+            source_type: None,
+            subtype: subtype.map(str::to_string),
+            status: ActivityStatus::Posted,
+            activity_date: Utc::now(),
+            settlement_date: None,
+            quantity: None,
+            unit_price: None,
+            amount: None,
+            fee: None,
+            tax: None,
+            currency: "EUR".to_string(),
+            fx_rate: None,
+            notes: None,
+            metadata: None,
+            source_system: None,
+            source_record_id: None,
+            source_group_id: None,
+            idempotency_key: None,
+            import_run_id: None,
+            is_user_modified: false,
+            needs_review: false,
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn a_recorded_dividend_counts_before_withholding() {
+        let net = Activity {
+            amount: Some(Decimal::from(85)),
+            tax: Some(Decimal::from(-15)),
+            ..dividend_activity(None)
+        };
+        assert_eq!(recorded_gross(&net), 100.0);
+        assert!(is_cash_dividend(&net));
+        let reinvested = Activity {
+            quantity: Some(Decimal::from(2)),
+            unit_price: Some(Decimal::from(50)),
+            ..dividend_activity(Some("DRIP"))
+        };
+        assert_eq!(recorded_gross(&reinvested), 100.0);
+        assert!(!is_cash_dividend(&reinvested));
+    }
+
+    #[test]
+    fn a_dividend_the_user_already_recorded_is_not_counted_again() {
+        let dividend = ComingDividend {
+            ex_date: date(2026, 12, 2),
+            date: date(2026, 12, 24),
+            date_is_payment: true,
+            per_share: 1.0,
+            confirmed: true,
+            amount_is_known: true,
+        };
+        // Paid earlier than expected, or recorded for a little later.
+        assert!(already_recorded(&dividend, &[date(2026, 12, 15)], 20));
+        assert!(already_recorded(&dividend, &[date(2027, 1, 10)], 20));
+        // The previous one, before the ex-date, or the next one: not this one.
+        assert!(!already_recorded(&dividend, &[date(2026, 11, 30)], 20));
+        assert!(!already_recorded(&dividend, &[date(2027, 1, 20)], 20));
+        // Only the ex-date known: a payment within two months of it.
+        let unknown_payment = ComingDividend {
+            date: dividend.ex_date,
+            date_is_payment: false,
+            ..dividend
+        };
+        assert!(already_recorded(&unknown_payment, &[date(2027, 1, 20)], 20));
+    }
+
+    #[tokio::test]
+    async fn a_lookup_that_hangs_fails_alone_and_four_run_at_once() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let running = AtomicUsize::new(0);
+        let most = AtomicUsize::new(0);
+        let keys: Vec<usize> = (0..9).collect();
+        let started = Instant::now();
+        let found = lookups_at_once(keys, StdDuration::from_millis(300), |key| {
+            let (running, most) = (&running, &most);
+            async move {
+                let now = running.fetch_add(1, Ordering::SeqCst) + 1;
+                most.fetch_max(now, Ordering::SeqCst);
+                if key == 4 {
+                    std::future::pending::<()>().await;
+                }
+                tokio::time::sleep(StdDuration::from_millis(20)).await;
+                running.fetch_sub(1, Ordering::SeqCst);
+                Ok::<usize, String>(key * 10)
+            }
+        })
+        .await;
+        assert!(started.elapsed() < StdDuration::from_secs(5));
+        assert_eq!(found.len(), 9);
+        for (key, result) in found {
+            if key == 4 {
+                assert_eq!(result, Err(TIMED_OUT.to_string()));
+            } else {
+                assert_eq!(result, Ok(key * 10));
+            }
+        }
+        assert_eq!(most.load(Ordering::SeqCst), LOOKUPS_AT_ONCE);
     }
 
     #[test]
@@ -734,6 +1039,40 @@ mod tests {
         assert_eq!(
             held.get(&("broker".to_string(), "kept".to_string())),
             Some(&12.0)
+        );
+    }
+
+    #[test]
+    fn a_holding_sold_since_a_dividend_it_is_owed_is_still_looked_at() {
+        let today = date(2026, 12, 19);
+        let on = |asset: &str, kind: &str| Activity {
+            asset_id: Some(asset.to_string()),
+            activity_type: kind.to_string(),
+            ..dividend_activity(None)
+        };
+        let (kept, sold, recorded, old) = (
+            on("kept", "BUY"),
+            on("sold", "SELL"),
+            on("recorded", "DIVIDEND"),
+            on("old", "SELL"),
+        );
+        let dated = [
+            (&kept, date(2025, 3, 1)),
+            (&sold, date(2026, 12, 10)),
+            (&recorded, date(2027, 1, 8)),
+            (&old, date(2026, 3, 1)),
+        ];
+        let held = [(("broker".to_string(), "kept".to_string()), 12.0)]
+            .into_iter()
+            .collect();
+        let holdings = dividend_holdings(held, &dated, today);
+        let found: Vec<(&str, f64)> = holdings
+            .iter()
+            .map(|((_, asset), quantity)| (asset.as_str(), *quantity))
+            .collect();
+        assert_eq!(
+            found,
+            vec![("kept", 12.0), ("recorded", 0.0), ("sold", 0.0)]
         );
     }
 

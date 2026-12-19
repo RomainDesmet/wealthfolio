@@ -26,8 +26,8 @@ use super::recurring::{self, Movement, StartingBalance};
 use crate::activity_allocations::{group_assignments, group_splits};
 use crate::activity_assignments::ActivityTaxonomyAssignmentRepositoryTrait;
 use crate::activity_classification::{
-    activity_abs_amount, classify_activity_for_aggregation, decimal_to_f64, net_amount,
-    neutral_transfer_groups, SpendingClassification,
+    activity_abs_amount, classify_activity_for_aggregation, decimal_to_f64, is_linked_transfer,
+    net_amount, neutral_transfer_groups, SpendingClassification,
 };
 use crate::activity_splits::ActivitySplitRepositoryTrait;
 use crate::budget::service::category_meta;
@@ -51,6 +51,8 @@ pub struct TreasuryService {
     taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
     fx_service: Arc<dyn FxServiceTrait>,
     valuation_repo: Arc<dyn ValuationRepositoryTrait>,
+    /// One settings change at a time: each reads, merges and writes the stored values.
+    settings_lock: tokio::sync::Mutex<()>,
 }
 
 const SETTING_KEY_LIQUIDITY_LEVELS: &str = "treasury.liquidity_levels";
@@ -84,6 +86,7 @@ impl TreasuryService {
             taxonomy_service,
             fx_service,
             valuation_repo,
+            settings_lock: tokio::sync::Mutex::new(()),
         }
     }
 
@@ -126,6 +129,7 @@ impl TreasuryService {
 
     /// Applies `patch` and returns the settings it leaves.
     pub async fn update_settings(&self, patch: TreasurySettingsUpdate) -> Result<TreasurySettings> {
+        let _one_at_a_time = self.settings_lock.lock().await;
         let mut settings = self.settings().await?;
         let mut values = Vec::new();
         if let Some(levels) = patch.liquidity_levels {
@@ -148,8 +152,13 @@ impl TreasuryService {
                 serde_json::to_string(&threshold)?,
             ));
         }
-        if let Some(dismissed) = patch.dismissed_recurrences {
-            settings.dismissed_recurrences = dismissed;
+        if !patch.dismiss_recurrences.is_empty() || !patch.restore_recurrences.is_empty() {
+            settings
+                .dismissed_recurrences
+                .extend(patch.dismiss_recurrences);
+            for id in &patch.restore_recurrences {
+                settings.dismissed_recurrences.remove(id);
+            }
             values.push((
                 SETTING_KEY_DISMISSED_RECURRENCES.to_string(),
                 serde_json::to_string(&settings.dismissed_recurrences)?,
@@ -552,7 +561,11 @@ impl TreasuryService {
                     .entry((day.year(), activity.account_id.clone()))
                     .or_default()
                     .add(&converted),
-                None => quality.record_missing(&activity.currency),
+                // The note speaks of the period, as for the flows.
+                None if *day >= first_day && *day <= last_day => {
+                    quality.record_missing(&activity.currency)
+                }
+                None => {}
             }
         }
         for year in first_day.year()..=last_day.year() {
@@ -570,7 +583,6 @@ impl TreasuryService {
                     year,
                     account_id: account_id.clone(),
                     interest: decimal_to_f64(sums.interest),
-                    average_balance: decimal_to_f64(average),
                     effective_rate: (average > Decimal::ZERO)
                         .then(|| decimal_to_f64(sums.interest / average)),
                     fees: decimal_to_f64(sums.fees),
@@ -580,21 +592,34 @@ impl TreasuryService {
             }
         }
 
-        // The forecast starts today whatever the period: each account's posted cash
-        // movements of the last two years, in the base currency at the report's rate.
+        // The forecast starts today whatever the period, so at today's rates, not at the
+        // period's end: each account's posted cash movements of the last two years.
+        let today_books: Vec<(&str, &BalanceBook, Decimal)> = books
+            .iter()
+            .filter_map(|(account_id, book)| {
+                let currency = account_by_id
+                    .get(account_id)
+                    .map(|a| a.currency.as_str())
+                    .unwrap_or(base_currency);
+                let rate = crate::fx::convert(fx, Decimal::ONE, currency, base_currency, today)?;
+                Some((*account_id, book, rate))
+            })
+            .collect();
         let since = recurrence_history_start(today);
         let movements: Vec<Movement> = dated
             .iter()
             .filter(|(_, day)| *day >= since && *day <= today)
             .filter_map(|(activity, day)| {
-                let (_, book) = books.iter().find(|(id, _)| *id == activity.account_id)?;
-                let amount = net_amount(activity, &account_types) * book.rate;
+                let (_, _, rate) = today_books
+                    .iter()
+                    .find(|(id, _, _)| *id == activity.account_id)?;
+                let amount = net_amount(activity, &account_types) * *rate;
                 Some(cash_movement(activity, *day, decimal_to_f64(amount)))
             })
             .collect();
-        let starting: Vec<StartingBalance> = books
+        let starting: Vec<StartingBalance> = today_books
             .iter()
-            .map(|(account_id, book)| {
+            .map(|(account_id, book, rate)| {
                 // As in `accounts`: an account no level fits counts as available now.
                 let level = account_by_id
                     .get(account_id)
@@ -602,7 +627,7 @@ impl TreasuryService {
                     .unwrap_or(LiquidityLevel::Immediate);
                 StartingBalance {
                     account_id: account_id.to_string(),
-                    balance: decimal_to_f64(book.on(today)),
+                    balance: decimal_to_f64(book.native_on(today) * *rate),
                     is_card: level == LiquidityLevel::Card,
                     is_everyday: matches!(level, LiquidityLevel::Immediate | LiquidityLevel::Card),
                 }
@@ -627,17 +652,21 @@ pub(crate) fn recurrence_history_start(today: NaiveDate) -> NaiveDate {
 }
 
 /// One activity's cash movement as the recurring operations are found in: `amount` is its
-/// signed effect on the account, in the forecast's currency. An activity without notes is
-/// labelled by its type, so unlabelled ones of an account can still form a rhythm.
+/// signed effect on the account, in the forecast's currency. Its label is its notes, the
+/// bank's wording; only interest recurs without one (see `recurring`).
 pub(crate) fn cash_movement(activity: &Activity, day: NaiveDate, amount: f64) -> Movement {
-    let notes = activity.notes.as_deref().map(str::trim).unwrap_or_default();
-    let kind = activity.effective_type();
     Movement {
         account_id: activity.account_id.clone(),
         day,
         amount,
-        label: if notes.is_empty() { kind } else { notes }.to_string(),
-        interest: kind == "INTEREST",
+        label: activity
+            .notes
+            .as_deref()
+            .map(str::trim)
+            .unwrap_or_default()
+            .to_string(),
+        own_transfer: is_linked_transfer(activity),
+        interest: activity.effective_type() == "INTEREST",
     }
 }
 
@@ -724,7 +753,6 @@ struct ReserveAverage {
     monthly: Decimal,
     from: NaiveDate,
     to: NaiveDate,
-    months: u32,
 }
 
 /// The average over the (at most) twelve complete months that end on or before `day` —
@@ -735,7 +763,14 @@ fn reserve_average(
     data_start: Option<NaiveDate>,
     day: NaiveDate,
 ) -> Option<ReserveAverage> {
-    let data_start = month_start(data_start?);
+    // The first complete month: a history starting on the 20th has only a third of its
+    // first month, which would read as a frugal month.
+    let data_start = data_start?;
+    let data_start = if data_start.day() == 1 {
+        data_start
+    } else {
+        add_months(month_start(data_start), 1)
+    };
     let next_day = day + Duration::days(1);
     let last = if next_day.month() != day.month() {
         month_start(day)
@@ -752,7 +787,6 @@ fn reserve_average(
         monthly: total / Decimal::from(months),
         from: first,
         to: last,
-        months,
     })
 }
 
@@ -764,7 +798,6 @@ fn reserve_figures(cash: Decimal, average: Option<&ReserveAverage>) -> TreasuryR
         average_monthly_spending: decimal_to_f64(monthly),
         average_from: average.map(|a| month_key(a.from)),
         average_to: average.map(|a| month_key(a.to)),
-        average_months: average.map(|a| a.months).unwrap_or(0),
         history: vec![],
     }
 }
@@ -825,10 +858,15 @@ impl BalanceBook {
     /// The cash at the end of `day`: the last valuation on or before it, zero before the
     /// account's history starts.
     fn on(&self, day: NaiveDate) -> Decimal {
+        self.native_on(day) * self.rate
+    }
+
+    /// [`Self::on`], in the account's own currency.
+    fn native_on(&self, day: NaiveDate) -> Decimal {
         let after = self.days.partition_point(|(date, _)| *date <= day);
         after
             .checked_sub(1)
-            .map(|i| self.days[i].1 * self.rate)
+            .map(|i| self.days[i].1)
             .unwrap_or(Decimal::ZERO)
     }
 
@@ -1135,19 +1173,22 @@ mod tests {
             .map(|m| (date(2025, m, 1), dec(100 * m as i64)))
             .chain([(date(2026, 1, 1), dec(5000))])
             .collect();
-        // Mid-January: January is not over, so February to December 2025 and nothing
-        // before the history's start.
+        // Mid-January: January is not over; the history starts on 10 February, so March,
+        // its first complete month, to December 2025.
         let mid_january =
             reserve_average(&spending, Some(date(2025, 2, 10)), date(2026, 1, 15)).unwrap();
         assert_eq!(
             (mid_january.from, mid_january.to),
-            (date(2025, 2, 1), date(2025, 12, 1))
+            (date(2025, 3, 1), date(2025, 12, 1))
         );
-        assert_eq!(mid_january.months, 11);
         assert_eq!(
             mid_january.monthly,
-            dec((2..=12).map(|m| 100 * m).sum::<i64>()) / dec(11)
+            dec((3..=12).map(|m| 100 * m).sum::<i64>()) / dec(10)
         );
+        // A history starting on the 1st has its first month whole.
+        let from_the_first =
+            reserve_average(&spending, Some(date(2025, 2, 1)), date(2026, 1, 15)).unwrap();
+        assert_eq!(from_the_first.from, date(2025, 2, 1));
         // On the 31st, January counts, and the window slides to twelve months.
         let end_of_january =
             reserve_average(&spending, Some(date(2024, 6, 1)), date(2026, 1, 31)).unwrap();
@@ -1155,7 +1196,6 @@ mod tests {
             (end_of_january.from, end_of_january.to),
             (date(2025, 2, 1), date(2026, 1, 1))
         );
-        assert_eq!(end_of_january.months, 12);
         // No complete month yet.
         assert_eq!(
             reserve_average(&spending, Some(date(2026, 1, 3)), date(2026, 1, 20)),
@@ -1170,7 +1210,6 @@ mod tests {
             monthly: dec(500),
             from: date(2025, 1, 1),
             to: date(2025, 12, 1),
-            months: 12,
         };
         let reserve = reserve_figures(dec(3700), Some(&average));
         assert_eq!(reserve.months_covered, Some(7.4));
@@ -1227,11 +1266,13 @@ mod tests {
     }
 
     #[test]
-    fn a_movement_without_notes_is_named_by_its_type() {
+    fn a_movement_is_labelled_by_its_notes_never_by_its_type() {
         let day = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap();
         let unlabelled = cash_movement(&activity("INTEREST", None, None), day, 12.0);
-        assert_eq!(unlabelled.label, "INTEREST");
+        assert_eq!(unlabelled.label, "");
         assert!(unlabelled.interest);
+        let deposit = cash_movement(&activity("DEPOSIT", None, None), day, 500.0);
+        assert_eq!((deposit.label.as_str(), deposit.interest), ("", false));
         let labelled = Activity {
             notes: Some("  INTERETS 2026 ".to_string()),
             ..activity("DEPOSIT", None, None)

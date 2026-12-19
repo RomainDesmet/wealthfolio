@@ -19,13 +19,59 @@ export function useTreasurySettings() {
   return { ...query, settings: query.data ?? EMPTY };
 }
 
-/** Saves a change; the report follows, since levels and dismissals shape it. */
+/** The settings once `patch` is applied, as the server applies it. */
+export function applyTreasurySettings(
+  settings: TreasurySettings,
+  patch: TreasurySettingsUpdate,
+): TreasurySettings {
+  const levels = { ...settings.liquidityLevels };
+  for (const [accountId, level] of Object.entries(patch.liquidityLevels ?? {})) {
+    if (level === null) delete levels[accountId];
+    else levels[accountId] = level;
+  }
+  const restored = new Set(patch.restoreRecurrences ?? []);
+  const dismissed = [
+    ...new Set([...settings.dismissedRecurrences, ...(patch.dismissRecurrences ?? [])]),
+  ]
+    .filter((id) => !restored.has(id))
+    .sort();
+  return {
+    liquidityLevels: levels,
+    lowBalanceThreshold:
+      patch.lowBalanceThreshold === undefined
+        ? settings.lowBalanceThreshold
+        : patch.lowBalanceThreshold,
+    dismissedRecurrences: dismissed,
+  };
+}
+
+/**
+ * Saves a change, shown at once; the report follows, since levels and dismissals shape it.
+ * The server applies each change to what it holds, so two quick ones both land.
+ */
 export function useUpdateTreasurySettings() {
   const queryClient = useQueryClient();
-  return useMutation<TreasurySettings, Error, TreasurySettingsUpdate>({
+  const key = [QueryKeys.SPENDING_TREASURY_SETTINGS];
+  return useMutation<
+    TreasurySettings,
+    Error,
+    TreasurySettingsUpdate,
+    { previous: TreasurySettings | undefined }
+  >({
     mutationFn: updateTreasurySettings,
+    onMutate: async (patch) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<TreasurySettings>(key);
+      queryClient.setQueryData(key, applyTreasurySettings(previous ?? EMPTY, patch));
+      return { previous };
+    },
+    onError: (_error, _patch, context) => {
+      queryClient.setQueryData(key, context?.previous);
+    },
     onSuccess: (settings) => {
-      queryClient.setQueryData([QueryKeys.SPENDING_TREASURY_SETTINGS], settings);
+      queryClient.setQueryData(key, settings);
+    },
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [QueryKeys.SPENDING_TREASURY] });
     },
   });

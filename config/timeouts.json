@@ -241,7 +241,6 @@
         "/spending/insight",
         "/spending/insight/*",
         "/spending/treasury",
-        "/spending/treasury/*",
         "/spending/rules/rerun",
         "/spending/rules/rerun/*",
         "/utilities/export",

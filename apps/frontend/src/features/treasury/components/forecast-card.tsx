@@ -7,7 +7,7 @@ import { SPENDING_THEME, tint } from "@/features/spending/lib/theme";
 import { AnimatedToggleGroup, Icons, useDateFormatting } from "@wealthfolio/ui";
 import { ChartContainer, type ChartConfig } from "@wealthfolio/ui/components/ui/chart";
 
-import { useUpdateTreasurySettings } from "../hooks/use-treasury-settings";
+import { useTreasurySettings, useUpdateTreasurySettings } from "../hooks/use-treasury-settings";
 import {
   FORECAST_HORIZONS,
   forecastPoints,
@@ -35,6 +35,7 @@ interface ForecastCardProps {
 export function ForecastCard({ forecast, accounts, currency }: ForecastCardProps) {
   const { t } = useTranslation();
   const dateFormatting = useDateFormatting();
+  const { settings } = useTreasurySettings();
   const updateSettings = useUpdateTreasurySettings();
   const [horizon, setHorizon] = useState<ForecastHorizon>(30);
   const [showAll, setShowAll] = useState(false);
@@ -48,14 +49,17 @@ export function ForecastCard({ forecast, accounts, currency }: ForecastCardProps
   const ranged = forecast.everyday.ranged;
   const end = points.at(-1);
   const until = end?.date ?? forecast.startDate;
-  const operations = forecast.operations.filter((operation) => operation.date <= until);
+  // The saved choices, which change at the click, before the report is computed again.
+  const dismissedIds = new Set(settings.dismissedRecurrences);
+  const operations = forecast.operations.filter(
+    (operation) => operation.date <= until && !dismissedIds.has(operation.recurrenceId),
+  );
   const shownOperations = showAll ? operations : operations.slice(0, SHOWN_OPERATIONS);
-  const dismissed = forecast.recurrences.filter((recurrence) => recurrence.dismissed);
-  const dismissedIds = dismissed.map((recurrence) => recurrence.id);
+  const dismissed = forecast.recurrences.filter((recurrence) => dismissedIds.has(recurrence.id));
   const cadenceOf = new Map(forecast.recurrences.map((r) => [r.id, r.cadence]));
 
-  const setDismissed = (ids: string[]) =>
-    updateSettings.mutate({ dismissedRecurrences: [...new Set(ids)].sort() });
+  const dismiss = (id: string) => updateSettings.mutate({ dismissRecurrences: [id] });
+  const restore = (id: string) => updateSettings.mutate({ restoreRecurrences: [id] });
   const formatDay = (date: string) =>
     dateFormatting.formatCalendarDate(date, { day: "numeric", month: "short" });
   const chartConfig = {
@@ -226,7 +230,7 @@ export function ForecastCard({ forecast, accounts, currency }: ForecastCardProps
                         className="text-muted-foreground hover:text-foreground hover:bg-muted rounded p-1 opacity-60 transition group-hover:opacity-100"
                         aria-label={t("treasury:forecast.dismiss", { label: operation.label })}
                         title={t("treasury:forecast.dismissTitle")}
-                        onClick={() => setDismissed([...dismissedIds, operation.recurrenceId])}
+                        onClick={() => dismiss(operation.recurrenceId)}
                       >
                         <Icons.Close className="size-3.5" />
                       </button>
@@ -272,9 +276,7 @@ export function ForecastCard({ forecast, accounts, currency }: ForecastCardProps
                         <button
                           type="button"
                           className="hover:bg-muted rounded px-1.5 py-0.5"
-                          onClick={() =>
-                            setDismissed(dismissedIds.filter((id) => id !== recurrence.id))
-                          }
+                          onClick={() => restore(recurrence.id)}
                         >
                           {t("treasury:forecast.restore")}
                         </button>

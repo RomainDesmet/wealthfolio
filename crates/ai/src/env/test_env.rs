@@ -1597,6 +1597,29 @@ impl AllocationServiceTrait for MockAllocationService {
             contributions: Vec::new(),
         })
     }
+
+    async fn get_look_through_exposure(
+        &self,
+        _account_ids: &[String],
+        base_currency: &str,
+        _aggregated_account_id: &str,
+    ) -> CoreResult<wealthfolio_core::portfolio::allocation::LookThroughExposure> {
+        use wealthfolio_core::portfolio::allocation::{ExposureBreakdown, LookThroughExposure};
+        let empty = |taxonomy_id: &str| ExposureBreakdown {
+            taxonomy_id: taxonomy_id.to_string(),
+            categories: Vec::new(),
+            covered_value: rust_decimal::Decimal::ZERO,
+            uncovered_value: rust_decimal::Decimal::ZERO,
+            crypto_value: rust_decimal::Decimal::ZERO,
+        };
+        Ok(LookThroughExposure {
+            currency: base_currency.to_string(),
+            total_value: rust_decimal::Decimal::ZERO,
+            countries: empty("regions"),
+            sectors: empty("industries_gics"),
+            assets: Vec::new(),
+        })
+    }
 }
 
 /// Mock income service for testing.

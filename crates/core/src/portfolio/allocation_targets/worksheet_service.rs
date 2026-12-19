@@ -2394,6 +2394,7 @@ mod tests {
             source: "manual".to_string(),
             created_at: now,
             updated_at: now,
+            as_of: None,
         }
     }
 

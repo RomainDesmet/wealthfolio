@@ -35,7 +35,16 @@
       "breakdown": "明细",
       "top_units": "前 {{count}} 项",
       "show_less": "收起",
-      "show_all": "显示全部"
+      "show_all": "显示全部",
+      "lens_countries": "国家",
+      "unit_countries": "个国家",
+      "contributors": "构成这一比例的持仓",
+      "contributors_more_other": "另有 {{count}} 项",
+      "look_through": "穿透基金：已识别 {{covered}}",
+      "not_covered_share": "未覆盖 {{share}}",
+      "crypto_share": "加密资产 {{share}}",
+      "complete_compositions": "补全成分",
+      "manage_compositions": "基金成分"
     },
     "rails": {
       "target_allocation": "目标配置",
@@ -153,7 +162,21 @@
     "holdings_count_other": "{{count}} 个持仓",
     "other_holdings_one": "其他 {{count}} 个持仓",
     "other_holdings_other": "其他 {{count}} 个持仓",
-    "holdings_unavailable": "持仓图表需要正的持仓价值，且投资组合中没有空头头寸。"
+    "holdings_unavailable": "持仓图表需要正的持仓价值，且投资组合中没有空头头寸。",
+    "score": {
+      "description": "已投资持仓的分散程度（不含现金，在本地计算）。国家和行业会穿透基金，只计算成分已知的部分。",
+      "equal_lines_other": "只等权持仓",
+      "sentence_other": "基于 {{count}} 只已投资持仓（不含现金）",
+      "top_ten": "前 10 大持仓",
+      "top_ten_hint_other": "前 {{count}} 大持仓占投资金额的比例。",
+      "countries": "等效国家数",
+      "sectors": "等效行业数",
+      "countries_total_other": "分布在 {{count}} 个国家",
+      "sectors_total_other": "分布在 {{count}} 个行业",
+      "largest_of": "最大：{{name}}，{{share}}",
+      "covered_part": "按成分已知的 {{share}} 投资金额计算",
+      "no_composition": "尚无基金成分：可在 设置 › 分类 › 基金敞口 中导入。"
+    }
   },
   "customize": {
     "edit": "自定义",

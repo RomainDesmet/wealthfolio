@@ -21,7 +21,7 @@ import { SettingsHeader } from "../settings-header";
 import { CategoryForm } from "./components/category-form";
 import { MigrationBanner } from "./migration-banner";
 import { toast } from "sonner";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 export default function TaxonomiesPage() {
@@ -102,7 +102,17 @@ export default function TaxonomiesPage() {
       <SettingsHeader
         heading={t("settings:nav.items.classifications")}
         text={t("settings:tax_page_description")}
-      />
+      >
+        <Button
+          variant="outline"
+          size="sm"
+          render={<Link to="/settings/taxonomies/exposure" />}
+          nativeButton={false}
+        >
+          <Icons.Globe className="me-1.5 size-4" aria-hidden="true" />
+          {t("settings:fund_exposure.title")}
+        </Button>
+      </SettingsHeader>
 
       {showHealthBanner && (
         <div className="border-border bg-muted/30 flex items-center justify-between gap-3 rounded-md border px-3 py-2">

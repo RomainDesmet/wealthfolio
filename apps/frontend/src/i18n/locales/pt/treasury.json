@@ -159,7 +159,7 @@
     "dismissed_many": "{{count}} operações retiradas",
     "dismissed_other": "{{count}} operações retiradas",
     "restore": "Restaurar",
-    "honesty": "Uma estimativa, não uma certeza: as operações regulares encontradas no histórico (mesma descrição, valor próximo, ritmo semanal, mensal ou anual), mais a forma como o resto costumou variar no mesmo número de dias no último ano. A faixa mostra onde ficaram oito em cada dez períodos de igual duração.",
+    "honesty": "Uma estimativa, não uma certeza: as operações regulares encontradas no histórico (mesma descrição, valor próximo, ritmo semanal, mensal ou anual), mais a forma como o resto costumou variar no mesmo número de dias no último ano. As transferências entre as suas próprias contas (para a poupança e de volta) ficam fora dessa variação habitual: é você quem as decide. A faixa mostra onde ficaram oito em cada dez períodos de igual duração.",
     "alertExpected": "{{account}} poderá ficar abaixo de zero por volta de {{date}} se as operações habituais se repetirem.",
     "alertPossible": "O dinheiro do dia a dia poderá ficar abaixo de zero por volta de {{date}} na parte baixa do intervalo provável.",
     "noRange": "Menos de um mês de histórico: ainda sem intervalo, apenas as operações regulares."

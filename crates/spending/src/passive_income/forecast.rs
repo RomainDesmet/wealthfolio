@@ -1,7 +1,5 @@
-//! The twelve months ahead: the coming interest read from the Treasury tab's recurring
-//! operations, and the payments gathered month by month.
-
-use std::collections::BTreeSet;
+//! The twelve months ahead: the payments gathered month by month, an estimate left out
+//! where a confirmed payment stands in for it.
 
 use chrono::{Datelike, Duration, NaiveDate};
 
@@ -9,8 +7,6 @@ use super::model::{
     PassiveIncomeForecast, PassiveIncomeMonth, PassiveIncomePayment, PassiveIncomeSource,
     PaymentCadence, PaymentStatus,
 };
-use crate::treasury::recurring::Recurrence;
-use crate::treasury::RecurrenceCadence;
 
 /// How many calendar months the forecast covers, the current one included.
 pub(crate) const FORECAST_MONTHS: i32 = 12;
@@ -25,17 +21,15 @@ fn add_months(first_of_month: NaiveDate, months: i32) -> NaiveDate {
         .unwrap_or(first_of_month)
 }
 
-/// The last day the forecast covers: the end of the twelfth month, the current one first.
-pub(crate) fn horizon_end(today: NaiveDate) -> NaiveDate {
-    add_months(first_of_month(today), FORECAST_MONTHS) - Duration::days(1)
+/// The forecast's first month: the current one, unless today is its last day. Payments
+/// start tomorrow, so a month with none of its days left would leave eleven.
+fn first_month(today: NaiveDate) -> NaiveDate {
+    first_of_month(today + Duration::days(1))
 }
 
-fn cadence(recurrence: RecurrenceCadence) -> PaymentCadence {
-    match recurrence {
-        RecurrenceCadence::Weekly => PaymentCadence::Weekly,
-        RecurrenceCadence::Monthly => PaymentCadence::Monthly,
-        RecurrenceCadence::Yearly => PaymentCadence::Yearly,
-    }
+/// The last day the forecast covers: the end of its twelfth month.
+pub(crate) fn horizon_end(today: NaiveDate) -> NaiveDate {
+    add_months(first_month(today), FORECAST_MONTHS) - Duration::days(1)
 }
 
 /// The days of a period, to tell a confirmed payment from the estimate it replaces.
@@ -49,77 +43,43 @@ pub(crate) fn cadence_days(cadence: Option<PaymentCadence>) -> i64 {
     }
 }
 
-/// The interest the recurring inflows found among interest movements lead to, paid in
-/// `(today, until]`: the Treasury tab's own rhythms, at their usual amount, those the user
-/// dismissed there left out. `account_name` names an account.
-pub(crate) fn interest_payments(
-    recurrences: &[Recurrence],
-    dismissed: &BTreeSet<String>,
-    until: NaiveDate,
-    base_currency: &str,
-    account_name: impl Fn(&str) -> String,
-) -> Vec<PassiveIncomePayment> {
-    recurrences
-        .iter()
-        .filter(|r| r.amount > 0.0 && !dismissed.contains(&r.id))
-        .flat_map(|r| {
-            let name = account_name(&r.account_id);
-            r.schedule(until)
-                .into_iter()
-                .map(move |day| PassiveIncomePayment {
-                    date: day.to_string(),
-                    date_is_payment: true,
-                    source: PassiveIncomeSource::Interest,
-                    status: PaymentStatus::Estimated,
-                    amount_is_known: false,
-                    cadence: Some(cadence(r.cadence)),
-                    account_id: r.account_id.clone(),
-                    account_name: name.clone(),
-                    asset_id: None,
-                    symbol: None,
-                    label: r.label.clone(),
-                    amount: r.amount,
-                    native_amount: r.amount,
-                    native_currency: base_currency.to_string(),
-                    ex_date: None,
-                    amount_per_share: None,
-                    quantity: None,
-                    past_min: Some(r.min_amount),
-                    past_max: Some(r.max_amount),
-                    past_payments: r.occurrences as u32,
-                    recurrence_id: Some(r.id.clone()),
-                })
-        })
-        .collect()
+/// Whether `confirmed` is the payment `estimate` foresaw: a dividend of the same holding,
+/// or an occurrence of the same interest rhythm (an account may have several: a monthly
+/// interest recorded ahead is not its yearly bonus).
+fn stands_in_for(confirmed: &PassiveIncomePayment, estimate: &PassiveIncomePayment) -> bool {
+    confirmed.source == estimate.source
+        && confirmed.account_id == estimate.account_id
+        && match estimate.source {
+            PassiveIncomeSource::Dividend => {
+                estimate.asset_id.is_some() && confirmed.asset_id == estimate.asset_id
+            }
+            PassiveIncomeSource::Interest => {
+                estimate.recurrence_id.is_some()
+                    && confirmed.recurrence_id == estimate.recurrence_id
+            }
+        }
 }
 
-/// Leaves out the estimates a confirmed payment of the same account, source and holding
-/// stands in for: those within half a period of it.
+/// Leaves out the estimates a confirmed payment stands in for (see `stands_in_for`): those
+/// within half a period of it.
 pub(crate) fn drop_replaced_estimates(payments: &mut Vec<PassiveIncomePayment>) {
-    let confirmed: Vec<(String, PassiveIncomeSource, Option<String>, NaiveDate)> = payments
+    let day = |p: &PassiveIncomePayment| NaiveDate::parse_from_str(&p.date, "%Y-%m-%d").ok();
+    let confirmed: Vec<(PassiveIncomePayment, NaiveDate)> = payments
         .iter()
         .filter(|p| p.status == PaymentStatus::Confirmed)
-        .filter_map(|p| {
-            let day = NaiveDate::parse_from_str(&p.date, "%Y-%m-%d").ok()?;
-            Some((p.account_id.clone(), p.source, p.asset_id.clone(), day))
-        })
+        .filter_map(|p| Some((p.clone(), day(p)?)))
         .collect();
     payments.retain(|p| {
         if p.status == PaymentStatus::Confirmed {
             return true;
         }
-        let Ok(day) = NaiveDate::parse_from_str(&p.date, "%Y-%m-%d") else {
+        let Some(estimated) = day(p) else {
             return true;
         };
         let half = cadence_days(p.cadence) / 2;
-        !confirmed
-            .iter()
-            .any(|(account, source, asset, confirmed_day)| {
-                *account == p.account_id
-                    && *source == p.source
-                    && *asset == p.asset_id
-                    && (day - *confirmed_day).num_days().abs() <= half
-            })
+        !confirmed.iter().any(|(c, confirmed_day)| {
+            stands_in_for(c, p) && (estimated - *confirmed_day).num_days().abs() <= half
+        })
     });
 }
 
@@ -135,7 +95,7 @@ pub(crate) fn assemble(
             .then_with(|| b.amount.total_cmp(&a.amount))
             .then_with(|| a.label.cmp(&b.label))
     });
-    let first = first_of_month(today);
+    let first = first_month(today);
     let mut months: Vec<PassiveIncomeMonth> = (0..FORECAST_MONTHS)
         .map(|i| PassiveIncomeMonth {
             month: add_months(first, i).format("%Y-%m").to_string(),
@@ -181,20 +141,9 @@ pub(crate) fn assemble(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::treasury::recurring::{detect, Movement};
 
     fn date(y: i32, m: u32, d: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(y, m, d).unwrap()
-    }
-
-    fn interest(account: &str, day: NaiveDate, amount: f64, label: &str) -> Movement {
-        Movement {
-            account_id: account.into(),
-            day,
-            amount,
-            label: label.into(),
-            interest: true,
-        }
     }
 
     fn payment(
@@ -224,6 +173,7 @@ mod tests {
             past_min: None,
             past_max: None,
             past_payments: 0,
+            amount_from_last: false,
             recurrence_id: None,
         }
     }
@@ -235,84 +185,23 @@ mod tests {
     }
 
     #[test]
-    fn yearly_interest_across_the_new_year_lands_in_its_month() {
-        let today = date(2026, 12, 19);
-        // One passbook paid on the last days of December, another on 2 January.
-        let movements = vec![
-            interest("passbook", date(2024, 12, 31), 300.0, "INTERETS 2024"),
-            interest("passbook", date(2025, 12, 31), 240.0, "INTERETS 2025"),
-            interest("savings", date(2025, 1, 2), 80.0, "INTERETS 2024"),
-            interest("savings", date(2026, 1, 2), 60.0, "INTERETS 2025"),
-        ];
-        let recurrences = detect(&movements, today);
-        let payments = interest_payments(
-            &recurrences,
-            &BTreeSet::new(),
-            horizon_end(today),
+    fn on_a_month_s_last_day_the_twelve_months_start_tomorrow() {
+        let today = date(2026, 12, 31);
+        assert_eq!(horizon_end(today), date(2027, 12, 31));
+        let forecast = assemble(
+            vec![payment(
+                "2027-12-15",
+                PassiveIncomeSource::Dividend,
+                PaymentStatus::Estimated,
+                10.0,
+            )],
+            today,
             "EUR",
-            |id| id.to_uppercase(),
         );
-        let forecast = assemble(payments, today, "EUR");
         assert_eq!(forecast.months.len(), 12);
-        assert_eq!(forecast.months[0].month, "2026-12");
-        assert_eq!(forecast.months[0].interest_estimated, 270.0);
-        assert_eq!(forecast.months[1].interest_estimated, 70.0);
-        assert_eq!(forecast.total, 340.0);
-        assert_eq!(forecast.payments[0].date, "2026-12-31");
-        assert_eq!(forecast.payments[0].account_name, "PASSBOOK");
-        assert_eq!(
-            (forecast.payments[0].past_min, forecast.payments[0].past_max),
-            (Some(240.0), Some(300.0))
-        );
-        assert_eq!(forecast.payments[1].date, "2027-01-02");
-        // The next ones, on 31 December 2027 and 2 January 2028, are past the horizon.
-        assert_eq!(forecast.payments.len(), 2);
-    }
-
-    #[test]
-    fn monthly_interest_fills_every_month_and_a_dismissed_one_none() {
-        let today = date(2026, 12, 19);
-        let movements: Vec<Movement> = (1..=11)
-            .map(|month| interest("savings", date(2026, month, 28), 4.0, "INTERETS"))
-            .collect();
-        let recurrences = detect(&movements, today);
-        assert_eq!(recurrences.len(), 1);
-        let payments = interest_payments(
-            &recurrences,
-            &BTreeSet::new(),
-            horizon_end(today),
-            "EUR",
-            str::to_string,
-        );
-        let forecast = assemble(payments, today, "EUR");
-        assert!(forecast.months.iter().all(|m| m.interest_estimated == 4.0));
-        assert_eq!(forecast.total, 48.0);
-        assert_eq!(forecast.payments[0].cadence, Some(PaymentCadence::Monthly));
-
-        let dismissed = [recurrences[0].id.clone()].into_iter().collect();
-        assert!(
-            interest_payments(&recurrences, &dismissed, horizon_end(today), "EUR", |_| {
-                String::new()
-            })
-            .is_empty()
-        );
-        // A recurring outflow is no income.
-        let fees: Vec<Movement> = movements
-            .iter()
-            .map(|m| Movement {
-                amount: -m.amount,
-                ..m.clone()
-            })
-            .collect();
-        let recurrences = detect(&fees, today);
-        assert!(interest_payments(
-            &recurrences,
-            &BTreeSet::new(),
-            horizon_end(today),
-            "EUR",
-            str::to_string
-        )
-        .is_empty());
+        assert_eq!(forecast.months[0].month, "2027-01");
+        assert_eq!(forecast.months[11].dividends_estimated, 10.0);
+        assert_eq!(forecast.end_date, "2027-12-31");
     }
 
     #[test]
@@ -344,5 +233,54 @@ mod tests {
         assert_eq!(forecast.months[4].dividends_estimated, 10.0);
         assert_eq!((forecast.total, forecast.confirmed_total), (22.0, 12.0));
         assert_eq!(forecast.dividends_total, 22.0);
+    }
+
+    #[test]
+    fn recorded_interest_only_replaces_its_own_rhythm() {
+        let interest =
+            |date: &str, status, recurrence: Option<&str>, cadence| PassiveIncomePayment {
+                source: PassiveIncomeSource::Interest,
+                asset_id: None,
+                symbol: None,
+                cadence,
+                recurrence_id: recurrence.map(str::to_string),
+                ..payment(date, PassiveIncomeSource::Interest, status, 5.0)
+            };
+        let mut payments = vec![
+            // The same savings account: interest every month, a bonus once a year.
+            interest(
+                "2027-01-31",
+                PaymentStatus::Estimated,
+                Some("monthly"),
+                Some(PaymentCadence::Monthly),
+            ),
+            interest(
+                "2026-12-31",
+                PaymentStatus::Estimated,
+                Some("yearly"),
+                Some(PaymentCadence::Yearly),
+            ),
+            interest(
+                "2027-01-30",
+                PaymentStatus::Confirmed,
+                Some("monthly"),
+                None,
+            ),
+            // Recorded, but of no rhythm: it replaces nothing.
+            interest("2026-12-30", PaymentStatus::Confirmed, None, None),
+        ];
+        drop_replaced_estimates(&mut payments);
+        let left: Vec<(&str, PaymentStatus)> = payments
+            .iter()
+            .map(|p| (p.date.as_str(), p.status))
+            .collect();
+        assert_eq!(
+            left,
+            vec![
+                ("2026-12-31", PaymentStatus::Estimated),
+                ("2027-01-30", PaymentStatus::Confirmed),
+                ("2026-12-30", PaymentStatus::Confirmed),
+            ]
+        );
     }
 }

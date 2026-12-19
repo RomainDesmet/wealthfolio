@@ -154,3 +154,110 @@ pub struct TaxonomyHoldingContributions {
     pub currency: String,
     pub contributions: Vec<HoldingAllocationContribution>,
 }
+
+/// What kind of line a holding is, for the look-through views: a fund is seen through its
+/// composition, a single stock is its own company, a crypto-asset is its own bucket.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ExposureAssetKind {
+    Fund,
+    Stock,
+    Crypto,
+    Other,
+}
+
+/// How much of one asset a taxonomy describes, and from where.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExposureCoverage {
+    /// Share of the asset the classification describes, 0–1 (weights summed, capped at 1).
+    pub covered: Decimal,
+    /// Number of categories the asset is split over.
+    pub categories: usize,
+    /// Distinct assignment sources (`import`, `manual`, `AUTO`…), sorted.
+    pub sources: Vec<String>,
+    /// Oldest composition date among the assignments that carry one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<chrono::NaiveDate>,
+    /// The asset had only automatic countries, set aside because for a fund they name a single
+    /// country (often its domicile), not its holdings.
+    #[serde(default)]
+    pub auto_ignored: bool,
+}
+
+/// One held asset and how well its country and sector exposure is known.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssetExposure {
+    pub asset_id: String,
+    pub symbol: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exchange_mic: Option<String>,
+    pub kind: ExposureAssetKind,
+    /// Market value in base currency, all in-scope accounts together.
+    pub value: Decimal,
+    pub countries: ExposureCoverage,
+    pub sectors: ExposureCoverage,
+}
+
+/// One asset's part of an exposure category.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExposureContributor {
+    pub asset_id: String,
+    pub symbol: String,
+    pub name: String,
+    /// Value this asset brings to the category, in base currency.
+    pub value: Decimal,
+}
+
+/// One country (or sector) of the look-through portfolio.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExposureCategory {
+    pub category_id: String,
+    pub category_name: String,
+    pub color: String,
+    /// Top-level group (the continent of a country); `None` for top-level categories and for
+    /// the synthetic "not covered" and crypto rows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group_name: Option<String>,
+    pub value: Decimal,
+    /// Share of the invested (non-cash) total, 0–100.
+    pub percentage: Decimal,
+    /// Assets behind this category, largest first.
+    pub contributors: Vec<ExposureContributor>,
+}
+
+/// Look-through breakdown of the invested portfolio over one taxonomy.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExposureBreakdown {
+    pub taxonomy_id: String,
+    /// Real categories, then the "not covered" (`__UNKNOWN__`) and crypto (`__CRYPTO__`) rows,
+    /// each sorted by value.
+    pub categories: Vec<ExposureCategory>,
+    /// Value whose category is known.
+    pub covered_value: Decimal,
+    /// Value of funds (or parts of funds) whose composition is not known.
+    pub uncovered_value: Decimal,
+    /// Value of crypto-assets, which have no country nor sector.
+    pub crypto_value: Decimal,
+}
+
+/// Country and sector exposure of the invested portfolio, looking inside funds through their
+/// weighted classifications (`regions` at country level, `industries_gics` at sector level).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LookThroughExposure {
+    pub currency: String,
+    /// Invested (non-cash) value the percentages refer to.
+    pub total_value: Decimal,
+    pub countries: ExposureBreakdown,
+    pub sectors: ExposureBreakdown,
+    /// Every invested asset with its coverage, largest first.
+    pub assets: Vec<AssetExposure>,
+}

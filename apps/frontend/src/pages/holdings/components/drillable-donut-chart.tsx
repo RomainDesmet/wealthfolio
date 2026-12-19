@@ -2,6 +2,7 @@ import { localizeAllocation } from "@/lib/taxonomy-labels";
 import { AllocationBreadcrumb } from "@/components/allocation-breadcrumb";
 import { useDrillDownState } from "@/hooks/use-drill-down-state";
 import { namedChildren } from "@/lib/allocation-children";
+import { syntheticCategorySolidColor, syntheticLast } from "@/lib/exposure";
 import type { TaxonomyAllocation, CategoryAllocation } from "@/lib/types";
 import {
   Card,
@@ -56,7 +57,8 @@ export function DrillableDonutChart({
   const rootData = useMemo(() => {
     if (!allocation?.categories?.length) return [];
 
-    return allocation.categories
+    // Crypto and the not-covered share come last, set apart from the palette.
+    return syntheticLast(allocation.categories)
       .filter((cat) => cat.value > 0)
       .map((cat) => ({
         id: cat.categoryId,
@@ -64,6 +66,7 @@ export function DrillableDonutChart({
         value: cat.value,
         currency: baseCurrency,
         color: cat.color,
+        fill: syntheticCategorySolidColor(cat.categoryId),
       }));
   }, [allocation, baseCurrency, t]);
 
