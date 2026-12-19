@@ -19,7 +19,7 @@ const line = (id: string, amount: number, date = "2026-03-01T10:00:00Z") => ({
   id,
   accountId: "card",
   activityDate: date,
-  notes: id,
+  label: id,
   amount,
   currency: "EUR",
 });

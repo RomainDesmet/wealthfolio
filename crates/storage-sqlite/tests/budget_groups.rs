@@ -73,6 +73,12 @@ impl Fixture {
             taxonomy.clone(),
             fx.clone(),
         );
+        let payees = Arc::new(
+            wealthfolio_storage_sqlite::spending::payees::PayeeRepository::new(
+                pool.clone(),
+                writer.clone(),
+            ),
+        );
         let insight = InsightService::new(
             budget_repo.clone(),
             activity_repo,
@@ -82,6 +88,7 @@ impl Fixture {
             settings.clone(),
             taxonomy,
             fx,
+            payees.clone(),
         );
         settings
             .update(SpendingSettingsUpdate {
@@ -197,6 +204,7 @@ async fn optional_defaults_stay_deleted_across_reads_reviewed_writes_and_restart
                 end_date: "2026-03-31T23:59:59Z".into(),
                 compare_start_date: None,
                 compare_end_date: None,
+                payee_ids: None,
                 account_ids: None,
                 category_ids: None,
                 compare: None,
@@ -552,6 +560,7 @@ async fn a_category_selection_narrows_the_budget_to_whole_selected_categories() 
                 compare_end_date: None,
                 account_ids: None,
                 category_ids,
+                payee_ids: None,
                 compare: None,
             },
             "USD",

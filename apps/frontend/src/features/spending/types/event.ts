@@ -74,6 +74,7 @@ export interface EventSpendingSummary {
 export interface EventSummariesRequest {
   startDate?: string | null;
   endDate?: string | null;
+  payeeIds?: string[] | null;
   currency?: string | null;
   /** Narrow to these spending accounts, like the reports. */
   accountIds?: string[];

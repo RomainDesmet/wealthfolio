@@ -1,4 +1,5 @@
 import { getCategoryLabel } from "@/lib/taxonomy-labels";
+import { activityTexts } from "@/lib/activity-utils";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -37,6 +38,7 @@ import { descendantCategoryIds } from "../../lib/category-rollup";
 import { getActivitySpendingAmount } from "../../lib/constants";
 import { netAfterRefundsTone } from "../../lib/refund-links";
 import { buildCategoryTree, expandCategorySelection } from "../../lib/spending-filter";
+import { secondaryTexts } from "../../lib/transactions-helpers";
 import { CategoryIcon } from "../category-chips";
 
 interface CategoryTransactionsSheetProps {
@@ -429,6 +431,9 @@ export function CategoryTransactionsSheet({
                       : spendingAmount !== 0
                         ? Math.abs(spendingAmount)
                         : Math.abs(safeAmt);
+                  const texts = activityTexts(it.description, it.notes);
+                  const title = it.payee?.name || texts.description || texts.note;
+                  const secondary = secondaryTexts(it, it.payee);
                   return (
                     <li
                       key={it.id}
@@ -436,14 +441,22 @@ export function CategoryTransactionsSheet({
                     >
                       <div className="min-w-0 flex-1">
                         <div className="text-foreground text-sm leading-tight font-medium">
-                          {it.notes != null ? (
-                            <TruncatedText text={it.notes} />
+                          {title ? (
+                            <TruncatedText text={title} />
                           ) : (
                             <span className="text-muted-foreground italic">
                               {it.activityType.toLowerCase()}
                             </span>
                           )}
                         </div>
+                        {secondary ? (
+                          <div
+                            dir="auto"
+                            className="text-muted-foreground text-2xs mt-0.5 truncate"
+                          >
+                            {secondary}
+                          </div>
+                        ) : null}
                         <div className="text-muted-foreground/80 text-2xs mt-0.5 flex items-center gap-1 leading-tight">
                           <span>{formatDate(it.activityDate, dateFormatting)}</span>
                           <span aria-hidden>·</span>

@@ -156,6 +156,10 @@ pub struct EventSummariesRequest {
     /// RFC3339; if omitted, no lower bound
     pub start_date: Option<String>,
     pub end_date: Option<String>,
+    /// Only transactions with any of these payees; `__none__` is those
+    /// without one.
+    #[serde(default)]
+    pub payee_ids: Option<Vec<String>>,
     /// Defaults to base currency (set by caller)
     pub currency: Option<String>,
     /// Restrict to these spending accounts (intersected with the settings),

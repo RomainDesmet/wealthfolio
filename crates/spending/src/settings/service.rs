@@ -410,4 +410,50 @@ mod tests {
         let long_name = "x".repeat(SAVED_FILTER_NAME_MAX_CHARS + 1);
         assert!(normalize_saved_filters(vec![filter("f1", &long_name)]).is_err());
     }
+
+    fn service(enabled: bool, account_ids: &[&str]) -> SpendingSettingsService {
+        let repo = MemoryRepo::default();
+        repo.0.lock().unwrap().extend([
+            (SETTING_KEY_ENABLED.to_string(), enabled.to_string()),
+            (
+                SETTING_KEY_ACCOUNT_IDS.to_string(),
+                serde_json::to_string(account_ids).expect("ids"),
+            ),
+        ]);
+        SpendingSettingsService::new(Arc::new(repo))
+    }
+
+    #[tokio::test]
+    async fn auto_include_adds_the_account_once_while_spending_is_on() {
+        let settings = service(true, &["checking"]);
+
+        settings
+            .auto_include_account("card")
+            .await
+            .expect("include");
+        settings
+            .auto_include_account("card")
+            .await
+            .expect("include again");
+
+        assert_eq!(
+            settings.get().await.expect("settings").account_ids,
+            ["checking", "card"]
+        );
+    }
+
+    #[tokio::test]
+    async fn auto_include_leaves_spending_alone_while_it_is_off() {
+        let settings = service(false, &["checking"]);
+
+        settings
+            .auto_include_account("card")
+            .await
+            .expect("include");
+
+        assert_eq!(
+            settings.get().await.expect("settings").account_ids,
+            ["checking"]
+        );
+    }
 }

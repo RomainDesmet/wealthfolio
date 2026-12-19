@@ -3,7 +3,8 @@ export interface RefundLinkLine {
   id: string;
   accountId: string;
   activityDate: string;
-  notes?: string | null;
+  /** The bank's text: the description, else the note. */
+  label?: string | null;
   /** Absolute amount, in `currency`. */
   amount: number;
   currency: string;

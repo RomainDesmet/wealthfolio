@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { BudgetCategoryRow, BudgetGroupRow } from "../types/budget";
 import { UNCATEGORIZED_CATEGORY_ID } from "./insight-projection";
 import {
-  countsUncategorized,
   budgetForSelection,
   buildCategoryTree,
   categoryCheckState,
@@ -212,22 +211,6 @@ describe("sanitizeSpendingFilter", () => {
     };
     expect(sanitizeSpendingFilter(filter, accounts, tree)).toBe(filter);
     expect(sanitizeSpendingFilter(NO_SPENDING_FILTER, accounts, tree)).toBe(NO_SPENDING_FILTER);
-  });
-});
-
-describe("countsUncategorized", () => {
-  it("is true without a category selection or when uncategorized is selected", () => {
-    expect(countsUncategorized(NO_SPENDING_FILTER)).toBe(true);
-    expect(
-      countsUncategorized({ accountIds: null, categoryIds: ["food"], hideLinkedRefunds: false }),
-    ).toBe(false);
-    expect(
-      countsUncategorized({
-        accountIds: null,
-        categoryIds: [UNCATEGORIZED_CATEGORY_ID],
-        hideLinkedRefunds: false,
-      }),
-    ).toBe(true);
   });
 });
 

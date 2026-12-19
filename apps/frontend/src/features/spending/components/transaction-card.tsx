@@ -11,18 +11,26 @@ import { getEffectiveCashActivityType, isCreditCardAccountType } from "../lib/co
 import {
   getTransactionDisplay,
   getTransferLinkStatus,
+  hasPayee,
+  textsBesidePayee,
   isTransferCashActivity,
+  secondaryTexts,
   type TransactionRowVM,
 } from "../lib/transactions-helpers";
+import type { PayeeValue } from "../types/payee";
+import type { SubscriptionView } from "../types/subscription";
 import { ActionPalette } from "@/components/action-palette";
 import { canConvertToTransfer } from "@/pages/activity/components/transfer-link-utils";
 
 import { CategoryIcon } from "./category-chips";
+import { MakeRecurringSheet, recurringDirection, useRecurringAction } from "./make-recurring";
+import { ActivityPayeeButton } from "./payee-picker";
 import { QuickCategorizePopover } from "./quick-categorize-popover";
 import { SelectionCheckbox } from "./selection-checkbox";
 import { QuickEventPopover } from "./quick-event-popover";
 import { RefundLinkChip } from "./refund-link-chip";
 import { canLinkRefund, netAfterRefundsTone } from "../lib/refund-links";
+import { SavedSubscriptionSheet } from "./subscription-sheet";
 import {
   NEEDS_REVIEW_CARD_CLASS,
   NeedsReviewMark,
@@ -44,6 +52,8 @@ interface TransactionCardProps {
   onAssignCategory: (activityId: string, taxonomyId: string, categoryId: string) => void;
   onClearCategory: (activityId: string, taxonomyId: string) => void;
   onSetEvent: (activityId: string, eventId: string | null) => void;
+  onSetPayee: (activityIds: string[], payee: PayeeValue | null) => void;
+  onResumePayee: (activityIds: string[]) => void;
   onMarkReimbursement: (row: TransactionRowVM) => void;
   onEditSplits: (row: TransactionRowVM) => void;
   onEdit: (row: TransactionRowVM) => void;
@@ -82,6 +92,8 @@ function TransactionCardImpl({
   onAssignCategory,
   onClearCategory,
   onSetEvent,
+  onSetPayee,
+  onResumePayee,
   onMarkReimbursement,
   onEditSplits,
   onEdit,
@@ -99,6 +111,19 @@ function TransactionCardImpl({
 
   const { t } = useTranslation();
   const a = row.activity;
+  const payee = hasPayee(a) ? a.payee : null;
+  const texts = textsBesidePayee(a, payee);
+  const secondary = secondaryTexts(a, payee, texts);
+  const payeeButton = (className: string) => (
+    <ActivityPayeeButton
+      payee={payee}
+      suggestedName={a.suggestedPayeeName}
+      onSet={(next) => onSetPayee([a.id], next)}
+      onResume={a.payeeByHand ? () => onResumePayee([a.id]) : undefined}
+      className={className}
+      avatarClassName="size-5"
+    />
+  );
   const { isOutflow, isIncome, isSaving, isNeutral, sign, safeAmount } = getTransactionDisplay(
     a,
     account?.accountType,
@@ -121,6 +146,13 @@ function TransactionCardImpl({
   const shownSign = netTone === "settled" ? "" : netTone === "inflow" ? "+" : sign;
   // Minutes only, matching the desktop row — the seconds-bearing formatDateTime
   // is too verbose for a line that now carries just the time and the account.
+  const direction = recurringDirection(a);
+  const [recurring, setRecurring] = useState<SubscriptionView | "new" | null>(null);
+  const recurringAction = useRecurringAction(a, {
+    onView: setRecurring,
+    onMake: () => setRecurring("new"),
+    enabled: menuOpen && !!direction,
+  });
   const time = formatTime(a.activityDate, {
     hour: "numeric",
     minute: "numeric",
@@ -155,9 +187,17 @@ function TransactionCardImpl({
                 needs a form that survives both a screen reader and a reader who
                 cannot separate the colours. */}
             {row.needsReview && <NeedsReviewMark label={t("spending:transactions.review")} />}
-            <span className="text-foreground min-w-0 flex-1 truncate text-sm font-medium">
-              {/* The form saves no notes as "", which must not leave a blank title. */}
-              {a.notes?.trim() ? a.notes : <span className="text-muted-foreground italic">—</span>}
+            <span className="text-foreground flex min-w-0 flex-1 text-sm font-medium">
+              {payee ? (
+                payeeButton("max-w-full")
+              ) : (
+                <span className="truncate">
+                  {/* The form saves no notes as "", which must not leave a blank title. */}
+                  {(texts.description ?? texts.note) || (
+                    <span className="text-muted-foreground italic">—</span>
+                  )}
+                </span>
+              )}
             </span>
             <span
               // The chip beside says what was refunded; the amount is what is left.
@@ -181,6 +221,13 @@ function TransactionCardImpl({
               <PrivacyAmount value={Math.abs(shownAmount)} currency={a.currency} />
             </span>
           </div>
+          {/* What is not the title: the statement's text under a payee, and
+              the user's note when it differs. */}
+          {secondary && (
+            <p dir="auto" className="text-muted-foreground mt-0.5 truncate text-xs">
+              {secondary}
+            </p>
+          )}
 
           {/* Everything secondary shares one line: the day heading above owns
               the date, and the category sits inline the way the table row shows
@@ -293,6 +340,7 @@ function TransactionCardImpl({
             {/* Keeps the event slot pinned right when the account is absent. */}
             {!showAccount && <span className="flex-1" />}
 
+            {hasPayee(a) && !payee && payeeButton("shrink-0")}
             {row.refundLink && (
               <RefundLinkChip
                 link={row.refundLink}
@@ -406,6 +454,7 @@ function TransactionCardImpl({
                       },
                     ]
                   : []),
+                ...(direction ? [{ icon: Icons.RefreshCw, ...recurringAction }] : []),
                 {
                   icon: Icons.Copy,
                   label: t("spending:transactions.duplicate"),
@@ -429,7 +478,7 @@ function TransactionCardImpl({
                       },
                     ]
                   : []),
-                ...(onLinkTransfer && canConvertToTransfer(a)
+                ...(onLinkTransfer && canConvertToTransfer(a, account?.accountType)
                   ? [
                       {
                         icon: Icons.ArrowLeftRight,
@@ -471,6 +520,11 @@ function TransactionCardImpl({
           }
         />
       </div>
+      {recurring === "new" && direction ? (
+        <MakeRecurringSheet activity={a} direction={direction} onClose={() => setRecurring(null)} />
+      ) : recurring && recurring !== "new" ? (
+        <SavedSubscriptionSheet subscription={recurring} onClose={() => setRecurring(null)} />
+      ) : null}
     </Card>
   );
 }

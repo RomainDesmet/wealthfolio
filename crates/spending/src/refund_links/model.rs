@@ -59,7 +59,8 @@ pub struct RefundLinkLine {
     pub id: String,
     pub account_id: String,
     pub activity_date: DateTime<Utc>,
-    pub notes: Option<String>,
+    /// The bank's text: the description, else the note.
+    pub label: Option<String>,
     pub amount: f64,
     pub currency: String,
 }

@@ -12,6 +12,7 @@ use wealthfolio_core::activities::{Activity, ActivityRepositoryTrait};
 use super::{CashActivityService, TargetAccounts, SPENDING_TAXONOMY};
 use crate::activity_classification::{activity_abs_amount, decimal_to_f64};
 use crate::error::SpendingError;
+use crate::payees::bank_text;
 use crate::refund_links::{
     allocate_proportionally, is_purchase, is_refund, linked_purchase_ids, refund_original_ids,
     RefundLink, RefundLinkCandidate, RefundLinkCandidatesRequest, RefundLinkLine,
@@ -252,15 +253,25 @@ fn line(activity: &Activity) -> RefundLinkLine {
         id: activity.id.clone(),
         account_id: activity.account_id.clone(),
         activity_date: activity.activity_date,
-        notes: activity.notes.clone(),
+        label: bank_label(activity).map(str::to_string),
         amount: decimal_to_f64(activity_abs_amount(activity)),
         currency: activity.currency.clone(),
     }
 }
 
+/// The bank's text for an activity: its description, else its note (the
+/// text imports wrote before descriptions existed), as payees read it.
+pub(crate) fn bank_label(activity: &Activity) -> Option<&str> {
+    bank_text(
+        None,
+        activity.description.as_deref(),
+        activity.notes.as_deref(),
+    )
+}
+
 /// Words of a label that can name a merchant: three letters or more, not a
 /// number, not one of the words banks put on every line.
-pub(crate) fn merchant_words(notes: Option<&str>) -> HashSet<String> {
+pub(crate) fn merchant_words(label: Option<&str>) -> HashSet<String> {
     const NOISE: &[&str] = &[
         "achat",
         "avoir",
@@ -295,7 +306,7 @@ pub(crate) fn merchant_words(notes: Option<&str>) -> HashSet<String> {
         "www",
         "com",
     ];
-    notes
+    label
         .unwrap_or_default()
         .to_lowercase()
         .split(|c: char| !c.is_alphanumeric())
@@ -310,7 +321,7 @@ pub(crate) fn merchant_words(notes: Option<&str>) -> HashSet<String> {
 /// word counts most, then an amount at or just above the refund's, then
 /// recency and the same account.
 fn candidate_score(refund: &Activity, purchase: &Activity, refund_words: &HashSet<String>) -> f64 {
-    let words = merchant_words(purchase.notes.as_deref());
+    let words = merchant_words(bank_label(purchase));
     let merchant = if refund_words.is_empty() {
         0.0
     } else {
@@ -416,7 +427,7 @@ impl CashActivityService {
         // A purchase dated later the same day is still "before" it.
         let latest = refund.activity_date + Duration::days(1);
         let earliest = refund.activity_date - Duration::days(CANDIDATE_WINDOW_DAYS);
-        let refund_words = merchant_words(refund.notes.as_deref());
+        let refund_words = merchant_words(bank_label(refund));
         let mut candidates: Vec<(&Activity, bool, f64)> = scope
             .activities
             .iter()
@@ -435,8 +446,13 @@ impl CashActivityService {
                     }
                     match &needle {
                         Some(needle) => {
-                            let notes = purchase.notes.as_deref().unwrap_or("").to_lowercase();
-                            if !notes.contains(needle.as_str()) {
+                            // Searched like the Spending list: the description
+                            // and the note.
+                            let found = [&purchase.description, &purchase.notes]
+                                .into_iter()
+                                .flatten()
+                                .any(|text| text.to_lowercase().contains(needle.as_str()));
+                            if !found {
                                 return None;
                             }
                         }
@@ -638,5 +654,46 @@ mod tests {
             ["amazon", "mktp"].into_iter().map(String::from).collect()
         );
         assert!(merchant_words(None).is_empty());
+    }
+
+    fn with_texts(description: Option<&str>, notes: Option<&str>) -> Activity {
+        let mut activity: Activity = serde_json::from_value(serde_json::json!({
+            "id": "a",
+            "accountId": "card",
+            "activityType": "WITHDRAWAL",
+            "status": "POSTED",
+            "activityDate": "2026-03-01T00:00:00Z",
+            "currency": "EUR",
+            "isUserModified": false,
+            "needsReview": false,
+            "createdAt": "2026-03-01T00:00:00Z",
+            "updatedAt": "2026-03-01T00:00:00Z",
+        }))
+        .expect("activity");
+        activity.description = description.map(str::to_string);
+        activity.notes = notes.map(str::to_string);
+        activity
+    }
+
+    #[test]
+    fn the_bank_label_is_the_description_else_the_note() {
+        // An import since 3.14 keeps the bank's text in the description; the
+        // note is the user's.
+        let imported = with_texts(Some("CB AMAZON MKTP"), Some("gift for Paul"));
+        assert_eq!(bank_label(&imported), Some("CB AMAZON MKTP"));
+        assert_eq!(
+            merchant_words(bank_label(&imported)),
+            ["amazon", "mktp"].into_iter().map(String::from).collect()
+        );
+        // Older rows and manual ones have only a note.
+        assert_eq!(
+            bank_label(&with_texts(None, Some("CB FNAC"))),
+            Some("CB FNAC")
+        );
+        assert_eq!(
+            bank_label(&with_texts(Some("  "), Some("CB FNAC"))),
+            Some("CB FNAC")
+        );
+        assert_eq!(bank_label(&with_texts(None, None)), None);
     }
 }

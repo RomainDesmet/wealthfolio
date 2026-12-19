@@ -31,6 +31,7 @@ use crate::activity_classification::{
 };
 use crate::activity_splits::ActivitySplitRepositoryTrait;
 use crate::budget::service::category_meta;
+use crate::cash_activities::service::refund_links::bank_label;
 use crate::category_exclusions::{excluded_spending_native, ExclusionIndex};
 use crate::settings::{SpendingSettingsRepositoryTrait, SpendingSettingsService};
 use crate::CalculationQuality;
@@ -618,7 +619,7 @@ impl TreasuryService {
                     account_id: activity.account_id.clone(),
                     day: *day,
                     amount: decimal_to_f64(amount),
-                    label: activity.notes.clone().unwrap_or_default(),
+                    label: bank_label(activity).unwrap_or_default().to_string(),
                     own_transfer: is_linked_transfer(activity),
                 })
             })
@@ -1234,6 +1235,7 @@ mod tests {
             currency: "EUR".to_string(),
             fx_rate: None,
             notes: None,
+            description: None,
             metadata: None,
             source_system: None,
             source_record_id: None,

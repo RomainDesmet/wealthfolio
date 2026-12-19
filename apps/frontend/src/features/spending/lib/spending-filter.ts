@@ -295,11 +295,6 @@ export function sanitizeSpendingFilter(
     : { ...filter, accountIds, categoryIds };
 }
 
-/** Whether a filter counts uncategorized spend. */
-export function countsUncategorized(filter: SpendingViewFilter): boolean {
-  return filter.categoryIds === null || filter.categoryIds.includes(UNCATEGORIZED_CATEGORY_ID);
-}
-
 /**
  * The month budget seen through a category selection, like the server's
  * insight: a category's target counts only when the whole category is

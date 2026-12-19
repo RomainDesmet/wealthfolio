@@ -24,6 +24,7 @@ use wealthfolio_storage_sqlite::spending::activity_assignments::ActivityTaxonomy
 use wealthfolio_storage_sqlite::spending::activity_events::ActivityEventsRepository;
 use wealthfolio_storage_sqlite::spending::activity_splits::ActivitySplitRepository;
 use wealthfolio_storage_sqlite::spending::events::{EventTypesRepository, EventsRepository};
+use wealthfolio_storage_sqlite::spending::payees::PayeeRepository;
 use wealthfolio_storage_sqlite::spending::settings::SpendingSettingsRepository;
 use wealthfolio_storage_sqlite::taxonomies::TaxonomyRepository;
 
@@ -86,6 +87,7 @@ impl Fixture {
             events,
             fx.clone(),
             activity_events,
+            Arc::new(PayeeRepository::new(pool.clone(), writer.clone())),
         );
         let treasury = TreasuryService::new(
             activity_repo,

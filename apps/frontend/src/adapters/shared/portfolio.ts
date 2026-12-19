@@ -13,6 +13,7 @@ import type {
   PerformanceResult,
   LookThroughExposure,
   PortfolioAllocations,
+  RealizedSales,
   SimplePerformanceResult,
   HoldingsSnapshotInput,
   ImportHoldingsCsvResult,
@@ -92,12 +93,14 @@ export const calculatePerformanceHistory = async (
   endDate: string | undefined,
   trackingMode?: "HOLDINGS" | "TRANSACTIONS",
   filter?: AccountScope,
+  reportingCurrency?: "account",
 ): Promise<PerformanceResult> => {
   const args: Record<string, unknown> = { itemType, itemId };
   if (startDate) args.startDate = startDate;
   if (endDate) args.endDate = endDate;
   if (trackingMode) args.trackingMode = trackingMode;
   if (filter) args.filter = filter;
+  if (reportingCurrency) args.reportingCurrency = reportingCurrency;
   const response = await invoke<PerformanceResult>("calculate_performance_history", args);
 
   if (typeof response === "string" || !response || Object.keys(response).length === 0) {
@@ -110,6 +113,7 @@ export const calculatePerformanceHistory = async (
 };
 
 interface CalculatePerformanceSummaryArgs {
+  reportingCurrency?: "account";
   itemType: "account" | "symbol";
   itemId: string;
   startDate?: string | null;
@@ -127,6 +131,7 @@ export const calculatePerformanceSummary = async ({
   trackingMode,
   filter,
   profile,
+  reportingCurrency,
 }: CalculatePerformanceSummaryArgs): Promise<PerformanceResult> => {
   const args: Record<string, unknown> = {
     itemType,
@@ -144,6 +149,7 @@ export const calculatePerformanceSummary = async ({
   if (filter) {
     args.filter = filter;
   }
+  if (reportingCurrency) args.reportingCurrency = reportingCurrency;
   if (profile) {
     args.profile = profile;
   }
@@ -159,9 +165,13 @@ export const calculatePerformanceSummary = async ({
   return response;
 };
 
-export const performanceSummaryScopeKey = (accountIds: string[]): string => {
+export const performanceSummaryScopeKey = (
+  accountIds: string[],
+  reportingCurrency?: PerformanceSummaryScope["reportingCurrency"],
+): string => {
   const sortedAccountIds = [...new Set(accountIds)].sort();
-  return `accounts:${sortedAccountIds.join(",")}`;
+  const key = `accounts:${sortedAccountIds.join(",")}`;
+  return reportingCurrency === "account" ? `${key}|account` : key;
 };
 
 export const calculatePerformanceSummaries = async (
@@ -179,6 +189,15 @@ export const calculatePerformanceSummaries = async (
     args.profile = profile;
   }
   return invoke<PerformanceSummaryMap>("get_performance_summaries", args);
+};
+
+/** The sales in a scope after `startDate` up to and including `endDate`. */
+export const getRealizedSales = async (
+  filter: AccountScope,
+  startDate?: string | null,
+  endDate?: string | null,
+): Promise<RealizedSales> => {
+  return invoke<RealizedSales>("get_realized_sales", { filter, startDate, endDate });
 };
 
 export const calculateAccountsSimplePerformance = async (

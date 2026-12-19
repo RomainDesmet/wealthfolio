@@ -39,7 +39,8 @@ export function useCashActivities(filter?: CashActivityFilter) {
   });
 }
 
-export function useUncategorizedCount(
+/** How many transactions of a period need the user, on these accounts (`null`: all). */
+export function useToReviewCount(
   startDate?: string,
   endDate?: string,
   accountIds?: string[] | null,
@@ -47,14 +48,14 @@ export function useUncategorizedCount(
   return useQuery<number, Error>({
     queryKey: [
       QueryKeys.SPENDING_TRANSACTIONS,
-      "uncategorized-count",
+      "to-review-count",
       startDate,
       endDate,
       accountIds ?? null,
     ],
     queryFn: async () => {
       const res = await searchCashActivities({
-        status: "uncategorized",
+        status: "to_review",
         startDate,
         endDate,
         ...(accountIds ? { accountIds } : {}),

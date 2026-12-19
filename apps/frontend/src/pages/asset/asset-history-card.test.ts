@@ -107,7 +107,7 @@ describe("buildChartActivityData", () => {
     // Stored as Sunday 5 July 22:00 UTC: Monday 6 July in Paris.
     const buy = createActivity(ActivityType.BUY, {
       id: "buy",
-      date: "2026-07-05T22:00:00+00:00" as unknown as Date,
+      date: "2026-07-05T22:00:00+00:00",
     });
     const { activityMarkers } = buildChartActivityData(points, [buy], "Europe/Paris");
     expect(activityMarkers.map((m) => [m.id, m.point.timestamp])).toEqual([
@@ -118,11 +118,11 @@ describe("buildChartActivityData", () => {
   it("moves an activity on a day without quote to the next quote, or the last one", () => {
     const weekend = createActivity(ActivityType.BUY, {
       id: "weekend",
-      date: "2026-07-04T10:00:00Z" as unknown as Date,
+      date: "2026-07-04T10:00:00Z",
     });
     const after = createActivity(ActivityType.SELL, {
       id: "after",
-      date: "2026-07-08T10:00:00Z" as unknown as Date,
+      date: "2026-07-08T10:00:00Z",
     });
     const { chartData, activityMarkers } = buildChartActivityData(
       points,
@@ -140,11 +140,11 @@ describe("buildChartActivityData", () => {
   it("leaves out an activity with no quote within a few days", () => {
     const before = createActivity(ActivityType.BUY, {
       id: "before",
-      date: "2026-06-01T10:00:00Z" as unknown as Date,
+      date: "2026-06-01T10:00:00Z",
     });
     const longAfter = createActivity(ActivityType.SELL, {
       id: "long-after",
-      date: "2026-07-20T10:00:00Z" as unknown as Date,
+      date: "2026-07-20T10:00:00Z",
     });
     const { activityMarkers } = buildChartActivityData(points, [before, longAfter], "Europe/Paris");
     expect(activityMarkers).toEqual([]);

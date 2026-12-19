@@ -1,3 +1,4 @@
+import { activityTexts } from "@/lib/activity-utils";
 import { getCategoryLabel } from "@/lib/taxonomy-labels";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -101,6 +102,7 @@ function RefundLinkPicker({
     [picked, candidates],
   );
   const refundAmount = Math.abs(Number(refund.amount ?? 0));
+  const refundTexts = activityTexts(refund.description, refund.notes);
   const selectedTotal = [...selection.values()].reduce((sum, c) => sum + c.amount, 0);
   // Nothing to save until the user changes the refund's current purchases.
   const unchanged = picked === null;
@@ -151,7 +153,7 @@ function RefundLinkPicker({
             onCheckedChange={() => toggle(candidate)}
           />
           <div className="min-w-0 flex-1 space-y-0.5">
-            <p className="truncate text-sm">{candidate.notes?.trim() || "—"}</p>
+            <p className="truncate text-sm">{candidate.label?.trim() || "—"}</p>
             <p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
               <span className="shrink-0">{dateOf(candidate.activityDate)}</span>
               {account && (
@@ -210,7 +212,9 @@ function RefundLinkPicker({
             <Icons.Undo className="size-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{refund.notes?.trim() || "—"}</p>
+            <p className="truncate text-sm font-medium">
+              {refundTexts.description ?? refundTexts.note ?? "—"}
+            </p>
             <p className="text-muted-foreground truncate text-xs">
               {dateOf(refund.activityDate)}
               {accountName(refund.accountId) ? ` · ${accountName(refund.accountId)}` : ""}

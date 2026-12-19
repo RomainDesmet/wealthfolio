@@ -229,7 +229,7 @@ function LinkedLine({
   return (
     <li className="flex items-start gap-3 rounded-md px-1.5 py-1.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm">{line.notes?.trim() || "—"}</p>
+        <p className="truncate text-sm">{line.label?.trim() || "—"}</p>
         <p className="text-muted-foreground truncate text-xs">
           {date}
           {account ? ` · ${account}` : ""}

@@ -17,12 +17,19 @@ import { CategoryTransactionsSheet } from "../components/reports/category-transa
 import { HeatmapCellSheet } from "../components/reports/heatmap-cell-sheet";
 import { localizeReportCategories } from "../components/reports/report-localization";
 import { StageNav, type InsightsStage } from "../components/reports/insights/stage-nav";
+import { RecurringStage } from "../components/reports/insights/recurring-stage";
+import {
+  PayeeInsightSheet,
+  type PayeeFlow,
+} from "../components/reports/insights/payee-insight-sheet";
+import { TopPayeesCard } from "../components/reports/insights/top-payees-card";
 import { WhatChangedStage } from "../components/reports/insights/what-changed-stage";
 import { WhenWhereStage } from "../components/reports/insights/when-where-stage";
 import { WhereIAmStage } from "../components/reports/insights/where-i-am-stage";
 import { SpendingPeriodSelector } from "../components/spending-period-toggle";
 import { PeriodNavigation } from "../components/period-navigation";
 import { useCashActivities } from "../hooks/use-cash-activities";
+import { usePayeeSuggestions } from "../hooks/use-payees";
 import { useEventSpendingSummaries } from "../hooks/use-spending-events";
 import { useSpendingInsight } from "../hooks/use-spending-insight";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
@@ -44,6 +51,7 @@ import {
 } from "../lib/year-period";
 import { getActivitySpendingAmount, getVisibleSpendingAmount } from "../lib/constants";
 import { insightToReportProjection, UNCATEGORIZED_CATEGORY_ID } from "../lib/insight-projection";
+import type { PayeeInsight } from "../types/insight";
 import {
   addMonthsToMonthKey,
   currentMonthKey,
@@ -158,7 +166,7 @@ function previousMonthMatchingRange(range: ReportsRange, timezone?: string | nul
  * Owns period + comparison + stage state at the top; each stage receives the
  * data it needs. Data hooks run unconditionally so switching stages is instant.
  */
-const VALID_STAGES: InsightsStage[] = ["where", "changed", "when"];
+const VALID_STAGES: InsightsStage[] = ["where", "changed", "when", "recurring"];
 
 interface SpendingInsightsPageProps {
   onToolbarActionsChange?: (actions: ReactNode | null) => void;
@@ -406,6 +414,10 @@ export default function SpendingInsightsPage({
     // A DST transition can make seven calendar days differ in elapsed seconds.
     return period === "1W" ? comparisonRange(range, "prior", appTimezone) : null;
   }, [customRange, presetWindow, todayISO, customYear, customMonth, period, range, appTimezone]);
+  // Read only where they are offered: finding them reads every transaction.
+  const { data: payeeSuggestions } = usePayeeSuggestions(stage === "when");
+  // A payee's insights open in a sheet from its row in Top payees.
+  const [openPayee, setOpenPayee] = useState<{ row: PayeeInsight; flow: PayeeFlow }>();
   const insightWindow = useMemo(
     () => ({
       startDate: range.start.toISOString(),
@@ -552,7 +564,8 @@ export default function SpendingInsightsPage({
     () => ({ ...heatmapRequest, ...cashActivityFilterFields(viewFilter) }),
     [heatmapRequest, viewFilter],
   );
-  const { data: heatmapPeriodActivities = [] } = useCashActivities(heatmapListRequest);
+  const { data: windowActivities } = useCashActivities(heatmapListRequest);
+  const heatmapPeriodActivities = useMemo(() => windowActivities ?? [], [windowActivities]);
   const heatmapInsightRequest = useMemo(
     () => ({ ...heatmapRequest, ...filterRequest }),
     [heatmapRequest, filterRequest],
@@ -769,11 +782,13 @@ export default function SpendingInsightsPage({
     ),
     [periodToggle],
   );
-
+  // Payments that repeat have no period to pick, and the Spending filter does
+  // not narrow them.
+  const showPeriod = stage !== "recurring";
   useEffect(() => {
-    onToolbarActionsChange?.(isMobile ? null : toolbarActions);
+    onToolbarActionsChange?.(isMobile || !showPeriod ? null : toolbarActions);
     return () => onToolbarActionsChange?.(null);
-  }, [isMobile, onToolbarActionsChange, toolbarActions]);
+  }, [isMobile, onToolbarActionsChange, toolbarActions, showPeriod]);
 
   // Gate the entire page when tracking is disabled — mirrors spending-budget-page.
   // Without this, disabling tracking from ModuleCard leaves Insights live and
@@ -785,39 +800,41 @@ export default function SpendingInsightsPage({
   return (
     <>
       <div className="space-y-5">
-        {(isMobile || !onToolbarActionsChange) && (
-          <div className="flex items-center justify-end gap-2">{toolbarActions}</div>
+        {showPeriod && (isMobile || !onToolbarActionsChange) && (
+          <div className="flex flex-wrap items-center justify-end gap-2">{toolbarActions}</div>
         )}
         <StageNav
           stage={stage}
           onStageChange={setStageAndUrl}
           actions={
-            <div
-              className="text-muted-foreground flex max-w-full min-w-0 items-center gap-1 text-xs"
-              data-testid="spending-period-header"
-            >
-              <p
-                className="min-w-0 truncate"
-                title={periodDescription}
-                data-testid={
-                  customRange || customMonth || customYear !== null
-                    ? "spending-selected-range"
-                    : undefined
-                }
+            showPeriod && (
+              <div
+                className="text-muted-foreground flex max-w-full min-w-0 items-center gap-1 text-xs"
+                data-testid="spending-period-header"
               >
-                {periodDescription}
-              </p>
-              {activeFilterCaption && (
-                <span className="shrink-0" data-testid="spending-active-filter">
-                  · {activeFilterCaption}
-                </span>
-              )}
-              <PeriodNavigation navigation={periodNavigation} />
-            </div>
+                <p
+                  className="min-w-0 truncate"
+                  title={periodDescription}
+                  data-testid={
+                    customRange || customMonth || customYear !== null
+                      ? "spending-selected-range"
+                      : undefined
+                  }
+                >
+                  {periodDescription}
+                </p>
+                {activeFilterCaption && (
+                  <span className="shrink-0" data-testid="spending-active-filter">
+                    · {activeFilterCaption}
+                  </span>
+                )}
+                <PeriodNavigation navigation={periodNavigation} />
+              </div>
+            )
           }
         />
 
-        {insight?.foreignCurrencies && insight.foreignCurrencies.length > 0 && (
+        {showPeriod && insight?.foreignCurrencies && insight.foreignCurrencies.length > 0 && (
           <ForeignCurrencyBanner
             currency={insight.currency}
             foreign={insight.foreignCurrencies}
@@ -826,29 +843,30 @@ export default function SpendingInsightsPage({
           />
         )}
 
-        {(insightErrored ||
-          (stage === "where" && hasCategorySelection && unselectedErrored) ||
-          (stage === "changed" && mtdComparisonErrored) ||
-          (stage === "when" && heatmapInsightErrored)) && (
-          <div className="border-warning-subtle-border bg-warning-subtle text-warning-subtle-foreground flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-xs">
-            <span>
-              <span className="font-semibold">{t("spending:insightsPage.loadError")}</span>{" "}
-              {t("spending:insightsPage.showingZeros")}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                if (insightErrored) void refetchInsight();
-                if (unselectedErrored) void refetchUnselected();
-                if (mtdComparisonErrored) void refetchMtdComparison();
-                if (heatmapInsightErrored) void refetchHeatmapInsight();
-              }}
-              className="text-foreground hover:underline"
-            >
-              {t("common:retry")}
-            </button>
-          </div>
-        )}
+        {showPeriod &&
+          (insightErrored ||
+            (stage === "where" && hasCategorySelection && unselectedErrored) ||
+            (stage === "changed" && mtdComparisonErrored) ||
+            (stage === "when" && heatmapInsightErrored)) && (
+            <div className="border-warning-subtle-border bg-warning-subtle text-warning-subtle-foreground flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-xs">
+              <span>
+                <span className="font-semibold">{t("spending:insightsPage.loadError")}</span>{" "}
+                {t("spending:insightsPage.showingZeros")}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (insightErrored) void refetchInsight();
+                  if (unselectedErrored) void refetchUnselected();
+                  if (mtdComparisonErrored) void refetchMtdComparison();
+                  if (heatmapInsightErrored) void refetchHeatmapInsight();
+                }}
+                className="text-foreground hover:underline"
+              >
+                {t("common:retry")}
+              </button>
+            </div>
+          )}
 
         {stage === "where" && (
           <WhereIAmStage
@@ -867,6 +885,16 @@ export default function SpendingInsightsPage({
             onJumpToBreakdown={onJumpToBreakdown}
             onCategoryClick={handleCategoryClick}
             unselected={unselectedPeriod}
+          />
+        )}
+        {stage === "when" && openPayee && (
+          <PayeeInsightSheet
+            key={`${openPayee.flow}:${openPayee.row.payee.id}`}
+            row={openPayee.row}
+            flow={openPayee.flow}
+            range={range}
+            timezone={appTimezone}
+            onClose={() => setOpenPayee(undefined)}
           />
         )}
 
@@ -914,8 +942,22 @@ export default function SpendingInsightsPage({
             onPrevWindow={() => setEventsWindowOffset(eventsWindowOffset + 1)}
             onNextWindow={() => setEventsWindowOffset(eventsWindowOffset - 1)}
             onHeatmapCellClick={handleHeatmapCellClick}
+            payees={
+              <TopPayeesCard
+                spending={insight?.spendingPayees}
+                income={insight?.incomePayees}
+                currency={insight?.currency ?? baseCurrency}
+                range={range}
+                timezone={appTimezone}
+                suggestions={payeeSuggestions}
+                onOpenPayee={(row, flow) => setOpenPayee({ row, flow })}
+              />
+            }
           />
         )}
+
+        {/* Payments that repeat are about now, not the period. */}
+        {stage === "recurring" && <RecurringStage />}
       </div>
 
       <CategoryTransactionsSheet
