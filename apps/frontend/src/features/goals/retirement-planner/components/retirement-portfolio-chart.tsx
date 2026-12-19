@@ -17,6 +17,7 @@ import {
 import type { GoalMilestone } from "../lib/goal-milestones";
 import type { ChartValueMode } from "./value-mode-toggle";
 import { usePrivateAmountFormatting } from "../hooks/use-private-amount-formatting";
+import { GOAL_TYPES } from "../../insights/goal-types";
 
 export type PlannerMode = "fire" | "traditional";
 
@@ -52,14 +53,9 @@ const MILESTONE_LIFT = 15;
 const MILESTONE_STACK = 26;
 
 // Same icons as the Create Goal templates.
-const MILESTONE_ICONS: Record<GoalType, typeof Icons.Home> = {
-  retirement: Icons.Target,
-  education: Icons.Briefcase,
-  home: Icons.Home,
-  car: Icons.Car,
-  wedding: Icons.Star,
-  custom_save_up: Icons.Wallet,
-};
+const MILESTONE_ICONS = Object.fromEntries(
+  GOAL_TYPES.map((definition) => [definition.type, definition.icon]),
+) as Record<GoalType, typeof Icons.Home>;
 
 function milestoneColor(status: GoalHealth): string {
   switch (status) {

@@ -87,3 +87,27 @@ describe("GoalEditDialog save", () => {
     expect(mocks.success.mock.calls).toEqual([[enGoals.goal_saved]]);
   });
 });
+
+describe("GoalEditDialog goal type", () => {
+  it("names a known type and never shows a raw key for an unknown one", () => {
+    const { unmount } = render(<GoalEditDialog goal={goal} open onClose={vi.fn()} />, {
+      wrapper,
+    });
+    expect(screen.getByText(enGoals.type.home)).toBeInTheDocument();
+    unmount();
+
+    // A type this version does not know (removed, or written by a newer device).
+    render(
+      <GoalEditDialog
+        goal={{ ...goal, goalType: "car" as Goal["goalType"] }}
+        open
+        onClose={vi.fn()}
+      />,
+      {
+        wrapper,
+      },
+    );
+    expect(screen.queryByText(/type\.car/)).not.toBeInTheDocument();
+    expect(screen.getByText(enGoals.detail.goal_fallback)).toBeInTheDocument();
+  });
+});

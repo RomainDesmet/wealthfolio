@@ -36,7 +36,7 @@ const END: &str = "2026-07-31T21:59:59Z";
 
 struct Fixture {
     pool: Arc<db::DbPool>,
-    treasury: TreasuryService,
+    treasury: Arc<TreasuryService>,
     fx: Arc<FxService>,
     analytics: AnalyticsService,
     _dir: common::TestDir,
@@ -89,7 +89,7 @@ impl Fixture {
             activity_events,
             Arc::new(PayeeRepository::new(pool.clone(), writer.clone())),
         );
-        let treasury = TreasuryService::new(
+        let treasury = Arc::new(TreasuryService::new(
             activity_repo,
             account_repo,
             assignment_repo,
@@ -99,7 +99,7 @@ impl Fixture {
             taxonomy,
             fx.clone(),
             Arc::new(ValuationRepository::new(pool.clone(), writer.clone())),
-        );
+        ));
         let fixture = Self {
             pool,
             treasury,
@@ -526,6 +526,50 @@ async fn the_reserve_divides_the_cash_by_the_average_monthly_spending() {
     assert_eq!((june.cash, june.average_monthly_spending), (2120.0, 80.0));
     assert_eq!(june.months_covered, Some(26.5));
     assert_eq!(reserve.history.len(), 2);
+}
+
+#[tokio::test]
+async fn the_emergency_fund_divides_by_the_treasury_reserve_average_of_today() {
+    use wealthfolio_core::goals::GoalSpendingSource;
+    use wealthfolio_core::utils::time_utils::{parse_user_timezone_or_default, user_today};
+
+    let f = fixture().await;
+    let source = wealthfolio_spending::treasury::TreasuryGoalSpending::new(
+        f.treasury.clone(),
+        Arc::new(std::sync::RwLock::new(TIMEZONE.to_string())),
+        Arc::new(std::sync::RwLock::new("EUR".to_string())),
+    );
+    let spending = source.monthly_spending().await.unwrap().unwrap();
+
+    // The Treasury tab's months of reserve for any period ending today divide by it.
+    let today = user_today(parse_user_timezone_or_default(TIMEZONE));
+    let end = format!("{today}T12:00:00Z");
+    let reserve = f
+        .treasury
+        .report(
+            TreasuryRequest {
+                start_date: START.into(),
+                end_date: end,
+                account_ids: None,
+            },
+            TIMEZONE,
+            "EUR",
+        )
+        .await
+        .unwrap()
+        .reserve;
+    assert_eq!(
+        spending.average_monthly_spending,
+        reserve.average_monthly_spending
+    );
+    assert_eq!(spending.average_from, reserve.average_from);
+    assert_eq!(spending.average_to, reserve.average_to);
+    assert_eq!(spending.currency, "EUR");
+    // June and July's spending (80 + 40) over the complete months since June.
+    let months =
+        wealthfolio_core::goals::goal_insights::emergency_fund_target(1.0, Some(&spending))
+            .unwrap();
+    assert!(months > 0.0 && months <= 60.0, "average {months}");
 }
 
 #[tokio::test]

@@ -31,7 +31,6 @@ export const runRetirementMonteCarlo = async (
   nSims = 100_000,
   plannerMode?: PlannerMode,
   goalId?: string,
-  seed?: number,
 ): Promise<MonteCarloResult> => {
   return invoke<MonteCarloResult>("run_retirement_monte_carlo", {
     plan,
@@ -39,7 +38,6 @@ export const runRetirementMonteCarlo = async (
     nSims,
     plannerMode,
     goalId,
-    seed,
   });
 };
 

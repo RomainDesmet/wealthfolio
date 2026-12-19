@@ -1,5 +1,9 @@
 use crate::accounts::{account_supports_purpose, Account, AccountPurpose, AccountServiceTrait};
 use crate::errors::{Error, Result};
+use crate::goals::goal_insights::{
+    emergency_fund_months, emergency_fund_target, plan_annual_return, GoalSpendingSource,
+    GoalsInsights, MonthlySpendingReference, GOAL_TYPE_EMERGENCY_FUND,
+};
 use crate::goals::goals_model::{
     AccountValuationMap, Goal, GoalFundingRule, GoalFundingRuleInput, GoalPlan,
     GoalSummariesUpdated, GoalSummaryUpdate, GoalUpdate, NewGoal,
@@ -10,9 +14,7 @@ use crate::planning::retirement::{
     normalize_retirement_plan_ages, try_compute_required_capital, RetirementPlan,
     RetirementTimingMode, TaxBucketBalances, TaxProfile,
 };
-use crate::planning::{
-    validate_save_up_input, SaveUpInput, SaveUpOverview, DEFAULT_SAVE_UP_ANNUAL_RETURN,
-};
+use crate::planning::{validate_save_up_input, SaveUpInput, SaveUpOverview};
 use crate::portfolio::fire::{compute_retirement_overview_with_mode, RetirementOverview};
 use crate::utils::time_utils::{parse_user_timezone_or_default, user_today};
 use async_trait::async_trait;
@@ -528,6 +530,8 @@ pub struct GoalService<T: GoalRepositoryTrait> {
     account_service: Arc<dyn AccountServiceTrait>,
     timezone: Arc<RwLock<String>>,
     valuations: Option<GoalValuationServices>,
+    /// The Spending tab's average monthly spending, for emergency funds.
+    spending: Option<Arc<dyn GoalSpendingSource>>,
     // The SQLite writer orders writes, but not a refresh's read/compute/write sequence.
     // Share this guard between job-end and post-edit refreshes, including valuation reads.
     summary_refresh: tokio::sync::Mutex<()>,
@@ -540,8 +544,14 @@ impl<T: GoalRepositoryTrait> GoalService<T> {
             account_service,
             timezone: Arc::new(RwLock::new(String::new())),
             valuations: None,
+            spending: None,
             summary_refresh: tokio::sync::Mutex::new(()),
         }
+    }
+
+    pub fn with_spending_source(mut self, source: Arc<dyn GoalSpendingSource>) -> Self {
+        self.spending = Some(source);
+        self
     }
 
     pub fn with_timezone(mut self, timezone: Arc<RwLock<String>>) -> Self {
@@ -677,7 +687,7 @@ impl<T: GoalRepositoryTrait> GoalService<T> {
                 return Ok(());
             }
             let valuations = self.current_valuation_map().await?;
-            self.refresh_summary_with_valuations(&goal.id, &valuations)
+            self.refresh_summary_with(&goal.id, &valuations, None)
                 .await?;
             Ok(())
         }
@@ -690,10 +700,42 @@ impl<T: GoalRepositoryTrait> GoalService<T> {
         }
     }
 
+    /// The Treasury tab's average month when one of `goals` is an emergency fund: read
+    /// once for all of them, and not at all without one.
+    async fn spending_for<'a>(
+        &self,
+        mut goals: impl Iterator<Item = &'a Goal>,
+    ) -> Option<MonthlySpendingReference> {
+        let source = self.spending.as_ref()?;
+        if !goals.any(|goal| goal.goal_type == GOAL_TYPE_EMERGENCY_FUND) {
+            return None;
+        }
+        source.monthly_spending().await.unwrap_or_else(|error| {
+            log::warn!(
+                "Monthly spending unavailable for an emergency fund ({})",
+                summary_refresh_error_kind(&error)
+            );
+            None
+        })
+    }
+
     async fn refresh_summary_with_valuations(
         &self,
         goal_id: &str,
         valuations: &AccountValuationMap,
+    ) -> Result<Goal> {
+        let goal = self.goal_repo.load_goal(goal_id)?;
+        let spending = self.spending_for(std::iter::once(&goal)).await;
+        self.refresh_summary_with(goal_id, valuations, spending.as_ref())
+            .await
+    }
+
+    /// `spending` is the Treasury tab's average month, read by the caller once per batch.
+    async fn refresh_summary_with(
+        &self,
+        goal_id: &str,
+        valuations: &AccountValuationMap,
+        spending: Option<&MonthlySpendingReference>,
     ) -> Result<Goal> {
         let goal = self.goal_repo.load_goal(goal_id)?;
         if goal.status_lifecycle == GOAL_LIFECYCLE_ARCHIVED {
@@ -766,7 +808,9 @@ impl<T: GoalRepositoryTrait> GoalService<T> {
                         retirement_goal_health_from_overview_status(&overview.status);
                 }
             } else {
-                let overview = self.compute_save_up_overview(goal_id, valuations).await?;
+                let overview = self
+                    .compute_save_up_overview_with_spending(goal_id, valuations, spending)
+                    .await?;
                 update.summary_target_amount = Some(overview.target_amount);
                 update.summary_progress = Some(overview.progress);
                 update.projected_value_at_target_date = goal
@@ -1233,10 +1277,11 @@ impl<T: GoalRepositoryTrait + Send + Sync> GoalServiceTrait for GoalService<T> {
         }
         // Incomplete accounts are omitted; each goal validates its own funding scope.
         let valuations = self.current_valuation_map().await?;
+        let spending = self.spending_for(goals.iter()).await;
         let mut refreshed = Vec::new();
         for goal in goals {
             match self
-                .refresh_summary_with_valuations(&goal.id, &valuations)
+                .refresh_summary_with(&goal.id, &valuations, spending.as_ref())
                 .await
             {
                 Ok(goal) => refreshed.push(goal),
@@ -1289,6 +1334,18 @@ impl<T: GoalRepositoryTrait + Send + Sync> GoalServiceTrait for GoalService<T> {
         valuation_map: &AccountValuationMap,
     ) -> Result<SaveUpOverview> {
         let goal = self.goal_repo.load_goal(goal_id)?;
+        let spending = self.spending_for(std::iter::once(&goal)).await;
+        self.compute_save_up_overview_with_spending(goal_id, valuation_map, spending.as_ref())
+            .await
+    }
+
+    async fn compute_save_up_overview_with_spending(
+        &self,
+        goal_id: &str,
+        valuation_map: &AccountValuationMap,
+        spending: Option<&MonthlySpendingReference>,
+    ) -> Result<SaveUpOverview> {
+        let goal = self.goal_repo.load_goal(goal_id)?;
         let plan = self.goal_repo.load_goal_plan(goal_id)?;
         let funding_rules = self.goal_repo.load_funding_rules(goal_id)?;
 
@@ -1306,28 +1363,33 @@ impl<T: GoalRepositoryTrait + Send + Sync> GoalServiceTrait for GoalService<T> {
         }
         let current_value = compute_summary_current_value(&goal, &funding_rules, valuation_map);
 
-        // Parse settings from plan if it exists
-        let (monthly_contribution, expected_return) = if let Some(p) = &plan {
-            let settings: serde_json::Value = serde_json::from_str(&p.settings_json)?;
-            (
-                settings
-                    .get("monthlyContribution")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(0.0),
-                settings
-                    .get("expectedAnnualReturn")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(DEFAULT_SAVE_UP_ANNUAL_RETURN),
-            )
-        } else {
-            (0.0, DEFAULT_SAVE_UP_ANNUAL_RETURN)
+        // Parse settings from plan if it exists. Without an expected return, the goal
+        // type's default: the one the plan editor shows.
+        let settings_json = plan.as_ref().map(|p| p.settings_json.as_str());
+        let monthly_contribution = match settings_json {
+            Some(settings) => serde_json::from_str::<serde_json::Value>(settings)?
+                .get("monthlyContribution")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0),
+            None => 0.0,
         };
+        let expected_return = plan_annual_return(&goal.goal_type, settings_json);
+
+        // An emergency fund's target follows the spending: its months times the Treasury
+        // tab's average month. Without spending to average, the target last saved stands.
+        let mut target_amount = goal.target_amount.unwrap_or(0.0);
+        if goal.goal_type == GOAL_TYPE_EMERGENCY_FUND {
+            let months = emergency_fund_months(settings_json);
+            if let Some(target) = emergency_fund_target(months, spending) {
+                target_amount = target;
+            }
+        }
 
         let input = SaveUpInput {
             // Save-up plans do not carry a separate currency. The web and Tauri goal write paths
             // force goal amounts to the configured base currency, matching valuation_map values.
             current_value,
-            target_amount: goal.target_amount.unwrap_or(0.0),
+            target_amount,
             target_date: goal.target_date.clone(),
             monthly_contribution,
             expected_annual_return: expected_return,
@@ -1336,6 +1398,17 @@ impl<T: GoalRepositoryTrait + Send + Sync> GoalServiceTrait for GoalService<T> {
         let as_of = self.today();
         validate_save_up_input(&input, as_of)?;
         Ok(crate::planning::compute_save_up_overview(&input, as_of))
+    }
+
+    async fn monthly_spending_reference(&self) -> Result<Option<MonthlySpendingReference>> {
+        match &self.spending {
+            Some(source) => source.monthly_spending().await,
+            None => Ok(None),
+        }
+    }
+
+    async fn compute_goals_insights(&self) -> Result<GoalsInsights> {
+        crate::goals::goal_insights::compute_goals_insights(self, self.today()).await
     }
 }
 
@@ -2633,6 +2706,304 @@ mod tests {
             changed.projected_completion_date,
             summary.projected_completion_date
         );
+    }
+
+    struct FixedSpending(Option<f64>);
+
+    #[async_trait]
+    impl GoalSpendingSource for FixedSpending {
+        async fn monthly_spending(&self) -> Result<Option<MonthlySpendingReference>> {
+            Ok(self.0.map(|monthly| MonthlySpendingReference {
+                average_monthly_spending: monthly,
+                average_from: Some("2025-12".into()),
+                average_to: Some("2026-11".into()),
+                currency: "EUR".into(),
+            }))
+        }
+    }
+
+    #[tokio::test]
+    async fn emergency_fund_target_follows_the_treasury_spending() {
+        let mut goal = test_goal("active", None);
+        goal.goal_type = GOAL_TYPE_EMERGENCY_FUND.into();
+        // The target saved at creation, before spending moved.
+        goal.target_amount = Some(9_000.0);
+        let repo = Arc::new(MockGoalRepository::new(vec![goal]));
+        repo.set_funding_rules("goal-1", vec![share_rule("goal-1", "acct-1", 100.0)]);
+        let valuations = HashMap::from([("acct-1".to_string(), 4_000.0)]);
+        let plan = SaveGoalPlan {
+            goal_id: "goal-1".into(),
+            plan_kind: "save_up".into(),
+            planner_mode: None,
+            settings_json:
+                r#"{"monthlyContribution":200,"expectedAnnualReturn":0.02,"reserveMonths":6}"#
+                    .into(),
+            summary_json: None,
+        };
+
+        let service = GoalService::new(repo.clone(), Arc::new(MockAccountService::default()))
+            .with_spending_source(Arc::new(FixedSpending(Some(2_100.0))));
+        service.save_goal_plan(plan).await.unwrap();
+        let overview = service
+            .compute_save_up_overview("goal-1", &valuations)
+            .await
+            .unwrap();
+        assert_eq!(overview.target_amount, 12_600.0);
+        let summary = service
+            .refresh_summary_with_valuations("goal-1", &valuations)
+            .await
+            .unwrap();
+        assert_eq!(summary.summary_target_amount, Some(12_600.0));
+        assert_eq!(summary.summary_progress, Some(4_000.0 / 12_600.0));
+        assert_eq!(
+            service
+                .monthly_spending_reference()
+                .await
+                .unwrap()
+                .map(|s| s.average_monthly_spending),
+            Some(2_100.0)
+        );
+
+        // Without a complete month of spending, the saved target stands.
+        let without = GoalService::new(repo, Arc::new(MockAccountService::default()))
+            .with_spending_source(Arc::new(FixedSpending(None)));
+        let overview = without
+            .compute_save_up_overview("goal-1", &valuations)
+            .await
+            .unwrap();
+        assert_eq!(overview.target_amount, 9_000.0);
+    }
+
+    #[tokio::test]
+    async fn insights_mark_unvalued_goals_undetermined_and_achieved_goals_reached() {
+        let mut achieved = test_goal("achieved", Some(5_000.0));
+        achieved.id = "goal-2".into();
+        let archived = {
+            let mut goal = test_goal("archived", Some(1.0));
+            goal.id = "goal-3".into();
+            goal
+        };
+        let repo = Arc::new(MockGoalRepository::new(vec![
+            test_goal("active", Some(1_000.0)),
+            achieved,
+            archived,
+        ]));
+        // No valuation services: every live value is unavailable.
+        let service = GoalService::new(repo, Arc::new(MockAccountService::default()));
+        let insights = service.compute_goals_insights().await.unwrap();
+        assert_eq!(insights.defaults.monthly_spending, None);
+        let mut statuses: Vec<_> = insights
+            .goals
+            .iter()
+            .map(|insight| (insight.goal_id.as_str(), insight.status, insight.next_step))
+            .collect();
+        statuses.sort_by_key(|(id, _, _)| *id);
+        assert_eq!(
+            statuses,
+            [
+                (
+                    "goal-1",
+                    crate::planning::GoalProgressStatus::Undetermined,
+                    crate::goals::GoalNextStep::CheckValuations
+                ),
+                (
+                    "goal-2",
+                    crate::planning::GoalProgressStatus::Reached,
+                    crate::goals::GoalNextStep::None
+                ),
+            ]
+        );
+    }
+
+    /// Counts the Treasury reports the goals ask for.
+    struct CountingSpending(std::sync::atomic::AtomicUsize);
+
+    #[async_trait]
+    impl GoalSpendingSource for CountingSpending {
+        async fn monthly_spending(&self) -> Result<Option<MonthlySpendingReference>> {
+            self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            FixedSpending(Some(2_000.0)).monthly_spending().await
+        }
+    }
+
+    fn emergency_fund(id: &str) -> Goal {
+        let mut goal = test_goal("active", None);
+        goal.id = id.into();
+        goal.goal_type = GOAL_TYPE_EMERGENCY_FUND.into();
+        goal
+    }
+
+    #[tokio::test]
+    async fn a_goal_list_reads_the_treasury_report_once() {
+        let repo = Arc::new(MockGoalRepository::new(vec![
+            emergency_fund("goal-1"),
+            emergency_fund("goal-2"),
+            emergency_fund("goal-3"),
+        ]));
+        let counter = Arc::new(CountingSpending(Default::default()));
+        let service = local_service(repo).with_spending_source(counter.clone());
+        let reads = || counter.0.load(std::sync::atomic::Ordering::SeqCst);
+
+        let insights = service.compute_goals_insights().await.unwrap();
+        assert_eq!(insights.goals.len(), 3);
+        // Each target is 6 months of the one report's spending.
+        assert!(insights
+            .goals
+            .iter()
+            .all(|insight| insight.target_amount == Some(12_000.0)));
+        assert_eq!(reads(), 1);
+
+        assert_eq!(service.refresh_all_goal_summaries().await.unwrap().len(), 3);
+        assert_eq!(reads(), 2);
+    }
+
+    #[tokio::test]
+    async fn a_savings_goal_without_a_plan_assumes_its_type_default_return() {
+        let mut project = test_goal("active", None);
+        project.goal_type = "project".into();
+        let mut custom = test_goal("active", None);
+        custom.id = "goal-2".into();
+        let repo = Arc::new(MockGoalRepository::new(vec![project, custom]));
+        let insights = local_service(repo).compute_goals_insights().await.unwrap();
+        let mut assumed: Vec<_> = insights
+            .goals
+            .iter()
+            .map(|insight| (insight.goal_id.as_str(), insight.assumed_annual_return))
+            .collect();
+        assumed.sort_by_key(|(id, _)| *id);
+        assert_eq!(
+            assumed,
+            [("goal-1", Some(0.02)), ("goal-2", Some(0.05))],
+            "the editor shows the same defaults"
+        );
+        assert_eq!(insights.defaults.annual_returns["project"], 0.02);
+        assert_eq!(insights.defaults.annual_returns["home"], 0.03);
+    }
+
+    #[tokio::test]
+    async fn an_unreadable_plan_is_a_plan_to_fix_not_a_missing_valuation() {
+        let repo = Arc::new(MockGoalRepository::new(vec![test_goal("active", None)]));
+        repo.save_goal_plan(SaveGoalPlan {
+            goal_id: "goal-1".into(),
+            plan_kind: "save_up".into(),
+            planner_mode: None,
+            settings_json: "{".into(),
+            summary_json: None,
+        })
+        .await
+        .unwrap();
+        let insights = local_service(repo).compute_goals_insights().await.unwrap();
+        let insight = &insights.goals[0];
+        assert_eq!(
+            serde_json::to_value(insight.status_reason).unwrap(),
+            "plan_to_fix"
+        );
+        assert_eq!(serde_json::to_value(insight.next_step).unwrap(), "fix_plan");
+    }
+
+    async fn retirement_repo(lifecycle: &str) -> Arc<MockGoalRepository> {
+        let repo = Arc::new(MockGoalRepository::new(vec![retirement_goal(
+            "goal-1", lifecycle,
+        )]));
+        repo.set_funding_rules("goal-1", vec![share_rule("goal-1", "acct-1", 100.0)]);
+        repo.save_goal_plan(SaveGoalPlan {
+            goal_id: "goal-1".into(),
+            plan_kind: "retirement".into(),
+            planner_mode: Some("fire".into()),
+            settings_json: serde_json::to_string(&valid_retirement_plan()).unwrap(),
+            summary_json: None,
+        })
+        .await
+        .unwrap();
+        repo
+    }
+
+    #[tokio::test]
+    async fn achieved_retirement_plans_run_no_simulation() {
+        // Marked achieved: nothing is computed.
+        let service = local_service(retirement_repo("achieved").await);
+        let insights = service.compute_goals_insights().await.unwrap();
+        assert_eq!(
+            insights.goals[0].status,
+            crate::planning::GoalProgressStatus::Reached
+        );
+        assert_eq!(insights.goals[0].success_probability, None);
+
+        // Funded already: the overview says so, and no market is simulated.
+        let service = local_service(retirement_repo("active").await);
+        let goal = service.get_goal("goal-1").unwrap();
+        let rich = HashMap::from([("acct-1".to_string(), 50_000_000.0)]);
+        let insight = crate::goals::goal_insights::retirement_insight(
+            &service,
+            &goal,
+            &rich,
+            service.today(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(insight.status, crate::planning::GoalProgressStatus::Reached);
+        assert_eq!(insight.success_probability, None);
+    }
+
+    #[tokio::test]
+    async fn retirement_success_probability_is_the_risk_labs() {
+        let service = local_service(retirement_repo("active").await);
+        let goal = service.get_goal("goal-1").unwrap();
+        let valuations = HashMap::from([("acct-1".to_string(), 1_000_000.0)]);
+        let insight = crate::goals::goal_insights::retirement_insight(
+            &service,
+            &goal,
+            &valuations,
+            service.today(),
+        )
+        .await
+        .unwrap();
+        let prepared = service
+            .prepare_retirement_simulation_input("goal-1", &valuations)
+            .await
+            .unwrap();
+        // The Risk Lab's default: 5 000 markets drawn with the plan's own seed.
+        let risk_lab = crate::portfolio::fire::run_monte_carlo_with_mode_and_seed(
+            &prepared.plan,
+            prepared.current_portfolio,
+            5_000,
+            prepared.planner_mode,
+            None,
+        );
+        let probability = insight.success_probability.unwrap();
+        assert!(
+            probability > 0.02 && probability < 0.98,
+            "a plan whose draws matter: {probability}"
+        );
+        assert_eq!(probability, risk_lab.success_rate);
+    }
+
+    #[test]
+    fn the_light_funding_test_agrees_with_the_overview() {
+        let plan = valid_retirement_plan();
+        let as_of = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap();
+        for rate in [-0.05, 0.0, 0.03, 0.06, 0.09, 0.12] {
+            let mut at_rate = plan.clone();
+            at_rate.investment.pre_retirement_annual_return = rate;
+            for portfolio in [0.0, 250_000.0, 1_000_000.0] {
+                let overview = compute_retirement_overview_with_mode(
+                    &at_rate,
+                    portfolio,
+                    RetirementTimingMode::Fire,
+                    as_of,
+                );
+                assert_eq!(
+                    crate::goals::goal_insights::funded_at_goal_age(
+                        &at_rate,
+                        portfolio,
+                        RetirementTimingMode::Fire,
+                        as_of,
+                    ),
+                    overview.funded_at_goal_age,
+                    "rate {rate}, portfolio {portfolio}"
+                );
+            }
+        }
     }
 
     #[tokio::test]

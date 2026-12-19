@@ -560,7 +560,15 @@ async fn build_context(
                 quotes: quote_service.clone(),
                 fx: fx_service.clone(),
                 base_currency: base_currency.clone(),
-            }),
+            })
+            // An emergency fund's target follows the Treasury tab's monthly spending.
+            .with_spending_source(Arc::new(
+                wealthfolio_spending::treasury::TreasuryGoalSpending::new(
+                    spending_treasury_service.clone(),
+                    timezone.clone(),
+                    base_currency.clone(),
+                ),
+            )),
     );
     let holdings_valuation_service = Arc::new(HoldingsValuationService::new_with_timezone(
         fx_service.clone(),

@@ -16,19 +16,17 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { GoalInsightSummary } from "../insights/goal-insight-summary";
+import { GoalStatusChip } from "../insights/goal-status-chip";
+import { goalTypeDefinition, goalTypeLabelKey } from "../insights/goal-types";
+import { statusTone } from "../insights/insight-text";
+import type { GoalInsight } from "../insights/types";
+import { useInsightFormatters } from "../insights/use-insight-formatters";
 
 type TFn = ReturnType<typeof useTranslation>["t"];
 
 function defaultQuote(goalType: string, t: TFn): string {
-  const quotes: Record<string, string> = {
-    car: t("goals:card.quote_car"),
-    home: t("goals:card.quote_home"),
-    education: t("goals:card.quote_education"),
-    retirement: t("goals:card.quote_retirement"),
-    wedding: t("goals:card.quote_wedding"),
-    custom_save_up: t("goals:card.quote_custom_save_up"),
-  };
-  return quotes[goalType] ?? "";
+  return goalTypeDefinition(goalType) ? t(`goals:card.quote_${goalType}`) : "";
 }
 
 function coverImageSrc(goalType: string): string {
@@ -117,7 +115,7 @@ export function ProgressBar({ progress, fillClass }: { progress: number; fillCla
   );
 }
 
-export function GoalCard({ goal }: { goal: Goal }) {
+export function GoalCard({ goal, insight }: { goal: Goal; insight?: GoalInsight }) {
   const dateFormatting = useDateFormatting();
   const formatting = useAmountFormatting();
   const numberFormatting = useNumberFormatting();
@@ -126,6 +124,14 @@ export function GoalCard({ goal }: { goal: Goal }) {
   const { settings } = useSettingsContext();
 
   const currency = settings?.baseCurrency ?? goal.currency ?? "USD";
+  const insightFormatters = useInsightFormatters(currency);
+  const typeKey = goalTypeLabelKey(goal.goalType);
+  const typeName = typeKey ? t(typeKey) : null;
+  // Not repeated over a title that already says it (« Objectif d'épargne » twice).
+  const typeLabel =
+    typeName && typeName.localeCompare(goal.title.trim(), undefined, { sensitivity: "base" }) !== 0
+      ? typeName
+      : null;
   const hasCurrentValue = goal.summaryCurrentValue != null;
   const current = goal.summaryCurrentValue ?? 0;
   const target = goal.summaryTargetAmount ?? goal.targetAmount ?? 0;
@@ -144,35 +150,25 @@ export function GoalCard({ goal }: { goal: Goal }) {
   //   negative  → destructive (red)
   //   unknown   → neutral (muted) — e.g. "not_applicable" from the backend
   //               (no target set, no projection yet, brand-new goal)
-  const isPositive = isOnTrack || isAchieved;
-  const isNegative = isOffTrack;
+  // The insight's status decides once it is known; the stored health until then.
+  const tone = insight ? statusTone(insight.status) : null;
+  const isPositive = tone ? tone === "positive" : isOnTrack || isAchieved;
+  const isNegative = tone ? tone === "negative" : isOffTrack;
+  const isWarning = !tone && isAtRisk;
   const accentClass = isPositive
     ? "text-success"
-    : isAtRisk
+    : isWarning
       ? "text-warning"
       : isNegative
         ? "text-destructive"
         : "text-muted-foreground";
   const progressBarClass = isPositive
     ? "bg-success"
-    : isAtRisk
+    : isWarning
       ? "bg-warning"
       : isNegative
         ? "bg-destructive"
         : "bg-muted-foreground/50";
-
-  // Only render the status badge for attention-worthy states.
-  let pill: {
-    label: string;
-    variant: "success-subtle" | "destructive-subtle" | "warning-subtle";
-  } | null = null;
-  if (isAchieved) {
-    pill = { label: t("goals:card.achieved"), variant: "success-subtle" };
-  } else if (isOffTrack) {
-    pill = { label: t("goals:card.off_track"), variant: "destructive-subtle" };
-  } else if (isAtRisk) {
-    pill = { label: t("goals:card.at_risk"), variant: "warning-subtle" };
-  }
 
   const deadline = goal.targetDate ?? goal.projectedCompletionDate;
   const targetDateStr = formatTargetDate(deadline, dateFormatting);
@@ -220,11 +216,15 @@ export function GoalCard({ goal }: { goal: Goal }) {
           {/* Bottom gradient — quote legibility in both themes */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 via-black/20 via-60% to-transparent" />
 
-          {/* Top-left status badge — only for attention-worthy states */}
-          {pill && (
-            <Badge variant={pill.variant} className="absolute start-3 top-3">
-              {pill.label}
-            </Badge>
+          {/* Top-left status: « Atteint », « En avance », « En bonne voie », « Compromis » */}
+          {insight ? (
+            <GoalStatusChip status={insight.status} className="absolute start-3 top-3 shadow-sm" />
+          ) : (
+            isAchieved && (
+              <Badge variant="success-subtle" className="absolute start-3 top-3">
+                {t("goals:card.achieved")}
+              </Badge>
+            )
           )}
 
           {/* Bottom-left italic quote */}
@@ -242,6 +242,11 @@ export function GoalCard({ goal }: { goal: Goal }) {
           {/* Title + % */}
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
+              {typeLabel && (
+                <p className="text-muted-foreground text-2xs mb-1 truncate font-medium tracking-[0.12em] uppercase">
+                  {typeLabel}
+                </p>
+              )}
               <h3 className="truncate text-base leading-tight font-semibold">{goal.title}</h3>
               <p className="text-muted-foreground mt-0.5 text-sm">
                 {targetDateStr ? `${targetDateStr} · ${timeLeftStr}` : timeLeftStr}
@@ -274,6 +279,8 @@ export function GoalCard({ goal }: { goal: Goal }) {
               </div>
             </div>
           </div>
+
+          {insight && <GoalInsightSummary insight={insight} formatters={insightFormatters} />}
 
           {/* Progress bar */}
           {hasCurrentValue && (

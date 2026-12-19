@@ -53,15 +53,10 @@ import { EntityImageDialog } from "@/components/entity-image/entity-image-dialog
 import { GoalCoverImage } from "../components/goal-card";
 import { GoalEditDialog } from "../components/goal-edit-dialog";
 import { GoalFundingEditor } from "../components/goal-funding-editor";
-
-const GOAL_TYPE_KEYS: Record<string, string> = {
-  retirement: "type.retirement",
-  education: "type.education",
-  home: "type.home",
-  car: "type.car",
-  wedding: "type.wedding",
-  custom_save_up: "type.custom_save_up",
-};
+import { useGoalsInsights } from "../hooks/use-goal-insights";
+import { GoalInsightPanel } from "../insights/goal-insight-panel";
+import { goalTypeLabelKey } from "../insights/goal-types";
+import { useInsightFormatters } from "../insights/use-insight-formatters";
 
 export default function GoalDetailPage() {
   const { t } = useTranslation();
@@ -89,6 +84,9 @@ export default function GoalDetailPage() {
   const isRetirement = goal?.goalType === "retirement";
   const isSaveUp = goal && !isRetirement;
   const baseCurrency = settings?.baseCurrency ?? goal?.currency ?? "USD";
+  const { data: insights } = useGoalsInsights();
+  const insight = insights?.goals.find((item) => item.goalId === goalId);
+  const insightFormatters = useInsightFormatters(baseCurrency);
 
   // Fetch backend-computed retirement overview when a retirement plan exists
   const retirementOverviewQuery = useRetirementOverview(isRetirement && plan ? goalId : undefined);
@@ -193,8 +191,7 @@ export default function GoalDetailPage() {
     );
   }
 
-  const typeKey = GOAL_TYPE_KEYS[goal.goalType];
-  const typeLabel = typeKey ? t(`goals:${typeKey}`) : t("goals:detail.goal_fallback");
+  const typeLabel = t(goalTypeLabelKey(goal.goalType) ?? "goals:detail.goal_fallback");
   const actionGroups = [
     {
       items: [
@@ -363,6 +360,16 @@ export default function GoalDetailPage() {
         </AlertDialogContent>
       </AlertDialog>
       <PageContent>
+        {insight && goal.summaryCurrentValue != null && (
+          <div className="mb-6">
+            <GoalInsightPanel
+              insight={insight}
+              typeLabel={typeLabel}
+              formatters={insightFormatters}
+              monthlySpending={insights?.monthlySpending}
+            />
+          </div>
+        )}
         {goal.summaryCurrentValue == null ? (
           <div className="space-y-6">
             <div className="flex flex-col items-center gap-3 py-12 text-center">
@@ -402,7 +409,13 @@ export default function GoalDetailPage() {
             </div>
           )
         ) : isSaveUp ? (
-          <SaveUpDetailPage goal={goal} plan={plan} overview={saveUpOverview} />
+          <SaveUpDetailPage
+            goal={goal}
+            plan={plan}
+            overview={saveUpOverview}
+            monthlySpending={insights?.monthlySpending}
+            defaultAnnualReturn={insights?.annualReturns[goal.goalType]}
+          />
         ) : (
           <div className="flex flex-col items-center gap-4 py-12">
             <p className="text-muted-foreground text-sm">{t("goals:detail.no_plan_yet")}</p>

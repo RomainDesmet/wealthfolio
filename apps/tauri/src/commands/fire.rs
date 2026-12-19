@@ -169,7 +169,6 @@ pub async fn run_retirement_monte_carlo(
     plan: RetirementPlan,
     current_portfolio: f64,
     n_sims: Option<u32>,
-    seed: Option<u64>,
     goal_id: Option<String>,
     planner_mode: Option<RetirementTimingMode>,
     state: ProfileAccess,
@@ -187,7 +186,8 @@ pub async fn run_retirement_monte_carlo(
     )
     .await?;
     run_retirement_blocking(move || {
-        run_monte_carlo_with_mode_and_seed(&plan, current_portfolio, n, planner_mode, seed)
+        // The plan's own seed: the goal's status draws the same markets.
+        run_monte_carlo_with_mode_and_seed(&plan, current_portfolio, n, planner_mode, None)
     })
     .await
 }

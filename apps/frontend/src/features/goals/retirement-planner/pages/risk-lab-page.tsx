@@ -117,16 +117,6 @@ function severityRank(severity: StressSeverity) {
   return severity === "high" ? 3 : severity === "medium" ? 2 : 1;
 }
 
-function stableSeed(parts: unknown[]) {
-  const input = JSON.stringify(parts);
-  let hash = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
 function errorMessage(t: TFunction, error: unknown) {
   if (!error) return null;
   if (error instanceof Error) return error.message;
@@ -2029,15 +2019,9 @@ function useRiskLabQueries({
       portfolioNow,
       monteCarloSims,
     ],
-    queryFn: () =>
-      runRetirementMonteCarlo(
-        plan,
-        portfolioNow,
-        monteCarloSims,
-        plannerMode,
-        goalId,
-        stableSeed([planKey, portfolioNow, plannerMode, goalId, monteCarloSims]),
-      ),
+    // No seed: the server draws with the plan's own, so at the default count the goal's
+    // status shows the same probability.
+    queryFn: () => runRetirementMonteCarlo(plan, portfolioNow, monteCarloSims, plannerMode, goalId),
     enabled: canRunRiskLab,
     staleTime: 5 * 60 * 1000,
   });
