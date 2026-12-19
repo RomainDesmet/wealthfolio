@@ -15,7 +15,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { GoalCard } from "../components/goal-card";
+import { insightsByGoal, useGoalsInsights } from "../hooks/use-goal-insights";
 import { useGoals } from "../hooks/use-goals";
+import type { GoalInsight } from "../insights/types";
 
 function StatBlock({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -28,7 +30,7 @@ function StatBlock({ label, value }: { label: string; value: React.ReactNode }) 
   );
 }
 
-function SummaryStats({ goals }: { goals: Goal[] }) {
+function SummaryStats({ goals, insights }: { goals: Goal[]; insights: Map<string, GoalInsight> }) {
   const amountFormatting = useAmountFormatting();
   const numberFormatting = useNumberFormatting();
 
@@ -41,9 +43,13 @@ function SummaryStats({ goals }: { goals: Goal[] }) {
   const saved = goals.reduce((s, g) => s + (g.summaryCurrentValue ?? 0), 0);
   const target = goals.reduce((s, g) => s + (g.summaryTargetAmount ?? g.targetAmount ?? 0), 0);
   const overall = target > 0 ? saved / target : 0;
-  const onTrackCount = goals.filter(
-    (g) => g.statusHealth === "on_track" || g.statusLifecycle === "achieved",
-  ).length;
+  // Reached, ahead or on track, once the insights are in; the stored health until then.
+  const onTrackCount = goals.filter((g) => {
+    const status = insights.get(g.id)?.status;
+    return status
+      ? status === "reached" || status === "ahead" || status === "on_track"
+      : g.statusHealth === "on_track" || g.statusLifecycle === "achieved";
+  }).length;
 
   const savedDisplay = isBalanceHidden
     ? "••••"
@@ -70,11 +76,11 @@ function SummaryStats({ goals }: { goals: Goal[] }) {
   );
 }
 
-function GoalGrid({ goals }: { goals: Goal[] }) {
+function GoalGrid({ goals, insights }: { goals: Goal[]; insights?: Map<string, GoalInsight> }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {goals.map((goal) => (
-        <GoalCard key={goal.id} goal={goal} />
+        <GoalCard key={goal.id} goal={goal} insight={insights?.get(goal.id)} />
       ))}
     </div>
   );
@@ -84,6 +90,8 @@ export default function GoalsDashboardPage() {
   const { t } = useTranslation();
   const { active, atRisk, achieved, archived, isLoading } = useGoals();
   const [archivedOpen, setArchivedOpen] = useState(false);
+  const { data: insightsData } = useGoalsInsights();
+  const insights = insightsByGoal(insightsData);
 
   if (isLoading) {
     return (
@@ -146,8 +154,8 @@ export default function GoalsDashboardPage() {
           <div className="space-y-8">
             {allActive.length > 0 && (
               <div>
-                <SummaryStats goals={allActive} />
-                <GoalGrid goals={allActive} />
+                <SummaryStats goals={allActive} insights={insights} />
+                <GoalGrid goals={allActive} insights={insights} />
               </div>
             )}
 

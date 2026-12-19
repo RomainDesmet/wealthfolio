@@ -47,6 +47,10 @@ const preview: SaveUpOverviewDTO = {
   targetAmount: 20000,
   progress: 0.05,
   health: "at_risk",
+  status: "compromised",
+  projectedRatio: 0.95,
+  requiredAnnualReturn: { kind: "rate", annualRate: 0.07 },
+  expectedAnnualReturn: 0.03,
   projectedValueAtTargetDate: 19000,
   requiredMonthlyContribution: 500,
   projectedCompletionDate: null,
@@ -60,7 +64,9 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 async function savePlan(succeeds = true) {
-  const view = render(<SaveUpDetailPage goal={goal} plan={null} />, { wrapper });
+  const view = render(<SaveUpDetailPage goal={goal} plan={null} defaultAnnualReturn={0.03} />, {
+    wrapper,
+  });
   fireEvent.click(screen.getByRole("button", { name: "Edit Savings Inputs" }));
   fireEvent.change(screen.getAllByRole("slider")[0], { target: { value: "20000" } });
   // The header and footer both render Save; it reads "Previewing…" until the preview resolves.
@@ -117,7 +123,13 @@ describe("SaveUpDetailPage plan save", () => {
     mocks.updateGoal.mockResolvedValue(goal);
     mocks.saveGoalPlan.mockRejectedValue(new Error("locked"));
     const view = await savePlan();
-    view.rerender(<SaveUpDetailPage goal={{ ...goal, targetAmount: 20000 }} plan={null} />);
+    view.rerender(
+      <SaveUpDetailPage
+        goal={{ ...goal, targetAmount: 20000 }}
+        plan={null}
+        defaultAnnualReturn={0.03}
+      />,
+    );
     expect(mocks.success).not.toHaveBeenCalled();
     expect(mocks.error).toHaveBeenCalledWith(enGoals.plan_error);
     expect(screen.getAllByRole("button", { name: "Save" })[0]).toBeEnabled();
@@ -157,5 +169,42 @@ describe("SaveUpDetailPage dates", () => {
     expect(screen.getAllByText("Dec 2026")).toHaveLength(2);
     expect(screen.getByText("Jan 2027")).toBeInTheDocument();
     expect(screen.queryByText("Dec 30, 2026")).not.toBeInTheDocument();
+  });
+});
+
+describe("SaveUpDetailPage assumed return", () => {
+  it("saves the return the backend computed with, not another default", async () => {
+    mocks.updateGoal.mockResolvedValue(goal);
+    render(
+      <SaveUpDetailPage
+        goal={goal}
+        plan={null}
+        overview={{ ...preview, expectedAnnualReturn: 0.035 }}
+        defaultAnnualReturn={0.03}
+      />,
+      { wrapper },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Edit Savings Inputs" }));
+    fireEvent.change(screen.getAllByRole("slider")[0], { target: { value: "20000" } });
+    const [save] = await screen.findAllByRole("button", { name: "Save" });
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+    await waitFor(() => expect(mocks.saveGoalPlan).toHaveBeenCalledTimes(1));
+    const saved = mocks.saveGoalPlan.mock.calls[0][0] as { settingsJson: string };
+    const settings = JSON.parse(saved.settingsJson) as { expectedAnnualReturn: number };
+    expect(settings.expectedAnnualReturn).toBe(0.035);
+  });
+
+  it("waits for the assumed return before editing", () => {
+    render(<SaveUpDetailPage goal={goal} plan={null} />, { wrapper });
+    expect(screen.getByRole("button", { name: "Edit Savings Inputs" })).toBeDisabled();
+  });
+});
+
+describe("SaveUpDetailPage status", () => {
+  it("leaves the status chip to the goal panel: shown once on the page", () => {
+    render(<SaveUpDetailPage goal={goal} plan={null} overview={preview} />, { wrapper });
+    expect(screen.queryByText(enGoals.insight.status.compromised)).not.toBeInTheDocument();
+    expect(screen.getByText(enGoals.save_up.savings_plan)).toBeInTheDocument();
   });
 });

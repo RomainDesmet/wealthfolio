@@ -33,6 +33,14 @@ import {
   sliderMaxFor,
 } from "../../components/goal-lever-row";
 import { useGoalPlanMutations, useSaveUpPreview } from "../../hooks/use-goal-detail";
+import {
+  clampReserveMonths,
+  DEFAULT_RESERVE_MONTHS,
+  emergencyFundTarget,
+  MAX_RESERVE_MONTHS,
+  MIN_RESERVE_MONTHS,
+} from "../../insights/goal-types";
+import type { MonthlySpendingReference } from "../../insights/types";
 import { useGoalMutations } from "../../hooks/use-goals";
 import { SaveUpProjectionCard } from "./save-up-projection-card";
 import { buildSavingsMilestones, SavingsMilestonesCard } from "./savings-milestones-card";
@@ -51,6 +59,21 @@ interface SaveUpPlanSettings {
   /** Legacy field name; read-only fallback for goals saved before the rename. */
   plannedMonthlyContribution?: number;
   expectedAnnualReturn?: number;
+  /** Emergency fund: the months of spending the target covers. */
+  reserveMonths?: number;
+}
+
+/** The plan's stored settings as they are, so a save keeps what this editor doesn't edit. */
+function parseRawSettings(plan: GoalPlan | null | undefined): Record<string, unknown> {
+  if (!plan?.settingsJson || plan.planKind !== "save_up") return {};
+  try {
+    const parsed: unknown = JSON.parse(plan.settingsJson);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
 }
 
 function parseSaveUpSettings(plan: GoalPlan | null | undefined): SaveUpPlanSettings {
@@ -72,6 +95,8 @@ function parseSaveUpSettings(plan: GoalPlan | null | undefined): SaveUpPlanSetti
         typeof settings.expectedAnnualReturn === "number"
           ? settings.expectedAnnualReturn
           : undefined,
+      reserveMonths:
+        typeof settings.reserveMonths === "number" ? settings.reserveMonths : undefined,
     };
   } catch {
     return {};
@@ -93,9 +118,19 @@ interface Props {
   goal: Goal;
   plan: GoalPlan | null | undefined;
   overview?: SaveUpOverviewDTO;
+  /** The Treasury tab's average monthly spending, which sizes an emergency fund. */
+  monthlySpending?: MonthlySpendingReference | null;
+  /** The backend's default return for this goal type, while no overview says which applies. */
+  defaultAnnualReturn?: number;
 }
 
-export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
+export default function SaveUpDetailPage({
+  goal,
+  plan,
+  overview,
+  monthlySpending,
+  defaultAnnualReturn,
+}: Props) {
   const amountFormatting = useAmountFormatting();
   const numberFormatting = useNumberFormatting();
   const dateFormatting = useDateFormatting();
@@ -110,24 +145,44 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
   const currentValue = overview?.currentValue ?? goal.summaryCurrentValue ?? 0;
   const currency = settings?.baseCurrency ?? goal.currency ?? "USD";
   const moneyPrefix = amountFormatting.formatCurrencySymbol(currency);
-  const initialTargetAmount = goal.targetAmount ?? 0;
+  const isEmergencyFund = goal.goalType === "emergency_fund";
+  const averageMonthlySpending = monthlySpending?.averageMonthlySpending ?? null;
+  const initialReserveMonths = clampReserveMonths(
+    existingSettings.reserveMonths ?? DEFAULT_RESERVE_MONTHS,
+  );
+  // An emergency fund's target is the backend's (months × average spending) when known.
+  const initialTargetAmount =
+    (isEmergencyFund ? overview?.targetAmount : undefined) ?? goal.targetAmount ?? 0;
   const initialTargetDate = existingSettings.targetDate ?? goal.targetDate ?? "";
   const initialMonthlyContribution =
     existingSettings.monthlyContribution ?? existingSettings.plannedMonthlyContribution ?? 0;
-  // Keep in sync with DEFAULT_SAVE_UP_ANNUAL_RETURN in crates/core/src/planning/save_up.rs.
-  const initialAnnualReturn = existingSettings.expectedAnnualReturn ?? 0.05;
+  // The plan's own return, else the one the backend assumed for this goal type: saving
+  // another field never writes a different rate than the one computed with.
+  const knownAnnualReturn =
+    existingSettings.expectedAnnualReturn ??
+    overview?.expectedAnnualReturn ??
+    defaultAnnualReturn ??
+    null;
+  const initialAnnualReturn = knownAnnualReturn ?? 0;
 
   // Editable fields
-  const [targetAmount, setTargetAmount] = useState(initialTargetAmount);
+  const [draftTargetAmount, setTargetAmount] = useState(initialTargetAmount);
   const [targetDate, setTargetDate] = useState(initialTargetDate);
   const [monthlyContribution, setMonthlyContribution] = useState(initialMonthlyContribution);
   const [annualReturn, setAnnualReturn] = useState(initialAnnualReturn);
+  const [reserveMonths, setReserveMonths] = useState(initialReserveMonths);
+  // An emergency fund's target follows its months: the same months × average the backend uses.
+  const monthsTarget = isEmergencyFund
+    ? emergencyFundTarget(reserveMonths, averageMonthlySpending)
+    : null;
+  const targetAmount = monthsTarget ?? draftTargetAmount;
 
   const [isEditingPlan, setIsEditingPlan] = useState(false);
   const displayProgress = targetAmount > 0 ? Math.min(currentValue / targetAmount, 1) : progress;
   const remainingNow = Math.max(targetAmount - currentValue, 0);
   const isPlanDirty =
     savePlanMutation.isError ||
+    reserveMonths !== initialReserveMonths ||
     targetAmount !== initialTargetAmount ||
     targetDate !== initialTargetDate ||
     monthlyContribution !== initialMonthlyContribution ||
@@ -137,6 +192,7 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
     initialTargetDate,
     initialMonthlyContribution,
     initialAnnualReturn,
+    initialReserveMonths,
   ]);
 
   useEffect(() => {
@@ -145,6 +201,7 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
     setTargetDate(initialTargetDate);
     setMonthlyContribution(initialMonthlyContribution);
     setAnnualReturn(initialAnnualReturn);
+    setReserveMonths(initialReserveMonths);
     // Only sync when persisted values change. Toggling edit mode should not snap drafts back.
     // oxlint-disable-next-line react/exhaustive-deps
   }, [persistedPlanKey]);
@@ -193,11 +250,14 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
   }, [projection, targetAmount]);
 
   const handleSave = useCallback(async () => {
-    const settings: SaveUpPlanSettings = {
+    const settings: SaveUpPlanSettings & Record<string, unknown> = {
+      // Keep what this editor doesn't edit.
+      ...parseRawSettings(plan),
       targetDate,
       targetAmount,
       monthlyContribution,
       expectedAnnualReturn: annualReturn,
+      ...(isEmergencyFund ? { reserveMonths } : {}),
     };
     try {
       // The final plan-save refresh must see the new goal target as well as plan inputs.
@@ -217,6 +277,9 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
     }
   }, [
     goal,
+    plan,
+    isEmergencyFund,
+    reserveMonths,
     targetAmount,
     targetDate,
     monthlyContribution,
@@ -231,8 +294,10 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
     setTargetDate(initialTargetDate);
     setMonthlyContribution(initialMonthlyContribution);
     setAnnualReturn(initialAnnualReturn);
+    setReserveMonths(initialReserveMonths);
     setIsEditingPlan(false);
   }, [
+    initialReserveMonths,
     initialTargetAmount,
     initialTargetDate,
     initialMonthlyContribution,
@@ -297,15 +362,9 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
           <CardContent className="p-0">
             <div className="p-6">
               <div className="min-w-0">
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.badgeClass}`}
-                  >
-                    {status.label}
-                  </span>
-                  <span className="text-muted-foreground text-xs font-medium tracking-[0.15em] uppercase">
-                    {t("goals:save_up.savings_plan")}
-                  </span>
+                {/* The status chip is the goal panel's, above: shown once on the page. */}
+                <div className="text-muted-foreground mb-2 text-xs font-medium tracking-[0.15em] uppercase">
+                  {t("goals:save_up.savings_plan")}
                 </div>
                 <h2 className="font-serif text-2xl leading-tight tracking-tight">
                   {status.headlinePrefix}{" "}
@@ -438,6 +497,8 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
           kicker={t("goals:save_up.plan_kicker")}
           title={t("goals:save_up.savings_inputs")}
           editing={isEditingPlan}
+          // Not before the assumed return is known: a save would write a guessed one.
+          editDisabled={knownAnnualReturn === null}
           onEdit={() => setIsEditingPlan(true)}
           onSave={handleSave}
           onCancel={handleCancelEdit}
@@ -446,6 +507,15 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
           pendingLabel={actionPendingLabel}
           readContent={
             <div className="divide-border divide-y">
+              {isEmergencyFund && (
+                <SidebarRow label={t("goals:insight.emergency.field_months")}>
+                  {t("goals:insight.emergency.months_value", {
+                    months: numberFormatting.formatDecimal(reserveMonths, {
+                      maximumFractionDigits: 1,
+                    }),
+                  })}
+                </SidebarRow>
+              )}
               <SidebarRow label={t("goals:save_up.field_target_amount")}>
                 <AmountDisplay
                   value={targetAmount}
@@ -473,19 +543,53 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
           }
           editContent={
             <>
-              <LeverRow
-                label={t("goals:save_up.field_target_amount")}
-                hint={t("goals:save_up.hint_target_amount")}
-                kind="money"
-                value={targetAmount}
-                onChange={setTargetAmount}
-                min={0}
-                max={sliderMaxFor(Math.max(targetAmount, currentValue), 100_000, 25_000)}
-                inputMax={SAVE_UP_MAX_TARGET_AMOUNT}
-                step={100}
-                prefix={moneyPrefix}
-                format={(v) => numberFormatting.formatDecimal(Math.round(v))}
-              />
+              {isEmergencyFund && (
+                <LeverRow
+                  label={t("goals:insight.emergency.field_months")}
+                  hint={
+                    averageMonthlySpending
+                      ? t("goals:insight.emergency.hint_months", {
+                          amount: isBalanceHidden
+                            ? "••••"
+                            : numberFormatting.formatDecimal(Math.round(averageMonthlySpending), {
+                                style: "currency",
+                                currency,
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0,
+                              }),
+                        })
+                      : t("goals:insight.emergency.no_spending")
+                  }
+                  value={reserveMonths}
+                  onChange={(next) => setReserveMonths(clampReserveMonths(next))}
+                  min={MIN_RESERVE_MONTHS}
+                  max={12}
+                  inputMax={MAX_RESERVE_MONTHS}
+                  step={0.5}
+                  format={(v) =>
+                    numberFormatting.formatDecimal(v, {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 1,
+                      useGrouping: false,
+                    })
+                  }
+                />
+              )}
+              {!(isEmergencyFund && averageMonthlySpending) && (
+                <LeverRow
+                  label={t("goals:save_up.field_target_amount")}
+                  hint={t("goals:save_up.hint_target_amount")}
+                  kind="money"
+                  value={targetAmount}
+                  onChange={setTargetAmount}
+                  min={0}
+                  max={sliderMaxFor(Math.max(targetAmount, currentValue), 100_000, 25_000)}
+                  inputMax={SAVE_UP_MAX_TARGET_AMOUNT}
+                  step={100}
+                  prefix={moneyPrefix}
+                  format={(v) => numberFormatting.formatDecimal(Math.round(v))}
+                />
+              )}
               <DateRow
                 label={t("goals:save_up.field_target_date")}
                 hint={t("goals:save_up.hint_target_date")}
@@ -543,11 +647,9 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
 // ─── Shared helpers ──────────────────────────────────────────────
 
 interface SaveUpStatus {
-  label: string;
   headlinePrefix: string;
   headlineEmphasis: string;
   headlineSuffix: string;
-  badgeClass: string;
   textClass: string;
   progressClass: string;
 }
@@ -574,11 +676,9 @@ function getSaveUpStatus(
 
   if (!targetAmount || !targetDate) {
     return {
-      label: t("goals:save_up.status_setup_needed"),
       headlinePrefix: t("goals:save_up.headline_setup_prefix"),
       headlineEmphasis: t("goals:save_up.headline_setup_emphasis"),
       headlineSuffix: t("goals:save_up.headline_setup_suffix", { title: goalTitle }),
-      badgeClass: "bg-muted text-muted-foreground",
       textClass: "text-muted-foreground",
       progressClass: "bg-muted-foreground/40",
     };
@@ -586,11 +686,9 @@ function getSaveUpStatus(
 
   if (currentValue >= targetAmount) {
     return {
-      label: t("goals:save_up.status_reached"),
       headlinePrefix: t("goals:save_up.headline_reached_prefix"),
       headlineEmphasis: t("goals:save_up.headline_reached_emphasis"),
       headlineSuffix: t("goals:save_up.headline_reached_suffix", { title: goalTitle }),
-      badgeClass: "bg-success text-success-foreground",
       textClass: "text-success",
       progressClass: "bg-success",
     };
@@ -598,14 +696,12 @@ function getSaveUpStatus(
 
   if (projection?.health === "on_track") {
     return {
-      label: t("goals:save_up.status_on_track"),
       headlinePrefix: t("goals:save_up.headline_on_track_prefix"),
       headlineEmphasis: t("goals:save_up.headline_on_track_emphasis"),
       headlineSuffix: t("goals:save_up.headline_on_track_suffix", {
         title: goalTitle,
         date: dateLabel,
       }),
-      badgeClass: "bg-success text-success-foreground",
       textClass: "text-success",
       progressClass: "bg-success",
     };
@@ -613,25 +709,21 @@ function getSaveUpStatus(
 
   if (projection?.health === "at_risk") {
     return {
-      label: t("goals:save_up.status_at_risk"),
       headlinePrefix: t("goals:save_up.headline_at_risk_prefix", { title: goalTitle }),
       headlineEmphasis: t("goals:save_up.headline_at_risk_emphasis"),
       headlineSuffix: t("goals:save_up.headline_at_risk_suffix", { date: dateLabel }),
-      badgeClass: "bg-warning-subtle text-warning-subtle-foreground",
       textClass: "text-warning-subtle-foreground",
       progressClass: "bg-warning",
     };
   }
 
   return {
-    label: t("goals:save_up.status_off_track"),
     headlinePrefix: t("goals:save_up.headline_off_track_prefix"),
     headlineEmphasis: t("goals:save_up.headline_off_track_emphasis"),
     headlineSuffix: t("goals:save_up.headline_off_track_suffix", {
       title: goalTitle,
       date: dateLabel,
     }),
-    badgeClass: "bg-destructive-subtle text-destructive-subtle-foreground",
     textClass: "text-destructive",
     progressClass: "bg-destructive",
   };
@@ -784,6 +876,7 @@ function SidebarCard({
   pendingLabel,
   readContent,
   editContent,
+  editDisabled = false,
 }: {
   kicker: string;
   title: string;
@@ -796,6 +889,7 @@ function SidebarCard({
   pendingLabel?: string;
   readContent: React.ReactNode;
   editContent: React.ReactNode;
+  editDisabled?: boolean;
 }) {
   const { t } = useTranslation();
   const renderEditActions = () => (
@@ -824,8 +918,9 @@ function SidebarCard({
           <button
             type="button"
             onClick={onEdit}
+            disabled={editDisabled}
             aria-label={t("goals:save_up.edit_aria", { title })}
-            className="text-muted-foreground hover:text-foreground inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors"
+            className="text-muted-foreground hover:text-foreground inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
           >
             <Icons.Pencil className="h-3.5 w-3.5" />
             {t("common:edit")}

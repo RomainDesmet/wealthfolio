@@ -394,6 +394,8 @@ pub fn run() {
             commands::goal::delete_goal,
             commands::goal::get_goals,
             commands::goal::get_goal,
+            commands::goal::get_goals_insights,
+            commands::goal::get_goal_defaults,
             commands::goal::get_goal_funding,
             commands::goal::save_goal_funding,
             commands::goal::get_goal_plan,
