@@ -69,7 +69,8 @@
   "tabs": {
     "investments": "투자",
     "net_worth": "순자산",
-    "spending": "지출"
+    "spending": "지출",
+    "treasury": "현금 흐름"
   },
   "holdings": {
     "title": "보유 종목",

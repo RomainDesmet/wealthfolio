@@ -114,7 +114,8 @@
   "tabs": {
     "investments": "الاستثمارات",
     "net_worth": "صافي الثروة",
-    "spending": "الإنفاق"
+    "spending": "الإنفاق",
+    "treasury": "السيولة"
   },
   "target_value": "القيمة المستهدفة",
   "title": "لوحة المعلومات",

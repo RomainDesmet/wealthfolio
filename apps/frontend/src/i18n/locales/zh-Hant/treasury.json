@@ -1,0 +1,162 @@
+{
+  "caption": "現金",
+  "header": {
+    "since": "期初餘額"
+  },
+  "chart": {
+    "balance": "餘額",
+    "sinceStart": "自期初",
+    "empty": "這些帳戶在此期間沒有餘額。"
+  },
+  "lines": {
+    "opening": "{{date}} 餘額",
+    "closing": "{{date}} 餘額",
+    "income": "收入",
+    "spending": "支出",
+    "excludedSpending": "已排除類別",
+    "saved": "存入儲蓄",
+    "fromSavings": "從儲蓄取回",
+    "internalTransfers": "追蹤帳戶之間的轉帳",
+    "other": "其他變動",
+    "pending": "尚未入帳",
+    "unexplained": "無法解釋的差額"
+  },
+  "hints": {
+    "spending": "與「支出」分頁中這些帳戶和此期間的金額相同，已扣除退款。",
+    "excludedSpending": "依您的設定不計入支出，但這筆錢確實離開了您的帳戶。",
+    "internalTransfers": "在支出中為中性：其另一方在此選擇或此期間之外。",
+    "other": "未計為支出或收入的資金變動，例如既非退款也非獎勵的入帳。",
+    "pending": "已計入支出，但尚未在您的帳戶中入帳。",
+    "unexplained": "您的活動無法解釋的部分：缺少或被調整的活動、手動輸入的餘額。"
+  },
+  "months": {
+    "title": "逐月",
+    "month": "月份",
+    "income": "收入",
+    "spending": "支出",
+    "saving": "儲蓄",
+    "other": "其他",
+    "unexplained": "差額",
+    "change": "變動",
+    "closing": "餘額",
+    "total": "整個期間",
+    "openMonth": "查看本月活動"
+  },
+  "reconciliation": {
+    "title": "對帳",
+    "unexplainedNotice": "您的活動無法解釋餘額的全部變動。請將相關月份與其銀行對帳單核對：可能缺少一筆活動，或某筆活動已被調整。",
+    "sameAsSpending": "收入、支出和儲蓄與「支出」分頁中相同帳戶和期間的數值一致；其他各列是另外影響餘額的部分。",
+    "categoryFilterNote": "「支出」分頁的類別篩選在此不適用：每筆支出都會影響餘額。",
+    "missingFx": "部分金額缺少匯率，已被排除（{{currencies}}）。"
+  },
+  "empty": {
+    "noAccounts": "尚未追蹤任何支出帳戶：現金檢視使用相同的帳戶。"
+  },
+  "reserve": {
+    "title": "儲備月數",
+    "value": "可涵蓋 {{months}} 個月的支出",
+    "noAverage": "歷史紀錄還不夠：儲備至少需要一個完整月份的支出。",
+    "explainPrefix": "餘額",
+    "explainMiddle": "除以月均支出",
+    "explainSuffix": "（{{from}} 至 {{to}}，僅完整月份，最多十二個月；支出與「支出」分頁相同）。",
+    "cash": "餘額",
+    "average": "月均支出",
+    "months": "{{months}} 個月"
+  },
+  "levels": {
+    "immediate": "即時",
+    "savings": "可提領儲蓄",
+    "locked": "鎖定儲蓄",
+    "card": "信用卡"
+  },
+  "liquidity": {
+    "title": "可用還是儲蓄",
+    "total": "合計",
+    "levelOf": "{{account}} 的級別",
+    "automatic": "自動",
+    "deduced": "自動（{{level}}）",
+    "hint": "每個帳戶的級別依類型與名稱推斷；如有需要可更正，您的選擇會被保存。這裡只顯示為支出追蹤的帳戶。",
+    "auto": "自動"
+  },
+  "lowPoints": {
+    "title": "低點",
+    "scope": "針對日常資金：活期帳戶減去信用卡欠款。",
+    "scopeAll": "針對所有選定帳戶：其中沒有活期帳戶或信用卡。",
+    "lowestOfPeriod": "最低",
+    "daysBelowZero": "低於零的天數",
+    "days_one": "{{count}} 天",
+    "days_other": "{{count}} 天",
+    "threshold": "提醒門檻",
+    "lowest": "最低餘額",
+    "on": "日期",
+    "daysBelowThreshold": "低於門檻的天數",
+    "profile": {
+      "title": "典型月份",
+      "tooShort": "典型月份至少需要兩個在期間內開始的月份。",
+      "summary_one": "在 {{count}} 個月中，餘額約在 {{deepest}} 日最低，約在 {{highest}} 日最高。",
+      "summary_other": "在 {{count}} 個月中，餘額約在 {{deepest}} 日最低，約在 {{highest}} 日最高。",
+      "average": "平均變化",
+      "day": "每月 {{day}} 日",
+      "range": "中間一半的月份",
+      "months": "計入月數",
+      "hint": "每一天相對上月底餘額的變化，按期間內各月取平均；一半的月份落在色帶內。"
+    }
+  },
+  "transfers": {
+    "title": "帳戶間的資金流動",
+    "empty": "此期間您的帳戶之間沒有轉帳。",
+    "series": {
+      "toSavings": "轉入可提領儲蓄",
+      "toLocked": "轉入鎖定儲蓄",
+      "toInvestments": "轉入投資",
+      "back": "轉回日常資金"
+    },
+    "pairs": "帳戶到帳戶",
+    "count_one": "{{count}} 筆轉帳",
+    "count_other": "{{count}} 筆轉帳",
+    "hint": "您兩個帳戶之間已配對的轉帳，其中至少一個帳戶在此選定。投資指證券、退休與加密貨幣帳戶。"
+  },
+  "charges": {
+    "title": "利息與費用",
+    "empty": "這些年份這些帳戶沒有利息、費用或稅款。",
+    "partial": "（進行中）",
+    "interest": "利息",
+    "rate": "實際利率",
+    "rateTitle": "利息除以帳戶當年的平均餘額，未年化。",
+    "fees": "費用",
+    "taxes": "稅款",
+    "total": "合計",
+    "hint": "按公曆年，針對選定帳戶。實際利率是事實而非承諾利率：當年利息除以當年平均餘額。"
+  },
+  "forecast": {
+    "title": "餘額預測",
+    "horizon": "預測期間",
+    "daysShort": "{{days}}天",
+    "summaryPrefix_one": "{{count}}天後，日常資金約為",
+    "summaryPrefix_other": "{{count}}天後，日常資金約為",
+    "between": "— 大概在",
+    "and": "至",
+    "expected": "預期餘額",
+    "range": "可能區間",
+    "operations": "預期交易",
+    "noOperations": "此期間內未發現定期交易。",
+    "cadence": {
+      "weekly": "每週",
+      "monthly": "每月",
+      "yearly": "每年"
+    },
+    "dismiss": "將「{{label}}」移出預測",
+    "dismissTitle": "不是定期交易：移出",
+    "showAll_one": "顯示全部 {{count}} 筆",
+    "showAll_other": "顯示全部 {{count}} 筆",
+    "showFewer": "收合",
+    "dismissed_one": "已移出 {{count}} 筆交易",
+    "dismissed_other": "已移出 {{count}} 筆交易",
+    "restore": "還原",
+    "honesty": "這是估計而非確定：歷史中找到的定期交易（相同摘要、相近金額、每週、每月或每年的節奏），加上其餘交易在過去一年中同樣天數內的通常變化。色帶表示同樣長度的期間中十次有八次落在的範圍。",
+    "alertExpected": "如果常規交易重複，{{account}} 可能在 {{date}} 左右低於零。",
+    "alertPossible": "在可能區間的低端，日常資金可能在 {{date}} 左右低於零。",
+    "noRange": "歷史不足一個月：暫無區間，只計入定期交易。"
+  },
+  "loadError": "無法載入現金資料。"
+}

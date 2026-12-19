@@ -4,10 +4,12 @@ import { AlternativeAssetQuickAddModal } from "@/pages/asset/alternative-assets/
 import { useNavigationMode } from "@/pages/layouts/navigation/navigation-mode-context";
 import { AlternativeAssetKind } from "@/lib/types";
 import SpendingTabContent from "@/features/spending/components/spending-tab-content";
+import TreasuryTabContent from "@/features/treasury/components/treasury-tab-content";
 import { SpendingFilterSelector } from "@/features/spending/components/spending-filter-selector";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { useSpendingSettings } from "@/features/spending/hooks/use-spending-settings";
 import { Button, Icons, type Icon } from "@wealthfolio/ui";
+import { BankIcon } from "@phosphor-icons/react/dist/csr/Bank";
 import { HandCoinsIcon } from "@phosphor-icons/react/dist/csr/HandCoins";
 import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { WalletIcon } from "@phosphor-icons/react/dist/csr/Wallet";
@@ -25,6 +27,7 @@ import { DashboardContent } from "./dashboard-content";
 const InvestmentsTabIcon: Icon = (props) => <TrendUpIcon weight="duotone" {...props} />;
 const NetWorthTabIcon: Icon = (props) => <WalletIcon weight="duotone" {...props} />;
 const SpendingTabIcon: Icon = (props) => <HandCoinsIcon weight="duotone" {...props} />;
+const TreasuryTabIcon: Icon = (props) => <BankIcon weight="duotone" {...props} />;
 
 // Loading skeleton
 const PageLoader = () => (
@@ -199,6 +202,24 @@ export default function PortfolioPage() {
               colorByCategory={spendingColorByCategory}
               onColorByCategoryToggle={toggleSpendingColorByCategory}
             />
+          </>
+        ),
+      });
+      // Right of Spending: the same accounts' real balance, and what moved it.
+      items.push({
+        value: "treasury",
+        label: t("dashboard:tabs.treasury"),
+        icon: TreasuryTabIcon,
+        content: (
+          <Suspense fallback={<PageLoader />}>
+            <TreasuryTabContent />
+          </Suspense>
+        ),
+        actions: (
+          <>
+            {commonActions}
+            <SpendingFilterSelector />
+            <DashboardActions view="treasury" spendingEnabled={spendingEnabled} />
           </>
         ),
       });

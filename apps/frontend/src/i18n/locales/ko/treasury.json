@@ -1,0 +1,162 @@
+{
+  "caption": "현금 흐름",
+  "header": {
+    "since": "기초 잔액"
+  },
+  "chart": {
+    "balance": "잔액",
+    "sinceStart": "기초 대비",
+    "empty": "이 기간에 이 계좌들의 잔액이 없습니다."
+  },
+  "lines": {
+    "opening": "{{date}} 잔액",
+    "closing": "{{date}} 잔액",
+    "income": "수입",
+    "spending": "지출",
+    "excludedSpending": "제외된 카테고리",
+    "saved": "저축으로 이동",
+    "fromSavings": "저축에서 되찾음",
+    "internalTransfers": "추적 계좌 간 이체",
+    "other": "기타 변동",
+    "pending": "아직 반영 안 됨",
+    "unexplained": "설명되지 않은 차이"
+  },
+  "hints": {
+    "spending": "이 계좌들과 이 기간에 대한 지출 탭과 같은 금액이며, 환불이 차감되었습니다.",
+    "excludedSpending": "설정에 따라 지출에서 제외되었지만, 돈은 실제로 계좌에서 나갔습니다.",
+    "internalTransfers": "지출에서는 중립: 상대편이 이 선택이나 이 기간 밖에 있습니다.",
+    "other": "지출이나 수입으로 집계되지 않은 자금 이동(환불도 보너스도 아닌 입금 등).",
+    "pending": "지출에 집계되었지만 아직 계좌에 반영되지 않았습니다.",
+    "unexplained": "활동으로 설명되지 않는 부분: 누락되었거나 조정된 활동, 직접 입력한 잔액."
+  },
+  "months": {
+    "title": "월별",
+    "month": "월",
+    "income": "수입",
+    "spending": "지출",
+    "saving": "저축",
+    "other": "기타",
+    "unexplained": "차이",
+    "change": "변동",
+    "closing": "잔액",
+    "total": "기간 합계",
+    "openMonth": "이번 달 활동 보기"
+  },
+  "reconciliation": {
+    "title": "대사",
+    "unexplainedNotice": "활동만으로는 잔액 변동 전체를 설명할 수 없습니다. 해당 월을 은행 명세서와 비교해 보세요. 활동이 누락되었거나 조정되었을 가능성이 있습니다.",
+    "sameAsSpending": "수입, 지출, 저축은 같은 계좌와 기간의 지출 탭 수치입니다. 나머지 행은 그 밖에 잔액을 움직인 항목입니다.",
+    "categoryFilterNote": "지출 탭의 카테고리 필터는 여기에 적용되지 않습니다. 모든 지출이 잔액에 영향을 줍니다.",
+    "missingFx": "일부 금액은 환율이 없어 제외되었습니다({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "아직 지출용으로 추적하는 계좌가 없습니다. 현금 흐름은 같은 계좌를 따릅니다."
+  },
+  "reserve": {
+    "title": "예비 자금 개월 수",
+    "value": "지출 {{months}}개월분 충당",
+    "noAverage": "아직 기록이 부족합니다. 최소 한 달의 완전한 지출이 필요합니다.",
+    "explainPrefix": "잔액",
+    "explainMiddle": "을(를) 월평균 지출",
+    "explainSuffix": "(으)로 나눈 값입니다({{from}}~{{to}}, 완전한 달만, 최대 12개월. 지출은 지출 탭과 동일).",
+    "cash": "잔액",
+    "average": "월평균 지출",
+    "months": "{{months}}개월"
+  },
+  "levels": {
+    "immediate": "즉시",
+    "savings": "인출 가능한 저축",
+    "locked": "묶인 저축",
+    "card": "신용카드"
+  },
+  "liquidity": {
+    "title": "사용 가능 또는 저축",
+    "total": "합계",
+    "levelOf": "{{account}}의 구분",
+    "automatic": "자동",
+    "deduced": "자동({{level}})",
+    "hint": "각 계좌의 구분은 유형과 이름으로 추정합니다. 필요하면 수정하세요. 선택은 저장됩니다. 지출용으로 추적하는 계좌만 표시됩니다.",
+    "auto": "자동"
+  },
+  "lowPoints": {
+    "title": "잔액 저점",
+    "scope": "일상 자금 기준: 입출금 계좌에서 카드 미결제액을 뺀 금액.",
+    "scopeAll": "선택한 모든 계좌 기준: 입출금 계좌나 카드가 없습니다.",
+    "lowestOfPeriod": "최저",
+    "daysBelowZero": "마이너스인 날",
+    "days_one": "{{count}}일",
+    "days_other": "{{count}}일",
+    "threshold": "경고 기준",
+    "lowest": "최저 잔액",
+    "on": "날짜",
+    "daysBelowThreshold": "기준 미만인 날",
+    "profile": {
+      "title": "전형적인 한 달",
+      "tooShort": "전형적인 한 달을 그리려면 기간 안에서 시작하는 달이 최소 두 달 필요합니다.",
+      "summary_one": "{{count}}개월 평균으로 잔액은 {{deepest}}일경 가장 낮고 {{highest}}일경 가장 높습니다.",
+      "summary_other": "{{count}}개월 평균으로 잔액은 {{deepest}}일경 가장 낮고 {{highest}}일경 가장 높습니다.",
+      "average": "평균 변화",
+      "day": "매월 {{day}}일",
+      "range": "가운데 절반의 달",
+      "months": "집계한 달",
+      "hint": "각 날짜마다 전월 말 잔액과의 차이를 기간 내 달들에 대해 평균한 값입니다. 절반의 달이 띠 안에 들어갑니다."
+    }
+  },
+  "transfers": {
+    "title": "내 계좌 간 흐름",
+    "empty": "이 기간에 계좌 간 이체가 없습니다.",
+    "series": {
+      "toSavings": "인출 가능한 저축으로",
+      "toLocked": "묶인 저축으로",
+      "toInvestments": "투자로",
+      "back": "일상 자금으로 복귀"
+    },
+    "pairs": "계좌에서 계좌로",
+    "count_one": "이체 {{count}}건",
+    "count_other": "이체 {{count}}건",
+    "hint": "내 계좌 두 곳 사이에서 짝지어진 이체이며, 적어도 하나는 여기서 선택된 계좌입니다. 투자는 증권·연금·암호화폐 계좌입니다."
+  },
+  "charges": {
+    "title": "이자와 수수료",
+    "empty": "이 연도들에 이 계좌들의 이자·수수료·세금이 없습니다.",
+    "partial": "(진행 중)",
+    "interest": "이자",
+    "rate": "실제 이율",
+    "rateTitle": "이자를 그 해 계좌의 평균 잔액으로 나눈 값(연환산 아님).",
+    "fees": "수수료",
+    "taxes": "세금",
+    "total": "합계",
+    "hint": "역년별, 선택한 계좌 기준입니다. 실제 이율은 약속된 이율이 아닌 사실입니다: 그 해 이자를 그 해 평균 잔액으로 나눈 값."
+  },
+  "forecast": {
+    "title": "잔액 전망",
+    "horizon": "전망 기간",
+    "daysShort": "{{days}}일",
+    "summaryPrefix_one": "{{count}}일 후 일상 자금은 약",
+    "summaryPrefix_other": "{{count}}일 후 일상 자금은 약",
+    "between": "— 아마도",
+    "and": "~",
+    "expected": "예상 잔액",
+    "range": "예상 범위",
+    "operations": "예정된 거래",
+    "noOperations": "이 기간에 정기적인 거래가 없습니다.",
+    "cadence": {
+      "weekly": "매주",
+      "monthly": "매월",
+      "yearly": "매년"
+    },
+    "dismiss": "\"{{label}}\"을(를) 전망에서 제외",
+    "dismissTitle": "정기 거래가 아님: 제외",
+    "showAll_one": "{{count}}건 모두 보기",
+    "showAll_other": "{{count}}건 모두 보기",
+    "showFewer": "간단히 보기",
+    "dismissed_one": "제외된 거래 {{count}}건",
+    "dismissed_other": "제외된 거래 {{count}}건",
+    "restore": "복원",
+    "honesty": "확실한 값이 아닌 추정입니다. 내역에서 찾은 정기 거래(같은 적요, 비슷한 금액, 매주·매월·매년 주기)에, 나머지가 지난 1년 동안 같은 일수에 걸쳐 보통 어떻게 움직였는지를 더했습니다. 띠는 같은 길이의 기간 10번 중 8번이 머문 범위입니다.",
+    "alertExpected": "평소 거래가 반복되면 {{account}} 잔액이 {{date}}쯤 0 아래로 내려갈 수 있습니다.",
+    "alertPossible": "예상 범위의 하단에서는 일상 자금이 {{date}}쯤 0 아래로 내려갈 수 있습니다.",
+    "noRange": "내역이 한 달 미만이라 아직 범위는 없고 정기 거래만 반영합니다."
+  },
+  "loadError": "현금 흐름을 불러올 수 없습니다."
+}

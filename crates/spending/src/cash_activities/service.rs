@@ -44,7 +44,7 @@ use crate::refund_links::RefundLinkRepositoryTrait;
 use crate::settings::SpendingSettingsService;
 
 #[path = "refund_links.rs"]
-mod refund_links;
+pub(crate) mod refund_links;
 
 const SPENDING_TAXONOMY: &str = "spending_categories";
 const INCOME_TAXONOMY: &str = "income_sources";

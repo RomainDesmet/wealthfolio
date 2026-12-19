@@ -69,7 +69,8 @@
   "tabs": {
     "investments": "Anlagen",
     "net_worth": "Nettovermögen",
-    "spending": "Ausgaben"
+    "spending": "Ausgaben",
+    "treasury": "Liquidität"
   },
   "holdings": {
     "title": "Bestände",

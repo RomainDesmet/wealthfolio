@@ -70,7 +70,8 @@
   "tabs": {
     "investments": "Investimentos",
     "net_worth": "Patrimônio líquido",
-    "spending": "Gastos"
+    "spending": "Gastos",
+    "treasury": "Tesouraria"
   },
   "holdings": {
     "title": "Posições",

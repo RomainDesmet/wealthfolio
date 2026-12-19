@@ -28,6 +28,9 @@ use wealthfolio_spending::refund_links::{
     RefundLink, RefundLinkCandidate, RefundLinkCandidatesRequest,
 };
 use wealthfolio_spending::settings::{SpendingSettings, SpendingSettingsUpdate};
+use wealthfolio_spending::treasury::{
+    TreasuryReport, TreasuryRequest, TreasurySettings, TreasurySettingsUpdate,
+};
 
 const MAX_BULK_CATEGORY_ASSIGNMENTS: usize = 1_000;
 
@@ -890,6 +893,44 @@ pub async fn get_spending_report(
         .monthly_report(request, &timezone, &base_currency)
         .await
         .map_err(|e| format!("Failed to compute spending report: {}", e))
+}
+
+#[tauri::command]
+pub async fn get_treasury_report(
+    request: TreasuryRequest,
+    state: ProfileAccess,
+) -> Result<TreasuryReport, String> {
+    let context = state.context()?;
+    let timezone = context.get_timezone();
+    let base_currency = context.get_base_currency();
+    context
+        .spending_treasury_service()
+        .report(request, &timezone, &base_currency)
+        .await
+        .map_err(|e| format!("Failed to compute treasury report: {}", e))
+}
+
+#[tauri::command]
+pub async fn get_treasury_settings(state: ProfileAccess) -> Result<TreasurySettings, String> {
+    state
+        .context()?
+        .spending_treasury_service()
+        .settings()
+        .await
+        .map_err(|e| format!("Failed to load treasury settings: {}", e))
+}
+
+#[tauri::command]
+pub async fn update_treasury_settings(
+    update: TreasurySettingsUpdate,
+    state: ProfileAccess,
+) -> Result<TreasurySettings, String> {
+    state
+        .context()?
+        .spending_treasury_service()
+        .update_settings(update)
+        .await
+        .map_err(|e| format!("Failed to update treasury settings: {}", e))
 }
 
 #[tauri::command]

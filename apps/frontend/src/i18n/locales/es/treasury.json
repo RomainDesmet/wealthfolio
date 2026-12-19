@@ -1,0 +1,168 @@
+{
+  "caption": "Tesorería",
+  "header": {
+    "since": "desde un saldo inicial de"
+  },
+  "chart": {
+    "balance": "Saldo",
+    "sinceStart": "Desde el inicio",
+    "empty": "No hay saldo para estas cuentas en este periodo."
+  },
+  "lines": {
+    "opening": "Saldo al {{date}}",
+    "closing": "Saldo al {{date}}",
+    "income": "Ingresos",
+    "spending": "Gastos",
+    "excludedSpending": "Categorías excluidas",
+    "saved": "Apartado",
+    "fromSavings": "Recuperado del ahorro",
+    "internalTransfers": "Transferencias entre cuentas seguidas",
+    "other": "Otros movimientos",
+    "pending": "Aún no contabilizado",
+    "unexplained": "Diferencia sin explicar"
+  },
+  "hints": {
+    "spending": "El mismo importe que la pestaña Gastos para estas cuentas y este periodo, con los reembolsos descontados.",
+    "excludedSpending": "Excluidas de Gastos por tu configuración, pero el dinero sí salió de tus cuentas.",
+    "internalTransfers": "Neutras en Gastos: su otra parte está fuera de esta selección o de este periodo.",
+    "other": "Dinero que se movió sin contar como gasto ni ingreso, como un crédito que no es ni un reembolso ni una bonificación.",
+    "pending": "Contados en Gastos, pero aún no reflejados en tus cuentas.",
+    "unexplained": "Lo que tus actividades no explican: una actividad que falta o se ajustó, un saldo introducido a mano."
+  },
+  "months": {
+    "title": "Mes a mes",
+    "month": "Mes",
+    "income": "Ingresos",
+    "spending": "Gastos",
+    "saving": "Ahorro",
+    "other": "Otros",
+    "unexplained": "Diferencia",
+    "change": "Variación",
+    "closing": "Saldo",
+    "total": "Periodo",
+    "openMonth": "Ver las actividades del mes"
+  },
+  "reconciliation": {
+    "title": "Conciliación",
+    "unexplainedNotice": "Tus actividades no explican toda la variación del saldo. Compara el mes en cuestión con su extracto: probablemente falta una actividad o se ajustó.",
+    "sameAsSpending": "Ingresos, Gastos y ahorro son los de la pestaña Gastos para las mismas cuentas y el mismo periodo; las demás líneas son lo que además movió el saldo.",
+    "categoryFilterNote": "El filtro de categorías de la pestaña Gastos no se aplica aquí: todo gasto pesa en el saldo.",
+    "missingFx": "Algunos importes no tienen tipo de cambio y se dejan fuera ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "Aún no se sigue ninguna cuenta para los gastos: la tesorería sigue las mismas cuentas."
+  },
+  "reserve": {
+    "title": "Meses de reserva",
+    "value": "{{months}} meses de gastos cubiertos",
+    "noAverage": "Aún no hay suficiente historial: la reserva necesita al menos un mes completo de gastos.",
+    "explainPrefix": "Un saldo de",
+    "explainMiddle": "dividido por un gasto mensual medio de",
+    "explainSuffix": "de {{from}} a {{to}} (solo meses completos, doce como máximo; los mismos gastos que la pestaña Gastos).",
+    "cash": "Saldo",
+    "average": "Gasto mensual medio",
+    "months": "{{months}} meses"
+  },
+  "levels": {
+    "immediate": "Inmediato",
+    "savings": "Ahorro disponible",
+    "locked": "Ahorro bloqueado",
+    "card": "Tarjetas de crédito"
+  },
+  "liquidity": {
+    "title": "Disponible o ahorrado",
+    "total": "Total",
+    "levelOf": "Nivel de {{account}}",
+    "automatic": "Automático",
+    "deduced": "Automático ({{level}})",
+    "hint": "El nivel de cada cuenta se deduce de su tipo y su nombre; corríjalo si hace falta, su elección se guarda. Solo aparecen las cuentas seguidas para los gastos.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Puntos bajos",
+    "scope": "Sobre el dinero del día a día: cuentas corrientes, menos lo que deben las tarjetas.",
+    "scopeAll": "Sobre todas las cuentas elegidas: ninguna es una cuenta corriente ni una tarjeta.",
+    "lowestOfPeriod": "El más bajo",
+    "daysBelowZero": "Días bajo cero",
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} días",
+    "days_other": "{{count}} días",
+    "threshold": "Umbral de alerta",
+    "lowest": "Saldo más bajo",
+    "on": "El",
+    "daysBelowThreshold": "Días bajo el umbral",
+    "profile": {
+      "title": "Un mes típico",
+      "tooShort": "Un mes típico necesita al menos dos meses que empiecen dentro del periodo.",
+      "summary_one": "En {{count}} mes, el saldo está más bajo hacia el día {{deepest}} y más alto hacia el día {{highest}}.",
+      "summary_many": "En {{count}} meses, el saldo está más bajo hacia el día {{deepest}} y más alto hacia el día {{highest}}.",
+      "summary_other": "En {{count}} meses, el saldo está más bajo hacia el día {{deepest}} y más alto hacia el día {{highest}}.",
+      "average": "Variación media",
+      "day": "Día {{day}} del mes",
+      "range": "La mitad central de los meses",
+      "months": "Meses contados",
+      "hint": "Cada día, la diferencia con el saldo de fin del mes anterior, de media en los meses del periodo; la mitad de los meses cae dentro de la banda."
+    }
+  },
+  "transfers": {
+    "title": "Flujos entre sus cuentas",
+    "empty": "No hay transferencias entre sus cuentas en este periodo.",
+    "series": {
+      "toSavings": "Al ahorro disponible",
+      "toLocked": "Al ahorro bloqueado",
+      "toInvestments": "A las inversiones",
+      "back": "De vuelta al día a día"
+    },
+    "pairs": "De cuenta a cuenta",
+    "count_one": "{{count}} transferencia",
+    "count_many": "{{count}} transferencias",
+    "count_other": "{{count}} transferencias",
+    "hint": "Transferencias emparejadas entre dos de sus cuentas, al menos una elegida aquí. Las inversiones son cuentas de valores, de jubilación y cripto."
+  },
+  "charges": {
+    "title": "Intereses y comisiones",
+    "empty": "Ni intereses, ni comisiones, ni impuestos en estas cuentas en estos años.",
+    "partial": "(en curso)",
+    "interest": "Intereses",
+    "rate": "Tipo observado",
+    "rateTitle": "Intereses divididos por el saldo medio de la cuenta en el año, sin anualizar.",
+    "fees": "Comisiones",
+    "taxes": "Impuestos",
+    "total": "Total",
+    "hint": "Por año natural, en las cuentas elegidas. El tipo observado es un dato, no un tipo prometido: los intereses del año divididos por el saldo medio del año."
+  },
+  "forecast": {
+    "title": "Previsión de saldo",
+    "horizon": "Horizonte de la previsión",
+    "daysShort": "{{days}} d",
+    "summaryPrefix_one": "Dentro de {{count}} día, el dinero del día a día rondaría",
+    "summaryPrefix_many": "Dentro de {{count}} días, el dinero del día a día rondaría",
+    "summaryPrefix_other": "Dentro de {{count}} días, el dinero del día a día rondaría",
+    "between": "— probablemente entre",
+    "and": "y",
+    "expected": "Saldo esperado",
+    "range": "Rango probable",
+    "operations": "Operaciones esperadas",
+    "noOperations": "No se ha encontrado ninguna operación periódica en este horizonte.",
+    "cadence": {
+      "weekly": "cada semana",
+      "monthly": "cada mes",
+      "yearly": "cada año"
+    },
+    "dismiss": "Quitar «{{label}}» de la previsión",
+    "dismissTitle": "No es una operación periódica: quitarla",
+    "showAll_one": "Ver las {{count}}",
+    "showAll_many": "Ver las {{count}}",
+    "showAll_other": "Ver las {{count}}",
+    "showFewer": "Ver menos",
+    "dismissed_one": "{{count}} operación quitada",
+    "dismissed_many": "{{count}} operaciones quitadas",
+    "dismissed_other": "{{count}} operaciones quitadas",
+    "restore": "Restablecer",
+    "honesty": "Una estimación, no una certeza: las operaciones periódicas encontradas en el historial (mismo concepto, importe parecido, ritmo semanal, mensual o anual), más cómo se movió habitualmente el resto en los mismos días durante el último año. La banda muestra dónde se quedaron ocho de cada diez periodos de igual duración.",
+    "alertExpected": "{{account}} podría quedar por debajo de cero hacia el {{date}} si se repiten las operaciones habituales.",
+    "alertPossible": "El dinero del día a día podría quedar por debajo de cero hacia el {{date}} en la parte baja del rango probable.",
+    "noRange": "Menos de un mes de historial: todavía sin rango, solo las operaciones periódicas."
+  },
+  "loadError": "No se pudo cargar la tesorería."
+}

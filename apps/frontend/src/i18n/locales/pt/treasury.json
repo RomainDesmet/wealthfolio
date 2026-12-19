@@ -1,0 +1,168 @@
+{
+  "caption": "Tesouraria",
+  "header": {
+    "since": "a partir de um saldo inicial de"
+  },
+  "chart": {
+    "balance": "Saldo",
+    "sinceStart": "Desde o início",
+    "empty": "Sem saldo para estas contas neste período."
+  },
+  "lines": {
+    "opening": "Saldo em {{date}}",
+    "closing": "Saldo em {{date}}",
+    "income": "Receitas",
+    "spending": "Gastos",
+    "excludedSpending": "Categorias excluídas",
+    "saved": "Poupado",
+    "fromSavings": "Retirado da poupança",
+    "internalTransfers": "Transferências entre contas acompanhadas",
+    "other": "Outros movimentos",
+    "pending": "Ainda não lançadas",
+    "unexplained": "Diferença não explicada"
+  },
+  "hints": {
+    "spending": "O mesmo valor da aba Gastos para estas contas e este período, com os reembolsos descontados.",
+    "excludedSpending": "Excluídas dos Gastos pelas suas configurações, mas o dinheiro saiu mesmo das suas contas.",
+    "internalTransfers": "Neutras nos Gastos: a outra metade está fora desta seleção ou deste período.",
+    "other": "Dinheiro que se movimentou sem contar como gasto nem receita, como um crédito que não é reembolso nem bônus.",
+    "pending": "Contadas nos Gastos, mas ainda não lançadas nas suas contas.",
+    "unexplained": "O que as suas atividades não explicam: uma atividade em falta ou ajustada, um saldo inserido manualmente."
+  },
+  "months": {
+    "title": "Mês a mês",
+    "month": "Mês",
+    "income": "Receitas",
+    "spending": "Gastos",
+    "saving": "Poupança",
+    "other": "Outros",
+    "unexplained": "Diferença",
+    "change": "Variação",
+    "closing": "Saldo",
+    "total": "Período",
+    "openMonth": "Ver as atividades do mês"
+  },
+  "reconciliation": {
+    "title": "Conciliação",
+    "unexplainedNotice": "As suas atividades não explicam toda a variação do saldo. Compare o mês em causa com o extrato: provavelmente falta uma atividade ou ela foi ajustada.",
+    "sameAsSpending": "Receitas, Gastos e poupança são os da aba Gastos para as mesmas contas e o mesmo período; as outras linhas são o que mais movimentou o saldo.",
+    "categoryFilterNote": "O filtro de categorias da aba Gastos não se aplica aqui: todo gasto pesa no saldo.",
+    "missingFx": "Alguns valores não têm taxa de câmbio e ficam de fora ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "Nenhuma conta é acompanhada para gastos ainda: a tesouraria segue as mesmas contas."
+  },
+  "reserve": {
+    "title": "Meses de reserva",
+    "value": "{{months}} meses de despesas cobertos",
+    "noAverage": "Ainda não há histórico suficiente: a reserva precisa de pelo menos um mês completo de despesas.",
+    "explainPrefix": "Um saldo de",
+    "explainMiddle": "dividido por uma despesa mensal média de",
+    "explainSuffix": "de {{from}} a {{to}} (apenas meses completos, no máximo doze; as mesmas despesas da aba Despesas).",
+    "cash": "Saldo",
+    "average": "Despesa mensal média",
+    "months": "{{months}} meses"
+  },
+  "levels": {
+    "immediate": "Imediato",
+    "savings": "Poupança disponível",
+    "locked": "Poupança bloqueada",
+    "card": "Cartões de crédito"
+  },
+  "liquidity": {
+    "title": "Disponível ou poupado",
+    "total": "Total",
+    "levelOf": "Nível de {{account}}",
+    "automatic": "Automático",
+    "deduced": "Automático ({{level}})",
+    "hint": "O nível de cada conta é deduzido do tipo e do nome; corrija se precisar, a sua escolha é guardada. Só aparecem as contas acompanhadas para despesas.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Pontos baixos",
+    "scope": "Sobre o dinheiro do dia a dia: contas correntes, menos o que os cartões devem.",
+    "scopeAll": "Sobre todas as contas escolhidas: nenhuma é conta corrente nem cartão.",
+    "lowestOfPeriod": "O mais baixo",
+    "daysBelowZero": "Dias abaixo de zero",
+    "days_one": "{{count}} dia",
+    "days_many": "{{count}} dias",
+    "days_other": "{{count}} dias",
+    "threshold": "Limite de alerta",
+    "lowest": "Saldo mais baixo",
+    "on": "Em",
+    "daysBelowThreshold": "Dias abaixo do limite",
+    "profile": {
+      "title": "Um mês típico",
+      "tooShort": "Um mês típico precisa de pelo menos dois meses que comecem dentro do período.",
+      "summary_one": "Em {{count}} mês, o saldo fica mais baixo por volta do dia {{deepest}} e mais alto por volta do dia {{highest}}.",
+      "summary_many": "Em {{count}} meses, o saldo fica mais baixo por volta do dia {{deepest}} e mais alto por volta do dia {{highest}}.",
+      "summary_other": "Em {{count}} meses, o saldo fica mais baixo por volta do dia {{deepest}} e mais alto por volta do dia {{highest}}.",
+      "average": "Variação média",
+      "day": "Dia {{day}} do mês",
+      "range": "A metade central dos meses",
+      "months": "Meses contados",
+      "hint": "Cada dia, a diferença em relação ao saldo do fim do mês anterior, em média nos meses do período; metade dos meses fica dentro da faixa."
+    }
+  },
+  "transfers": {
+    "title": "Fluxos entre as suas contas",
+    "empty": "Nenhuma transferência entre as suas contas neste período.",
+    "series": {
+      "toSavings": "Para a poupança disponível",
+      "toLocked": "Para a poupança bloqueada",
+      "toInvestments": "Para os investimentos",
+      "back": "De volta ao dia a dia"
+    },
+    "pairs": "De conta para conta",
+    "count_one": "{{count}} transferência",
+    "count_many": "{{count}} transferências",
+    "count_other": "{{count}} transferências",
+    "hint": "Transferências emparelhadas entre duas das suas contas, pelo menos uma escolhida aqui. Os investimentos são contas de títulos, reforma e cripto."
+  },
+  "charges": {
+    "title": "Juros e taxas",
+    "empty": "Nem juros, nem taxas, nem impostos nestas contas nestes anos.",
+    "partial": "(em curso)",
+    "interest": "Juros",
+    "rate": "Taxa observada",
+    "rateTitle": "Juros divididos pelo saldo médio da conta no ano, sem anualizar.",
+    "fees": "Taxas e encargos",
+    "taxes": "Impostos",
+    "total": "Total",
+    "hint": "Por ano civil, nas contas escolhidas. A taxa observada é um facto, não uma taxa prometida: os juros do ano divididos pelo saldo médio do ano."
+  },
+  "forecast": {
+    "title": "Previsão de saldo",
+    "horizon": "Horizonte da previsão",
+    "daysShort": "{{days}} d",
+    "summaryPrefix_one": "Daqui a {{count}} dia, o dinheiro do dia a dia rondaria",
+    "summaryPrefix_many": "Daqui a {{count}} dias, o dinheiro do dia a dia rondaria",
+    "summaryPrefix_other": "Daqui a {{count}} dias, o dinheiro do dia a dia rondaria",
+    "between": "— provavelmente entre",
+    "and": "e",
+    "expected": "Saldo esperado",
+    "range": "Intervalo provável",
+    "operations": "Operações esperadas",
+    "noOperations": "Nenhuma operação regular encontrada neste horizonte.",
+    "cadence": {
+      "weekly": "toda semana",
+      "monthly": "todo mês",
+      "yearly": "todo ano"
+    },
+    "dismiss": "Retirar “{{label}}” da previsão",
+    "dismissTitle": "Não é uma operação regular: retirá-la",
+    "showAll_one": "Ver as {{count}}",
+    "showAll_many": "Ver as {{count}}",
+    "showAll_other": "Ver as {{count}}",
+    "showFewer": "Ver menos",
+    "dismissed_one": "{{count}} operação retirada",
+    "dismissed_many": "{{count}} operações retiradas",
+    "dismissed_other": "{{count}} operações retiradas",
+    "restore": "Restaurar",
+    "honesty": "Uma estimativa, não uma certeza: as operações regulares encontradas no histórico (mesma descrição, valor próximo, ritmo semanal, mensal ou anual), mais a forma como o resto costumou variar no mesmo número de dias no último ano. A faixa mostra onde ficaram oito em cada dez períodos de igual duração.",
+    "alertExpected": "{{account}} poderá ficar abaixo de zero por volta de {{date}} se as operações habituais se repetirem.",
+    "alertPossible": "O dinheiro do dia a dia poderá ficar abaixo de zero por volta de {{date}} na parte baixa do intervalo provável.",
+    "noRange": "Menos de um mês de histórico: ainda sem intervalo, apenas as operações regulares."
+  },
+  "loadError": "Não foi possível carregar a tesouraria."
+}

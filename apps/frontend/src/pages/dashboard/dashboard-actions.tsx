@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 
 interface DashboardActionsProps {
-  view?: "investments" | "net-worth" | "spending";
+  view?: "investments" | "net-worth" | "spending" | "treasury";
   spendingEnabled?: boolean;
   onAddAsset?: () => void;
   onAddLiability?: () => void;
@@ -80,7 +80,7 @@ export function DashboardActions({
               onClick: () => navigate("/holdings?tab=assets"),
             },
           ]
-        : view === "spending"
+        : view === "spending" || view === "treasury"
           ? []
           : [
               {
@@ -136,7 +136,7 @@ export function DashboardActions({
                 },
               ]
             : []),
-          ...(view === "spending"
+          ...(view === "spending" || view === "treasury"
             ? [
                 {
                   icon: Icons.ArrowLeftRight,

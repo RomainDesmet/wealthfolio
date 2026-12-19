@@ -383,6 +383,9 @@ pub fn run() {
             commands::spending::reset_budget_groups,
             commands::spending::copy_budget_targets,
             commands::spending::get_spending_report,
+            commands::spending::get_treasury_report,
+            commands::spending::get_treasury_settings,
+            commands::spending::update_treasury_settings,
             commands::spending::get_spending_insight,
             commands::spending::get_event_spending_summaries,
             // Goal commands

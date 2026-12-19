@@ -1,0 +1,168 @@
+{
+  "caption": "Liquidità",
+  "header": {
+    "since": "da un saldo iniziale di"
+  },
+  "chart": {
+    "balance": "Saldo",
+    "sinceStart": "Dall'inizio",
+    "empty": "Nessun saldo per questi conti in questo periodo."
+  },
+  "lines": {
+    "opening": "Saldo al {{date}}",
+    "closing": "Saldo al {{date}}",
+    "income": "Entrate",
+    "spending": "Spese",
+    "excludedSpending": "Categorie escluse",
+    "saved": "Messo da parte",
+    "fromSavings": "Ripreso dai risparmi",
+    "internalTransfers": "Trasferimenti tra conti monitorati",
+    "other": "Altri movimenti",
+    "pending": "Non ancora contabilizzate",
+    "unexplained": "Differenza non spiegata"
+  },
+  "hints": {
+    "spending": "Lo stesso importo della scheda Spese per questi conti e questo periodo, al netto dei rimborsi.",
+    "excludedSpending": "Escluse dalle Spese dalle tue impostazioni, ma il denaro ha comunque lasciato i tuoi conti.",
+    "internalTransfers": "Neutri nelle Spese: l'altra metà è fuori da questa selezione o da questo periodo.",
+    "other": "Denaro che si è mosso senza contare come spesa o entrata, come un accredito che non è né un rimborso né un bonus.",
+    "pending": "Conteggiate nelle Spese, ma non ancora registrate sui tuoi conti.",
+    "unexplained": "Ciò che le tue attività non spiegano: un'attività mancante o modificata, un saldo inserito a mano."
+  },
+  "months": {
+    "title": "Mese per mese",
+    "month": "Mese",
+    "income": "Entrate",
+    "spending": "Spese",
+    "saving": "Risparmio",
+    "other": "Altro",
+    "unexplained": "Differenza",
+    "change": "Variazione",
+    "closing": "Saldo",
+    "total": "Periodo",
+    "openMonth": "Vedi le attività del mese"
+  },
+  "reconciliation": {
+    "title": "Riconciliazione",
+    "unexplainedNotice": "Le tue attività non spiegano tutta la variazione del saldo. Confronta il mese in questione con il suo estratto conto: probabilmente manca un'attività o è stata modificata.",
+    "sameAsSpending": "Entrate, Spese e risparmio sono quelli della scheda Spese per gli stessi conti e lo stesso periodo; le altre righe sono ciò che ha mosso il saldo in più.",
+    "categoryFilterNote": "Il filtro categorie della scheda Spese non si applica qui: ogni spesa pesa sul saldo.",
+    "missingFx": "Alcuni importi non hanno un tasso di cambio e sono esclusi ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "Nessun conto è ancora monitorato per le spese: la liquidità segue gli stessi conti."
+  },
+  "reserve": {
+    "title": "Mesi di riserva",
+    "value": "{{months}} mesi di spese coperti",
+    "noAverage": "Storico ancora insufficiente: la riserva richiede almeno un mese completo di spese.",
+    "explainPrefix": "Un saldo di",
+    "explainMiddle": "diviso per una spesa mensile media di",
+    "explainSuffix": "da {{from}} a {{to}} (solo mesi completi, al massimo dodici; le stesse spese della scheda Spese).",
+    "cash": "Saldo",
+    "average": "Spesa mensile media",
+    "months": "{{months}} mesi"
+  },
+  "levels": {
+    "immediate": "Immediato",
+    "savings": "Risparmio disponibile",
+    "locked": "Risparmio vincolato",
+    "card": "Carte di credito"
+  },
+  "liquidity": {
+    "title": "Disponibile o risparmiato",
+    "total": "Totale",
+    "levelOf": "Livello di {{account}}",
+    "automatic": "Automatico",
+    "deduced": "Automatico ({{level}})",
+    "hint": "Il livello di ogni conto è dedotto dal tipo e dal nome; correggilo se serve, la scelta viene conservata. Compaiono solo i conti seguiti per le spese.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Punti bassi",
+    "scope": "Sul denaro di tutti i giorni: conti correnti, meno ciò che devono le carte.",
+    "scopeAll": "Su tutti i conti scelti: nessuno è un conto corrente o una carta.",
+    "lowestOfPeriod": "Il più basso",
+    "daysBelowZero": "Giorni sotto zero",
+    "days_one": "{{count}} giorno",
+    "days_many": "{{count}} giorni",
+    "days_other": "{{count}} giorni",
+    "threshold": "Soglia di allerta",
+    "lowest": "Saldo più basso",
+    "on": "Il",
+    "daysBelowThreshold": "Giorni sotto la soglia",
+    "profile": {
+      "title": "Un mese tipo",
+      "tooShort": "Un mese tipo richiede almeno due mesi che iniziano nel periodo.",
+      "summary_one": "Su {{count}} mese, il saldo è più basso verso il {{deepest}} e più alto verso il {{highest}}.",
+      "summary_many": "Su {{count}} mesi, il saldo è più basso verso il {{deepest}} e più alto verso il {{highest}}.",
+      "summary_other": "Su {{count}} mesi, il saldo è più basso verso il {{deepest}} e più alto verso il {{highest}}.",
+      "average": "Scarto medio",
+      "day": "Il {{day}} del mese",
+      "range": "La metà centrale dei mesi",
+      "months": "Mesi contati",
+      "hint": "Ogni giorno, lo scarto dal saldo di fine mese precedente, in media sui mesi del periodo; metà dei mesi cade nella fascia."
+    }
+  },
+  "transfers": {
+    "title": "Flussi tra i tuoi conti",
+    "empty": "Nessun bonifico tra i tuoi conti in questo periodo.",
+    "series": {
+      "toSavings": "Verso il risparmio disponibile",
+      "toLocked": "Verso il risparmio vincolato",
+      "toInvestments": "Verso gli investimenti",
+      "back": "Ritorno al quotidiano"
+    },
+    "pairs": "Da conto a conto",
+    "count_one": "{{count}} bonifico",
+    "count_many": "{{count}} bonifici",
+    "count_other": "{{count}} bonifici",
+    "hint": "Bonifici abbinati tra due dei tuoi conti, almeno uno scelto qui. Gli investimenti sono conti titoli, previdenza e cripto."
+  },
+  "charges": {
+    "title": "Interessi e commissioni",
+    "empty": "Né interessi, né commissioni, né imposte su questi conti in questi anni.",
+    "partial": "(in corso)",
+    "interest": "Interessi",
+    "rate": "Tasso osservato",
+    "rateTitle": "Interessi divisi per il saldo medio del conto nell'anno, non annualizzati.",
+    "fees": "Commissioni",
+    "taxes": "Imposte",
+    "total": "Totale",
+    "hint": "Per anno solare, sui conti scelti. Il tasso osservato è un dato, non un tasso promesso: gli interessi dell'anno divisi per il saldo medio dell'anno."
+  },
+  "forecast": {
+    "title": "Previsione del saldo",
+    "horizon": "Orizzonte della previsione",
+    "daysShort": "{{days}} g",
+    "summaryPrefix_one": "Tra {{count}} giorno, il denaro di tutti i giorni sarebbe intorno a",
+    "summaryPrefix_many": "Tra {{count}} giorni, il denaro di tutti i giorni sarebbe intorno a",
+    "summaryPrefix_other": "Tra {{count}} giorni, il denaro di tutti i giorni sarebbe intorno a",
+    "between": "— probabilmente tra",
+    "and": "e",
+    "expected": "Saldo atteso",
+    "range": "Intervallo probabile",
+    "operations": "Operazioni attese",
+    "noOperations": "Nessuna operazione regolare trovata in questo orizzonte.",
+    "cadence": {
+      "weekly": "ogni settimana",
+      "monthly": "ogni mese",
+      "yearly": "ogni anno"
+    },
+    "dismiss": "Escludi «{{label}}» dalla previsione",
+    "dismissTitle": "Non è un'operazione regolare: escluderla",
+    "showAll_one": "Mostra tutte le {{count}}",
+    "showAll_many": "Mostra tutte le {{count}}",
+    "showAll_other": "Mostra tutte le {{count}}",
+    "showFewer": "Mostra meno",
+    "dismissed_one": "{{count}} operazione esclusa",
+    "dismissed_many": "{{count}} operazioni escluse",
+    "dismissed_other": "{{count}} operazioni escluse",
+    "restore": "Ripristina",
+    "honesty": "Una stima, non una certezza: le operazioni regolari trovate nello storico (stessa descrizione, importo simile, ritmo settimanale, mensile o annuale), più come si è mosso di solito il resto sullo stesso numero di giorni nell'ultimo anno. La banda mostra dove sono rimasti otto periodi su dieci della stessa durata.",
+    "alertExpected": "{{account}} potrebbe scendere sotto zero verso il {{date}} se le operazioni abituali si ripetono.",
+    "alertPossible": "Il denaro di tutti i giorni potrebbe scendere sotto zero verso il {{date}} nella parte bassa dell'intervallo probabile.",
+    "noRange": "Meno di un mese di storico: ancora nessun intervallo, solo le operazioni regolari."
+  },
+  "loadError": "Impossibile caricare la liquidità."
+}

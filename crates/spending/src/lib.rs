@@ -23,6 +23,7 @@
 //! - `budget` — monthly budget config and per-category allocations.
 //! - `analytics` — aggregations for the Spending overview / reports pages.
 //! - `insight` — reconciled period payload powering the Spending Insight dashboard.
+//! - `treasury` — the tracked accounts' cash balance, explained month by month.
 
 mod activity_allocations;
 pub mod activity_assignments;
@@ -43,6 +44,7 @@ mod fx;
 pub mod insight;
 pub mod refund_links;
 pub mod settings;
+pub mod treasury;
 
 pub use error::SpendingError;
 

@@ -1,0 +1,168 @@
+{
+  "caption": "Trésorerie",
+  "header": {
+    "since": "depuis un solde de départ de"
+  },
+  "chart": {
+    "balance": "Solde",
+    "sinceStart": "Depuis le début",
+    "empty": "Aucun solde pour ces comptes sur cette période."
+  },
+  "lines": {
+    "opening": "Solde au {{date}}",
+    "closing": "Solde au {{date}}",
+    "income": "Revenus",
+    "spending": "Dépenses",
+    "excludedSpending": "Catégories exclues",
+    "saved": "Mis de côté",
+    "fromSavings": "Repris de l'épargne",
+    "internalTransfers": "Virements entre comptes suivis",
+    "other": "Autres mouvements",
+    "pending": "Opérations non passées",
+    "unexplained": "Écart inexpliqué"
+  },
+  "hints": {
+    "spending": "Le même montant que l'onglet Dépenses pour ces comptes et cette période, remboursements déduits.",
+    "excludedSpending": "Écartées des Dépenses par vos réglages, mais l'argent a bien quitté vos comptes.",
+    "internalTransfers": "Neutres dans Dépenses : leur autre moitié est hors de cette sélection ou de cette période.",
+    "other": "De l'argent qui a bougé sans compter en dépense ni en revenu, comme un crédit qui n'est ni un remboursement ni une prime.",
+    "pending": "Comptées dans Dépenses, mais pas encore passées sur vos comptes.",
+    "unexplained": "Ce que vos opérations n'expliquent pas : une opération manquante ou ajustée, un solde saisi à la main."
+  },
+  "months": {
+    "title": "Mois par mois",
+    "month": "Mois",
+    "income": "Revenus",
+    "spending": "Dépenses",
+    "saving": "Épargne",
+    "other": "Autres",
+    "unexplained": "Écart",
+    "change": "Variation",
+    "closing": "Solde",
+    "total": "Sur la période",
+    "openMonth": "Voir les opérations du mois"
+  },
+  "reconciliation": {
+    "title": "Rapprochement",
+    "unexplainedNotice": "Vos opérations n'expliquent pas toute la variation du solde. Comparez le mois concerné avec son relevé : une opération manque probablement, ou a été ajustée.",
+    "sameAsSpending": "Revenus, Dépenses et épargne sont ceux de l'onglet Dépenses pour les mêmes comptes et la même période ; les autres lignes sont ce qui a fait bouger le solde en plus.",
+    "categoryFilterNote": "Le filtre de catégories de l'onglet Dépenses ne s'applique pas ici : toute dépense pèse sur le solde.",
+    "missingFx": "Certains montants n'ont pas de taux de change et sont laissés de côté ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "Aucun compte n'est encore suivi pour les dépenses : la trésorerie suit les mêmes comptes."
+  },
+  "reserve": {
+    "title": "Mois de réserve",
+    "value": "{{months}} mois de dépenses couverts",
+    "noAverage": "Pas encore assez d'historique : il faut au moins un mois complet de dépenses.",
+    "explainPrefix": "Un solde de",
+    "explainMiddle": "divisé par une dépense mensuelle moyenne de",
+    "explainSuffix": "de {{from}} à {{to}} (des mois complets, douze au plus ; les mêmes dépenses que l'onglet Dépenses).",
+    "cash": "Solde",
+    "average": "Dépense mensuelle moyenne",
+    "months": "{{months}} mois"
+  },
+  "levels": {
+    "immediate": "Immédiat",
+    "savings": "Épargne disponible",
+    "locked": "Épargne bloquée",
+    "card": "Cartes de crédit"
+  },
+  "liquidity": {
+    "title": "Disponible ou épargne",
+    "total": "Total",
+    "levelOf": "Niveau de {{account}}",
+    "automatic": "Automatique",
+    "deduced": "Automatique ({{level}})",
+    "hint": "Le niveau de chaque compte est déduit de son type et de son nom ; corrigez-le au besoin, votre choix est gardé. Seuls les comptes suivis pour les dépenses figurent ici.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Points bas",
+    "scope": "Sur l'argent du quotidien : les comptes courants, moins ce que doivent les cartes.",
+    "scopeAll": "Sur tous les comptes retenus : aucun n'est un compte courant ou une carte.",
+    "lowestOfPeriod": "Le plus bas",
+    "daysBelowZero": "Jours sous zéro",
+    "days_one": "{{count}} jour",
+    "days_many": "{{count}} jours",
+    "days_other": "{{count}} jours",
+    "threshold": "Seuil d'alerte",
+    "lowest": "Solde le plus bas",
+    "on": "Le",
+    "daysBelowThreshold": "Jours sous le seuil",
+    "profile": {
+      "title": "Un mois type",
+      "tooShort": "Il faut au moins deux mois commencés dans la période pour dessiner un mois type.",
+      "summary_one": "Sur {{count}} mois, le solde est au plus bas vers le {{deepest}} et au plus haut vers le {{highest}}.",
+      "summary_many": "Sur {{count}} mois, le solde est au plus bas vers le {{deepest}} et au plus haut vers le {{highest}}.",
+      "summary_other": "Sur {{count}} mois, le solde est au plus bas vers le {{deepest}} et au plus haut vers le {{highest}}.",
+      "average": "Écart moyen",
+      "day": "Le {{day}} du mois",
+      "range": "La moitié des mois",
+      "months": "Mois comptés",
+      "hint": "Chaque jour, l'écart avec le solde de la fin du mois précédent, en moyenne sur les mois de la période ; la moitié des mois tombent dans la bande."
+    }
+  },
+  "transfers": {
+    "title": "Flux entre vos comptes",
+    "empty": "Aucun virement entre vos comptes sur cette période.",
+    "series": {
+      "toSavings": "Vers l'épargne disponible",
+      "toLocked": "Vers l'épargne bloquée",
+      "toInvestments": "Vers les placements",
+      "back": "Retour vers le quotidien"
+    },
+    "pairs": "De compte à compte",
+    "count_one": "{{count}} virement",
+    "count_many": "{{count}} virements",
+    "count_other": "{{count}} virements",
+    "hint": "Les virements rapprochés entre deux de vos comptes, dont l'un au moins est retenu ici. Les placements sont les comptes titres, PEA, retraite et crypto."
+  },
+  "charges": {
+    "title": "Intérêts et frais",
+    "empty": "Ni intérêts, ni frais, ni impôts sur ces comptes pour ces années.",
+    "partial": "(en cours)",
+    "interest": "Intérêts",
+    "rate": "Taux constaté",
+    "rateTitle": "Les intérêts divisés par le solde moyen du compte sur l'année, sans les annualiser.",
+    "fees": "Frais et agios",
+    "taxes": "Impôts",
+    "total": "Total",
+    "hint": "Par année civile, sur les comptes retenus. Le taux constaté est un constat, pas un taux promis : les intérêts de l'année divisés par le solde moyen de l'année."
+  },
+  "forecast": {
+    "title": "Prévision de solde",
+    "horizon": "Horizon de la prévision",
+    "daysShort": "{{days}} j",
+    "summaryPrefix_one": "Dans {{count}} jour, l'argent du quotidien serait autour de",
+    "summaryPrefix_many": "Dans {{count}} jours, l'argent du quotidien serait autour de",
+    "summaryPrefix_other": "Dans {{count}} jours, l'argent du quotidien serait autour de",
+    "between": "— probablement entre",
+    "and": "et",
+    "expected": "Solde attendu",
+    "range": "Fourchette probable",
+    "operations": "Opérations attendues",
+    "noOperations": "Aucune opération régulière repérée sur cet horizon.",
+    "cadence": {
+      "weekly": "chaque semaine",
+      "monthly": "chaque mois",
+      "yearly": "chaque année"
+    },
+    "dismiss": "Écarter « {{label}} » de la prévision",
+    "dismissTitle": "Pas une opération régulière : l'écarter",
+    "showAll_one": "Voir les {{count}}",
+    "showAll_many": "Voir les {{count}}",
+    "showAll_other": "Voir les {{count}}",
+    "showFewer": "Voir moins",
+    "dismissed_one": "{{count}} opération écartée",
+    "dismissed_many": "{{count}} opérations écartées",
+    "dismissed_other": "{{count}} opérations écartées",
+    "restore": "Rétablir",
+    "honesty": "Une estimation, pas une certitude : les opérations régulières repérées dans l'historique (même libellé, montant proche, rythme hebdomadaire, mensuel ou annuel), plus la façon dont le reste a d'habitude bougé sur autant de jours au cours de l'année passée. La bande montre où sont restées huit périodes sur dix de même durée.",
+    "alertExpected": "{{account}} pourrait passer sous zéro vers le {{date}} si les opérations habituelles se répètent.",
+    "alertPossible": "L'argent du quotidien risque de passer sous zéro vers le {{date}} dans le bas de la fourchette probable.",
+    "noRange": "Moins d'un mois d'historique : pas encore de fourchette, seulement les opérations régulières."
+  },
+  "loadError": "Impossible de charger la trésorerie."
+}

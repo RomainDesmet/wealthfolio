@@ -1,0 +1,162 @@
+{
+  "caption": "Liquidität",
+  "header": {
+    "since": "ausgehend von einem Anfangssaldo von"
+  },
+  "chart": {
+    "balance": "Saldo",
+    "sinceStart": "Seit Beginn",
+    "empty": "Kein Saldo für diese Konten in diesem Zeitraum."
+  },
+  "lines": {
+    "opening": "Saldo am {{date}}",
+    "closing": "Saldo am {{date}}",
+    "income": "Einnahmen",
+    "spending": "Ausgaben",
+    "excludedSpending": "Ausgeschlossene Kategorien",
+    "saved": "Zurückgelegt",
+    "fromSavings": "Aus dem Ersparten zurückgeholt",
+    "internalTransfers": "Überweisungen zwischen erfassten Konten",
+    "other": "Sonstige Bewegungen",
+    "pending": "Noch nicht gebucht",
+    "unexplained": "Ungeklärte Differenz"
+  },
+  "hints": {
+    "spending": "Derselbe Betrag wie im Tab Ausgaben für diese Konten und diesen Zeitraum, abzüglich Erstattungen.",
+    "excludedSpending": "Durch deine Einstellungen aus den Ausgaben ausgeschlossen, aber das Geld hat deine Konten trotzdem verlassen.",
+    "internalTransfers": "In den Ausgaben neutral: Ihre Gegenbuchung liegt außerhalb dieser Auswahl oder dieses Zeitraums.",
+    "other": "Geld, das sich bewegt hat, ohne als Ausgabe oder Einnahme zu zählen, etwa eine Gutschrift, die weder Erstattung noch Prämie ist.",
+    "pending": "In den Ausgaben gezählt, aber noch nicht auf deinen Konten gebucht.",
+    "unexplained": "Was deine Aktivitäten nicht erklären: eine fehlende oder angepasste Aktivität, ein von Hand eingegebener Saldo."
+  },
+  "months": {
+    "title": "Monat für Monat",
+    "month": "Monat",
+    "income": "Einnahmen",
+    "spending": "Ausgaben",
+    "saving": "Sparen",
+    "other": "Sonstiges",
+    "unexplained": "Differenz",
+    "change": "Veränderung",
+    "closing": "Saldo",
+    "total": "Zeitraum",
+    "openMonth": "Aktivitäten dieses Monats ansehen"
+  },
+  "reconciliation": {
+    "title": "Abstimmung",
+    "unexplainedNotice": "Deine Aktivitäten erklären nicht die gesamte Saldoveränderung. Vergleiche den betroffenen Monat mit seinem Kontoauszug: Wahrscheinlich fehlt eine Aktivität oder sie wurde angepasst.",
+    "sameAsSpending": "Einnahmen, Ausgaben und Sparen entsprechen dem Tab Ausgaben für dieselben Konten und denselben Zeitraum; die übrigen Zeilen zeigen, was den Saldo sonst bewegt hat.",
+    "categoryFilterNote": "Der Kategoriefilter des Tabs Ausgaben gilt hier nicht: Jede Ausgabe belastet den Saldo.",
+    "missingFx": "Für einige Beträge fehlt ein Wechselkurs, sie werden ausgelassen ({{currencies}})."
+  },
+  "empty": {
+    "noAccounts": "Noch kein Konto wird für Ausgaben erfasst: Die Liquidität folgt denselben Konten."
+  },
+  "reserve": {
+    "title": "Monate Reserve",
+    "value": "{{months}} Monate Ausgaben gedeckt",
+    "noAverage": "Noch nicht genug Verlauf: Die Reserve braucht mindestens einen vollen Monat Ausgaben.",
+    "explainPrefix": "Ein Saldo von",
+    "explainMiddle": "geteilt durch durchschnittliche Monatsausgaben von",
+    "explainSuffix": "von {{from}} bis {{to}} (nur volle Monate, höchstens zwölf; dieselben Ausgaben wie im Tab Ausgaben).",
+    "cash": "Saldo",
+    "average": "Durchschnittliche Monatsausgaben",
+    "months": "{{months}} Monate"
+  },
+  "levels": {
+    "immediate": "Sofort",
+    "savings": "Verfügbares Sparen",
+    "locked": "Gebundenes Sparen",
+    "card": "Kreditkarten"
+  },
+  "liquidity": {
+    "title": "Verfügbar oder gespart",
+    "total": "Summe",
+    "levelOf": "Stufe von {{account}}",
+    "automatic": "Automatisch",
+    "deduced": "Automatisch ({{level}})",
+    "hint": "Die Stufe jedes Kontos wird aus Typ und Name abgeleitet; korrigieren Sie sie bei Bedarf, Ihre Wahl bleibt erhalten. Nur die für Ausgaben verfolgten Konten erscheinen hier.",
+    "auto": "auto"
+  },
+  "lowPoints": {
+    "title": "Tiefpunkte",
+    "scope": "Für das Alltagsgeld: Girokonten, abzüglich dessen, was die Karten schulden.",
+    "scopeAll": "Für alle gewählten Konten: keines ist ein Girokonto oder eine Karte.",
+    "lowestOfPeriod": "Tiefster Stand",
+    "daysBelowZero": "Tage unter null",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "threshold": "Warnschwelle",
+    "lowest": "Tiefster Saldo",
+    "on": "Am",
+    "daysBelowThreshold": "Tage unter der Schwelle",
+    "profile": {
+      "title": "Ein typischer Monat",
+      "tooShort": "Ein typischer Monat braucht mindestens zwei Monate, die im Zeitraum beginnen.",
+      "summary_one": "Über {{count}} Monat ist der Saldo um den {{deepest}}. am tiefsten und um den {{highest}}. am höchsten.",
+      "summary_other": "Über {{count}} Monate ist der Saldo um den {{deepest}}. am tiefsten und um den {{highest}}. am höchsten.",
+      "average": "Mittlere Abweichung",
+      "day": "Der {{day}}. des Monats",
+      "range": "Mittlere Hälfte der Monate",
+      "months": "Gezählte Monate",
+      "hint": "Für jeden Tag die Abweichung vom Saldo am Ende des Vormonats, gemittelt über die Monate des Zeitraums; die Hälfte der Monate liegt im Band."
+    }
+  },
+  "transfers": {
+    "title": "Flüsse zwischen Ihren Konten",
+    "empty": "Keine Überweisungen zwischen Ihren Konten in diesem Zeitraum.",
+    "series": {
+      "toSavings": "Zum verfügbaren Sparen",
+      "toLocked": "Zum gebundenen Sparen",
+      "toInvestments": "Zu den Anlagen",
+      "back": "Zurück ins Alltagsgeld"
+    },
+    "pairs": "Von Konto zu Konto",
+    "count_one": "{{count}} Überweisung",
+    "count_other": "{{count}} Überweisungen",
+    "hint": "Zugeordnete Überweisungen zwischen zwei Ihrer Konten, mindestens eines davon hier gewählt. Anlagen sind Depot-, Vorsorge- und Kryptokonten."
+  },
+  "charges": {
+    "title": "Zinsen und Gebühren",
+    "empty": "Keine Zinsen, Gebühren oder Steuern auf diesen Konten in diesen Jahren.",
+    "partial": "(bisher)",
+    "interest": "Zinsen",
+    "rate": "Beobachteter Satz",
+    "rateTitle": "Zinsen geteilt durch den durchschnittlichen Saldo des Kontos im Jahr, nicht annualisiert.",
+    "fees": "Gebühren",
+    "taxes": "Steuern",
+    "total": "Summe",
+    "hint": "Nach Kalenderjahr, für die gewählten Konten. Der beobachtete Satz ist eine Feststellung, kein zugesagter Satz: die Zinsen des Jahres geteilt durch den durchschnittlichen Saldo des Jahres."
+  },
+  "forecast": {
+    "title": "Saldoprognose",
+    "horizon": "Prognosezeitraum",
+    "daysShort": "{{days}} T",
+    "summaryPrefix_one": "In {{count}} Tag läge das Alltagsgeld bei etwa",
+    "summaryPrefix_other": "In {{count}} Tagen läge das Alltagsgeld bei etwa",
+    "between": "– wahrscheinlich zwischen",
+    "and": "und",
+    "expected": "Erwarteter Saldo",
+    "range": "Wahrscheinliche Spanne",
+    "operations": "Erwartete Buchungen",
+    "noOperations": "Keine regelmäßige Buchung in diesem Zeitraum gefunden.",
+    "cadence": {
+      "weekly": "jede Woche",
+      "monthly": "jeden Monat",
+      "yearly": "jedes Jahr"
+    },
+    "dismiss": "„{{label}}“ aus der Prognose nehmen",
+    "dismissTitle": "Keine regelmäßige Buchung: herausnehmen",
+    "showAll_one": "Alle {{count}} anzeigen",
+    "showAll_other": "Alle {{count}} anzeigen",
+    "showFewer": "Weniger anzeigen",
+    "dismissed_one": "{{count}} Buchung herausgenommen",
+    "dismissed_other": "{{count}} Buchungen herausgenommen",
+    "restore": "Wiederherstellen",
+    "honesty": "Eine Schätzung, keine Gewissheit: die im Verlauf gefundenen regelmäßigen Buchungen (gleicher Text, ähnlicher Betrag, wöchentlicher, monatlicher oder jährlicher Rhythmus) plus die übliche Entwicklung aller übrigen über ebenso viele Tage im vergangenen Jahr. Das Band zeigt, wo acht von zehn gleich langen Zeiträumen blieben.",
+    "alertExpected": "{{account}} könnte um den {{date}} unter null fallen, wenn sich die üblichen Buchungen wiederholen.",
+    "alertPossible": "Das Alltagsgeld könnte um den {{date}} am unteren Ende der Spanne unter null fallen.",
+    "noRange": "Weniger als ein Monat Verlauf: noch keine Spanne, nur die regelmäßigen Buchungen."
+  },
+  "loadError": "Liquidität konnte nicht geladen werden."
+}

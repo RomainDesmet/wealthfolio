@@ -260,7 +260,7 @@ fn line(activity: &Activity) -> RefundLinkLine {
 
 /// Words of a label that can name a merchant: three letters or more, not a
 /// number, not one of the words banks put on every line.
-fn merchant_words(notes: Option<&str>) -> HashSet<String> {
+pub(crate) fn merchant_words(notes: Option<&str>) -> HashSet<String> {
     const NOISE: &[&str] = &[
         "achat",
         "avoir",

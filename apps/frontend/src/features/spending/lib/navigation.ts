@@ -1,8 +1,8 @@
 import { SAVINGS_ROW_ID } from "./category-rollup";
 
 /**
- * Build a spending-transactions URL with category/subcategory, account and
- * date filters as query params.
+ * Build a spending-transactions URL with category/subcategory, account, type
+ * and date filters as query params.
  */
 export function buildCashflowUrl(opts: {
   categoryId?: string | null;
@@ -12,6 +12,8 @@ export function buildCashflowUrl(opts: {
   endDate?: string;
   /** The spending views' account filter; `null` keeps every account. */
   accountIds?: string[] | null;
+  /** Activity types to list (e.g. WITHDRAWAL); none lists every type. */
+  types?: readonly string[];
 }): string {
   const params = new URLSearchParams();
   params.set("tab", "spending");
@@ -20,6 +22,7 @@ export function buildCashflowUrl(opts: {
   if (opts.status) params.set("status", opts.status);
   if (opts.startDate) params.set("from", opts.startDate);
   if (opts.endDate) params.set("to", opts.endDate);
+  if (opts.types && opts.types.length > 0) params.set("types", opts.types.join(","));
   if (opts.accountIds && opts.accountIds.length > 0) {
     params.set("accounts", opts.accountIds.join(","));
   }

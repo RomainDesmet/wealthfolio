@@ -69,7 +69,8 @@
   "tabs": {
     "investments": "投資",
     "net_worth": "淨資產",
-    "spending": "支出"
+    "spending": "支出",
+    "treasury": "現金"
   },
   "holdings": {
     "title": "持有部位",

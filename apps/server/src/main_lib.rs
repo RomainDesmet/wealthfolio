@@ -150,6 +150,7 @@ pub struct AppState {
     pub category_merge_service: Arc<wealthfolio_spending::category_merge::CategoryMergeService>,
     pub spending_analytics_service: Arc<wealthfolio_spending::analytics::AnalyticsService>,
     pub spending_insight_service: Arc<wealthfolio_spending::insight::InsightService>,
+    pub spending_treasury_service: Arc<wealthfolio_spending::treasury::TreasuryService>,
     pub data_export_service: Arc<wealthfolio_core::exports::DataExportService>,
     pub allocation_target_service: Arc<
         dyn wealthfolio_core::portfolio::allocation_targets::AllocationTargetServiceTrait
@@ -528,7 +529,9 @@ async fn initialize_profile_state(
         ),
     );
     let spending_settings_service = Arc::new(
-        wealthfolio_spending::settings::SpendingSettingsService::new(spending_settings_repo),
+        wealthfolio_spending::settings::SpendingSettingsService::new(
+            spending_settings_repo.clone(),
+        ),
     );
 
     let activity_assignments_repo: Arc<
@@ -937,6 +940,20 @@ async fn initialize_profile_state(
             activity_events_repo.clone(),
         ));
 
+    // Spending: the tracked accounts' cash balance, explained month by month (Treasury tab).
+    let spending_treasury_service =
+        Arc::new(wealthfolio_spending::treasury::TreasuryService::new(
+            activity_repository.clone(),
+            account_repo.clone(),
+            analytics_assignment_repo.clone(),
+            activity_splits_repo.clone(),
+            spending_settings_service.clone(),
+            spending_settings_repo.clone(),
+            taxonomy_service.clone(),
+            fx_service.clone(),
+            valuation_repository.clone(),
+        ));
+
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
     let spending_insight_repo: Arc<dyn wealthfolio_spending::budget::BudgetRepositoryTrait> =
         Arc::new(
@@ -1247,6 +1264,7 @@ async fn initialize_profile_state(
         category_merge_service,
         spending_analytics_service,
         spending_insight_service,
+        spending_treasury_service,
         data_export_service,
         allocation_target_service,
         drift_service,
