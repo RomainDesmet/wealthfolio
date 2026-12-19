@@ -2048,7 +2048,7 @@
     "rules": {
       "open": "Regole dell'anno",
       "title": "Regole dell'anno",
-      "description": "Tetti e soglie di anzianità per data. Ogni data si applica da quel giorno fino alla successiva.",
+      "description": "Tetti, soglie di anzianità e aliquote fiscali per data. Ogni data si applica da quel giorno fino alla successiva.",
       "effective_from": "In vigore dal",
       "in_force": "In vigore",
       "new_date": "Nuova data",
@@ -2057,7 +2057,14 @@
         "DEPOSIT_CEILING": "Tetto dei versamenti",
         "COMBINED_DEPOSIT_CEILING": "Tetto comune PEA + PEA-PME",
         "BALANCE_CEILING": "Tetto del saldo",
-        "MILESTONE_YEARS": "Soglia di anzianità"
+        "MILESTONE_YEARS": "Soglia di anzianità",
+        "INCOME_TAX_PCT": "Aliquota dell'imposta sul reddito",
+        "SOCIAL_CHARGES_PCT": "Aliquota dei contributi sociali",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "Aliquota dopo la soglia",
+        "YEARLY_ALLOWANCE_SINGLE": "Franchigia annua, persona sola",
+        "YEARLY_ALLOWANCE_COUPLE": "Franchigia annua, coppia",
+        "REDUCED_RATE_PREMIUMS_CEILING": "Premi all'aliquota ridotta, fino a",
+        "YEARLY_SALES_EXEMPTION": "Cessioni esenti all'anno, fino a"
       },
       "value": "Valore",
       "years_unit": "anni",
@@ -2074,13 +2081,152 @@
       "save_failed": "Impossibile salvare le regole.",
       "delete_date": "Elimina questa data",
       "deleted": "Regole di questa data eliminate.",
-      "delete_failed": "Impossibile eliminare le regole di questa data."
+      "delete_failed": "Impossibile eliminare le regole di questa data.",
+      "invalid_rate": "Inserisca un'aliquota tra 0 e 100."
     },
     "card": {
       "title": "Involucro",
       "none": "Nessun involucro",
       "edit": "Modifica l'involucro",
       "open_settings": "Apri le impostazioni Involucri"
+    },
+    "ongoing_charges": {
+      "title": "Spese correnti (TER)",
+      "per_year": "{{rate}} all'anno",
+      "unknown": "Non note",
+      "source": {
+        "USER": "inserito",
+        "PROVIDER": "fornitore"
+      },
+      "edit": "Modifica le spese correnti",
+      "unit": "% all'anno",
+      "invalid": "Inserisca un'aliquota tra 0 e 20 %.",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "use_provider": "Usa il {{rate}} del fornitore",
+      "clear": "Cancella",
+      "save_failed": "Impossibile salvare le spese correnti.",
+      "cost_on_position": "Sulla sua posizione, circa all'anno:",
+      "provider_says": "Il fornitore indica {{rate}}.",
+      "hint": "Prelevate ogni anno dal valore del fondo. Usate in Analisi › Involucri."
+    },
+    "fiscal": {
+      "load_failed": "Impossibile caricare le stime di imposte e spese.",
+      "empty_title": "Ancora nessun involucro",
+      "empty_description": "Indichi l'involucro di ogni conto (PEA, assicurazione vita, livret…) per vederne l'imposta latente e quanto costano le spese.",
+      "open_settings": "Apri le impostazioni degli involucri",
+      "summary": {
+        "latent_tax": "Imposta latente",
+        "latent_tax_hint": "Se oggi si ritirasse tutto",
+        "net_after_tax": "Netto dopo le imposte",
+        "net_after_tax_hint": "Su <value></value>",
+        "yearly_fees": "Spese all'anno",
+        "yearly_fees_hint": "{{rate}} del valore",
+        "fee_cost": "Quanto costano le spese in {{years}} anni",
+        "fee_cost_hint": "Con un rendimento lordo ipotizzato del {{rate}} annuo, rispetto a nessuna spesa"
+      },
+      "controls": {
+        "assumed_return": "Rendimento lordo ipotizzato",
+        "per_year_assumption": "% all'anno (un'ipotesi, non una previsione)",
+        "horizon": "Su",
+        "years": "{{years}} anni",
+        "household": "Nucleo",
+        "household_hint": "Ne dipende la franchigia dell'assicurazione vita dopo 8 anni (persona sola o coppia con tassazione congiunta). È ripartita tra tutti i contratti del nucleo.",
+        "single": "Solo",
+        "couple": "Coppia"
+      },
+      "no_envelope": "Senza involucro",
+      "group_totals": "<value></value> · imposta latente <tax></tax> · spese <fees></fees>/anno",
+      "columns": {
+        "account": "Conto",
+        "value": "Valore",
+        "gain": "Plusvalenza",
+        "latent_tax": "Imposta latente",
+        "net_after_tax": "Netto dopo le imposte",
+        "yearly_fees": "Spese/anno",
+        "fee_cost": "Spese in {{years}} anni"
+      },
+      "breakdown": {
+        "gain": "Plusvalenza imponibile",
+        "allowance": "Franchigia",
+        "income_tax": "Imposta sul reddito {{rate}}",
+        "social_charges": "Contributi sociali {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "Spese correnti dei fondi",
+        "management": "Commissioni di gestione",
+        "custody": "Commissioni di custodia",
+        "deposit_last_year": "Commissioni sui versamenti dell'ultimo anno",
+        "cost_over": "Costo in {{years}} anni"
+      },
+      "milestone": {
+        "decrease": "Tra {{duration}}, l'imposta latente scenderebbe di <amount></amount>",
+        "no_change": "Prossima soglia tra {{duration}}: l'imposta latente non cambierebbe"
+      },
+      "at_exit": "All'uscita",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "Data di apertura sconosciuta: contata come prima della soglia.",
+        "CLOSURE_BEFORE_MILESTONE": "Prima della soglia, un prelievo chiude il piano e la plusvalenza sconta l'imposta sul reddito.",
+        "ALLOWANCE_SHARED": "La franchigia annua del nucleo è ripartita tra le assicurazioni vita con più di 8 anni.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "Premi oltre il tetto dell'aliquota ridotta: parte della plusvalenza prende l'aliquota piena.",
+        "FONDS_EUROS_CHARGED_YEARLY": "I contributi sociali del fondo in euro sono prelevati ogni anno: una parte può essere già pagata.",
+        "BASIS_UNKNOWN": "Versamenti sconosciuti: la plusvalenza non si può calcolare.",
+        "TAXED_EACH_YEAR": "Gli interessi sono tassati ogni anno: al prelievo non è dovuto altro.",
+        "EXEMPT": "Esente da imposta sul reddito e contributi sociali.",
+        "AT_EXIT_NOT_COMPUTED": "PER: tassato all'uscita secondo le scelte (versamenti dedotti, rendita o capitale); non stimato qui.",
+        "WITHIN_SALES_EXEMPTION": "Le cessioni di cripto-attività restano entro l'importo esente annuo.",
+        "GLOBAL_PORTFOLIO_GAIN": "Cripto: la plusvalenza è quella dell'intero portafoglio, valore meno prezzo totale di acquisto.",
+        "ONLY_UNREALIZED_LEFT": "Solo la plusvalenza latente: dividendi e vendite passate sono stati tassati nel loro anno.",
+        "NO_GAIN": "Nessuna plusvalenza: niente da tassare.",
+        "RULES_MISSING": "Nessuna regola fiscale per questo involucro a questa data."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "Le spese correnti di alcuni fondi sono sconosciute: contano come 0. Le inserisca nella pagina dell'asset.",
+        "NO_ENVELOPE_FEES": "Nessuna commissione dell'involucro inserita.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "Le commissioni sui versamenti dipendono dai versamenti futuri: non proiettate.",
+        "ARBITRATION_NOT_COUNTED": "Le commissioni di switch non sono contate."
+      },
+      "account_notes": {
+        "NO_VALUATION": "Ancora nessuna valutazione.",
+        "CONVERSION_MISSING": "Nessun tasso di cambio verso l'euro: non contato.",
+        "HOLDINGS_TRACKED": "Conto seguito per posizioni: versamenti sconosciuti.",
+        "POSITIONS_UNAVAILABLE": "Posizioni non disponibili: spese dei fondi non contate."
+      },
+      "compare": {
+        "title": "Spese per conto",
+        "description": "Spese annue in rapporto al valore di ogni conto.",
+        "none": "Ancora nessuna spesa inserita o nota.",
+        "row": "{{rate}} · <amount></amount>/anno"
+      },
+      "lines": {
+        "title": "Linee più costose",
+        "description": "I fondi le cui spese correnti costano di più ogni anno, poi quelli ancora sconosciuti.",
+        "none": "Nessuna linea di fondi.",
+        "per_year": "/anno",
+        "unknown": "Spese sconosciute: da inserire"
+      },
+      "disclaimer": "Stima, senza considerare la situazione personale.",
+      "method": {
+        "gain": "Imposta latente: ciò che sarebbe dovuto se ogni conto fosse svuotato oggi. Plusvalenza = valore attuale meno versamenti netti; per un conto titoli o le cripto, la plusvalenza latente delle posizioni.",
+        "fees": "Spese: spese correnti dei fondi più commissioni di gestione e custodia dell'involucro, sul valore attuale. La proiezione capitalizza il rendimento lordo ipotizzato, con e senza queste spese."
+      },
+      "rules_of": "Regole in vigore dal {{date}}.",
+      "open_rules": "Vedi o modifica le regole",
+      "sources": "Fonti ufficiali ({{total}})",
+      "card": {
+        "title": "Fiscalità e spese",
+        "open_tab": "Dettagli",
+        "fees": "Spese",
+        "fee_cost": "in {{years}} anni:"
+      },
+      "net_worth": {
+        "before": "Prima delle imposte",
+        "after": "Dopo l'imposta latente",
+        "label": "Patrimonio netto prima o dopo l'imposta latente",
+        "minus": "Imposta latente dedotta:",
+        "what": "Imposta latente?",
+        "tooltip": "L'imposta che sarebbe dovuta se ogni conto fosse svuotato oggi, solo sui valori attuali. Stima senza situazione personale; dettagli in Analisi › Involucri."
+      }
     }
   }
 }

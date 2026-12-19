@@ -5,6 +5,7 @@ import SpendingInsightsPage from "@/features/spending/pages/spending-insights-pa
 
 import { useAccountScopeStore } from "@/lib/account-scope-store";
 import IncomePage from "@/pages/income/income-page";
+import EnvelopesFiscalPage from "@/pages/insights/envelopes/envelopes-fiscal-page";
 import PerformancePage from "@/pages/performance/performance-page";
 import { Icons } from "@wealthfolio/ui";
 import { Card, CardContent, CardHeader } from "@wealthfolio/ui/components/ui/card";
@@ -98,6 +99,16 @@ export default function PortfolioInsightsPage() {
         content: (
           <Suspense fallback={<DashboardLoader />}>
             <IncomePage />
+          </Suspense>
+        ),
+      },
+      {
+        value: "envelopes",
+        label: t("insights:insights.tab_envelopes"),
+        icon: Icons.ReceiptText,
+        content: (
+          <Suspense fallback={<DashboardLoader />}>
+            <EnvelopesFiscalPage />
           </Suspense>
         ),
       },

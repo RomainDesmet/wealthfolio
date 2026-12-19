@@ -1961,7 +1961,7 @@
     "rules": {
       "open": "年のルール",
       "title": "年のルール",
-      "description": "日付ごとの上限と保有期間の節目。各日付はその日から次の日付まで適用されます。",
+      "description": "日付ごとの上限、保有期間の節目、税率。各日付はその日から次の日付まで適用されます。",
       "effective_from": "適用開始日",
       "in_force": "適用中",
       "new_date": "新しい日付",
@@ -1970,7 +1970,14 @@
         "DEPOSIT_CEILING": "入金上限",
         "COMBINED_DEPOSIT_CEILING": "PEA + PEA-PME 共通上限",
         "BALANCE_CEILING": "残高上限",
-        "MILESTONE_YEARS": "保有期間の節目"
+        "MILESTONE_YEARS": "保有期間の節目",
+        "INCOME_TAX_PCT": "所得税率",
+        "SOCIAL_CHARGES_PCT": "社会保障税率",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "節目後の所得税率",
+        "YEARLY_ALLOWANCE_SINGLE": "年間控除額（単身）",
+        "YEARLY_ALLOWANCE_COUPLE": "年間控除額（夫婦）",
+        "REDUCED_RATE_PREMIUMS_CEILING": "軽減税率が適用される保険料の上限",
+        "YEARLY_SALES_EXEMPTION": "年間の非課税売却額の上限"
       },
       "value": "値",
       "years_unit": "年",
@@ -1987,13 +1994,152 @@
       "save_failed": "ルールを保存できませんでした。",
       "delete_date": "この日付を削除",
       "deleted": "この日付のルールを削除しました。",
-      "delete_failed": "この日付のルールを削除できませんでした。"
+      "delete_failed": "この日付のルールを削除できませんでした。",
+      "invalid_rate": "0 から 100 の税率を入力してください。"
     },
     "card": {
       "title": "口座種別",
       "none": "口座種別なし",
       "edit": "口座種別を編集",
       "open_settings": "口座種別の設定を開く"
+    },
+    "ongoing_charges": {
+      "title": "経常費用（TER）",
+      "per_year": "年 {{rate}}",
+      "unknown": "不明",
+      "source": {
+        "USER": "入力値",
+        "PROVIDER": "データ提供元"
+      },
+      "edit": "経常費用を編集",
+      "unit": "% / 年",
+      "invalid": "0 から 20 % の率を入力してください。",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "use_provider": "提供元の {{rate}} を使う",
+      "clear": "消去",
+      "save_failed": "経常費用を保存できませんでした。",
+      "cost_on_position": "保有分で年におよそ：",
+      "provider_says": "提供元の値は {{rate}} です。",
+      "hint": "毎年ファンドの価値から差し引かれます。インサイト › 口座種別 で使われます。"
+    },
+    "fiscal": {
+      "load_failed": "税と費用の試算を読み込めませんでした。",
+      "empty_title": "口座種別がまだありません",
+      "empty_description": "各口座の種別（PEA、生命保険、livret…）を設定すると、潜在税額と費用のコストが表示されます。",
+      "open_settings": "口座種別の設定を開く",
+      "summary": {
+        "latent_tax": "潜在税額",
+        "latent_tax_hint": "今日すべて引き出した場合",
+        "net_after_tax": "税引後の純額",
+        "net_after_tax_hint": "総額 <value></value>",
+        "yearly_fees": "年間費用",
+        "yearly_fees_hint": "価値の {{rate}}",
+        "fee_cost": "{{years}} 年間の費用の影響",
+        "fee_cost_hint": "想定総利回り年 {{rate}} で、費用がない場合との比較"
+      },
+      "controls": {
+        "assumed_return": "想定総利回り",
+        "per_year_assumption": "% / 年（仮定であり予測ではありません）",
+        "horizon": "期間",
+        "years": "{{years}} 年",
+        "household": "世帯",
+        "household_hint": "8 年経過後の生命保険の控除額はこれで決まります（単身または合算申告の夫婦）。世帯のすべての契約で共有されます。",
+        "single": "単身",
+        "couple": "夫婦"
+      },
+      "no_envelope": "種別なし",
+      "group_totals": "<value></value> · 潜在税額 <tax></tax> · 費用 <fees></fees>/年",
+      "columns": {
+        "account": "口座",
+        "value": "価値",
+        "gain": "利益",
+        "latent_tax": "潜在税額",
+        "net_after_tax": "税引後の純額",
+        "yearly_fees": "費用/年",
+        "fee_cost": "{{years}} 年の費用"
+      },
+      "breakdown": {
+        "gain": "課税対象の利益",
+        "allowance": "控除",
+        "income_tax": "所得税 {{rate}}",
+        "social_charges": "社会保障税 {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "ファンドの経常費用",
+        "management": "管理手数料",
+        "custody": "保管手数料",
+        "deposit_last_year": "過去 1 年の入金手数料",
+        "cost_over": "{{years}} 年のコスト"
+      },
+      "milestone": {
+        "decrease": "{{duration}}後、潜在税額は <amount></amount> 減ります",
+        "no_change": "次の節目は{{duration}}後：潜在税額は変わりません"
+      },
+      "at_exit": "受取時",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "開設日不明：節目前として計算しています。",
+        "CLOSURE_BEFORE_MILESTONE": "節目前に引き出すとプランは解約となり、利益に所得税がかかります。",
+        "ALLOWANCE_SHARED": "世帯の年間控除額は 8 年を超えた生命保険契約で分け合います。",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "保険料が軽減税率の上限を超えています：利益の一部に通常税率がかかります。",
+        "FONDS_EUROS_CHARGED_YEARLY": "ユーロ建てファンドの社会保障税は毎年徴収されます：一部は支払済みの可能性があります。",
+        "BASIS_UNKNOWN": "入金額が不明：利益を計算できません。",
+        "TAXED_EACH_YEAR": "利息は毎年課税されます：引き出し時に追加の税はありません。",
+        "EXEMPT": "所得税と社会保障税は非課税です。",
+        "AT_EXIT_NOT_COMPUTED": "PER：受取時に選択内容（控除済みの入金、年金か一時金か）に応じて課税されます。ここでは試算しません。",
+        "WITHIN_SALES_EXEMPTION": "暗号資産の売却は年間の非課税額の範囲内です。",
+        "GLOBAL_PORTFOLIO_GAIN": "暗号資産：利益はポートフォリオ全体で、価値から取得価格の合計を引いたものです。",
+        "ONLY_UNREALIZED_LEFT": "含み益のみ：配当と過去の売却はその年に課税済みです。",
+        "NO_GAIN": "利益なし：課税対象はありません。",
+        "RULES_MISSING": "この日付ではこの種別の税ルールがありません。"
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "一部ファンドの経常費用が不明です：0 として計算します。資産のページで入力してください。",
+        "NO_ENVELOPE_FEES": "種別の手数料が入力されていません。",
+        "DEPOSIT_FEES_NOT_PROJECTED": "入金手数料は今後の入金次第のため、予測に含めていません。",
+        "ARBITRATION_NOT_COUNTED": "乗り換え手数料は含めていません。"
+      },
+      "account_notes": {
+        "NO_VALUATION": "評価がまだありません。",
+        "CONVERSION_MISSING": "ユーロへの為替レートがありません：含めていません。",
+        "HOLDINGS_TRACKED": "保有数で管理する口座：入金額は不明です。",
+        "POSITIONS_UNAVAILABLE": "保有銘柄を取得できません：ファンドの費用は含めていません。"
+      },
+      "compare": {
+        "title": "口座別の費用",
+        "description": "各口座の価値に対する年間費用の割合。",
+        "none": "入力済みまたは既知の費用はまだありません。",
+        "row": "{{rate}} · <amount></amount>/年"
+      },
+      "lines": {
+        "title": "費用の大きい銘柄",
+        "description": "経常費用が年間で最も大きいファンド、続いて費用がまだ不明なファンド。",
+        "none": "ファンドの銘柄はありません。",
+        "per_year": "/年",
+        "unknown": "費用不明：入力してください"
+      },
+      "disclaimer": "試算であり、個人の状況は考慮していません。",
+      "method": {
+        "gain": "潜在税額：各口座を今日空にした場合に支払う税。利益 = 現在価値 − 純入金額。証券口座や暗号資産では保有銘柄の含み益です。",
+        "fees": "費用：ファンドの経常費用に、種別の管理手数料と保管手数料を加え、現在価値で計算します。予測は想定総利回りを複利で、費用ありとなしで計算します。"
+      },
+      "rules_of": "{{date}} から有効なルール。",
+      "open_rules": "ルールを表示・編集",
+      "sources": "公式の出典（{{total}}）",
+      "card": {
+        "title": "税と費用",
+        "open_tab": "詳細",
+        "fees": "費用",
+        "fee_cost": "{{years}} 年で："
+      },
+      "net_worth": {
+        "before": "税引前",
+        "after": "潜在税額控除後",
+        "label": "潜在税額控除前後の純資産",
+        "minus": "控除した潜在税額：",
+        "what": "潜在税額とは？",
+        "tooltip": "各口座を今日空にした場合に支払う税で、現在価値のみに基づきます。個人の状況を考慮しない試算です。詳細は インサイト › 口座種別 にあります。"
+      }
     }
   }
 }

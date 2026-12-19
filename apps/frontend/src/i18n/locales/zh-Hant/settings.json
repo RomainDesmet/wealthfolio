@@ -1988,7 +1988,7 @@
     "rules": {
       "open": "年度規則",
       "title": "年度規則",
-      "description": "依日期設定的上限與持有年限節點。每個日期自當天起適用，直到下一個日期。",
+      "description": "依日期設定的上限、持有年限節點與稅率。每個日期自當天起適用，直到下一個日期。",
       "effective_from": "生效日期",
       "in_force": "生效中",
       "new_date": "新日期",
@@ -1997,7 +1997,14 @@
         "DEPOSIT_CEILING": "存入上限",
         "COMBINED_DEPOSIT_CEILING": "PEA + PEA-PME 共同上限",
         "BALANCE_CEILING": "餘額上限",
-        "MILESTONE_YEARS": "持有年限節點"
+        "MILESTONE_YEARS": "持有年限節點",
+        "INCOME_TAX_PCT": "所得稅稅率",
+        "SOCIAL_CHARGES_PCT": "社會稅費稅率",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "節點後的所得稅稅率",
+        "YEARLY_ALLOWANCE_SINGLE": "年度免稅額（單身）",
+        "YEARLY_ALLOWANCE_COUPLE": "年度免稅額（夫妻）",
+        "REDUCED_RATE_PREMIUMS_CEILING": "適用優惠稅率的保費上限",
+        "YEARLY_SALES_EXEMPTION": "每年免稅出售額上限"
       },
       "value": "數值",
       "years_unit": "年",
@@ -2014,13 +2021,152 @@
       "save_failed": "無法儲存規則。",
       "delete_date": "刪除此日期",
       "deleted": "已刪除此日期的規則。",
-      "delete_failed": "無法刪除此日期的規則。"
+      "delete_failed": "無法刪除此日期的規則。",
+      "invalid_rate": "請輸入 0 到 100 之間的稅率。"
     },
     "card": {
       "title": "帳戶類型",
       "none": "無帳戶類型",
       "edit": "編輯帳戶類型",
       "open_settings": "開啟帳戶類型設定"
+    },
+    "ongoing_charges": {
+      "title": "持續費用（TER）",
+      "per_year": "每年 {{rate}}",
+      "unknown": "未知",
+      "source": {
+        "USER": "手動輸入",
+        "PROVIDER": "資料來源"
+      },
+      "edit": "編輯持續費用",
+      "unit": "% / 年",
+      "invalid": "請輸入 0 到 20 % 之間的費率。",
+      "save": "儲存",
+      "cancel": "取消",
+      "use_provider": "使用資料來源的 {{rate}}",
+      "clear": "清除",
+      "save_failed": "無法儲存持續費用。",
+      "cost_on_position": "依您的持倉，每年約為：",
+      "provider_says": "資料來源提供 {{rate}}。",
+      "hint": "每年從基金淨值中扣除。用於 分析 › 帳戶類型。"
+    },
+    "fiscal": {
+      "load_failed": "無法載入稅費估算。",
+      "empty_title": "尚未設定帳戶類型",
+      "empty_description": "為每個帳戶設定類型（PEA、人壽保險、livret…），即可查看其潛在稅負與費用成本。",
+      "open_settings": "開啟帳戶類型設定",
+      "summary": {
+        "latent_tax": "潛在稅負",
+        "latent_tax_hint": "假如今天全部提領",
+        "net_after_tax": "稅後淨額",
+        "net_after_tax_hint": "總額 <value></value>",
+        "yearly_fees": "每年費用",
+        "yearly_fees_hint": "占價值的 {{rate}}",
+        "fee_cost": "{{years}} 年內費用的代價",
+        "fee_cost_hint": "假設年總報酬率為 {{rate}}，與無費用相比"
+      },
+      "controls": {
+        "assumed_return": "假設總報酬率",
+        "per_year_assumption": "% / 年（假設，並非預測）",
+        "horizon": "期間",
+        "years": "{{years}} 年",
+        "household": "家庭",
+        "household_hint": "人壽保險滿 8 年後的免稅額取決於此（單身或夫妻合併申報），並由家庭所有保單共享。",
+        "single": "單身",
+        "couple": "夫妻"
+      },
+      "no_envelope": "未設定類型",
+      "group_totals": "<value></value> · 潛在稅負 <tax></tax> · 費用 <fees></fees>/年",
+      "columns": {
+        "account": "帳戶",
+        "value": "價值",
+        "gain": "收益",
+        "latent_tax": "潛在稅負",
+        "net_after_tax": "稅後淨額",
+        "yearly_fees": "費用/年",
+        "fee_cost": "{{years}} 年費用"
+      },
+      "breakdown": {
+        "gain": "應稅收益",
+        "allowance": "免稅額",
+        "income_tax": "所得稅 {{rate}}",
+        "social_charges": "社會稅費 {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "基金持續費用",
+        "management": "管理費",
+        "custody": "保管費",
+        "deposit_last_year": "過去一年存入的手續費",
+        "cost_over": "{{years}} 年成本"
+      },
+      "milestone": {
+        "decrease": "{{duration}}後，潛在稅負將減少 <amount></amount>",
+        "no_change": "下一個節點在{{duration}}後：潛在稅負不變"
+      },
+      "at_exit": "退出時",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "開戶日期未知：按節點之前計算。",
+        "CLOSURE_BEFORE_MILESTONE": "在節點之前提領會關閉該計畫，收益需繳納所得稅。",
+        "ALLOWANCE_SHARED": "家庭年度免稅額由滿 8 年的人壽保險契約共享。",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "保費超過優惠稅率上限：部分收益按全額稅率課稅。",
+        "FONDS_EUROS_CHARGED_YEARLY": "歐元基金的社會稅費每年徵收：其中一部分可能已經繳納。",
+        "BASIS_UNKNOWN": "存入金額未知：無法計算收益。",
+        "TAXED_EACH_YEAR": "利息每年課稅：提領時無須再繳。",
+        "EXEMPT": "免繳所得稅與社會稅費。",
+        "AT_EXIT_NOT_COMPUTED": "PER：退出時依所作選擇課稅（已扣除的存入、年金或一次領取）；此處不做估算。",
+        "WITHIN_SALES_EXEMPTION": "加密資產出售額在年度免稅額度之內。",
+        "GLOBAL_PORTFOLIO_GAIN": "加密資產：收益依整個投資組合計算，即價值減去總購入成本。",
+        "ONLY_UNREALIZED_LEFT": "僅計未實現收益：股息與過往出售已在當年課稅。",
+        "NO_GAIN": "沒有收益：無須課稅。",
+        "RULES_MISSING": "該日期下此帳戶類型沒有稅務規則。"
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "部分基金的持續費用未知：按 0 計算。可在資產頁面填寫。",
+        "NO_ENVELOPE_FEES": "未填寫帳戶類型費用。",
+        "DEPOSIT_FEES_NOT_PROJECTED": "存入手續費取決於未來的存入：未納入預測。",
+        "ARBITRATION_NOT_COUNTED": "轉換費用未計入。"
+      },
+      "account_notes": {
+        "NO_VALUATION": "尚無估值。",
+        "CONVERSION_MISSING": "缺少兌歐元匯率：未計入。",
+        "HOLDINGS_TRACKED": "依持倉追蹤的帳戶：存入金額未知。",
+        "POSITIONS_UNAVAILABLE": "持倉無法取得：基金費用未計入。"
+      },
+      "compare": {
+        "title": "各帳戶費用",
+        "description": "年度費用占各帳戶價值的比例。",
+        "none": "尚無已填寫或已知的費用。",
+        "row": "{{rate}} · <amount></amount>/年"
+      },
+      "lines": {
+        "title": "費用最高的持倉",
+        "description": "每年持續費用最高的基金，其次是費用仍未知的基金。",
+        "none": "沒有基金持倉。",
+        "per_year": "/年",
+        "unknown": "費用未知：請填寫"
+      },
+      "disclaimer": "估算，不考慮個人情況。",
+      "method": {
+        "gain": "潛在稅負：假如今天清空每個帳戶所需繳納的稅。收益 = 目前價值減去淨存入；證券帳戶或加密資產則為持倉的未實現收益。",
+        "fees": "費用：基金持續費用加上帳戶的管理費與保管費，按目前價值計算。預測依假設總報酬率複利計算，分別計入與不計入這些費用。"
+      },
+      "rules_of": "自 {{date}} 起生效的規則。",
+      "open_rules": "查看或編輯規則",
+      "sources": "官方來源（{{total}}）",
+      "card": {
+        "title": "稅費",
+        "open_tab": "詳情",
+        "fees": "費用",
+        "fee_cost": "{{years}} 年："
+      },
+      "net_worth": {
+        "before": "稅前",
+        "after": "扣除潛在稅負後",
+        "label": "扣除潛在稅負前後的淨資產",
+        "minus": "已扣除潛在稅負：",
+        "what": "潛在稅負？",
+        "tooltip": "假如今天清空每個帳戶所需繳納的稅，僅依目前價值計算。估算，不考慮個人情況；詳情見 分析 › 帳戶類型。"
+      }
     }
   }
 }

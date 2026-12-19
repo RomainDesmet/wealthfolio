@@ -5,6 +5,7 @@ import type { AccountEnvelopeOverview, CeilingFill, EnvelopeRule, EnvelopeType }
 import {
   allowedRuleKinds,
   enteredFees,
+  ruleUnit,
   factsOf,
   fillRatio,
   groupByEnvelope,
@@ -111,10 +112,32 @@ describe("envelope model", () => {
 
 describe("allowedRuleKinds", () => {
   it("offers each envelope only its own rule kinds", () => {
-    expect(allowedRuleKinds("PEA")).toEqual(["DEPOSIT_CEILING", "MILESTONE_YEARS"]);
+    expect(allowedRuleKinds("PEA")).toEqual([
+      "DEPOSIT_CEILING",
+      "MILESTONE_YEARS",
+      "INCOME_TAX_PCT",
+      "SOCIAL_CHARGES_PCT",
+      "INCOME_TAX_AFTER_MILESTONE_PCT",
+    ]);
     expect(allowedRuleKinds("PEA")).not.toContain("COMBINED_DEPOSIT_CEILING");
     expect(allowedRuleKinds("PEA_PME")).toContain("COMBINED_DEPOSIT_CEILING");
-    expect(allowedRuleKinds("LIVRET_A")).toEqual(["BALANCE_CEILING"]);
-    expect(allowedRuleKinds("CTO")).toEqual([]);
+    expect(allowedRuleKinds("LIVRET_A")).toEqual([
+      "BALANCE_CEILING",
+      "INCOME_TAX_PCT",
+      "SOCIAL_CHARGES_PCT",
+    ]);
+    expect(allowedRuleKinds("ASSURANCE_VIE")).toContain("YEARLY_ALLOWANCE_COUPLE");
+    expect(allowedRuleKinds("CRYPTO_WALLET")).toContain("YEARLY_SALES_EXEMPTION");
+    expect(allowedRuleKinds("CTO")).toEqual(["INCOME_TAX_PCT", "SOCIAL_CHARGES_PCT"]);
+    expect(allowedRuleKinds("PER")).toEqual([]);
+  });
+});
+
+describe("ruleUnit", () => {
+  it("counts rates in percent, milestones in years and the rest in euros", () => {
+    expect(ruleUnit("INCOME_TAX_PCT")).toBe("PERCENT");
+    expect(ruleUnit("SOCIAL_CHARGES_PCT")).toBe("PERCENT");
+    expect(ruleUnit("MILESTONE_YEARS")).toBe("YEARS");
+    expect(ruleUnit("YEARLY_ALLOWANCE_SINGLE")).toBe("EUR");
   });
 });

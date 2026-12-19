@@ -4,15 +4,18 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AccountEnvelopeOverview } from "@/lib/types";
+import { fiscalOverview } from "@/features/envelopes/fiscal-fixtures.test-data";
 import { render, screen } from "@/test/render";
 
 import { AccountEnvelopeCard } from "./account-envelope-card";
 
 const getAccountEnvelope = vi.hoisted(() => vi.fn());
+const getEnvelopeFiscalOverview = vi.hoisted(() => vi.fn());
 
 vi.mock("@/adapters", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/adapters")>()),
   getAccountEnvelope,
+  getEnvelopeFiscalOverview,
 }));
 
 const account = {
@@ -36,6 +39,8 @@ function renderCard() {
 
 beforeEach(() => {
   getAccountEnvelope.mockReset();
+  getEnvelopeFiscalOverview.mockReset();
+  getEnvelopeFiscalOverview.mockResolvedValue(fiscalOverview);
 });
 
 describe("AccountEnvelopeCard", () => {
@@ -88,5 +93,52 @@ describe("AccountEnvelopeCard", () => {
 
     expect(await screen.findByText(/10 years and 9 months — 8 years since/)).toBeInTheDocument();
     expect(screen.getByText("Management 0.60%/yr")).toBeInTheDocument();
+  });
+
+  it("adds the latent tax, the next milestone and the fees", async () => {
+    getAccountEnvelope.mockResolvedValue({
+      account,
+      envelope: {
+        accountId: "av",
+        envelopeType: "ASSURANCE_VIE",
+        openingDate: "2020-03-15",
+        firstDepositDate: null,
+        holder: null,
+        fees: {
+          managementFeePct: 0.6,
+          depositFeePct: null,
+          custodyFeePct: null,
+          custodyFeeAmount: null,
+          arbitrationFeePct: null,
+          arbitrationFeeAmount: null,
+        },
+        depositsBaseline: null,
+        createdAt: "2026-12-19T00:00:00",
+        updatedAt: "2026-12-19T00:00:00",
+      },
+      seniority: {
+        since: "2020-03-15",
+        years: 6,
+        months: 9,
+        milestone: { years: 8, date: "2028-03-15", reached: false },
+      },
+    } satisfies AccountEnvelopeOverview);
+    renderCard();
+
+    expect(await screen.findByText("Tax and fees")).toBeInTheDocument();
+    expect(screen.getByText("€3,000.00")).toBeInTheDocument();
+    expect(screen.getByText("€27,000.00")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === "SPAN" &&
+          el.textContent === "In 1 year and 2 months, the latent tax would fall by €875.00",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("€6,100.00")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute(
+      "href",
+      "/insights?tab=envelopes",
+    );
   });
 });

@@ -52,6 +52,10 @@ vi.mock("./components/velocity-card", () => ({
   ),
 }));
 vi.mock("./net-worth-chart", () => ({ NetWorthChart: () => null }));
+vi.mock("@/features/envelopes/net-worth-tax-toggle", () => ({ NetWorthTaxToggle: () => null }));
+vi.mock("@/features/envelopes/use-envelope-fiscal", () => ({
+  useNetWorthTaxView: () => ({ view: "BEFORE", setView: () => undefined, latentTax: null }),
+}));
 vi.mock("@/features/spending/components/spending-date-picker", () => ({
   SpendingDatePicker: () => null,
 }));

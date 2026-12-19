@@ -118,6 +118,7 @@ export * from "../shared/asset-logos";
 
 // Envelope Commands
 export * from "../shared/envelopes";
+export * from "../shared/envelopes-fiscal";
 
 // Exchange Rates Commands
 export * from "../shared/exchange-rates";

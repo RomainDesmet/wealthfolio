@@ -17,4 +17,6 @@ export function invalidatePerformanceCaches(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: [QueryKeys.ACCOUNTS_SUMMARY] });
   queryClient.invalidateQueries({ queryKey: [QueryKeys.NET_WORTH] });
   queryClient.invalidateQueries({ queryKey: [QueryKeys.NET_WORTH_HISTORY] });
+  // Latent tax and fees read the latest valuations and positions.
+  queryClient.invalidateQueries({ queryKey: [QueryKeys.ENVELOPE_FISCAL] });
 }

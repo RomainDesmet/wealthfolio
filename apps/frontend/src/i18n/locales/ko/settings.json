@@ -1961,7 +1961,7 @@
     "rules": {
       "open": "연도 규칙",
       "title": "연도 규칙",
-      "description": "날짜별 한도와 보유 기간 기준. 각 날짜는 그날부터 다음 날짜까지 적용됩니다.",
+      "description": "날짜별 한도, 보유 기간 기준과 세율. 각 날짜는 그날부터 다음 날짜까지 적용됩니다.",
       "effective_from": "적용 시작일",
       "in_force": "적용 중",
       "new_date": "새 날짜",
@@ -1970,7 +1970,14 @@
         "DEPOSIT_CEILING": "납입 한도",
         "COMBINED_DEPOSIT_CEILING": "PEA + PEA-PME 공동 한도",
         "BALANCE_CEILING": "잔액 한도",
-        "MILESTONE_YEARS": "보유 기간 기준"
+        "MILESTONE_YEARS": "보유 기간 기준",
+        "INCOME_TAX_PCT": "소득세율",
+        "SOCIAL_CHARGES_PCT": "사회보장세율",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "기준 이후 소득세율",
+        "YEARLY_ALLOWANCE_SINGLE": "연간 공제액(1인)",
+        "YEARLY_ALLOWANCE_COUPLE": "연간 공제액(부부)",
+        "REDUCED_RATE_PREMIUMS_CEILING": "감면 세율이 적용되는 보험료 한도",
+        "YEARLY_SALES_EXEMPTION": "연간 비과세 매도 한도"
       },
       "value": "값",
       "years_unit": "년",
@@ -1987,13 +1994,152 @@
       "save_failed": "규칙을 저장하지 못했습니다.",
       "delete_date": "이 날짜 삭제",
       "deleted": "이 날짜의 규칙을 삭제했습니다.",
-      "delete_failed": "이 날짜의 규칙을 삭제하지 못했습니다."
+      "delete_failed": "이 날짜의 규칙을 삭제하지 못했습니다.",
+      "invalid_rate": "0에서 100 사이의 세율을 입력하세요."
     },
     "card": {
       "title": "계좌 유형",
       "none": "계좌 유형 없음",
       "edit": "계좌 유형 편집",
       "open_settings": "계좌 유형 설정 열기"
+    },
+    "ongoing_charges": {
+      "title": "운용 보수(TER)",
+      "per_year": "연 {{rate}}",
+      "unknown": "알 수 없음",
+      "source": {
+        "USER": "직접 입력",
+        "PROVIDER": "데이터 제공처"
+      },
+      "edit": "운용 보수 수정",
+      "unit": "% / 년",
+      "invalid": "0에서 20 % 사이의 비율을 입력하세요.",
+      "save": "저장",
+      "cancel": "취소",
+      "use_provider": "제공처의 {{rate}} 사용",
+      "clear": "지우기",
+      "save_failed": "운용 보수를 저장할 수 없습니다.",
+      "cost_on_position": "보유분 기준 연간 약:",
+      "provider_says": "제공처 값은 {{rate}}입니다.",
+      "hint": "매년 펀드 가치에서 차감됩니다. 인사이트 › 계좌 유형에서 사용됩니다."
+    },
+    "fiscal": {
+      "load_failed": "세금 및 비용 추정치를 불러올 수 없습니다.",
+      "empty_title": "아직 계좌 유형이 없습니다",
+      "empty_description": "각 계좌의 유형(PEA, 생명보험, livret…)을 설정하면 잠재 세금과 비용 부담을 볼 수 있습니다.",
+      "open_settings": "계좌 유형 설정 열기",
+      "summary": {
+        "latent_tax": "잠재 세금",
+        "latent_tax_hint": "오늘 전액을 인출한다면",
+        "net_after_tax": "세후 순액",
+        "net_after_tax_hint": "총액 <value></value>",
+        "yearly_fees": "연간 비용",
+        "yearly_fees_hint": "가치의 {{rate}}",
+        "fee_cost": "{{years}}년 동안 비용의 영향",
+        "fee_cost_hint": "가정한 연 총수익률 {{rate}} 기준, 비용이 없을 때와 비교"
+      },
+      "controls": {
+        "assumed_return": "가정 총수익률",
+        "per_year_assumption": "% / 년(가정이며 예측이 아님)",
+        "horizon": "기간",
+        "years": "{{years}}년",
+        "household": "가구",
+        "household_hint": "8년 이후 생명보험 공제액이 이에 따라 정해집니다(1인 또는 합산 신고 부부). 가구의 모든 계약이 나누어 씁니다.",
+        "single": "1인",
+        "couple": "부부"
+      },
+      "no_envelope": "유형 없음",
+      "group_totals": "<value></value> · 잠재 세금 <tax></tax> · 비용 <fees></fees>/년",
+      "columns": {
+        "account": "계좌",
+        "value": "가치",
+        "gain": "수익",
+        "latent_tax": "잠재 세금",
+        "net_after_tax": "세후 순액",
+        "yearly_fees": "비용/년",
+        "fee_cost": "{{years}}년 비용"
+      },
+      "breakdown": {
+        "gain": "과세 대상 수익",
+        "allowance": "공제",
+        "income_tax": "소득세 {{rate}}",
+        "social_charges": "사회보장세 {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "펀드 운용 보수",
+        "management": "관리 수수료",
+        "custody": "보관 수수료",
+        "deposit_last_year": "지난 1년 납입 수수료",
+        "cost_over": "{{years}}년 비용"
+      },
+      "milestone": {
+        "decrease": "{{duration}} 후 잠재 세금이 <amount></amount> 줄어듭니다",
+        "no_change": "다음 기준까지 {{duration}}: 잠재 세금은 변하지 않습니다"
+      },
+      "at_exit": "인출 시",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "개설일을 알 수 없음: 기준 이전으로 계산합니다.",
+        "CLOSURE_BEFORE_MILESTONE": "기준 이전에 인출하면 플랜이 해지되고 수익에 소득세가 부과됩니다.",
+        "ALLOWANCE_SHARED": "가구의 연간 공제액은 8년이 지난 생명보험 계약들이 나누어 씁니다.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "보험료가 감면 세율 한도를 넘음: 수익 일부에 일반 세율이 적용됩니다.",
+        "FONDS_EUROS_CHARGED_YEARLY": "유로 펀드의 사회보장세는 매년 징수됩니다: 일부는 이미 납부되었을 수 있습니다.",
+        "BASIS_UNKNOWN": "납입액을 알 수 없음: 수익을 계산할 수 없습니다.",
+        "TAXED_EACH_YEAR": "이자는 매년 과세됩니다: 인출 시 추가로 낼 세금은 없습니다.",
+        "EXEMPT": "소득세와 사회보장세가 면제됩니다.",
+        "AT_EXIT_NOT_COMPUTED": "PER: 인출 시 선택(공제받은 납입, 연금 또는 일시금)에 따라 과세되며 여기서는 추정하지 않습니다.",
+        "WITHIN_SALES_EXEMPTION": "암호자산 매도액이 연간 비과세 한도 안에 있습니다.",
+        "GLOBAL_PORTFOLIO_GAIN": "암호자산: 수익은 전체 포트폴리오 기준으로, 가치에서 총 취득가를 뺀 금액입니다.",
+        "ONLY_UNREALIZED_LEFT": "미실현 수익만: 배당과 과거 매도는 해당 연도에 과세되었습니다.",
+        "NO_GAIN": "수익 없음: 과세할 것이 없습니다.",
+        "RULES_MISSING": "이 날짜에 이 유형의 세금 규칙이 없습니다."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "일부 펀드의 운용 보수를 알 수 없습니다: 0으로 계산합니다. 자산 페이지에서 입력하세요.",
+        "NO_ENVELOPE_FEES": "입력된 유형 수수료가 없습니다.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "납입 수수료는 향후 납입에 따라 달라지므로 예측에 넣지 않습니다.",
+        "ARBITRATION_NOT_COUNTED": "전환 수수료는 포함하지 않습니다."
+      },
+      "account_notes": {
+        "NO_VALUATION": "아직 평가액이 없습니다.",
+        "CONVERSION_MISSING": "유로 환율이 없음: 포함하지 않습니다.",
+        "HOLDINGS_TRACKED": "보유 수량으로 관리하는 계좌: 납입액을 알 수 없습니다.",
+        "POSITIONS_UNAVAILABLE": "보유 종목을 가져올 수 없음: 펀드 비용을 포함하지 않습니다."
+      },
+      "compare": {
+        "title": "계좌별 비용",
+        "description": "각 계좌 가치 대비 연간 비용.",
+        "none": "아직 입력되었거나 알려진 비용이 없습니다.",
+        "row": "{{rate}} · <amount></amount>/년"
+      },
+      "lines": {
+        "title": "비용이 큰 종목",
+        "description": "운용 보수가 매년 가장 많이 드는 펀드, 그다음 아직 보수를 모르는 펀드.",
+        "none": "펀드 종목이 없습니다.",
+        "per_year": "/년",
+        "unknown": "보수 알 수 없음: 입력하세요"
+      },
+      "disclaimer": "추정치이며 개인 상황은 고려하지 않습니다.",
+      "method": {
+        "gain": "잠재 세금: 오늘 각 계좌를 비운다면 내야 할 세금. 수익 = 현재 가치 − 순납입액이며, 증권 계좌나 암호자산은 보유 종목의 미실현 수익입니다.",
+        "fees": "비용: 펀드 운용 보수에 유형의 관리·보관 수수료를 더해 현재 가치로 계산합니다. 예측은 가정 총수익률을 복리로, 이 비용이 있을 때와 없을 때를 계산합니다."
+      },
+      "rules_of": "{{date}}부터 적용되는 규칙.",
+      "open_rules": "규칙 보기 또는 수정",
+      "sources": "공식 출처({{total}})",
+      "card": {
+        "title": "세금과 비용",
+        "open_tab": "자세히",
+        "fees": "비용",
+        "fee_cost": "{{years}}년 동안:"
+      },
+      "net_worth": {
+        "before": "세전",
+        "after": "잠재 세금 차감 후",
+        "label": "잠재 세금 차감 전후 순자산",
+        "minus": "차감한 잠재 세금:",
+        "what": "잠재 세금이란?",
+        "tooltip": "오늘 각 계좌를 비운다면 내야 할 세금으로, 현재 가치만을 기준으로 합니다. 개인 상황을 고려하지 않은 추정치이며 자세한 내용은 인사이트 › 계좌 유형에 있습니다."
+      }
     }
   }
 }

@@ -27,7 +27,9 @@ import { Label } from "@wealthfolio/ui/components/ui/label";
 import { envelopeTypeLabel } from "@/features/envelopes/envelope-labels";
 import {
   allowedRuleKinds,
+  isPercentRule,
   RULED_ENVELOPE_TYPES,
+  ruleUnit,
   ruleVersions,
   toDateKey,
   versionInForce,
@@ -126,7 +128,13 @@ function RulesEditor({
   const parsed = draft.rules.map((rule) => numbers.parseNumber(rule.value.trim()));
   const errors = draft.rules.map((rule, i) => {
     const value = parsed[i];
-    if (value == null || value <= 0) return t("settings:envelopes.rules.invalid_value");
+    if (isPercentRule(rule.kind)) {
+      if (value == null || value < 0 || value > 100) {
+        return t("settings:envelopes.rules.invalid_rate");
+      }
+    } else if (value == null || value <= 0) {
+      return t("settings:envelopes.rules.invalid_value");
+    }
     if (rule.kind === "MILESTONE_YEARS" && (!Number.isInteger(value) || value > 99)) {
       return t("settings:envelopes.rules.invalid_years");
     }
@@ -257,9 +265,11 @@ function RulesEditor({
                     aria-invalid={errors[index] != null}
                   />
                   <span className="text-muted-foreground shrink-0 text-xs">
-                    {rule.kind === "MILESTONE_YEARS"
+                    {ruleUnit(rule.kind) === "YEARS"
                       ? t("settings:envelopes.rules.years_unit")
-                      : "EUR"}
+                      : ruleUnit(rule.kind) === "PERCENT"
+                        ? "%"
+                        : "EUR"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

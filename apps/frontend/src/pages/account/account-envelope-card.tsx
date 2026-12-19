@@ -5,12 +5,13 @@ import { Link } from "react-router-dom";
 import { Button, Icons, Skeleton } from "@wealthfolio/ui";
 import { Card, CardContent } from "@wealthfolio/ui/components/ui/card";
 
+import { AccountFiscalSection } from "@/features/envelopes/account-fiscal-section";
 import { CeilingFillView, FeesSummary, SeniorityLine } from "@/features/envelopes/envelope-details";
 import { envelopeTypeLabel } from "@/features/envelopes/envelope-labels";
 import { EnvelopeEditDialog } from "@/features/envelopes/envelope-edit-dialog";
 import { useAccountEnvelope } from "@/features/envelopes/use-envelopes";
 
-/** Compact « Enveloppe » card of an account: type, seniority, ceiling, fees. */
+/** Compact « Enveloppe » card of an account: type, seniority, ceiling, fees, latent tax. */
 export function AccountEnvelopeCard({ accountId, today }: { accountId: string; today: string }) {
   const { t } = useTranslation();
   const { data: overview, isLoading, isError } = useAccountEnvelope(accountId);
@@ -84,6 +85,7 @@ export function AccountEnvelopeCard({ accountId, today }: { accountId: string; t
                 currency={overview.account.currency}
                 className="text-muted-foreground block text-xs"
               />
+              <AccountFiscalSection accountId={accountId} />
             </>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">

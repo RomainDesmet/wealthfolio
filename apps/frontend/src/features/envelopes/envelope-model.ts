@@ -29,19 +29,49 @@ export function emptyFacts(envelopeType: EnvelopeType): EnvelopeFacts {
 
 /**
  * The rule kinds each envelope takes, as the backend checks them: at most one
- * ceiling, and the PEA + PEA-PME ceiling set on the PEA-PME.
+ * ceiling, the PEA + PEA-PME ceiling set on the PEA-PME, and the tax figures
+ * the latent tax reads. A PER takes none: taxed at exit, by choices.
  */
+const TAX: readonly EnvelopeRuleKind[] = ["INCOME_TAX_PCT", "SOCIAL_CHARGES_PCT"];
 const ALLOWED_RULE_KINDS: Partial<Record<EnvelopeType, readonly EnvelopeRuleKind[]>> = {
-  PEA: ["DEPOSIT_CEILING", "MILESTONE_YEARS"],
-  PEA_PME: ["COMBINED_DEPOSIT_CEILING", "MILESTONE_YEARS"],
-  ASSURANCE_VIE: ["MILESTONE_YEARS"],
-  PEL: ["DEPOSIT_CEILING"],
-  LIVRET_A: ["BALANCE_CEILING"],
-  LDDS: ["BALANCE_CEILING"],
-  LEP: ["BALANCE_CEILING"],
-  LIVRET_JEUNE: ["BALANCE_CEILING"],
-  CEL: ["BALANCE_CEILING"],
+  PEA: ["DEPOSIT_CEILING", "MILESTONE_YEARS", ...TAX, "INCOME_TAX_AFTER_MILESTONE_PCT"],
+  PEA_PME: [
+    "COMBINED_DEPOSIT_CEILING",
+    "MILESTONE_YEARS",
+    ...TAX,
+    "INCOME_TAX_AFTER_MILESTONE_PCT",
+  ],
+  ASSURANCE_VIE: [
+    "MILESTONE_YEARS",
+    ...TAX,
+    "INCOME_TAX_AFTER_MILESTONE_PCT",
+    "YEARLY_ALLOWANCE_SINGLE",
+    "YEARLY_ALLOWANCE_COUPLE",
+    "REDUCED_RATE_PREMIUMS_CEILING",
+  ],
+  PEL: ["DEPOSIT_CEILING", ...TAX],
+  LIVRET_A: ["BALANCE_CEILING", ...TAX],
+  LDDS: ["BALANCE_CEILING", ...TAX],
+  LEP: ["BALANCE_CEILING", ...TAX],
+  LIVRET_JEUNE: ["BALANCE_CEILING", ...TAX],
+  CEL: ["BALANCE_CEILING", ...TAX],
+  CTO: TAX,
+  COMPTE_A_TERME: TAX,
+  CRYPTO_WALLET: [...TAX, "YEARLY_SALES_EXEMPTION"],
+  CRYPTO_PLATFORM: [...TAX, "YEARLY_SALES_EXEMPTION"],
 };
+
+/** A rate in percent, which may be 0 (an exemption). */
+export function isPercentRule(kind: EnvelopeRuleKind): boolean {
+  return kind.endsWith("_PCT");
+}
+
+/** What a rule's value is counted in. */
+export function ruleUnit(kind: EnvelopeRuleKind): "PERCENT" | "YEARS" | "EUR" {
+  if (isPercentRule(kind)) return "PERCENT";
+  if (kind === "MILESTONE_YEARS") return "YEARS";
+  return "EUR";
+}
 
 export function allowedRuleKinds(envelopeType: EnvelopeType): readonly EnvelopeRuleKind[] {
   return ALLOWED_RULE_KINDS[envelopeType] ?? [];

@@ -2048,7 +2048,7 @@
     "rules": {
       "open": "Reglas del año",
       "title": "Reglas del año",
-      "description": "Límites y umbrales de antigüedad por fecha. Cada fecha se aplica desde ese día hasta la siguiente.",
+      "description": "Límites, umbrales de antigüedad y tipos impositivos por fecha. Cada fecha se aplica desde ese día hasta la siguiente.",
       "effective_from": "Vigente desde",
       "in_force": "Vigente",
       "new_date": "Nueva fecha",
@@ -2057,7 +2057,14 @@
         "DEPOSIT_CEILING": "Límite de aportaciones",
         "COMBINED_DEPOSIT_CEILING": "Límite conjunto PEA + PEA-PME",
         "BALANCE_CEILING": "Límite de saldo",
-        "MILESTONE_YEARS": "Umbral de antigüedad"
+        "MILESTONE_YEARS": "Umbral de antigüedad",
+        "INCOME_TAX_PCT": "Tipo del impuesto sobre la renta",
+        "SOCIAL_CHARGES_PCT": "Tipo de las cargas sociales",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "Tipo del impuesto tras el umbral",
+        "YEARLY_ALLOWANCE_SINGLE": "Reducción anual, persona sola",
+        "YEARLY_ALLOWANCE_COUPLE": "Reducción anual, pareja",
+        "REDUCED_RATE_PREMIUMS_CEILING": "Primas al tipo reducido, hasta",
+        "YEARLY_SALES_EXEMPTION": "Ventas exentas al año, hasta"
       },
       "value": "Valor",
       "years_unit": "años",
@@ -2074,13 +2081,152 @@
       "save_failed": "No se pudieron guardar las reglas.",
       "delete_date": "Eliminar esta fecha",
       "deleted": "Reglas de esta fecha eliminadas.",
-      "delete_failed": "No se pudieron eliminar las reglas de esta fecha."
+      "delete_failed": "No se pudieron eliminar las reglas de esta fecha.",
+      "invalid_rate": "Introduzca un tipo entre 0 y 100."
     },
     "card": {
       "title": "Sobre",
       "none": "Sin sobre",
       "edit": "Editar el sobre",
       "open_settings": "Abrir los ajustes de Sobres"
+    },
+    "ongoing_charges": {
+      "title": "Gastos corrientes (TER)",
+      "per_year": "{{rate}} al año",
+      "unknown": "Desconocidos",
+      "source": {
+        "USER": "introducido",
+        "PROVIDER": "proveedor"
+      },
+      "edit": "Editar los gastos corrientes",
+      "unit": "% al año",
+      "invalid": "Introduzca un tipo entre 0 y 20 %.",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "use_provider": "Usar el {{rate}} del proveedor",
+      "clear": "Borrar",
+      "save_failed": "No se pudieron guardar los gastos corrientes.",
+      "cost_on_position": "Sobre su posición, aproximadamente al año:",
+      "provider_says": "El proveedor indica {{rate}}.",
+      "hint": "Se descuentan cada año del valor del fondo. Se usan en Análisis › Sobres."
+    },
+    "fiscal": {
+      "load_failed": "No se pudieron cargar las estimaciones de impuestos y gastos.",
+      "empty_title": "Aún no hay sobres",
+      "empty_description": "Indique el sobre de cada cuenta (PEA, seguro de vida, livret…) para ver su impuesto latente y lo que cuestan sus gastos.",
+      "open_settings": "Abrir los ajustes de sobres",
+      "summary": {
+        "latent_tax": "Impuesto latente",
+        "latent_tax_hint": "Si se retirara todo hoy",
+        "net_after_tax": "Neto tras impuestos",
+        "net_after_tax_hint": "Sobre <value></value>",
+        "yearly_fees": "Gastos al año",
+        "yearly_fees_hint": "{{rate}} del valor",
+        "fee_cost": "Lo que cuestan los gastos en {{years}} años",
+        "fee_cost_hint": "Con una rentabilidad bruta supuesta del {{rate}} anual, frente a no tener gastos"
+      },
+      "controls": {
+        "assumed_return": "Rentabilidad bruta supuesta",
+        "per_year_assumption": "% al año (una hipótesis, no una previsión)",
+        "horizon": "En",
+        "years": "{{years}} años",
+        "household": "Hogar",
+        "household_hint": "De ello depende la reducción del seguro de vida tras 8 años (persona sola o pareja con tributación conjunta). Se reparte entre todos los contratos del hogar.",
+        "single": "Solo",
+        "couple": "Pareja"
+      },
+      "no_envelope": "Sin sobre",
+      "group_totals": "<value></value> · impuesto latente <tax></tax> · gastos <fees></fees>/año",
+      "columns": {
+        "account": "Cuenta",
+        "value": "Valor",
+        "gain": "Plusvalía",
+        "latent_tax": "Impuesto latente",
+        "net_after_tax": "Neto tras impuestos",
+        "yearly_fees": "Gastos/año",
+        "fee_cost": "Gastos en {{years}} años"
+      },
+      "breakdown": {
+        "gain": "Plusvalía imponible",
+        "allowance": "Reducción",
+        "income_tax": "Impuesto sobre la renta {{rate}}",
+        "social_charges": "Cargas sociales {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "Gastos corrientes de los fondos",
+        "management": "Comisiones de gestión",
+        "custody": "Comisiones de custodia",
+        "deposit_last_year": "Comisiones sobre las aportaciones del último año",
+        "cost_over": "Coste en {{years}} años"
+      },
+      "milestone": {
+        "decrease": "Dentro de {{duration}}, el impuesto latente bajaría <amount></amount>",
+        "no_change": "Próximo umbral dentro de {{duration}}: el impuesto latente no cambiaría"
+      },
+      "at_exit": "Al rescate",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "Fecha de apertura desconocida: se cuenta como antes del umbral.",
+        "CLOSURE_BEFORE_MILESTONE": "Antes del umbral, un retiro cierra el plan y la plusvalía soporta el impuesto sobre la renta.",
+        "ALLOWANCE_SHARED": "La reducción anual del hogar se reparte entre los seguros de vida de más de 8 años.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "Primas por encima del límite del tipo reducido: parte de la plusvalía tributa al tipo pleno.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Las cargas sociales del fondo en euros se cobran cada año: puede que una parte ya esté pagada.",
+        "BASIS_UNKNOWN": "Aportaciones desconocidas: no se puede calcular la plusvalía.",
+        "TAXED_EACH_YEAR": "Los intereses tributan cada año: no se debe nada más al retirar.",
+        "EXEMPT": "Exento del impuesto sobre la renta y de las cargas sociales.",
+        "AT_EXIT_NOT_COMPUTED": "PER: tributa al rescate según las decisiones (aportaciones deducidas, renta o capital); no se estima aquí.",
+        "WITHIN_SALES_EXEMPTION": "Las ventas de criptoactivos quedan dentro del importe exento anual.",
+        "GLOBAL_PORTFOLIO_GAIN": "Cripto: la plusvalía es la de toda la cartera, valor menos precio total de adquisición.",
+        "ONLY_UNREALIZED_LEFT": "Solo la plusvalía latente: dividendos y ventas pasadas tributaron en su año.",
+        "NO_GAIN": "Sin plusvalía: nada que gravar.",
+        "RULES_MISSING": "Ninguna regla fiscal para este sobre en esta fecha."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "Los gastos corrientes de algunos fondos son desconocidos: cuentan como 0. Introdúzcalos en la página del activo.",
+        "NO_ENVELOPE_FEES": "No se han introducido comisiones del sobre.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "Las comisiones sobre aportaciones dependen de las aportaciones futuras: no se proyectan.",
+        "ARBITRATION_NOT_COUNTED": "Las comisiones de traspaso no se cuentan."
+      },
+      "account_notes": {
+        "NO_VALUATION": "Todavía sin valoración.",
+        "CONVERSION_MISSING": "Sin tipo de cambio al euro: no se cuenta.",
+        "HOLDINGS_TRACKED": "Cuenta seguida por posiciones: aportaciones desconocidas.",
+        "POSITIONS_UNAVAILABLE": "Posiciones no disponibles: gastos de los fondos no contados."
+      },
+      "compare": {
+        "title": "Gastos por cuenta",
+        "description": "Gastos anuales en proporción al valor de cada cuenta.",
+        "none": "Aún no hay gastos introducidos ni conocidos.",
+        "row": "{{rate}} · <amount></amount>/año"
+      },
+      "lines": {
+        "title": "Líneas más costosas",
+        "description": "Los fondos cuyos gastos corrientes cuestan más cada año, y luego los aún desconocidos.",
+        "none": "No hay líneas de fondos.",
+        "per_year": "/año",
+        "unknown": "Gastos desconocidos: introdúzcalos"
+      },
+      "disclaimer": "Estimación, sin tener en cuenta la situación personal.",
+      "method": {
+        "gain": "Impuesto latente: lo que se debería si cada cuenta se vaciara hoy. Plusvalía = valor actual menos aportaciones netas; para una cuenta de valores o cripto, la plusvalía latente de las posiciones.",
+        "fees": "Gastos: gastos corrientes de los fondos más las comisiones de gestión y custodia del sobre, sobre el valor actual. La proyección capitaliza la rentabilidad bruta supuesta, con y sin estos gastos."
+      },
+      "rules_of": "Reglas vigentes desde el {{date}}.",
+      "open_rules": "Ver o editar las reglas",
+      "sources": "Fuentes oficiales ({{total}})",
+      "card": {
+        "title": "Fiscalidad y gastos",
+        "open_tab": "Detalles",
+        "fees": "Gastos",
+        "fee_cost": "en {{years}} años:"
+      },
+      "net_worth": {
+        "before": "Antes de impuestos",
+        "after": "Tras el impuesto latente",
+        "label": "Patrimonio neto antes o después del impuesto latente",
+        "minus": "Impuesto latente deducido:",
+        "what": "¿Impuesto latente?",
+        "tooltip": "El impuesto que se debería si cada cuenta se vaciara hoy, solo sobre los valores actuales. Estimación sin situación personal; detalles en Análisis › Sobres."
+      }
     }
   }
 }

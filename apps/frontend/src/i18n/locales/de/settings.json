@@ -1992,7 +1992,7 @@
     "rules": {
       "open": "Regeln des Jahres",
       "title": "Regeln des Jahres",
-      "description": "Obergrenzen und Laufzeitschwellen nach Datum. Jedes Datum gilt ab diesem Tag bis zum nächsten.",
+      "description": "Obergrenzen, Laufzeitschwellen und Steuersätze nach Datum. Jedes Datum gilt ab diesem Tag bis zum nächsten.",
       "effective_from": "Gültig ab",
       "in_force": "Gültig",
       "new_date": "Neues Datum",
@@ -2001,7 +2001,14 @@
         "DEPOSIT_CEILING": "Einzahlungsobergrenze",
         "COMBINED_DEPOSIT_CEILING": "Gemeinsame Obergrenze PEA + PEA-PME",
         "BALANCE_CEILING": "Saldo-Obergrenze",
-        "MILESTONE_YEARS": "Laufzeitschwelle"
+        "MILESTONE_YEARS": "Laufzeitschwelle",
+        "INCOME_TAX_PCT": "Einkommensteuersatz",
+        "SOCIAL_CHARGES_PCT": "Satz der Sozialabgaben",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "Einkommensteuersatz nach der Schwelle",
+        "YEARLY_ALLOWANCE_SINGLE": "Jährlicher Freibetrag, alleinstehend",
+        "YEARLY_ALLOWANCE_COUPLE": "Jährlicher Freibetrag, Paar",
+        "REDUCED_RATE_PREMIUMS_CEILING": "Beiträge zum ermäßigten Satz, bis",
+        "YEARLY_SALES_EXEMPTION": "Steuerfreie Verkäufe pro Jahr, bis"
       },
       "value": "Wert",
       "years_unit": "Jahre",
@@ -2018,13 +2025,152 @@
       "save_failed": "Die Regeln konnten nicht gespeichert werden.",
       "delete_date": "Dieses Datum löschen",
       "deleted": "Regeln dieses Datums gelöscht.",
-      "delete_failed": "Die Regeln dieses Datums konnten nicht gelöscht werden."
+      "delete_failed": "Die Regeln dieses Datums konnten nicht gelöscht werden.",
+      "invalid_rate": "Geben Sie einen Satz zwischen 0 und 100 ein."
     },
     "card": {
       "title": "Hülle",
       "none": "Keine Hülle",
       "edit": "Hülle bearbeiten",
       "open_settings": "Einstellungen „Hüllen“ öffnen"
+    },
+    "ongoing_charges": {
+      "title": "Laufende Kosten (TER)",
+      "per_year": "{{rate}} pro Jahr",
+      "unknown": "Nicht bekannt",
+      "source": {
+        "USER": "erfasst",
+        "PROVIDER": "Anbieter"
+      },
+      "edit": "Laufende Kosten bearbeiten",
+      "unit": "% pro Jahr",
+      "invalid": "Geben Sie einen Satz zwischen 0 und 20 % ein.",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "use_provider": "Die {{rate}} des Anbieters übernehmen",
+      "clear": "Löschen",
+      "save_failed": "Die laufenden Kosten konnten nicht gespeichert werden.",
+      "cost_on_position": "Auf Ihre Position etwa pro Jahr:",
+      "provider_says": "Der Anbieter nennt {{rate}}.",
+      "hint": "Wird jedes Jahr vom Fondswert abgezogen. Verwendet in Einblicke › Hüllen."
+    },
+    "fiscal": {
+      "load_failed": "Die Schätzungen zu Steuern und Kosten konnten nicht geladen werden.",
+      "empty_title": "Noch keine Hülle",
+      "empty_description": "Legen Sie für jedes Konto die Hülle fest (PEA, Lebensversicherung, Livret…), um die latente Steuer und die Kosten zu sehen.",
+      "open_settings": "Einstellungen der Hüllen öffnen",
+      "summary": {
+        "latent_tax": "Latente Steuer",
+        "latent_tax_hint": "Wenn heute alles entnommen würde",
+        "net_after_tax": "Netto nach Steuern",
+        "net_after_tax_hint": "Von <value></value>",
+        "yearly_fees": "Kosten pro Jahr",
+        "yearly_fees_hint": "{{rate}} des Werts",
+        "fee_cost": "Was die Kosten über {{years}} Jahre ausmachen",
+        "fee_cost_hint": "Bei einer angenommenen Bruttorendite von {{rate}} pro Jahr, verglichen mit keinen Kosten"
+      },
+      "controls": {
+        "assumed_return": "Angenommene Bruttorendite",
+        "per_year_assumption": "% pro Jahr (eine Annahme, keine Prognose)",
+        "horizon": "Über",
+        "years": "{{years}} Jahre",
+        "household": "Haushalt",
+        "household_hint": "Davon hängt der Freibetrag der Lebensversicherung nach 8 Jahren ab (alleinstehend oder gemeinsam veranlagtes Paar). Er wird auf alle Verträge des Haushalts aufgeteilt.",
+        "single": "Allein",
+        "couple": "Paar"
+      },
+      "no_envelope": "Ohne Hülle",
+      "group_totals": "<value></value> · latente Steuer <tax></tax> · Kosten <fees></fees>/Jahr",
+      "columns": {
+        "account": "Konto",
+        "value": "Wert",
+        "gain": "Gewinn",
+        "latent_tax": "Latente Steuer",
+        "net_after_tax": "Netto nach Steuern",
+        "yearly_fees": "Kosten/Jahr",
+        "fee_cost": "Kosten über {{years}} J."
+      },
+      "breakdown": {
+        "gain": "Steuerpflichtiger Gewinn",
+        "allowance": "Freibetrag",
+        "income_tax": "Einkommensteuer {{rate}}",
+        "social_charges": "Sozialabgaben {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "Laufende Kosten der Fonds",
+        "management": "Verwaltungsgebühren",
+        "custody": "Depotgebühren",
+        "deposit_last_year": "Gebühren auf die Einzahlungen des letzten Jahres",
+        "cost_over": "Kosten über {{years}} Jahre"
+      },
+      "milestone": {
+        "decrease": "In {{duration}} würde die latente Steuer um <amount></amount> sinken",
+        "no_change": "Nächste Schwelle in {{duration}}: keine Änderung der latenten Steuer"
+      },
+      "at_exit": "Bei Auszahlung",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "Eröffnungsdatum unbekannt: als vor der Schwelle gezählt.",
+        "CLOSURE_BEFORE_MILESTONE": "Vor der Schwelle schließt eine Entnahme den Plan, und der Gewinn unterliegt der Einkommensteuer.",
+        "ALLOWANCE_SHARED": "Der jährliche Freibetrag des Haushalts wird auf die Lebensversicherungen über 8 Jahre aufgeteilt.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "Beiträge über der Grenze des ermäßigten Satzes: Ein Teil des Gewinns trägt den vollen Satz.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Die Sozialabgaben auf den Euro-Fonds werden jährlich erhoben: Ein Teil ist womöglich schon bezahlt.",
+        "BASIS_UNKNOWN": "Einzahlungen unbekannt: Der Gewinn lässt sich nicht berechnen.",
+        "TAXED_EACH_YEAR": "Zinsen werden jedes Jahr besteuert: Bei der Entnahme ist nichts weiter fällig.",
+        "EXEMPT": "Frei von Einkommensteuer und Sozialabgaben.",
+        "AT_EXIT_NOT_COMPUTED": "PER: Besteuerung bei Auszahlung je nach Wahl (abgezogene Einzahlungen, Rente oder Kapital); hier nicht geschätzt.",
+        "WITHIN_SALES_EXEMPTION": "Die Krypto-Verkäufe bleiben unter dem jährlichen Freibetrag.",
+        "GLOBAL_PORTFOLIO_GAIN": "Krypto: Der Gewinn ist der des ganzen Portfolios, Wert minus gesamter Kaufpreis.",
+        "ONLY_UNREALIZED_LEFT": "Nur der nicht realisierte Gewinn: Dividenden und frühere Verkäufe wurden in ihrem Jahr besteuert.",
+        "NO_GAIN": "Kein Gewinn: nichts zu besteuern.",
+        "RULES_MISSING": "Keine Steuerregel für diese Hülle zu diesem Datum."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "Die laufenden Kosten einiger Fonds sind unbekannt: Sie zählen als 0. Erfassen Sie sie auf der Seite des Assets.",
+        "NO_ENVELOPE_FEES": "Keine Gebühren der Hülle erfasst.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "Gebühren auf Einzahlungen hängen von künftigen Einzahlungen ab: nicht hochgerechnet.",
+        "ARBITRATION_NOT_COUNTED": "Umschichtungsgebühren werden nicht gezählt."
+      },
+      "account_notes": {
+        "NO_VALUATION": "Noch keine Bewertung.",
+        "CONVERSION_MISSING": "Kein Wechselkurs zum Euro: nicht gezählt.",
+        "HOLDINGS_TRACKED": "Über Positionen geführtes Konto: Einzahlungen unbekannt.",
+        "POSITIONS_UNAVAILABLE": "Positionen nicht verfügbar: Fondskosten nicht gezählt."
+      },
+      "compare": {
+        "title": "Kosten nach Konto",
+        "description": "Jährliche Kosten im Verhältnis zum Wert jedes Kontos.",
+        "none": "Noch keine Kosten erfasst oder bekannt.",
+        "row": "{{rate}} · <amount></amount>/Jahr"
+      },
+      "lines": {
+        "title": "Teuerste Positionen",
+        "description": "Die Fonds, deren laufende Kosten jährlich am meisten kosten, dann die noch unbekannten.",
+        "none": "Keine Fondspositionen.",
+        "per_year": "/Jahr",
+        "unknown": "Kosten unbekannt: bitte erfassen"
+      },
+      "disclaimer": "Schätzung, ohne persönliche Situation.",
+      "method": {
+        "gain": "Latente Steuer: was fällig wäre, wenn jedes Konto heute geleert würde. Gewinn = aktueller Wert minus Nettoeinzahlungen; bei einem Wertpapierdepot oder Krypto der nicht realisierte Gewinn der Positionen.",
+        "fees": "Kosten: laufende Kosten der Fonds plus Verwaltungs- und Depotgebühren der Hülle, auf den heutigen Wert. Die Hochrechnung verzinst die angenommene Bruttorendite mit und ohne diese Kosten."
+      },
+      "rules_of": "Regeln gültig seit {{date}}.",
+      "open_rules": "Regeln ansehen oder bearbeiten",
+      "sources": "Amtliche Quellen ({{total}})",
+      "card": {
+        "title": "Steuern und Kosten",
+        "open_tab": "Details",
+        "fees": "Kosten",
+        "fee_cost": "über {{years}} Jahre:"
+      },
+      "net_worth": {
+        "before": "Vor Steuern",
+        "after": "Nach latenter Steuer",
+        "label": "Nettovermögen vor oder nach latenter Steuer",
+        "minus": "Abgezogene latente Steuer:",
+        "what": "Latente Steuer?",
+        "tooltip": "Die Steuer, die fällig wäre, wenn heute jedes Konto geleert würde, nur auf die aktuellen Werte. Schätzung ohne persönliche Situation; Details unter Einblicke › Hüllen."
+      }
     }
   }
 }

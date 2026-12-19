@@ -67,6 +67,8 @@ import { AssetSnapshotHistory, useHasManualSnapshots } from "./asset-account-hol
 import { resolveContractMultiplier } from "./asset-contract-multiplier";
 import { getAssetProfileHolding } from "./asset-profile-holding";
 import AssetDetailCard from "./asset-detail-card";
+import { mayBeFund } from "@/features/envelopes/fiscal-format";
+import { AssetOngoingChargesCard } from "./asset-ongoing-charges-card";
 import { AssetEditSheet } from "./asset-edit-sheet";
 import AssetHistoryCard from "./asset-history-card";
 import AssetLotsTable from "./asset-lots-table";
@@ -572,6 +574,8 @@ export const AssetProfilePage = () => {
 
   // Determine if this is an alternative asset (property, vehicle, liability, etc.)
   const isAltAsset = isAlternativeAsset(assetProfile?.kind);
+  // Ongoing charges feed the fee scanner of Analyses › Enveloppes.
+  const showOngoingCharges = !isAltAsset && mayBeFund(assetProfile);
 
   const { data: assetLots = [] } = useQuery<AssetLotView[], Error>({
     queryKey: [QueryKeys.ASSET_LOTS, assetId, true],
@@ -1762,6 +1766,14 @@ export const AssetProfilePage = () => {
                 )}
               </div>
             )}
+            {showOngoingCharges && (
+              <AssetOngoingChargesCard
+                assetId={assetId}
+                positionValue={holding?.marketValue?.base ?? null}
+                currency={baseCurrency}
+                className="max-w-md"
+              />
+            )}
             <SwipableView
               withMobileNavOffset
               // Open on the sub-tab the URL names; Lots and Snapshots join once their data loads.
@@ -1797,6 +1809,14 @@ export const AssetProfilePage = () => {
                   <AssetDetailCard assetData={symbolHolding} className="col-span-1 md:col-span-1" />
                 )}
               </div>
+            )}
+            {showOngoingCharges && (
+              <AssetOngoingChargesCard
+                assetId={assetId}
+                positionValue={holding?.marketValue?.base ?? null}
+                currency={baseCurrency}
+                className="max-w-md"
+              />
             )}
 
             <AnimatedToggleGroup

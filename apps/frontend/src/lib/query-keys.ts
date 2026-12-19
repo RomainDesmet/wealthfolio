@@ -59,6 +59,8 @@ export const QueryKeys = {
 
   ACCOUNT_ENVELOPES: "accountEnvelopes",
   ENVELOPE_RULES: "envelopeRules",
+  ENVELOPE_FISCAL: "envelopeFiscal",
+  ASSET_ONGOING_CHARGES: "assetOngoingCharges",
 
   ASSET_DATA: "asset_data",
   ASSETS: "assets",

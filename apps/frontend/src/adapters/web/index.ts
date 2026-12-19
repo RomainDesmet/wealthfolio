@@ -256,6 +256,13 @@ export {
   saveAccountEnvelope,
   saveEnvelopeRuleSet,
 } from "../shared/envelopes";
+export {
+  getAssetOngoingCharges,
+  getEnvelopeFiscalOverview,
+  readProviderOngoingCharges,
+  saveAssetOngoingCharges,
+  saveEnvelopeFiscalSettings,
+} from "../shared/envelopes-fiscal";
 
 // Exchange Rates Commands
 export {

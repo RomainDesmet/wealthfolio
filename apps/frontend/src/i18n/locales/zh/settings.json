@@ -1961,7 +1961,7 @@
     "rules": {
       "open": "年度规则",
       "title": "年度规则",
-      "description": "按日期设定的上限和持有年限节点。每个日期从当天起适用，直到下一个日期。",
+      "description": "按日期设定的上限、持有年限节点和税率。每个日期从当天起适用，直到下一个日期。",
       "effective_from": "生效日期",
       "in_force": "生效中",
       "new_date": "新日期",
@@ -1970,7 +1970,14 @@
         "DEPOSIT_CEILING": "存入上限",
         "COMBINED_DEPOSIT_CEILING": "PEA + PEA-PME 共同上限",
         "BALANCE_CEILING": "余额上限",
-        "MILESTONE_YEARS": "持有年限节点"
+        "MILESTONE_YEARS": "持有年限节点",
+        "INCOME_TAX_PCT": "所得税税率",
+        "SOCIAL_CHARGES_PCT": "社会税费税率",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "节点后的所得税税率",
+        "YEARLY_ALLOWANCE_SINGLE": "年度免征额（单身）",
+        "YEARLY_ALLOWANCE_COUPLE": "年度免征额（夫妻）",
+        "REDUCED_RATE_PREMIUMS_CEILING": "适用优惠税率的保费上限",
+        "YEARLY_SALES_EXEMPTION": "每年免税出售额上限"
       },
       "value": "数值",
       "years_unit": "年",
@@ -1987,13 +1994,152 @@
       "save_failed": "无法保存规则。",
       "delete_date": "删除此日期",
       "deleted": "已删除此日期的规则。",
-      "delete_failed": "无法删除此日期的规则。"
+      "delete_failed": "无法删除此日期的规则。",
+      "invalid_rate": "请输入 0 到 100 之间的税率。"
     },
     "card": {
       "title": "账户类型",
       "none": "无账户类型",
       "edit": "编辑账户类型",
       "open_settings": "打开账户类型设置"
+    },
+    "ongoing_charges": {
+      "title": "持续费用（TER）",
+      "per_year": "每年 {{rate}}",
+      "unknown": "未知",
+      "source": {
+        "USER": "手动输入",
+        "PROVIDER": "数据源"
+      },
+      "edit": "编辑持续费用",
+      "unit": "% / 年",
+      "invalid": "请输入 0 到 20 % 之间的费率。",
+      "save": "保存",
+      "cancel": "取消",
+      "use_provider": "使用数据源的 {{rate}}",
+      "clear": "清除",
+      "save_failed": "无法保存持续费用。",
+      "cost_on_position": "按您的持仓，每年约为：",
+      "provider_says": "数据源给出 {{rate}}。",
+      "hint": "每年从基金净值中扣除。用于 洞察 › 账户类型。"
+    },
+    "fiscal": {
+      "load_failed": "无法加载税费估算。",
+      "empty_title": "尚未设置账户类型",
+      "empty_description": "为每个账户设置类型（PEA、人寿保险、livret…），即可查看其潜在税负和费用成本。",
+      "open_settings": "打开账户类型设置",
+      "summary": {
+        "latent_tax": "潜在税负",
+        "latent_tax_hint": "假如今天全部取出",
+        "net_after_tax": "税后净额",
+        "net_after_tax_hint": "总额 <value></value>",
+        "yearly_fees": "每年费用",
+        "yearly_fees_hint": "占价值的 {{rate}}",
+        "fee_cost": "{{years}} 年内费用的代价",
+        "fee_cost_hint": "假设年总回报率为 {{rate}}，与无费用相比"
+      },
+      "controls": {
+        "assumed_return": "假设总回报率",
+        "per_year_assumption": "% / 年（假设，并非预测）",
+        "horizon": "期限",
+        "years": "{{years}} 年",
+        "household": "家庭",
+        "household_hint": "人寿保险满 8 年后的免征额取决于此（单身或夫妻合并申报），并由家庭所有保单共享。",
+        "single": "单身",
+        "couple": "夫妻"
+      },
+      "no_envelope": "未设置类型",
+      "group_totals": "<value></value> · 潜在税负 <tax></tax> · 费用 <fees></fees>/年",
+      "columns": {
+        "account": "账户",
+        "value": "价值",
+        "gain": "收益",
+        "latent_tax": "潜在税负",
+        "net_after_tax": "税后净额",
+        "yearly_fees": "费用/年",
+        "fee_cost": "{{years}} 年费用"
+      },
+      "breakdown": {
+        "gain": "应税收益",
+        "allowance": "免征额",
+        "income_tax": "所得税 {{rate}}",
+        "social_charges": "社会税费 {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "基金持续费用",
+        "management": "管理费",
+        "custody": "托管费",
+        "deposit_last_year": "过去一年存入的手续费",
+        "cost_over": "{{years}} 年成本"
+      },
+      "milestone": {
+        "decrease": "{{duration}}后，潜在税负将减少 <amount></amount>",
+        "no_change": "下一个节点在{{duration}}后：潜在税负不变"
+      },
+      "at_exit": "退出时",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "开户日期未知：按节点之前计算。",
+        "CLOSURE_BEFORE_MILESTONE": "在节点之前取款会关闭该计划，收益需缴纳所得税。",
+        "ALLOWANCE_SHARED": "家庭年度免征额由满 8 年的人寿保险合同共享。",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "保费超过优惠税率上限：部分收益按全额税率计税。",
+        "FONDS_EUROS_CHARGED_YEARLY": "欧元基金的社会税费每年征收：其中一部分可能已经缴纳。",
+        "BASIS_UNKNOWN": "存入金额未知：无法计算收益。",
+        "TAXED_EACH_YEAR": "利息每年计税：取款时无需再缴。",
+        "EXEMPT": "免缴所得税和社会税费。",
+        "AT_EXIT_NOT_COMPUTED": "PER：退出时按所作选择计税（已抵扣的存入、年金或一次性领取）；此处不做估算。",
+        "WITHIN_SALES_EXEMPTION": "加密资产出售额在年度免税额度之内。",
+        "GLOBAL_PORTFOLIO_GAIN": "加密资产：收益按整个投资组合计算，即价值减去总购入成本。",
+        "ONLY_UNREALIZED_LEFT": "仅计未实现收益：股息和过往出售已在当年计税。",
+        "NO_GAIN": "没有收益：无需计税。",
+        "RULES_MISSING": "该日期下此账户类型没有税务规则。"
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "部分基金的持续费用未知：按 0 计算。可在资产页面填写。",
+        "NO_ENVELOPE_FEES": "未填写账户类型费用。",
+        "DEPOSIT_FEES_NOT_PROJECTED": "存入手续费取决于未来的存入：未计入预测。",
+        "ARBITRATION_NOT_COUNTED": "转换费用未计入。"
+      },
+      "account_notes": {
+        "NO_VALUATION": "尚无估值。",
+        "CONVERSION_MISSING": "缺少兑欧元汇率：未计入。",
+        "HOLDINGS_TRACKED": "按持仓跟踪的账户：存入金额未知。",
+        "POSITIONS_UNAVAILABLE": "持仓不可用：基金费用未计入。"
+      },
+      "compare": {
+        "title": "各账户费用",
+        "description": "年度费用占各账户价值的比例。",
+        "none": "尚无已填写或已知的费用。",
+        "row": "{{rate}} · <amount></amount>/年"
+      },
+      "lines": {
+        "title": "费用最高的持仓",
+        "description": "每年持续费用最高的基金，其次是费用仍未知的基金。",
+        "none": "没有基金持仓。",
+        "per_year": "/年",
+        "unknown": "费用未知：请填写"
+      },
+      "disclaimer": "估算，不考虑个人情况。",
+      "method": {
+        "gain": "潜在税负：假如今天清空每个账户所需缴纳的税。收益 = 当前价值减去净存入；证券账户或加密资产则为持仓的未实现收益。",
+        "fees": "费用：基金持续费用加上账户的管理费和托管费，按当前价值计算。预测按假设总回报率复利计算，分别计入和不计入这些费用。"
+      },
+      "rules_of": "自 {{date}} 起生效的规则。",
+      "open_rules": "查看或编辑规则",
+      "sources": "官方来源（{{total}}）",
+      "card": {
+        "title": "税费",
+        "open_tab": "详情",
+        "fees": "费用",
+        "fee_cost": "{{years}} 年："
+      },
+      "net_worth": {
+        "before": "税前",
+        "after": "扣除潜在税负后",
+        "label": "扣除潜在税负前后的净资产",
+        "minus": "已扣除潜在税负：",
+        "what": "潜在税负？",
+        "tooltip": "假如今天清空每个账户所需缴纳的税，仅按当前价值计算。估算，不考虑个人情况；详情见 洞察 › 账户类型。"
+      }
     }
   }
 }

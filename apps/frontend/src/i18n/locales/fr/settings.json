@@ -2048,7 +2048,7 @@
     "rules": {
       "open": "Règles de l'année",
       "title": "Règles de l'année",
-      "description": "Plafonds et paliers d'ancienneté, par date. Chaque date s'applique à partir de ce jour jusqu'à la suivante.",
+      "description": "Plafonds, paliers d'ancienneté et taux d'imposition, par date. Chaque date s'applique à partir de ce jour jusqu'à la suivante.",
       "effective_from": "En vigueur à partir du",
       "in_force": "En vigueur",
       "new_date": "Nouvelle date",
@@ -2057,7 +2057,14 @@
         "DEPOSIT_CEILING": "Plafond de versements",
         "COMBINED_DEPOSIT_CEILING": "Plafond commun PEA + PEA-PME",
         "BALANCE_CEILING": "Plafond de solde",
-        "MILESTONE_YEARS": "Palier d'ancienneté"
+        "MILESTONE_YEARS": "Palier d'ancienneté",
+        "INCOME_TAX_PCT": "Taux d'impôt sur le revenu",
+        "SOCIAL_CHARGES_PCT": "Taux des prélèvements sociaux",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "Taux d'impôt après le palier",
+        "YEARLY_ALLOWANCE_SINGLE": "Abattement annuel, personne seule",
+        "YEARLY_ALLOWANCE_COUPLE": "Abattement annuel, couple",
+        "REDUCED_RATE_PREMIUMS_CEILING": "Primes au taux réduit, jusqu'à",
+        "YEARLY_SALES_EXEMPTION": "Cessions exonérées par an, jusqu'à"
       },
       "value": "Valeur",
       "years_unit": "ans",
@@ -2074,13 +2081,152 @@
       "save_failed": "Impossible d'enregistrer les règles.",
       "delete_date": "Supprimer cette date",
       "deleted": "Règles de cette date supprimées.",
-      "delete_failed": "Impossible de supprimer les règles de cette date."
+      "delete_failed": "Impossible de supprimer les règles de cette date.",
+      "invalid_rate": "Saisissez un taux entre 0 et 100."
     },
     "card": {
       "title": "Enveloppe",
       "none": "Aucune enveloppe",
       "edit": "Modifier l'enveloppe",
       "open_settings": "Ouvrir les réglages Enveloppes"
+    },
+    "ongoing_charges": {
+      "title": "Frais courants (TER)",
+      "per_year": "{{rate}} par an",
+      "unknown": "Non renseignés",
+      "source": {
+        "USER": "saisi",
+        "PROVIDER": "fournisseur"
+      },
+      "edit": "Modifier les frais courants",
+      "unit": "% par an",
+      "invalid": "Saisissez un taux entre 0 et 20 %.",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "use_provider": "Reprendre les {{rate}} du fournisseur",
+      "clear": "Effacer",
+      "save_failed": "Impossible d'enregistrer les frais courants.",
+      "cost_on_position": "Sur votre position, environ par an :",
+      "provider_says": "Le fournisseur indique {{rate}}.",
+      "hint": "Prélevés chaque année sur la valeur du fonds. Repris dans Analyses › Enveloppes."
+    },
+    "fiscal": {
+      "load_failed": "Impossible de charger les estimations d'impôt et de frais.",
+      "empty_title": "Aucune enveloppe pour l'instant",
+      "empty_description": "Indiquez l'enveloppe de chaque compte (PEA, assurance-vie, livret…) pour voir son impôt latent et ce que coûtent ses frais.",
+      "open_settings": "Ouvrir les réglages des enveloppes",
+      "summary": {
+        "latent_tax": "Impôt latent",
+        "latent_tax_hint": "Si tout était retiré aujourd'hui",
+        "net_after_tax": "Net après impôt",
+        "net_after_tax_hint": "Sur <value></value>",
+        "yearly_fees": "Frais par an",
+        "yearly_fees_hint": "{{rate}} de la valeur",
+        "fee_cost": "Ce que les frais coûtent sur {{years}} ans",
+        "fee_cost_hint": "Avec un rendement brut supposé de {{rate}} par an, par rapport à l'absence de frais"
+      },
+      "controls": {
+        "assumed_return": "Rendement brut supposé",
+        "per_year_assumption": "% par an (une hypothèse, pas une prévision)",
+        "horizon": "Sur",
+        "years": "{{years}} ans",
+        "household": "Foyer",
+        "household_hint": "L'abattement de l'assurance-vie après 8 ans en dépend (personne seule ou couple soumis à imposition commune). Il est partagé entre tous les contrats du foyer.",
+        "single": "Seul",
+        "couple": "Couple"
+      },
+      "no_envelope": "Sans enveloppe",
+      "group_totals": "<value></value> · impôt latent <tax></tax> · frais <fees></fees>/an",
+      "columns": {
+        "account": "Compte",
+        "value": "Valeur",
+        "gain": "Plus-value",
+        "latent_tax": "Impôt latent",
+        "net_after_tax": "Net après impôt",
+        "yearly_fees": "Frais/an",
+        "fee_cost": "Frais sur {{years}} ans"
+      },
+      "breakdown": {
+        "gain": "Plus-value imposable",
+        "allowance": "Abattement",
+        "income_tax": "Impôt sur le revenu {{rate}}",
+        "social_charges": "Prélèvements sociaux {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "Frais courants des fonds",
+        "management": "Frais de gestion",
+        "custody": "Droits de garde",
+        "deposit_last_year": "Frais sur les versements de l'an dernier",
+        "cost_over": "Coût sur {{years}} ans"
+      },
+      "milestone": {
+        "decrease": "Dans {{duration}}, l'impôt latent baisserait de <amount></amount>",
+        "no_change": "Prochain palier dans {{duration}} : l'impôt latent ne changerait pas"
+      },
+      "at_exit": "À la sortie",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "Date d'ouverture inconnue : comptée comme avant le palier.",
+        "CLOSURE_BEFORE_MILESTONE": "Avant le palier, un retrait clôt le plan et la plus-value supporte l'impôt sur le revenu.",
+        "ALLOWANCE_SHARED": "L'abattement annuel du foyer est partagé entre les contrats d'assurance-vie de plus de 8 ans.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "Primes au-delà du plafond du taux réduit : une part de la plus-value prend le taux plein.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Les prélèvements sociaux du fonds en euros sont pris chaque année : une partie est peut-être déjà payée.",
+        "BASIS_UNKNOWN": "Versements inconnus : la plus-value ne peut pas être calculée.",
+        "TAXED_EACH_YEAR": "Les intérêts sont imposés chaque année : rien de plus n'est dû au retrait.",
+        "EXEMPT": "Exonéré d'impôt sur le revenu et de prélèvements sociaux.",
+        "AT_EXIT_NOT_COMPUTED": "PER : imposé à la sortie selon les choix faits (versements déduits, rente ou capital) ; non estimé ici.",
+        "WITHIN_SALES_EXEMPTION": "Les cessions de crypto-actifs restent sous le seuil annuel d'exonération.",
+        "GLOBAL_PORTFOLIO_GAIN": "Crypto-actifs : la plus-value est celle du portefeuille entier, valeur moins prix total d'acquisition.",
+        "ONLY_UNREALIZED_LEFT": "Seule la plus-value latente : dividendes et ventes passées ont été imposés dans leur année.",
+        "NO_GAIN": "Pas de plus-value : rien à imposer.",
+        "RULES_MISSING": "Aucune règle fiscale pour cette enveloppe à cette date."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "Les frais courants de certains fonds sont inconnus : ils comptent pour 0. Saisissez-les sur la fiche de l'actif.",
+        "NO_ENVELOPE_FEES": "Aucun frais d'enveloppe saisi.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "Les frais sur versements dépendent des versements à venir : non projetés.",
+        "ARBITRATION_NOT_COUNTED": "Les frais d'arbitrage ne sont pas comptés."
+      },
+      "account_notes": {
+        "NO_VALUATION": "Pas encore de valorisation.",
+        "CONVERSION_MISSING": "Pas de taux de change vers l'euro : non compté.",
+        "HOLDINGS_TRACKED": "Compte suivi par positions : versements inconnus.",
+        "POSITIONS_UNAVAILABLE": "Positions indisponibles : frais des fonds non comptés."
+      },
+      "compare": {
+        "title": "Frais par compte",
+        "description": "Frais annuels rapportés à la valeur de chaque compte.",
+        "none": "Aucun frais saisi ou connu pour l'instant.",
+        "row": "{{rate}} · <amount></amount>/an"
+      },
+      "lines": {
+        "title": "Lignes les plus coûteuses",
+        "description": "Les fonds dont les frais courants coûtent le plus chaque année, puis ceux encore inconnus.",
+        "none": "Aucune ligne de fonds.",
+        "per_year": "/an",
+        "unknown": "Frais inconnus : à saisir"
+      },
+      "disclaimer": "Estimation, hors situation personnelle.",
+      "method": {
+        "gain": "Impôt latent : ce qui serait dû si chaque compte était vidé aujourd'hui. Plus-value = valeur actuelle moins versements nets ; pour un compte-titres ou des crypto-actifs, la plus-value latente des positions.",
+        "fees": "Frais : frais courants des fonds, plus frais de gestion et droits de garde de l'enveloppe, sur la valeur actuelle. La projection capitalise le rendement brut supposé, avec et sans ces frais."
+      },
+      "rules_of": "Règles en vigueur depuis le {{date}}.",
+      "open_rules": "Voir ou modifier les règles",
+      "sources": "Sources officielles ({{total}})",
+      "card": {
+        "title": "Fiscalité et frais",
+        "open_tab": "Détails",
+        "fees": "Frais",
+        "fee_cost": "sur {{years}} ans :"
+      },
+      "net_worth": {
+        "before": "Avant impôt",
+        "after": "Après impôt latent",
+        "label": "Valeur nette avant ou après impôt latent",
+        "minus": "Impôt latent déduit :",
+        "what": "Impôt latent ?",
+        "tooltip": "L'impôt qui serait dû si chaque compte était vidé aujourd'hui, sur les valeurs actuelles seulement. Estimation, hors situation personnelle ; détails dans Analyses › Enveloppes."
+      }
     }
   }
 }

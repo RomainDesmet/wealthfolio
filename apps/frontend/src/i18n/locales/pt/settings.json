@@ -2048,7 +2048,7 @@
     "rules": {
       "open": "Regras do ano",
       "title": "Regras do ano",
-      "description": "Limites e marcos de antiguidade por data. Cada data aplica-se desse dia até à seguinte.",
+      "description": "Limites, marcos de antiguidade e taxas de imposto por data. Cada data aplica-se desse dia até à seguinte.",
       "effective_from": "Em vigor desde",
       "in_force": "Em vigor",
       "new_date": "Nova data",
@@ -2057,7 +2057,14 @@
         "DEPOSIT_CEILING": "Limite de entregas",
         "COMBINED_DEPOSIT_CEILING": "Limite conjunto PEA + PEA-PME",
         "BALANCE_CEILING": "Limite de saldo",
-        "MILESTONE_YEARS": "Marco de antiguidade"
+        "MILESTONE_YEARS": "Marco de antiguidade",
+        "INCOME_TAX_PCT": "Taxa de imposto sobre o rendimento",
+        "SOCIAL_CHARGES_PCT": "Taxa das contribuições sociais",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "Taxa de imposto após o marco",
+        "YEARLY_ALLOWANCE_SINGLE": "Dedução anual, pessoa só",
+        "YEARLY_ALLOWANCE_COUPLE": "Dedução anual, casal",
+        "REDUCED_RATE_PREMIUMS_CEILING": "Prémios à taxa reduzida, até",
+        "YEARLY_SALES_EXEMPTION": "Vendas isentas por ano, até"
       },
       "value": "Valor",
       "years_unit": "anos",
@@ -2074,13 +2081,152 @@
       "save_failed": "Não foi possível guardar as regras.",
       "delete_date": "Eliminar esta data",
       "deleted": "Regras desta data eliminadas.",
-      "delete_failed": "Não foi possível eliminar as regras desta data."
+      "delete_failed": "Não foi possível eliminar as regras desta data.",
+      "invalid_rate": "Introduza uma taxa entre 0 e 100."
     },
     "card": {
       "title": "Envelope",
       "none": "Sem envelope",
       "edit": "Editar o envelope",
       "open_settings": "Abrir as definições de Envelopes"
+    },
+    "ongoing_charges": {
+      "title": "Encargos correntes (TER)",
+      "per_year": "{{rate}} por ano",
+      "unknown": "Desconhecidos",
+      "source": {
+        "USER": "introduzido",
+        "PROVIDER": "fornecedor"
+      },
+      "edit": "Editar os encargos correntes",
+      "unit": "% por ano",
+      "invalid": "Introduza uma taxa entre 0 e 20 %.",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "use_provider": "Usar os {{rate}} do fornecedor",
+      "clear": "Limpar",
+      "save_failed": "Não foi possível guardar os encargos correntes.",
+      "cost_on_position": "Na sua posição, cerca de por ano:",
+      "provider_says": "O fornecedor indica {{rate}}.",
+      "hint": "Retirados todos os anos do valor do fundo. Usados em Análises › Envelopes."
+    },
+    "fiscal": {
+      "load_failed": "Não foi possível carregar as estimativas de impostos e encargos.",
+      "empty_title": "Ainda sem envelopes",
+      "empty_description": "Indique o envelope de cada conta (PEA, seguro de vida, livret…) para ver o imposto latente e quanto custam os encargos.",
+      "open_settings": "Abrir as definições de envelopes",
+      "summary": {
+        "latent_tax": "Imposto latente",
+        "latent_tax_hint": "Se tudo fosse levantado hoje",
+        "net_after_tax": "Líquido após imposto",
+        "net_after_tax_hint": "Sobre <value></value>",
+        "yearly_fees": "Encargos por ano",
+        "yearly_fees_hint": "{{rate}} do valor",
+        "fee_cost": "Quanto custam os encargos em {{years}} anos",
+        "fee_cost_hint": "Com uma rentabilidade bruta suposta de {{rate}} por ano, face a não ter encargos"
+      },
+      "controls": {
+        "assumed_return": "Rentabilidade bruta suposta",
+        "per_year_assumption": "% por ano (uma hipótese, não uma previsão)",
+        "horizon": "Em",
+        "years": "{{years}} anos",
+        "household": "Agregado",
+        "household_hint": "Disso depende a dedução do seguro de vida após 8 anos (pessoa só ou casal com tributação conjunta). É repartida por todos os contratos do agregado.",
+        "single": "Só",
+        "couple": "Casal"
+      },
+      "no_envelope": "Sem envelope",
+      "group_totals": "<value></value> · imposto latente <tax></tax> · encargos <fees></fees>/ano",
+      "columns": {
+        "account": "Conta",
+        "value": "Valor",
+        "gain": "Mais-valia",
+        "latent_tax": "Imposto latente",
+        "net_after_tax": "Líquido após imposto",
+        "yearly_fees": "Encargos/ano",
+        "fee_cost": "Encargos em {{years}} anos"
+      },
+      "breakdown": {
+        "gain": "Mais-valia tributável",
+        "allowance": "Dedução",
+        "income_tax": "Imposto sobre o rendimento {{rate}}",
+        "social_charges": "Contribuições sociais {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "Encargos correntes dos fundos",
+        "management": "Comissões de gestão",
+        "custody": "Comissões de custódia",
+        "deposit_last_year": "Comissões sobre as entregas do último ano",
+        "cost_over": "Custo em {{years}} anos"
+      },
+      "milestone": {
+        "decrease": "Daqui a {{duration}}, o imposto latente baixaria <amount></amount>",
+        "no_change": "Próximo marco daqui a {{duration}}: o imposto latente não mudaria"
+      },
+      "at_exit": "No resgate",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "Data de abertura desconhecida: contada como antes do marco.",
+        "CLOSURE_BEFORE_MILESTONE": "Antes do marco, um levantamento encerra o plano e a mais-valia suporta o imposto sobre o rendimento.",
+        "ALLOWANCE_SHARED": "A dedução anual do agregado é repartida pelos seguros de vida com mais de 8 anos.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "Prémios acima do limite da taxa reduzida: parte da mais-valia fica à taxa plena.",
+        "FONDS_EUROS_CHARGED_YEARLY": "As contribuições sociais do fundo em euros são cobradas todos os anos: parte pode já estar paga.",
+        "BASIS_UNKNOWN": "Entregas desconhecidas: não é possível calcular a mais-valia.",
+        "TAXED_EACH_YEAR": "Os juros são tributados todos os anos: nada mais é devido no levantamento.",
+        "EXEMPT": "Isento de imposto sobre o rendimento e de contribuições sociais.",
+        "AT_EXIT_NOT_COMPUTED": "PER: tributado no resgate conforme as escolhas (entregas deduzidas, renda ou capital); não estimado aqui.",
+        "WITHIN_SALES_EXEMPTION": "As vendas de criptoativos ficam dentro do montante isento anual.",
+        "GLOBAL_PORTFOLIO_GAIN": "Cripto: a mais-valia é a de toda a carteira, valor menos preço total de aquisição.",
+        "ONLY_UNREALIZED_LEFT": "Apenas a mais-valia latente: dividendos e vendas passadas foram tributados no seu ano.",
+        "NO_GAIN": "Sem mais-valia: nada a tributar.",
+        "RULES_MISSING": "Nenhuma regra fiscal para este envelope nesta data."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "Os encargos correntes de alguns fundos são desconhecidos: contam como 0. Introduza-os na página do ativo.",
+        "NO_ENVELOPE_FEES": "Nenhuma comissão do envelope introduzida.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "As comissões sobre entregas dependem das entregas futuras: não projetadas.",
+        "ARBITRATION_NOT_COUNTED": "As comissões de transferência não são contadas."
+      },
+      "account_notes": {
+        "NO_VALUATION": "Ainda sem avaliação.",
+        "CONVERSION_MISSING": "Sem taxa de câmbio para o euro: não contada.",
+        "HOLDINGS_TRACKED": "Conta seguida por posições: entregas desconhecidas.",
+        "POSITIONS_UNAVAILABLE": "Posições indisponíveis: encargos dos fundos não contados."
+      },
+      "compare": {
+        "title": "Encargos por conta",
+        "description": "Encargos anuais em proporção ao valor de cada conta.",
+        "none": "Ainda não há encargos introduzidos ou conhecidos.",
+        "row": "{{rate}} · <amount></amount>/ano"
+      },
+      "lines": {
+        "title": "Linhas mais caras",
+        "description": "Os fundos cujos encargos correntes custam mais por ano, depois os ainda desconhecidos.",
+        "none": "Nenhuma linha de fundos.",
+        "per_year": "/ano",
+        "unknown": "Encargos desconhecidos: introduza-os"
+      },
+      "disclaimer": "Estimativa, sem considerar a situação pessoal.",
+      "method": {
+        "gain": "Imposto latente: o que seria devido se cada conta fosse esvaziada hoje. Mais-valia = valor atual menos entregas líquidas; numa conta de títulos ou em cripto, a mais-valia latente das posições.",
+        "fees": "Encargos: encargos correntes dos fundos mais comissões de gestão e custódia do envelope, sobre o valor atual. A projeção capitaliza a rentabilidade bruta suposta, com e sem estes encargos."
+      },
+      "rules_of": "Regras em vigor desde {{date}}.",
+      "open_rules": "Ver ou editar as regras",
+      "sources": "Fontes oficiais ({{total}})",
+      "card": {
+        "title": "Fiscalidade e encargos",
+        "open_tab": "Detalhes",
+        "fees": "Encargos",
+        "fee_cost": "em {{years}} anos:"
+      },
+      "net_worth": {
+        "before": "Antes de impostos",
+        "after": "Após imposto latente",
+        "label": "Património líquido antes ou após o imposto latente",
+        "minus": "Imposto latente deduzido:",
+        "what": "Imposto latente?",
+        "tooltip": "O imposto que seria devido se cada conta fosse esvaziada hoje, apenas sobre os valores atuais. Estimativa sem situação pessoal; detalhes em Análises › Envelopes."
+      }
     }
   }
 }

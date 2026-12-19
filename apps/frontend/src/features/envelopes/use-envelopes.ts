@@ -42,7 +42,12 @@ export function useEnvelopeRules() {
 /** Saving or removing an envelope refreshes every envelope view (list and cards). */
 export function useEnvelopeMutations() {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKeys.ACCOUNT_ENVELOPES] });
+  // Latent tax and fees read the envelopes too.
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.ACCOUNT_ENVELOPES] }),
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.ENVELOPE_FISCAL] }),
+    ]);
   const save = useMutation({
     mutationFn: ({ accountId, facts }: { accountId: string; facts: EnvelopeFacts }) =>
       saveAccountEnvelope(accountId, facts),
@@ -60,7 +65,10 @@ export function useEnvelopeRuleMutations() {
   const queryClient = useQueryClient();
   const refresh = (rules: EnvelopeRule[]) => {
     queryClient.setQueryData([QueryKeys.ENVELOPE_RULES], rules);
-    return queryClient.invalidateQueries({ queryKey: [QueryKeys.ACCOUNT_ENVELOPES] });
+    return Promise.all([
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.ACCOUNT_ENVELOPES] }),
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.ENVELOPE_FISCAL] }),
+    ]);
   };
   const save = useMutation({
     mutationFn: (set: EnvelopeRuleSet) => saveEnvelopeRuleSet(set),

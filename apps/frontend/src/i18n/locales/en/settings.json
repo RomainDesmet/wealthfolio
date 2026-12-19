@@ -1992,7 +1992,7 @@
     "rules": {
       "open": "Rules of the year",
       "title": "Rules of the year",
-      "description": "Ceilings and seniority milestones, by date. Each date applies from that day until the next one.",
+      "description": "Ceilings, seniority milestones and tax rates, by date. Each date applies from that day until the next one.",
       "effective_from": "In force from",
       "in_force": "In force",
       "new_date": "New date",
@@ -2001,7 +2001,14 @@
         "DEPOSIT_CEILING": "Payments ceiling",
         "COMBINED_DEPOSIT_CEILING": "Combined PEA + PEA-PME ceiling",
         "BALANCE_CEILING": "Balance ceiling",
-        "MILESTONE_YEARS": "Seniority milestone"
+        "MILESTONE_YEARS": "Seniority milestone",
+        "INCOME_TAX_PCT": "Income tax rate",
+        "SOCIAL_CHARGES_PCT": "Social charges rate",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "Income tax rate after the milestone",
+        "YEARLY_ALLOWANCE_SINGLE": "Yearly allowance, single person",
+        "YEARLY_ALLOWANCE_COUPLE": "Yearly allowance, couple",
+        "REDUCED_RATE_PREMIUMS_CEILING": "Premiums at the reduced rate, up to",
+        "YEARLY_SALES_EXEMPTION": "Sales exempt each year, up to"
       },
       "value": "Value",
       "years_unit": "years",
@@ -2018,13 +2025,152 @@
       "save_failed": "The rules could not be saved.",
       "delete_date": "Delete this date",
       "deleted": "Rules of this date deleted.",
-      "delete_failed": "The rules of this date could not be deleted."
+      "delete_failed": "The rules of this date could not be deleted.",
+      "invalid_rate": "Enter a rate between 0 and 100."
     },
     "card": {
       "title": "Envelope",
       "none": "No envelope",
       "edit": "Edit the envelope",
       "open_settings": "Open the Envelopes settings"
+    },
+    "ongoing_charges": {
+      "title": "Ongoing charges (TER)",
+      "per_year": "{{rate}} per year",
+      "unknown": "Not known",
+      "source": {
+        "USER": "entered",
+        "PROVIDER": "provider"
+      },
+      "edit": "Edit the ongoing charges",
+      "unit": "% per year",
+      "invalid": "Enter a rate between 0 and 20 %.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "use_provider": "Use the provider's {{rate}}",
+      "clear": "Clear",
+      "save_failed": "Could not save the ongoing charges.",
+      "cost_on_position": "On your position, about this much a year:",
+      "provider_says": "The provider gives {{rate}}.",
+      "hint": "Taken out of the fund's value each year. Used by Insights › Envelopes."
+    },
+    "fiscal": {
+      "load_failed": "Could not load the tax and fee estimates.",
+      "empty_title": "No envelope yet",
+      "empty_description": "Set each account's envelope (PEA, life insurance, livret…) to see its latent tax and what its fees cost.",
+      "open_settings": "Open the Envelopes settings",
+      "summary": {
+        "latent_tax": "Latent tax",
+        "latent_tax_hint": "If everything were withdrawn today",
+        "net_after_tax": "Net after tax",
+        "net_after_tax_hint": "Out of <value></value>",
+        "yearly_fees": "Fees per year",
+        "yearly_fees_hint": "{{rate}} of the value",
+        "fee_cost": "What fees cost over {{years}} years",
+        "fee_cost_hint": "At an assumed gross return of {{rate}} a year, compared with no fees"
+      },
+      "controls": {
+        "assumed_return": "Assumed gross return",
+        "per_year_assumption": "% a year (an assumption, not a forecast)",
+        "horizon": "Over",
+        "years": "{{years}} years",
+        "household": "Household",
+        "household_hint": "The life-insurance allowance after 8 years depends on it (single person or couple filing jointly). It is shared by all the household's contracts.",
+        "single": "Single",
+        "couple": "Couple"
+      },
+      "no_envelope": "Without envelope",
+      "group_totals": "<value></value> · latent tax <tax></tax> · fees <fees></fees>/yr",
+      "columns": {
+        "account": "Account",
+        "value": "Value",
+        "gain": "Gain",
+        "latent_tax": "Latent tax",
+        "net_after_tax": "Net after tax",
+        "yearly_fees": "Fees/yr",
+        "fee_cost": "Fees over {{years}} yrs"
+      },
+      "breakdown": {
+        "gain": "Taxable gain",
+        "allowance": "Allowance",
+        "income_tax": "Income tax {{rate}}",
+        "social_charges": "Social charges {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "Funds' ongoing charges",
+        "management": "Management fees",
+        "custody": "Custody fees",
+        "deposit_last_year": "Fees on last year's payments",
+        "cost_over": "Cost over {{years}} years"
+      },
+      "milestone": {
+        "decrease": "In {{duration}}, the latent tax would fall by <amount></amount>",
+        "no_change": "Next milestone in {{duration}}: no change to the latent tax"
+      },
+      "at_exit": "At exit",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "Opening date unknown: counted as before the milestone.",
+        "CLOSURE_BEFORE_MILESTONE": "Before the milestone, a withdrawal closes the plan and the gain bears income tax.",
+        "ALLOWANCE_SHARED": "The household's yearly allowance is shared among the life-insurance contracts past 8 years.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "Premiums above the reduced-rate ceiling: part of the gain takes the full rate.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Social charges on euro funds are taken every year: part of them may already be paid.",
+        "BASIS_UNKNOWN": "Payments unknown: the gain cannot be computed.",
+        "TAXED_EACH_YEAR": "Interest is taxed every year: nothing more is due on withdrawal.",
+        "EXEMPT": "Exempt from income tax and social charges.",
+        "AT_EXIT_NOT_COMPUTED": "PER: taxed at exit depending on choices (deducted payments, annuity or lump sum); not estimated here.",
+        "WITHIN_SALES_EXEMPTION": "Crypto sales stay within the yearly exempt amount.",
+        "GLOBAL_PORTFOLIO_GAIN": "Crypto: the gain is the whole portfolio's, value minus total purchase price.",
+        "ONLY_UNREALIZED_LEFT": "Only the unrealised gain: dividends and past sales were taxed in their year.",
+        "NO_GAIN": "No gain: nothing to tax.",
+        "RULES_MISSING": "No tax rule for this envelope at this date."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "Some funds' ongoing charges are unknown: they count as 0. Enter them on the asset page.",
+        "NO_ENVELOPE_FEES": "No envelope fees entered.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "Fees on payments depend on future payments: not projected.",
+        "ARBITRATION_NOT_COUNTED": "Switching fees are not counted."
+      },
+      "account_notes": {
+        "NO_VALUATION": "No valuation yet.",
+        "CONVERSION_MISSING": "No exchange rate to euros: not counted.",
+        "HOLDINGS_TRACKED": "Holdings-tracked account: payments unknown.",
+        "POSITIONS_UNAVAILABLE": "Positions unavailable: fund charges not counted."
+      },
+      "compare": {
+        "title": "Fees by account",
+        "description": "Yearly fees as a share of each account's value.",
+        "none": "No fees entered or known yet.",
+        "row": "{{rate}} · <amount></amount>/yr"
+      },
+      "lines": {
+        "title": "Costliest lines",
+        "description": "Funds whose ongoing charges cost the most each year, then those still unknown.",
+        "none": "No fund lines.",
+        "per_year": "/yr",
+        "unknown": "Charges unknown: enter them"
+      },
+      "disclaimer": "Estimate, outside any personal situation.",
+      "method": {
+        "gain": "Latent tax: what would be due if each account were emptied today. Gain = current value minus net payments; for a securities account or crypto, the positions' unrealised gain.",
+        "fees": "Fees: funds' ongoing charges plus the envelope's management and custody fees, on today's value. The projection compounds the assumed gross return, with and without these fees."
+      },
+      "rules_of": "Rules in force from {{date}}.",
+      "open_rules": "See or edit the rules",
+      "sources": "Official sources ({{total}})",
+      "card": {
+        "title": "Tax and fees",
+        "open_tab": "Details",
+        "fees": "Fees",
+        "fee_cost": "over {{years}} years:"
+      },
+      "net_worth": {
+        "before": "Before tax",
+        "after": "After latent tax",
+        "label": "Net worth before or after latent tax",
+        "minus": "Latent tax deducted:",
+        "what": "Latent tax?",
+        "tooltip": "The tax that would be due if every account were emptied today, on current values only. Estimate, outside any personal situation; details in Insights › Envelopes."
+      }
     }
   }
 }
