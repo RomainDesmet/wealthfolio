@@ -97,10 +97,14 @@ async fn migration_seeds_the_rules_and_drops_contribution_limits() {
         value(EnvelopeType::AssuranceVie, EnvelopeRuleKind::MilestoneYears),
         Some(d("8"))
     );
-    assert!(rules.iter().all(|r| r
-        .source_url
-        .as_deref()
-        .is_some_and(|url| url.starts_with("https://www.service-public.gouv.fr/"))));
+    // Ceilings and milestones; the tax rules seeded later are checked with them.
+    assert!(rules
+        .iter()
+        .filter(|r| r.kind.is_ceiling() || r.kind == EnvelopeRuleKind::MilestoneYears)
+        .all(|r| r
+            .source_url
+            .as_deref()
+            .is_some_and(|url| url.starts_with("https://www.service-public.gouv.fr/"))));
     let conn = access.connect_rusqlite().unwrap();
     let limits: i64 = conn
         .query_row(

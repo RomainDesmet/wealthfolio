@@ -186,7 +186,8 @@ pub fn needed_data(inputs: &OverviewInputs<'_>, only: Option<&str>) -> NeededDat
                 EnvelopeRuleKind::BalanceCeiling => {
                     needed.balance_account_ids.push(account.id.clone())
                 }
-                EnvelopeRuleKind::MilestoneYears => {}
+                // Seniority and tax rules read no activity nor balance here.
+                _ => {}
             }
         }
     }
@@ -440,7 +441,7 @@ fn fill(
             }
             fill.remaining = fill.used.map(|used| remaining(rule.value, used));
         }
-        EnvelopeRuleKind::MilestoneYears => return None,
+        _ => return None,
     }
     Some(fill)
 }

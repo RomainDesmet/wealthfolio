@@ -453,6 +453,7 @@ get_asset_taxonomy_assignments
 get_portfolios
 get_net_worth
 get_account_envelopes
+get_envelope_tax_and_fees
 ```
 
 `get_health_status` reads the Health Center's cached status. With
@@ -941,6 +942,15 @@ opening, a rate above 100 %). `commit_account_envelope_change` saves the
 proposal only if the stored envelope still equals the reviewed one. Both need
 `accounts:read` and `accounts:write` and are MCP-only.
 
+`get_envelope_tax_and_fees` (`accounts:read` and `holdings:read`, also in the
+assistant) estimates each active account's latent tax, the tax due if it were
+emptied today, from its gain and the dated tax rules (PEA, assurance-vie with
+the household's allowance, compte-titres and crypto on unrealised gains, livrets
+exempt, CEL, PEL and compte à terme taxed every year, PER explained but not
+computed), its value after that tax, what the next seniority milestone would
+change, and what its fees cost per year and over 10, 20 and 30 years at an
+assumed gross return. Estimates only, out of any personal situation.
+
 The snapshot tools set up a HOLDINGS-mode account, whose holdings come from
 dated snapshots instead of activities. `get_holdings_snapshots`
 (`holdings:read`) lists an account's snapshot dates with their source, or
@@ -1042,7 +1052,8 @@ Read scopes:
 
 ```text
 accounts:read            get_accounts, get_cash_balances, get_portfolios,
-                         get_account_envelopes
+                         get_account_envelopes,
+                         get_envelope_tax_and_fees (with holdings:read)
 holdings:read            get_holdings, get_asset_allocation,
                          get_valuation_history, get_income, get_net_worth,
                          get_asset, get_quote_history,

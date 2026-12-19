@@ -28,6 +28,7 @@ pub mod commit_transaction_categories;
 pub mod create_categorization_rule;
 pub(crate) mod date_bounds;
 pub mod envelopes;
+pub mod envelopes_fiscal;
 pub mod exchange_rates;
 pub mod goals;
 pub mod health;
@@ -81,6 +82,9 @@ pub use categorization_context::{
 pub use envelopes::{
     AccountEnvelopeDto, CommitAccountEnvelopeChange, GetAccountEnvelopes, GetAccountEnvelopesArgs,
     GetAccountEnvelopesOutput, PrepareAccountEnvelopeChange,
+};
+pub use envelopes_fiscal::{
+    GetEnvelopeTaxAndFees, GetEnvelopeTaxAndFeesArgs, GetEnvelopeTaxAndFeesOutput,
 };
 pub use goals::{GetGoals, GetGoalsArgs, GetGoalsOutput, GoalDto};
 pub use health::{GetHealthStatus, GetHealthStatusArgs, GetHealthStatusOutput, HealthIssueDto};
@@ -210,6 +214,7 @@ pub fn v1_read_tools() -> Vec<Arc<dyn AgentTool>> {
         Arc::new(GetPortfolios),
         Arc::new(GetNetWorth),
         Arc::new(GetAccountEnvelopes),
+        Arc::new(GetEnvelopeTaxAndFees),
     ]
 }
 
@@ -459,6 +464,7 @@ mod tests {
                 "get_portfolios",
                 "get_net_worth",
                 "get_account_envelopes",
+                "get_envelope_tax_and_fees",
             ]
         );
     }

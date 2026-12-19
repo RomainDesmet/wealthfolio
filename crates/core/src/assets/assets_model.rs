@@ -674,6 +674,9 @@ pub struct ProviderProfile {
     pub dividend_yield: Option<f64>,
     pub week_52_high: Option<f64>,
     pub week_52_low: Option<f64>,
+    /// A fund's expense ratio, as a fraction per year (`0.0022` is 0,22 %).
+    #[serde(default)]
+    pub expense_ratio: Option<f64>,
 }
 
 /// Input model for creating a new asset.

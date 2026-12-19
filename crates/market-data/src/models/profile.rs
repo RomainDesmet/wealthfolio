@@ -111,6 +111,11 @@ pub struct AssetProfile {
     /// ISIN (International Securities Identification Number)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub isin: Option<String>,
+
+    /// A fund's expense ratio (frais courants), as a fraction per year
+    /// (`0.0022` is 0,22 %).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expense_ratio: Option<f64>,
 }
 
 impl AssetProfile {

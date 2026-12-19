@@ -20,8 +20,8 @@ use crate::schema::{account_envelopes, envelope_rules};
 /// Account envelopes and envelope rules. Envelopes are kept on this device
 /// only: they are not part of device sync.
 pub struct EnvelopeRepository {
-    pool: Arc<Pool<ConnectionManager<SqliteConnection>>>,
-    writer: WriteHandle,
+    pub(super) pool: Arc<Pool<ConnectionManager<SqliteConnection>>>,
+    pub(super) writer: WriteHandle,
 }
 
 impl EnvelopeRepository {

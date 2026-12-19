@@ -18,6 +18,7 @@ pub mod device_enroll_service;
 #[cfg(feature = "device-sync")]
 pub mod device_sync;
 pub mod envelopes;
+pub mod envelopes_fiscal;
 pub mod error;
 pub mod fire;
 pub mod goal;

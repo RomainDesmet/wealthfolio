@@ -5,6 +5,7 @@
 //! - Cryptocurrencies (e.g., BTC-USD)
 //! - Foreign exchange rates (e.g., EURUSD=X)
 
+mod fund_fees;
 mod models;
 
 use std::sync::RwLock;
@@ -701,7 +702,46 @@ impl YahooProvider {
             .next()
             .ok_or_else(|| MarketDataError::SymbolNotFound(symbol.to_string()))?;
 
-        self.map_quote_summary_to_profile(symbol, &result)
+        let mut profile = self.map_quote_summary_to_profile(symbol, &result)?;
+        if matches!(
+            profile.quote_type.as_deref(),
+            Some("ETF") | Some("MUTUALFUND")
+        ) {
+            profile.expense_ratio = self.fetch_expense_ratio(symbol, &crumb).await;
+        }
+        Ok(profile)
+    }
+
+    /// A fund's expense ratio, or `None` on any failure: it never costs the
+    /// rest of the profile.
+    async fn fetch_expense_ratio(&self, symbol: &str, crumb: &CrumbData) -> Option<f64> {
+        let url = format!(
+            "https://query1.finance.yahoo.com/v10/finance/quoteSummary/{}?modules={}&crumb={}",
+            encode(symbol),
+            fund_fees::FUND_MODULES,
+            encode(&crumb.crumb)
+        );
+        let response = wealthfolio_http::client()
+            .get(&url)
+            .header(
+                header::USER_AGENT,
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            )
+            .header(header::COOKIE, &crumb.cookie)
+            .send()
+            .await
+            .map_err(|e| debug!("[YAHOO] Expense ratio request failed for {}: {}", symbol, e))
+            .ok()?;
+        if !response.status().is_success() {
+            debug!(
+                "[YAHOO] Expense ratio for {}: status {}",
+                symbol,
+                response.status()
+            );
+            return None;
+        }
+        let text = response.text().await.ok()?;
+        fund_fees::expense_ratio(&text)
     }
 
     /// Fetch profile using search (last resort, minimal data).

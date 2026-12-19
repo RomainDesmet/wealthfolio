@@ -321,6 +321,26 @@ pub enum EnvelopeRuleKind {
     /// Years of seniority after which the envelope's tax treatment changes
     /// (PEA 5 years, assurance-vie 8 years).
     MilestoneYears,
+    /// Impôt sur le revenu on gains (the 12,8 % of the prélèvement forfaitaire
+    /// unique), in percent; before the milestone when the type has one.
+    IncomeTaxPct,
+    /// Prélèvements sociaux on gains, in percent.
+    SocialChargesPct,
+    /// Impôt sur le revenu once the milestone is reached (PEA 0 %,
+    /// assurance-vie 7,5 %), in percent.
+    IncomeTaxAfterMilestonePct,
+    /// Assurance-vie after the milestone: yearly abattement of a single
+    /// person's household, in euros.
+    YearlyAllowanceSingle,
+    /// Assurance-vie after the milestone: yearly abattement of a couple taxed
+    /// jointly, in euros.
+    YearlyAllowanceCouple,
+    /// Assurance-vie after the milestone: premiums (per insured person) whose
+    /// gains take the reduced rate; beyond, the income tax rate applies.
+    ReducedRatePremiumsCeiling,
+    /// Crypto-actifs: total yearly sale prices of the household up to which
+    /// sales are exempt, in euros.
+    YearlySalesExemption,
 }
 
 impl EnvelopeRuleKind {
@@ -329,6 +349,13 @@ impl EnvelopeRuleKind {
         EnvelopeRuleKind::CombinedDepositCeiling,
         EnvelopeRuleKind::BalanceCeiling,
         EnvelopeRuleKind::MilestoneYears,
+        EnvelopeRuleKind::IncomeTaxPct,
+        EnvelopeRuleKind::SocialChargesPct,
+        EnvelopeRuleKind::IncomeTaxAfterMilestonePct,
+        EnvelopeRuleKind::YearlyAllowanceSingle,
+        EnvelopeRuleKind::YearlyAllowanceCouple,
+        EnvelopeRuleKind::ReducedRatePremiumsCeiling,
+        EnvelopeRuleKind::YearlySalesExemption,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -337,6 +364,13 @@ impl EnvelopeRuleKind {
             EnvelopeRuleKind::CombinedDepositCeiling => "COMBINED_DEPOSIT_CEILING",
             EnvelopeRuleKind::BalanceCeiling => "BALANCE_CEILING",
             EnvelopeRuleKind::MilestoneYears => "MILESTONE_YEARS",
+            EnvelopeRuleKind::IncomeTaxPct => "INCOME_TAX_PCT",
+            EnvelopeRuleKind::SocialChargesPct => "SOCIAL_CHARGES_PCT",
+            EnvelopeRuleKind::IncomeTaxAfterMilestonePct => "INCOME_TAX_AFTER_MILESTONE_PCT",
+            EnvelopeRuleKind::YearlyAllowanceSingle => "YEARLY_ALLOWANCE_SINGLE",
+            EnvelopeRuleKind::YearlyAllowanceCouple => "YEARLY_ALLOWANCE_COUPLE",
+            EnvelopeRuleKind::ReducedRatePremiumsCeiling => "REDUCED_RATE_PREMIUMS_CEILING",
+            EnvelopeRuleKind::YearlySalesExemption => "YEARLY_SALES_EXEMPTION",
         }
     }
 
@@ -350,32 +384,74 @@ impl EnvelopeRuleKind {
     }
 
     pub fn is_ceiling(self) -> bool {
-        !matches!(self, EnvelopeRuleKind::MilestoneYears)
+        matches!(
+            self,
+            EnvelopeRuleKind::DepositCeiling
+                | EnvelopeRuleKind::CombinedDepositCeiling
+                | EnvelopeRuleKind::BalanceCeiling
+        )
+    }
+
+    /// A rate in percent, which may be 0 (an exemption).
+    pub fn is_percent(self) -> bool {
+        matches!(
+            self,
+            EnvelopeRuleKind::IncomeTaxPct
+                | EnvelopeRuleKind::SocialChargesPct
+                | EnvelopeRuleKind::IncomeTaxAfterMilestonePct
+        )
     }
 
     /// The rule kinds an envelope type takes: at most one ceiling, so a fill
     /// never has to pick between two. The PEA's share of the PEA + PEA-PME
-    /// ceiling is the PEA-PME's combined rule.
+    /// ceiling is the PEA-PME's combined rule. The tax rules are those the
+    /// latent tax reads; a PER has none (taxed at exit, by choices made at each
+    /// versement), a current account or an « other » envelope neither.
     pub fn allowed_for(envelope_type: EnvelopeType) -> &'static [EnvelopeRuleKind] {
         use EnvelopeRuleKind::*;
         match envelope_type {
-            EnvelopeType::Pea => &[DepositCeiling, MilestoneYears],
-            EnvelopeType::PeaPme => &[CombinedDepositCeiling, MilestoneYears],
-            EnvelopeType::AssuranceVie => &[MilestoneYears],
-            EnvelopeType::Pel => &[DepositCeiling],
+            EnvelopeType::Pea => &[
+                DepositCeiling,
+                MilestoneYears,
+                IncomeTaxPct,
+                SocialChargesPct,
+                IncomeTaxAfterMilestonePct,
+            ],
+            EnvelopeType::PeaPme => &[
+                CombinedDepositCeiling,
+                MilestoneYears,
+                IncomeTaxPct,
+                SocialChargesPct,
+                IncomeTaxAfterMilestonePct,
+            ],
+            EnvelopeType::AssuranceVie => &[
+                MilestoneYears,
+                IncomeTaxPct,
+                SocialChargesPct,
+                IncomeTaxAfterMilestonePct,
+                YearlyAllowanceSingle,
+                YearlyAllowanceCouple,
+                ReducedRatePremiumsCeiling,
+            ],
+            EnvelopeType::Pel => &[DepositCeiling, IncomeTaxPct, SocialChargesPct],
             EnvelopeType::LivretA
             | EnvelopeType::Ldds
             | EnvelopeType::Lep
             | EnvelopeType::LivretJeune
-            | EnvelopeType::Cel => &[BalanceCeiling],
-            _ => &[],
+            | EnvelopeType::Cel => &[BalanceCeiling, IncomeTaxPct, SocialChargesPct],
+            EnvelopeType::Cto | EnvelopeType::CompteATerme => &[IncomeTaxPct, SocialChargesPct],
+            EnvelopeType::CryptoWallet | EnvelopeType::CryptoPlatform => {
+                &[IncomeTaxPct, SocialChargesPct, YearlySalesExemption]
+            }
+            EnvelopeType::Per | EnvelopeType::CompteCourant | EnvelopeType::Other => &[],
         }
     }
 }
 
 /// One dated rule: from `effective_from` on, `envelope_type` has `kind` set to
-/// `value` (euros for a ceiling, years for a milestone), until a rule of the
-/// same type and kind with a later date.
+/// `value` (euros for a ceiling, an allowance or a threshold, years for a
+/// milestone, percent for a tax rate), until a rule of the same type and kind
+/// with a later date.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EnvelopeRule {
@@ -397,7 +473,15 @@ impl EnvelopeRule {
                 self.kind.as_str()
             )));
         }
-        if self.value <= Decimal::ZERO {
+        if self.kind.is_percent() {
+            if self.value < Decimal::ZERO || self.value > Decimal::from(100) {
+                return Err(invalid(format!(
+                    "{} {} must be between 0 and 100 (%)",
+                    self.envelope_type,
+                    self.kind.as_str()
+                )));
+            }
+        } else if self.value <= Decimal::ZERO {
             return Err(invalid(format!(
                 "{} {} must be greater than 0",
                 self.envelope_type,

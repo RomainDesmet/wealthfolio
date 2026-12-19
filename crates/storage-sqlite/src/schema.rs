@@ -200,6 +200,23 @@ diesel::table! {
 }
 
 diesel::table! {
+    asset_ongoing_charges (asset_id) {
+        asset_id -> Text,
+        ongoing_charges_pct -> Text,
+        created_at -> Timestamp,
+        updated_at -> Timestamp,
+    }
+}
+
+diesel::table! {
+    envelope_settings (key) {
+        key -> Text,
+        value -> Text,
+        updated_at -> Timestamp,
+    }
+}
+
+diesel::table! {
     envelope_rules (envelope_type, kind, effective_from) {
         envelope_type -> Text,
         kind -> Text,
@@ -935,7 +952,9 @@ diesel::allow_tables_to_appear_in_same_query!(
     assets,
     brokers_sync_state,
     account_envelopes,
+    asset_ongoing_charges,
     envelope_rules,
+    envelope_settings,
     market_data_custom_providers,
     daily_account_valuation,
     goal_plans,

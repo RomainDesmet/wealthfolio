@@ -1,11 +1,18 @@
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
 
+use super::envelopes_fiscal::{AssetOngoingCharges, FiscalOverview, FiscalSettings};
+use super::envelopes_fiscal_provider::ProviderChargesRead;
 use super::envelopes_model::{
     AccountEnvelope, AccountEnvelopeOverview, EnvelopeFacts, EnvelopeFlowActivity, EnvelopeRule,
     EnvelopeRuleSet,
 };
-use crate::errors::Result;
+use crate::errors::{Error, Result};
+use rust_decimal::Decimal;
+
+fn fiscal_unavailable() -> Error {
+    Error::Unexpected("Latent tax and fees are not configured".to_string())
+}
 
 /// Storage of account envelopes and of the dated rules.
 #[async_trait]
@@ -74,4 +81,39 @@ pub trait EnvelopeServiceTrait: Send + Sync {
 
     /// Today in the user's timezone.
     fn today(&self) -> NaiveDate;
+
+    /// « Fiscalité et frais » of every active account: latent tax, value
+    /// after tax, next milestone, fees and their projection. The return
+    /// assumption defaults to the stored one.
+    async fn get_fiscal_overview(
+        &self,
+        _assumed_return_pct: Option<Decimal>,
+    ) -> Result<FiscalOverview> {
+        Err(fiscal_unavailable())
+    }
+    async fn save_fiscal_settings(&self, _settings: FiscalSettings) -> Result<FiscalSettings> {
+        Err(fiscal_unavailable())
+    }
+    /// A fund's ongoing charges: entered, from the provider, and used.
+    fn get_asset_ongoing_charges(&self, _asset_id: &str) -> Result<AssetOngoingCharges> {
+        Err(fiscal_unavailable())
+    }
+    /// Enter a fund's ongoing charges (percent per year); `None` goes back
+    /// to the provider's figure.
+    async fn save_asset_ongoing_charges(
+        &self,
+        _asset_id: &str,
+        _pct: Option<Decimal>,
+    ) -> Result<AssetOngoingCharges> {
+        Err(fiscal_unavailable())
+    }
+    /// Ask the market data provider for the ongoing charges of the given
+    /// funds, or of the funds held, whose charges are unknown; the figure is
+    /// kept on the asset.
+    async fn read_provider_ongoing_charges(
+        &self,
+        _asset_ids: Option<Vec<String>>,
+    ) -> Result<ProviderChargesRead> {
+        Err(fiscal_unavailable())
+    }
 }

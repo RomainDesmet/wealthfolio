@@ -5,6 +5,9 @@ use async_trait::async_trait;
 use chrono::NaiveDate;
 use rust_decimal::Decimal;
 
+use super::envelopes_fiscal::{AssetOngoingCharges, FiscalOverview, FiscalSettings};
+use super::envelopes_fiscal_provider::ProviderChargesRead;
+use super::envelopes_fiscal_traits::EnvelopeFiscalSources;
 use super::envelopes_model::{
     AccountEnvelopeOverview, EnvelopeFacts, EnvelopeRule, EnvelopeRuleSet, RULES_CURRENCY,
 };
@@ -23,12 +26,14 @@ use crate::utils::time_utils::{parse_user_timezone_or_default, user_today};
 /// Reads and saves envelopes; the overviews are assembled by
 /// [`build_overviews`] from what it reads.
 pub struct EnvelopeService {
-    repository: Arc<dyn EnvelopeRepositoryTrait>,
-    account_service: Arc<dyn AccountServiceTrait>,
-    activities: Arc<dyn EnvelopeActivityReaderTrait>,
-    valuation_service: Arc<dyn ValuationServiceTrait>,
-    fx_service: Arc<dyn FxServiceTrait>,
+    pub(super) repository: Arc<dyn EnvelopeRepositoryTrait>,
+    pub(super) account_service: Arc<dyn AccountServiceTrait>,
+    pub(super) activities: Arc<dyn EnvelopeActivityReaderTrait>,
+    pub(super) valuation_service: Arc<dyn ValuationServiceTrait>,
+    pub(super) fx_service: Arc<dyn FxServiceTrait>,
     timezone: Arc<RwLock<String>>,
+    /// Latent tax and fees: set by [`EnvelopeService::with_fiscal_sources`].
+    pub(super) fiscal: Option<EnvelopeFiscalSources>,
 }
 
 fn invalid(message: impl Into<String>) -> Error {
@@ -51,10 +56,11 @@ impl EnvelopeService {
             valuation_service,
             fx_service,
             timezone,
+            fiscal: None,
         }
     }
 
-    fn user_timezone(&self) -> chrono_tz::Tz {
+    pub(super) fn user_timezone(&self) -> chrono_tz::Tz {
         parse_user_timezone_or_default(
             &self
                 .timezone
@@ -63,7 +69,7 @@ impl EnvelopeService {
         )
     }
 
-    fn to_euros(
+    pub(super) fn to_euros(
         &self,
         amount: Decimal,
         currency: &str,
@@ -242,5 +248,35 @@ impl EnvelopeServiceTrait for EnvelopeService {
 
     fn today(&self) -> NaiveDate {
         user_today(self.user_timezone())
+    }
+
+    async fn get_fiscal_overview(
+        &self,
+        assumed_return_pct: Option<Decimal>,
+    ) -> Result<FiscalOverview> {
+        self.fiscal_overview(assumed_return_pct).await
+    }
+
+    async fn save_fiscal_settings(&self, settings: FiscalSettings) -> Result<FiscalSettings> {
+        self.store_fiscal_settings(settings).await
+    }
+
+    fn get_asset_ongoing_charges(&self, asset_id: &str) -> Result<AssetOngoingCharges> {
+        self.ongoing_charges(asset_id)
+    }
+
+    async fn save_asset_ongoing_charges(
+        &self,
+        asset_id: &str,
+        pct: Option<Decimal>,
+    ) -> Result<AssetOngoingCharges> {
+        self.store_ongoing_charges(asset_id, pct).await
+    }
+
+    async fn read_provider_ongoing_charges(
+        &self,
+        asset_ids: Option<Vec<String>>,
+    ) -> Result<ProviderChargesRead> {
+        self.read_provider_charges(asset_ids).await
     }
 }

@@ -30,7 +30,7 @@ use wealthfolio_core::{
         AssetClassificationService, AssetLogoService, AssetLogoServiceTrait, AssetService,
         AssetServiceTrait,
     },
-    envelopes::{EnvelopeService, EnvelopeServiceTrait},
+    envelopes::{EnvelopeFiscalSources, EnvelopeService, EnvelopeServiceTrait},
     events::DomainEventSink,
     fx::{FxService, FxServiceTrait},
     goals::{GoalService, GoalServiceTrait},
@@ -789,7 +789,14 @@ async fn initialize_profile_state(
             valuation_service.clone(),
             fx_service.clone(),
             timezone.clone(),
-        ));
+        )
+        .with_fiscal_sources(EnvelopeFiscalSources {
+            repository: Arc::new(EnvelopeRepository::new(pool.clone(), writer.clone())),
+            holdings: holdings_service.clone(),
+            assets: asset_service.clone(),
+            quotes: quote_service.clone(),
+            base_currency: base_currency.clone(),
+        }));
 
     // Import run repository for tracking CSV imports
     let import_run_repository: Arc<dyn ImportRunRepositoryTrait> =

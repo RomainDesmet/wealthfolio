@@ -19,7 +19,7 @@ use wealthfolio_core::{
     activities::{rebuild_pending_final_cash_accounts, run_final_cash_migration, ActivityService},
     addons::AddonService,
     assets::{AlternativeAssetService, AssetClassificationService, AssetLogoService, AssetService},
-    envelopes::EnvelopeService,
+    envelopes::{EnvelopeFiscalSources, EnvelopeService},
     events::DomainEvent,
     fx::{FxService, FxServiceTrait},
     goals::GoalService,
@@ -525,15 +525,6 @@ async fn build_context(
         lots_repository.clone(),
         timezone.clone(),
     ));
-    let envelope_service = Arc::new(EnvelopeService::new(
-        envelope_repository,
-        account_service.clone(),
-        activity_repository.clone(),
-        valuation_service.clone(),
-        fx_service.clone(),
-        timezone.clone(),
-    ));
-
     let portfolio_coordinator = Arc::new(PortfolioCoordinator::new(CoordinatorDeps {
         base_currency: base_currency.clone(),
         timezone: timezone.clone(),
@@ -589,6 +580,25 @@ async fn build_context(
         )
         .with_lot_repository(lots_repository.clone())
         .with_projection_store(projection_store),
+    );
+
+    // After the holdings: latent tax and fees read the positions.
+    let envelope_service = Arc::new(
+        EnvelopeService::new(
+            envelope_repository.clone(),
+            account_service.clone(),
+            activity_repository.clone(),
+            valuation_service.clone(),
+            fx_service.clone(),
+            timezone.clone(),
+        )
+        .with_fiscal_sources(EnvelopeFiscalSources {
+            repository: envelope_repository,
+            holdings: holdings_service.clone(),
+            assets: asset_service.clone(),
+            quotes: quote_service.clone(),
+            base_currency: base_currency.clone(),
+        }),
     );
 
     let allocation_service = Arc::new(
