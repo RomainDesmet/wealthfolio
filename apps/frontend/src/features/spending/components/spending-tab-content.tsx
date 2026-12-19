@@ -1125,14 +1125,17 @@ export default function SpendingTabContent({
     () => new Map(chartRows.map((row) => [row.key, row as ComparisonChartRow])),
     [chartRows],
   );
-  // The category segment under the pointer: highlighted in the tooltip, and
-  // what a click on the bar lists.
-  const [hoveredSeriesId, setHoveredSeriesId] = useState<string | null>(null);
-  /** A bar's spending as the axis shows it under its label: compact, no currency. */
+  // The category segment under the pointer: it stands out in its bar and in
+  // the tooltip, and a click on it lists that category.
+  const [hoveredSegment, setHoveredSegment] = useState<{ seriesId: string; key: string } | null>(
+    null,
+  );
+  const hoveredSeriesId = hoveredSegment?.seriesId ?? null;
+  /** A bar's spending as the axis shows it right under the bar: compact, with its currency. */
   const tickAmount = (row: ComparisonChartRow | undefined) => {
     if (!row || row.future || row.value === null || Math.abs(row.value) < 0.5) return "";
     if (isBalanceHidden) return "••";
-    return formatting.formatCompactAmount(row.value, currency, false);
+    return formatting.formatCompactAmount(row.value, currency);
   };
   const bucketTitle = (key: string) => {
     if (granularity === "day") {
@@ -1471,17 +1474,10 @@ export default function SpendingTabContent({
                         onClick={() => clickable && openBar(row)}
                         data-testid="spending-chart-tick"
                       >
-                        <text
-                          dy={12}
-                          textAnchor="middle"
-                          fill="var(--muted-foreground)"
-                          style={{ fontSize: "0.6875rem" }}
-                        >
-                          {row?.label ?? key}
-                        </text>
+                        {/* The bar's spending right under it, then its period. */}
                         {amount && (
                           <text
-                            dy={25}
+                            dy={12}
                             textAnchor="middle"
                             fill="var(--muted-foreground)"
                             fillOpacity={0.75}
@@ -1491,6 +1487,14 @@ export default function SpendingTabContent({
                             {amount}
                           </text>
                         )}
+                        <text
+                          dy={amount || !showComparison ? 25 : 12}
+                          textAnchor="middle"
+                          fill="var(--muted-foreground)"
+                          style={{ fontSize: "0.6875rem" }}
+                        >
+                          {row?.label ?? key}
+                        </text>
                       </g>
                     );
                   }}
@@ -1646,10 +1650,28 @@ export default function SpendingTabContent({
                       maxBarSize={28}
                       isAnimationActive={false}
                       cursor="pointer"
-                      onMouseEnter={() => setHoveredSeriesId(series.id)}
-                      onMouseLeave={() => setHoveredSeriesId(null)}
+                      onMouseEnter={(data: unknown) => {
+                        const key = barEntry(data)?.key;
+                        if (key) setHoveredSegment({ seriesId: series.id, key });
+                      }}
+                      onMouseLeave={() => setHoveredSegment(null)}
                       onClick={(data: unknown) => openBar(barEntry(data), series)}
-                    />
+                    >
+                      {chartRows.map((row) => {
+                        // In the hovered bar, the other segments step back.
+                        const dimmed =
+                          hoveredSegment !== null &&
+                          hoveredSegment.key === row.key &&
+                          hoveredSegment.seriesId !== series.id;
+                        return (
+                          <Cell
+                            key={row.key}
+                            fillOpacity={dimmed ? 0.35 : 1}
+                            style={{ transition: "fill-opacity 120ms ease-out" }}
+                          />
+                        );
+                      })}
+                    </Bar>
                   ))
                 ) : (
                   <Bar

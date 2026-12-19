@@ -574,6 +574,19 @@
     cursor: pointer;
   }
 
+  /* A pointer click never draws a focus ring: only keyboard focus does. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Charts are not controls: focusing one, or a layer of one (a click, the
+     keyboard layer of Recharts), never outlines the whole chart. */
+  .recharts-wrapper,
+  .recharts-wrapper *,
+  [role="application"] {
+    outline: none;
+  }
+
   /* The phone stack focuses a pushed screen's heading (or the screen) so screen readers
      start there. It isn't a control, so it shows no focus ring; WebKit drew one, cut to a
      line under a truncated title. */
