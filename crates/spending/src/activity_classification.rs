@@ -176,11 +176,16 @@ pub(crate) fn classify_activity_for_aggregation(
     classify_activity(activity, account_type)
 }
 
+/// A transfer leg linked to its counterpart: a move between two of the user's accounts.
+pub(crate) fn is_linked_transfer(activity: &Activity) -> bool {
+    matches!(activity.effective_type(), "TRANSFER_IN" | "TRANSFER_OUT")
+        && activity.source_group_id.is_some()
+}
+
 pub(crate) fn classify_activity(activity: &Activity, account_type: &str) -> SpendingClassification {
     let activity_type = activity.effective_type();
 
-    if matches!(activity_type, "TRANSFER_IN" | "TRANSFER_OUT") && activity.source_group_id.is_some()
-    {
+    if is_linked_transfer(activity) {
         return SpendingClassification::InternalTransfer;
     }
 

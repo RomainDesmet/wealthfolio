@@ -176,12 +176,6 @@ pub struct TreasuryRecurrence {
     pub cadence: super::recurring::RecurrenceCadence,
     /// The median amount, signed, in the base currency.
     pub amount: f64,
-    pub min_amount: f64,
-    pub max_amount: f64,
-    pub occurrences: u32,
-    pub last_date: String,
-    pub next_date: String,
-    pub dismissed: bool,
 }
 
 /// One expected occurrence of a recurring operation.
@@ -238,7 +232,6 @@ pub struct TreasuryReserve {
     /// "YYYY-MM", the first and last complete months the average is taken over.
     pub average_from: Option<String>,
     pub average_to: Option<String>,
-    pub average_months: u32,
     /// One point per month of the period, at the month's end (or today), oldest first.
     pub history: Vec<TreasuryReservePoint>,
 }
@@ -287,10 +280,8 @@ pub struct TreasuryYearCharges {
     pub account_id: String,
     /// Interest received (credit-card interest is a fee, not income).
     pub interest: f64,
-    /// The average day-end balance over the year's days with a balance, up to today.
-    pub average_balance: f64,
-    /// `interest / average_balance`, as observed, not annualised; `None` without a
-    /// positive average balance.
+    /// Interest over the average day-end balance of the year's days with a balance, up to
+    /// today: as observed, not annualised; `None` without a positive average balance.
     pub effective_rate: Option<f64>,
     /// Fees and card interest paid.
     pub fees: f64,
@@ -326,9 +317,14 @@ pub struct TreasurySettingsUpdate {
     /// `Some(None)` clears the threshold.
     #[serde(default, deserialize_with = "present")]
     pub low_balance_threshold: Option<Option<f64>>,
-    /// Replaces the dismissed recurring operations.
+    /// Recurring operations to leave out of the forecast, by id, added to those already
+    /// left out: never a whole list, so a report showing only some accounts or only the
+    /// rhythms still running cannot drop the others.
     #[serde(default)]
-    pub dismissed_recurrences: Option<std::collections::BTreeSet<String>>,
+    pub dismiss_recurrences: Vec<String>,
+    /// Recurring operations to take back into the forecast, by id.
+    #[serde(default)]
+    pub restore_recurrences: Vec<String>,
 }
 
 /// A field that is present, `null` included: `Some(None)` for `null`.

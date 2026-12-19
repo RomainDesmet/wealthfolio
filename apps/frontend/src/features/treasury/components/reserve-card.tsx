@@ -22,13 +22,13 @@ export function ReserveCard({ reserve, currency }: { reserve: TreasuryReserve; c
   } satisfies ChartConfig;
 
   return (
-    <DashboardCard title={t("treasury:reserve.title")}>
+    <DashboardCard title={t("treasury:reserve.title")} stretch>
       {reserve.monthsCovered === null ? (
         <p className="text-muted-foreground py-4 text-sm" data-testid="treasury-reserve-empty">
           {t("treasury:reserve.noAverage")}
         </p>
       ) : (
-        <div className="space-y-3" data-testid="treasury-reserve">
+        <div className="flex flex-1 flex-col gap-3" data-testid="treasury-reserve">
           <div>
             <div className="text-3xl font-light tabular-nums">
               {t("treasury:reserve.value", { months: formatMonths(reserve.monthsCovered) })}
@@ -49,7 +49,12 @@ export function ReserveCard({ reserve, currency }: { reserve: TreasuryReserve; c
             </p>
           </div>
           {points.length > 1 && (
-            <ChartContainer config={chartConfig} className="h-28 w-full" data-no-swipe-drag>
+            // Beside the reconciliation, the course takes the height the pair leaves.
+            <ChartContainer
+              config={chartConfig}
+              className="aspect-auto min-h-28 w-full flex-1"
+              data-no-swipe-drag
+            >
               <LineChart data={points} margin={{ top: 6, right: 8, left: 8, bottom: 0 }}>
                 <XAxis
                   dataKey="month"

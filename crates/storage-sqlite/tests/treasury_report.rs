@@ -6,7 +6,7 @@ mod common;
 use std::sync::Arc;
 
 use diesel::connection::SimpleConnection;
-use wealthfolio_core::fx::FxService;
+use wealthfolio_core::fx::{FxService, FxServiceTrait};
 use wealthfolio_core::taxonomies::TaxonomyService;
 use wealthfolio_spending::analytics::{AnalyticsService, ReportRequest};
 use wealthfolio_spending::events::EventsService;
@@ -36,6 +36,7 @@ const END: &str = "2026-07-31T21:59:59Z";
 struct Fixture {
     pool: Arc<db::DbPool>,
     treasury: TreasuryService,
+    fx: Arc<FxService>,
     analytics: AnalyticsService,
     _dir: common::TestDir,
 }
@@ -94,12 +95,13 @@ impl Fixture {
             settings.clone(),
             settings_repo,
             taxonomy,
-            fx,
+            fx.clone(),
             Arc::new(ValuationRepository::new(pool.clone(), writer.clone())),
         );
         let fixture = Self {
             pool,
             treasury,
+            fx,
             analytics,
             _dir: dir,
         };
@@ -505,7 +507,6 @@ async fn the_reserve_divides_the_cash_by_the_average_monthly_spending() {
     let reserve = f.treasury(None).await.reserve;
     // June and July are the only complete months of history: (80 + 40) / 2.
     assert_eq!(reserve.average_monthly_spending, 60.0);
-    assert_eq!(reserve.average_months, 2);
     assert_eq!(
         (
             reserve.average_from.as_deref(),
@@ -589,7 +590,7 @@ async fn each_account_has_its_level_and_balances_and_the_user_can_set_the_level(
                 [("cash-savings".to_string(), Some(LiquidityLevel::Locked))].into(),
             ),
             low_balance_threshold: Some(Some(250.0)),
-            dismissed_recurrences: None,
+            ..Default::default()
         })
         .await
         .unwrap();
@@ -603,7 +604,7 @@ async fn each_account_has_its_level_and_balances_and_the_user_can_set_the_level(
         .update_settings(TreasurySettingsUpdate {
             liquidity_levels: Some([("cash-savings".to_string(), None)].into()),
             low_balance_threshold: Some(None),
-            dismissed_recurrences: None,
+            ..Default::default()
         })
         .await
         .unwrap();
@@ -633,20 +634,85 @@ async fn the_forecast_starts_from_today_and_keeps_the_dismissed_recurrences() {
         .collect();
     assert_eq!(starts, closings);
 
-    let dismissed: std::collections::BTreeSet<String> = ["0123abcd".to_string()].into();
+    // Dismissed one by one, from reports that may show other accounts or rhythms: each
+    // choice adds to the others, and restoring one keeps the rest.
+    let dismiss = |id: &str| TreasurySettingsUpdate {
+        dismiss_recurrences: vec![id.to_string()],
+        ..Default::default()
+    };
+    f.treasury.update_settings(dismiss("rent")).await.unwrap();
+    f.treasury.update_settings(dismiss("gym")).await.unwrap();
     let settings = f
         .treasury
         .update_settings(TreasurySettingsUpdate {
-            dismissed_recurrences: Some(dismissed.clone()),
+            restore_recurrences: vec!["rent".to_string()],
             ..Default::default()
         })
         .await
         .unwrap();
-    assert_eq!(settings.dismissed_recurrences, dismissed);
+    let gym: std::collections::BTreeSet<String> = ["gym".to_string()].into();
+    assert_eq!(settings.dismissed_recurrences, gym);
     assert_eq!(
         f.treasury.settings().await.unwrap().dismissed_recurrences,
-        dismissed
+        gym
     );
+}
+
+#[tokio::test]
+async fn simultaneous_settings_changes_all_land() {
+    let f = fixture().await;
+    let dismiss = |id: &str| {
+        f.treasury.update_settings(TreasurySettingsUpdate {
+            dismiss_recurrences: vec![id.to_string()],
+            ..Default::default()
+        })
+    };
+    let results = tokio::join!(
+        dismiss("r0"),
+        dismiss("r1"),
+        dismiss("r2"),
+        dismiss("r3"),
+        dismiss("r4"),
+        dismiss("r5")
+    );
+    for result in [
+        results.0, results.1, results.2, results.3, results.4, results.5,
+    ] {
+        result.unwrap();
+    }
+    let dismissed = f.treasury.settings().await.unwrap().dismissed_recurrences;
+    let ids: std::collections::BTreeSet<String> = (0..6).map(|i| format!("r{i}")).collect();
+    assert_eq!(dismissed, ids);
+}
+
+#[tokio::test]
+async fn the_forecast_reads_today_s_rates_whatever_the_period() {
+    let f = fixture().await;
+    // The savings account in dollars: worth half a euro at the period's end, two today.
+    f.seed(&format!(
+        "UPDATE accounts SET currency = 'USD' WHERE id = 'cash-savings';
+         INSERT INTO assets (id, kind, instrument_symbol, quote_ccy, quote_mode)
+           VALUES ('fx-usd-eur', 'FX', 'USD', 'EUR', 'MANUAL');
+         INSERT INTO quotes (id, asset_id, day, close, source, currency, timestamp, created_at) VALUES
+           ('then', 'fx-usd-eur', '2026-07-31', '0.5', 'MANUAL', 'EUR', '2026-07-31T12:00:00Z', datetime('now')),
+           ('now', 'fx-usd-eur', '{today}', '2', 'MANUAL', 'EUR', '{today}T12:00:00Z', datetime('now'));",
+        today = chrono::Utc::now().date_naive()
+    ));
+    f.fx.initialize().unwrap();
+    let report = f.treasury(None).await;
+    let savings = report
+        .accounts
+        .iter()
+        .find(|a| a.id == "cash-savings")
+        .unwrap();
+    assert_eq!(savings.closing_balance, 50.0);
+    let forecast = report
+        .forecast
+        .accounts
+        .iter()
+        .find(|a| a.account_id == "cash-savings")
+        .unwrap();
+    assert_eq!(forecast.expected[0], 200.0);
 }
 
 #[tokio::test]
@@ -682,7 +748,31 @@ async fn interest_fees_and_taxes_are_summed_by_year_and_account() {
     assert_eq!((of("checking").year, of("checking").fees), (2026, 6.0));
     assert_eq!(of("checking").interest, 0.0);
     let savings = of("cash-savings");
-    assert_eq!((savings.interest, savings.average_balance), (3.0, 100.0));
-    assert_eq!(savings.effective_rate, Some(0.03));
+    // 3 over an average balance of 100.
+    assert_eq!(
+        (savings.interest, savings.effective_rate),
+        (3.0, Some(0.03))
+    );
     assert_eq!(charges.len(), 2);
+}
+
+#[tokio::test]
+async fn a_missing_rate_is_noted_only_for_the_period() {
+    let f = fixture().await;
+    // A fee in francs without a rate, in the period's year but after the period.
+    f.activity(
+        "later-fee",
+        "checking",
+        "FEE",
+        None,
+        "POSTED",
+        "2026-08-10T12:00:00Z",
+        "4",
+        "0",
+        None,
+        None,
+    );
+    f.seed("UPDATE activities SET currency = 'CHF' WHERE id = 'later-fee';");
+    let report = f.treasury(None).await;
+    assert_eq!(report.calculation_quality.missing_fx_transactions, 0);
 }

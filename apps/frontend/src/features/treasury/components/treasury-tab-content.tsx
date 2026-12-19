@@ -243,16 +243,16 @@ export default function TreasuryTabContent() {
                 <ForecastAlerts alerts={forecastAlerts(report.forecast, report.accounts)} />
               )}
               {/* At a glance: how long the cash lasts, and what moved it; where it heads comes next. */}
-              <div className="grid gap-6 @min-[53rem]:grid-cols-2 @min-[53rem]:items-start @min-[53rem]:gap-x-12">
-                <div className="min-w-0 space-y-6">
+              <div className="grid gap-6 @min-[53rem]:grid-cols-2 @min-[53rem]:gap-x-12">
+                <div className="flex min-w-0 flex-col">
                   {isLoading || !report ? (
                     <Skeleton className="h-48 w-full rounded-lg" />
                   ) : report.accountIds.length > 0 ? (
                     <ReserveCard reserve={report.reserve} currency={currency} />
                   ) : null}
                 </div>
-                <div className="min-w-0">
-                  <DashboardCard title={t("treasury:reconciliation.title")}>
+                <div className="flex min-w-0 flex-col">
+                  <DashboardCard title={t("treasury:reconciliation.title")} stretch>
                     {isLoading || !report || !flows ? (
                       <Skeleton className="h-56 w-full rounded-lg" />
                     ) : (
