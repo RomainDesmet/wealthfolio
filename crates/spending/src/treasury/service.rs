@@ -24,7 +24,7 @@ use super::model::{
     TreasuryReport, TreasuryRequest, TreasuryReserve, TreasuryReservePoint, TreasurySettings,
     TreasurySettingsUpdate, TreasuryTransfer, TreasuryYearCharges,
 };
-use super::recurring::{self, Movement, StartingBalance};
+use super::recurring::{self, Movement, PayeeDecisions, StartingBalance};
 use crate::activity_allocations::{group_assignments, group_splits};
 use crate::activity_assignments::ActivityTaxonomyAssignmentRepositoryTrait;
 use crate::activity_classification::{
@@ -35,6 +35,8 @@ use crate::activity_splits::ActivitySplitRepositoryTrait;
 use crate::budget::service::category_meta;
 use crate::cash_activities::service::refund_links::bank_label;
 use crate::category_exclusions::{excluded_spending_native, ExclusionIndex};
+use crate::payees::{ActivityPayees, PayeeRepositoryTrait};
+use crate::recurring::SubscriptionRepositoryTrait;
 use crate::settings::{SpendingSettingsRepositoryTrait, SpendingSettingsService};
 use crate::CalculationQuality;
 
@@ -54,6 +56,8 @@ pub struct TreasuryService {
     taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
     fx_service: Arc<dyn FxServiceTrait>,
     valuation_repo: Arc<dyn ValuationRepositoryTrait>,
+    payee_repo: Arc<dyn PayeeRepositoryTrait>,
+    subscription_repo: Arc<dyn SubscriptionRepositoryTrait>,
     /// One settings change at a time: each reads, merges and writes the stored values.
     settings_lock: tokio::sync::Mutex<()>,
 }
@@ -79,6 +83,8 @@ impl TreasuryService {
         taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
         fx_service: Arc<dyn FxServiceTrait>,
         valuation_repo: Arc<dyn ValuationRepositoryTrait>,
+        payee_repo: Arc<dyn PayeeRepositoryTrait>,
+        subscription_repo: Arc<dyn SubscriptionRepositoryTrait>,
     ) -> Self {
         Self {
             activity_repo,
@@ -90,6 +96,8 @@ impl TreasuryService {
             taxonomy_service,
             fx_service,
             valuation_repo,
+            payee_repo,
+            subscription_repo,
             settings_lock: tokio::sync::Mutex::new(()),
         }
     }
@@ -745,15 +753,25 @@ impl TreasuryService {
             })
             .collect();
         let since = recurrence_history_start(today);
-        let movements: Vec<Movement> = dated
+        let window: Vec<&(&Activity, NaiveDate)> = dated
             .iter()
             .filter(|(_, day)| *day >= since && *day <= today)
+            .collect();
+        // The recurring payments screen decides by payee: each movement carries its own.
+        let window_ids: Vec<String> = window.iter().map(|(a, _)| a.id.clone()).collect();
+        let payees = ActivityPayees::load(self.payee_repo.as_ref(), &window_ids).await?;
+        let decisions = PayeeDecisions::of(&self.subscription_repo.list().await?);
+        let movements: Vec<Movement> = window
+            .into_iter()
             .filter_map(|(activity, day)| {
                 let (_, _, rate) = today_books
                     .iter()
                     .find(|(id, _, _)| *id == activity.account_id)?;
                 let amount = net_amount(activity, &account_types) * *rate;
-                Some(cash_movement(activity, *day, decimal_to_f64(amount)))
+                Some(Movement {
+                    payee_id: payees.payee(&activity.id).map(|payee| payee.id.clone()),
+                    ..cash_movement(activity, *day, decimal_to_f64(amount))
+                })
             })
             .collect();
         let starting: Vec<StartingBalance> = today_books
@@ -776,6 +794,7 @@ impl TreasuryService {
             &movements,
             &starting,
             &treasury_settings.dismissed_recurrences,
+            &decisions,
             today,
         );
 
@@ -832,6 +851,7 @@ pub(crate) fn cash_movement(activity: &Activity, day: NaiveDate, amount: f64) ->
             .to_string(),
         own_transfer: is_linked_transfer(activity),
         interest: activity.effective_type() == "INTEREST",
+        payee_id: None,
     }
 }
 

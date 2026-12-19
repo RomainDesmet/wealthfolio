@@ -173,6 +173,7 @@ mod tests {
             label: label.into(),
             own_transfer: false,
             interest: true,
+            payee_id: None,
         }
     }
 

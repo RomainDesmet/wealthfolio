@@ -10,7 +10,7 @@
 //! moved, recurring operations aside, over every window of as many days as the forecast
 //! looks ahead, which gives the projection its usual course and its uncertainty.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use chrono::{Datelike, Duration, NaiveDate};
 use serde::{Deserialize, Serialize};
@@ -21,6 +21,7 @@ use super::model::{
 };
 
 use crate::cash_activities::service::refund_links::merchant_words;
+use crate::recurring::{PaymentDirection, Subscription, SubscriptionStatus};
 
 /// How often an operation comes back.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -91,6 +92,8 @@ pub(crate) struct Movement {
     pub own_transfer: bool,
     /// Interest earned or charged: its amount may drift from one time to the next.
     pub interest: bool,
+    /// Its payee, when it has one: what the recurring payments screen decides about.
+    pub payee_id: Option<String>,
 }
 
 /// A rhythm found in an account's movements.
@@ -111,6 +114,8 @@ pub(crate) struct Recurrence {
     /// rhythm (last year's rent, a former salary) is no longer expected, but its past
     /// occurrences were no more part of the usual course than a running one's.
     pub running: bool,
+    /// The latest occurrence's payee, when it has one.
+    pub payee_id: Option<String>,
     /// The day of the month a monthly or yearly operation keeps to.
     anchor_day: u32,
     /// What its movements share: direction and label words.
@@ -326,6 +331,66 @@ impl Recurrence {
     }
 }
 
+/// What the user decided in the recurring payments screen, by payee and direction, that
+/// the forecast follows. A payee with an active subscription stays expected whatever an
+/// older one of it says.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct PayeeDecisions {
+    /// "Not a recurring payment": found wrongly, as a rhythm dismissed here is; its
+    /// payments go back to the usual course.
+    not_recurring: BTreeSet<(String, bool)>,
+    /// Cancelled, or paused while it is: no longer expected, but its past occurrences
+    /// stay out of the usual course, as a stopped rhythm's do.
+    not_expected: BTreeSet<(String, bool)>,
+}
+
+impl PayeeDecisions {
+    pub fn of(subscriptions: &[Subscription]) -> Self {
+        let mut statuses: BTreeMap<(String, bool), Vec<SubscriptionStatus>> = BTreeMap::new();
+        for subscription in subscriptions {
+            statuses
+                .entry((
+                    subscription.payee_id.clone(),
+                    subscription.direction == PaymentDirection::Inflow,
+                ))
+                .or_default()
+                .push(subscription.status);
+        }
+        let mut decisions = Self::default();
+        for (key, statuses) in statuses {
+            if statuses.contains(&SubscriptionStatus::Active) {
+                continue;
+            }
+            if statuses.iter().any(|s| {
+                matches!(
+                    s,
+                    SubscriptionStatus::Paused | SubscriptionStatus::Cancelled
+                )
+            }) {
+                decisions.not_expected.insert(key);
+            } else if statuses.contains(&SubscriptionStatus::Dismissed) {
+                decisions.not_recurring.insert(key);
+            }
+        }
+        decisions
+    }
+
+    fn holds(set: &BTreeSet<(String, bool)>, recurrence: &Recurrence) -> bool {
+        recurrence
+            .payee_id
+            .as_ref()
+            .is_some_and(|payee| set.contains(&(payee.clone(), recurrence.inflow)))
+    }
+
+    fn not_recurring(&self, recurrence: &Recurrence) -> bool {
+        Self::holds(&self.not_recurring, recurrence)
+    }
+
+    fn not_expected(&self, recurrence: &Recurrence) -> bool {
+        Self::holds(&self.not_expected, recurrence)
+    }
+}
+
 /// The rhythms in `movements` still running on `today`: a stopped one (a closed passbook,
 /// a former salary) is no longer expected.
 pub(crate) fn running_rhythms(movements: &[Movement], today: NaiveDate) -> Vec<Recurrence> {
@@ -428,6 +493,7 @@ fn rhythm(
         amount: typical,
         next: last.day,
         running,
+        payee_id: last.payee_id.clone(),
         anchor_day: anchor_day.max(1),
         inflow,
         key: key.to_string(),
@@ -546,22 +612,27 @@ pub(crate) const HORIZON_DAYS: i64 = 90;
 pub(crate) fn project(
     movements: &[Movement],
     balances: &[StartingBalance],
-    dismissed: &std::collections::BTreeSet<String>,
+    dismissed: &BTreeSet<String>,
+    decisions: &PayeeDecisions,
     today: NaiveDate,
 ) -> TreasuryForecast {
     let until = today + Duration::days(HORIZON_DAYS);
     let all = rhythms(movements, today);
     let recurrences: Vec<&Recurrence> = all.iter().filter(|r| r.running).collect();
+    let found_wrongly = |recurrence: &Recurrence| {
+        dismissed.contains(&recurrence.id) || decisions.not_recurring(recurrence)
+    };
     let active: Vec<&Recurrence> = recurrences
         .iter()
         .copied()
-        .filter(|recurrence| !dismissed.contains(&recurrence.id))
+        .filter(|recurrence| !found_wrongly(recurrence) && !decisions.not_expected(recurrence))
         .collect();
     // Out of the usual course: every rhythm, the running ones, which the path carries, as
-    // the stopped ones, which no longer happen. Not a dismissed one: found wrongly.
+    // the stopped ones, which no longer happen (a cancelled or paused one among them). Not
+    // one found wrongly.
     let set_aside: Vec<&Recurrence> = all
         .iter()
-        .filter(|recurrence| !dismissed.contains(&recurrence.id))
+        .filter(|recurrence| !found_wrongly(recurrence))
         .collect();
     let dates: Vec<NaiveDate> = today.iter_days().take_while(|day| *day <= until).collect();
 
@@ -709,6 +780,7 @@ mod tests {
             label: label.into(),
             own_transfer: false,
             interest: false,
+            payee_id: None,
         }
     }
 
@@ -1038,7 +1110,13 @@ mod tests {
             start("current", 2000.0, false, true),
             start("passbook", 5000.0, false, false),
         ];
-        let forecast = project(&movements, &balances, &Default::default(), today);
+        let forecast = project(
+            &movements,
+            &balances,
+            &Default::default(),
+            &PayeeDecisions::default(),
+            today,
+        );
         assert_eq!(forecast.dates.len(), 91);
         assert_eq!(forecast.start_date, "2026-12-01");
         assert_eq!(forecast.operations.len(), 6);
@@ -1063,14 +1141,26 @@ mod tests {
             .id
             .clone();
         let dismissed = [salary.clone()].into_iter().collect();
-        let without = project(&movements, &balances, &dismissed, today);
+        let without = project(
+            &movements,
+            &balances,
+            &dismissed,
+            &PayeeDecisions::default(),
+            today,
+        );
         // Still listed, so it can be restored.
         assert!(without.recurrences.iter().any(|r| r.id == salary));
         assert_eq!(without.operations.len(), 3);
         assert!(without.everyday.high[60] > without.everyday.low[60]);
 
         let poor = vec![start("current", 100.0, false, true)];
-        let alert = project(&movements, &poor, &Default::default(), today);
+        let alert = project(
+            &movements,
+            &poor,
+            &Default::default(),
+            &PayeeDecisions::default(),
+            today,
+        );
         assert_eq!(
             alert.accounts[0].first_below_zero.as_deref(),
             Some("2026-12-05")
@@ -1080,7 +1170,13 @@ mod tests {
             Some("2026-12-05")
         );
         let card = vec![start("current", 100.0, true, true)];
-        let owed = project(&movements, &card, &Default::default(), today);
+        let owed = project(
+            &movements,
+            &card,
+            &Default::default(),
+            &PayeeDecisions::default(),
+            today,
+        );
         assert_eq!(owed.accounts[0].first_below_zero, None);
     }
 
@@ -1113,7 +1209,13 @@ mod tests {
             is_card: false,
             is_everyday: true,
         }];
-        let forecast = project(&movements, &balances, &Default::default(), today);
+        let forecast = project(
+            &movements,
+            &balances,
+            &Default::default(),
+            &PayeeDecisions::default(),
+            today,
+        );
         let everyday = &forecast.everyday;
         // The bread alone: −10 a day, no spread; then the standing order on the 10th.
         assert_eq!(
@@ -1123,6 +1225,120 @@ mod tests {
         assert_eq!(everyday.expected[30], 2000.0 - 300.0 - 200.0);
         assert_eq!(forecast.operations[0].label, "VIR PERMANENT EPARGNE");
         assert_eq!(forecast.operations[0].amount, -200.0);
+    }
+
+    #[test]
+    fn the_recurring_payments_decisions_stop_or_return_a_payees_rhythm() {
+        let today = date(2026, 12, 1);
+        let mut movements = daily("current", date(2025, 12, 1), today, -10.0);
+        let paid = |day: NaiveDate, amount: f64, label: &str, payee: &str| Movement {
+            payee_id: Some(payee.into()),
+            ..movement("current", day, amount, label)
+        };
+        for month in 1..=11 {
+            movements.push(paid(date(2026, month, 5), -800.0, "PRLV LOYER", "landlord"));
+            movements.push(paid(
+                date(2026, month, 12),
+                -15.0,
+                "PRLV STREAMING",
+                "stream",
+            ));
+            movements.push(paid(
+                date(2026, month, 20),
+                -30.0,
+                "PRLV SALLE SPORT",
+                "gym",
+            ));
+            movements.push(paid(
+                date(2026, month, 28),
+                2000.0,
+                "VIR SALAIRE",
+                "employer",
+            ));
+        }
+        let balances = vec![StartingBalance {
+            account_id: "current".into(),
+            balance: 2000.0,
+            is_card: false,
+            is_everyday: true,
+        }];
+        let subscription = |payee: &str, direction: &str, status: &str| -> Subscription {
+            serde_json::from_value(serde_json::json!({
+                "id": format!("{payee}-{status}"), "payeeId": payee, "direction": direction,
+                "currency": "EUR", "cadence": "monthly", "anchorDate": "2026-01-05",
+                "expectedAmount": "10", "status": status,
+                "createdAt": "2026-06-01T00:00:00Z", "updatedAt": "2026-06-01T00:00:00Z",
+            }))
+            .unwrap()
+        };
+        let labels = |forecast: &TreasuryForecast| {
+            let mut labels: Vec<String> = forecast
+                .operations
+                .iter()
+                .map(|o| o.label.clone())
+                .collect();
+            labels.sort();
+            labels.dedup();
+            labels
+        };
+        let none = project(
+            &movements,
+            &balances,
+            &Default::default(),
+            &PayeeDecisions::default(),
+            today,
+        );
+        assert_eq!(
+            labels(&none),
+            [
+                "PRLV LOYER",
+                "PRLV SALLE SPORT",
+                "PRLV STREAMING",
+                "VIR SALAIRE"
+            ]
+        );
+        assert_eq!(none.everyday.low[60], none.everyday.high[60]);
+
+        let decisions = PayeeDecisions::of(&[
+            subscription("stream", "outflow", "cancelled"),
+            subscription("gym", "outflow", "paused"),
+            // Not a recurring payment: no longer expected, back in the usual course.
+            subscription("employer", "inflow", "dismissed"),
+            // Another direction, or an active one beside an old decision, changes nothing.
+            subscription("landlord", "inflow", "cancelled"),
+            subscription("landlord", "outflow", "cancelled"),
+            subscription("landlord", "outflow", "active"),
+        ]);
+        let decided = project(
+            &movements,
+            &balances,
+            &Default::default(),
+            &decisions,
+            today,
+        );
+        assert_eq!(labels(&decided), ["PRLV LOYER"]);
+        // Still found, so listed as before.
+        assert_eq!(decided.recurrences.len(), none.recurrences.len());
+        // The salary's payments now make the usual course vary; the cancelled and paused
+        // ones stay out of it, as a stopped rhythm's do.
+        assert!(decided.everyday.high[60] > decided.everyday.low[60]);
+        let without_salary: Vec<Movement> = movements
+            .iter()
+            .filter(|m| m.payee_id.as_deref() != Some("employer"))
+            .cloned()
+            .collect();
+        let only_stopped = PayeeDecisions::of(&[
+            subscription("stream", "outflow", "cancelled"),
+            subscription("gym", "outflow", "paused"),
+        ]);
+        let stopped = project(
+            &without_salary,
+            &balances,
+            &Default::default(),
+            &only_stopped,
+            today,
+        );
+        assert_eq!(stopped.everyday.low[60], stopped.everyday.high[60]);
     }
 
     #[test]
@@ -1153,7 +1369,13 @@ mod tests {
             is_card: false,
             is_everyday: true,
         }];
-        let forecast = project(&movements, &balances, &Default::default(), today);
+        let forecast = project(
+            &movements,
+            &balances,
+            &Default::default(),
+            &PayeeDecisions::default(),
+            today,
+        );
         assert_eq!(forecast.recurrences.len(), 1);
         let everyday = &forecast.everyday;
         assert_eq!(everyday.expected[30], 4000.0 - 300.0 - 900.0);

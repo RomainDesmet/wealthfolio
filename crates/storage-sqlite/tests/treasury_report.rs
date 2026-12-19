@@ -26,6 +26,7 @@ use wealthfolio_storage_sqlite::spending::activity_splits::ActivitySplitReposito
 use wealthfolio_storage_sqlite::spending::events::{EventTypesRepository, EventsRepository};
 use wealthfolio_storage_sqlite::spending::payees::PayeeRepository;
 use wealthfolio_storage_sqlite::spending::settings::SpendingSettingsRepository;
+use wealthfolio_storage_sqlite::spending::subscriptions::SubscriptionRepository;
 use wealthfolio_storage_sqlite::taxonomies::TaxonomyRepository;
 
 const SPENDING: &str = "spending_categories";
@@ -99,6 +100,8 @@ impl Fixture {
             taxonomy,
             fx.clone(),
             Arc::new(ValuationRepository::new(pool.clone(), writer.clone())),
+            Arc::new(PayeeRepository::new(pool.clone(), writer.clone())),
+            Arc::new(SubscriptionRepository::new(pool.clone(), writer.clone())),
         ));
         let fixture = Self {
             pool,

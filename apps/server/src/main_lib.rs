@@ -808,6 +808,16 @@ async fn initialize_profile_state(
             taxonomy_service.clone(),
             fx_service.clone(),
             valuation_repository.clone(),
+            Arc::new(wealthfolio_storage_sqlite::spending::payees::PayeeRepository::new(
+                pool.clone(),
+                writer.clone(),
+            )),
+            Arc::new(
+                wealthfolio_storage_sqlite::spending::subscriptions::SubscriptionRepository::new(
+                    pool.clone(),
+                    writer.clone(),
+                ),
+            ),
         ));
 
     let goal_repository = Arc::new(GoalRepository::new(pool.clone(), writer.clone()));

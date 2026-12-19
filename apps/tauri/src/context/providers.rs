@@ -467,6 +467,18 @@ async fn build_context(
         taxonomy_service.clone(),
         fx_service.clone(),
         valuation_repository.clone(),
+        Arc::new(
+            wealthfolio_storage_sqlite::spending::payees::PayeeRepository::new(
+                pool.clone(),
+                writer.clone(),
+            ),
+        ),
+        Arc::new(
+            wealthfolio_storage_sqlite::spending::subscriptions::SubscriptionRepository::new(
+                pool.clone(),
+                writer.clone(),
+            ),
+        ),
     ));
 
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
