@@ -1231,36 +1231,6 @@ export interface ExchangeRateDateResult {
   error: string | null;
 }
 
-export interface ContributionLimit {
-  id: string;
-  groupName: string;
-  contributionYear: number;
-  limitAmount: number;
-  accountIds?: string | null;
-  startDate?: string | null;
-  endDate?: string | null;
-  isRecurring?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export type NewContributionLimit = Omit<
-  ContributionLimit,
-  'id' | 'createdAt' | 'updatedAt'
->;
-
-export interface AccountDeposit {
-  amount: number;
-  currency: string;
-  convertedAmount: number;
-}
-
-export interface DepositsCalculation {
-  total: number;
-  baseCurrency: string;
-  byAccount: Record<string, AccountDeposit>;
-}
-
 export const ACTIVITY_TYPE_PREFIX_LENGTH = 12;
 
 export interface ReturnData {

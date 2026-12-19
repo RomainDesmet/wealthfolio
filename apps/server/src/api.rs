@@ -49,11 +49,13 @@ mod database_backups;
 mod device_sync;
 #[cfg(feature = "device-sync")]
 pub(crate) mod device_sync_engine;
+mod envelopes;
+mod envelopes_fiscal;
 mod exchange_rates;
+mod financial_profile;
 mod goals;
 mod health;
 mod holdings;
-mod limits;
 mod market_data;
 mod net_worth;
 mod performance;
@@ -209,7 +211,8 @@ fn app_router_with_profiles(
         .merge(assets::router())
         .merge(secrets::router())
         .merge(addon_network::router())
-        .merge(limits::router())
+        .merge(envelopes::router())
+        .merge(envelopes_fiscal::router())
         .merge(addons::router())
         .merge(taxonomies::router())
         .merge(net_worth::router())
@@ -220,6 +223,7 @@ fn app_router_with_profiles(
         .merge(alerts::router())
         .merge(custom_providers::router())
         .merge(spending::router())
+        .merge(financial_profile::router())
         .merge(allocation_targets::router())
         .merge(agent_access::router());
 
@@ -246,6 +250,8 @@ fn app_router_with_profiles(
     );
 
     let protected_api = protected_api
+        // Inside `admit`, which gives the request its profile's state.
+        .layer(middleware::from_fn(alerts::invalidate_on_change))
         .layer(middleware::from_fn_with_state(
             profiles.clone(),
             crate::profiles::admit,

@@ -48,13 +48,7 @@
   "goal_required": "目標名は必須です",
   "target_amount_required": "目標金額は必須です",
   "target_date_required": "目標日は必須です",
-  "contribution_limits": "拠出上限",
-  "limit_type": "上限タイプ",
-  "limit_amount": "上限額",
   "year": "年",
-  "add_limit": "上限を追加",
-  "edit_limit": "上限を編集",
-  "delete_limit": "上限を削除",
   "card": {
     "complete": "達成",
     "saved_of": "貯蓄済み / 目標",

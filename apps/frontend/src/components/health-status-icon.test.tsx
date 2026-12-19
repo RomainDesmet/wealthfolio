@@ -11,7 +11,7 @@ vi.mock("@/hooks/use-health", () => ({
   useHealthStatus: () => ({ data: health.status, isLoading: false }),
 }));
 vi.mock("@/features/alerts/hooks/use-alerts", () => ({
-  useAlerts: () => ({ data: health.alerts }),
+  useAlertsBadge: () => ({ data: health.alerts }),
 }));
 
 function renderBadge() {

@@ -5,8 +5,9 @@ use wealthfolio_core::{
     self, accounts, activities,
     addons::AddonService,
     assets::{self, AlternativeAssetServiceTrait, AssetLogoServiceTrait},
+    envelopes,
     events::DomainEventSink,
-    fx, goals, health, limits,
+    fx, goals, health,
     lots::LotRepositoryTrait,
     portfolio, portfolios, quotes, settings, taxonomies,
 };
@@ -17,6 +18,7 @@ use wealthfolio_spending::budget::BudgetService;
 use wealthfolio_spending::cash_activities::CashActivityService;
 use wealthfolio_spending::categorization_rules::CategorizationRulesService;
 use wealthfolio_spending::events::EventsService;
+use wealthfolio_spending::financial_profile::FinancialProfileService;
 use wealthfolio_spending::insight::InsightService;
 use wealthfolio_spending::passive_income::PassiveIncomeService;
 use wealthfolio_spending::settings::SpendingSettingsService;
@@ -58,7 +60,7 @@ pub struct ServiceContext {
     pub goal_service: Arc<dyn goals::GoalServiceTrait>,
     pub asset_service: Arc<dyn assets::AssetServiceTrait>,
     pub quote_service: Arc<dyn quotes::QuoteServiceTrait>,
-    pub limits_service: Arc<dyn limits::ContributionLimitServiceTrait>,
+    pub envelope_service: Arc<dyn envelopes::EnvelopeServiceTrait>,
     pub fx_service: Arc<dyn fx::FxServiceTrait>,
     pub performance_service: Arc<dyn portfolio::performance::PerformanceServiceTrait>,
     pub income_service: Arc<dyn portfolio::income::IncomeServiceTrait>,
@@ -105,6 +107,7 @@ pub struct ServiceContext {
     pub spending_treasury_service: Arc<TreasuryService>,
     pub passive_income_service: Arc<PassiveIncomeService>,
     pub alerts_service: Arc<AlertsService>,
+    pub financial_profile_service: Arc<FinancialProfileService>,
     pub data_export_service: Arc<wealthfolio_core::exports::DataExportService>,
 }
 
@@ -187,6 +190,10 @@ impl ServiceContext {
         Arc::clone(&self.alerts_service)
     }
 
+    pub fn financial_profile_service(&self) -> Arc<FinancialProfileService> {
+        Arc::clone(&self.financial_profile_service)
+    }
+
     pub fn account_service(&self) -> Arc<dyn accounts::AccountServiceTrait> {
         Arc::clone(&self.account_service)
     }
@@ -207,8 +214,8 @@ impl ServiceContext {
         Arc::clone(&self.quote_service)
     }
 
-    pub fn limits_service(&self) -> Arc<dyn limits::ContributionLimitServiceTrait> {
-        Arc::clone(&self.limits_service)
+    pub fn envelope_service(&self) -> Arc<dyn envelopes::EnvelopeServiceTrait> {
+        Arc::clone(&self.envelope_service)
     }
 
     pub fn fx_service(&self) -> Arc<dyn fx::FxServiceTrait> {

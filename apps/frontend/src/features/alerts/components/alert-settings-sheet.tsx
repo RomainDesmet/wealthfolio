@@ -83,6 +83,7 @@ export function AlertSettingsSheet({ open, onOpenChange, currency }: AlertSettin
               >
                 <NumberField
                   label={t("alerts:settings.low_balance.horizon")}
+                  integer
                   value={settings.lowBalance.horizonDays}
                   onChange={(value) =>
                     value !== null && patch("lowBalance", { horizonDays: value })
@@ -112,6 +113,7 @@ export function AlertSettingsSheet({ open, onOpenChange, currency }: AlertSettin
                 />
                 <NumberField
                   label={t("alerts:settings.unusual_spending.history")}
+                  integer
                   value={settings.unusualSpending.minHistoryMonths}
                   onChange={(value) =>
                     value !== null && patch("unusualSpending", { minHistoryMonths: value })
@@ -142,6 +144,7 @@ export function AlertSettingsSheet({ open, onOpenChange, currency }: AlertSettin
                 />
                 <NumberField
                   label={t("alerts:settings.large_debit.window")}
+                  integer
                   value={settings.largeDebit.windowDays}
                   onChange={(value) => value !== null && patch("largeDebit", { windowDays: value })}
                   suffix={t("alerts:settings.unit.days")}
@@ -187,6 +190,7 @@ export function AlertSettingsSheet({ open, onOpenChange, currency }: AlertSettin
               >
                 <NumberField
                   label={t("alerts:settings.stale_account.days")}
+                  integer
                   value={settings.staleAccounts.days}
                   onChange={(value) => value !== null && patch("staleAccounts", { days: value })}
                   suffix={t("alerts:settings.unit.days")}
@@ -273,6 +277,7 @@ function NumberField({
   onChange,
   suffix,
   allowEmpty,
+  integer,
 }: {
   label: string;
   hint?: string;
@@ -280,12 +285,15 @@ function NumberField({
   onChange: (value: number | null) => void;
   suffix?: string;
   allowEmpty?: boolean;
+  /** Days and months: whole numbers only, as the server stores them. */
+  integer?: boolean;
 }) {
   const id = useId();
-  const draft = useNumericDraft(value ?? undefined, { maximumFractionDigits: 2 });
+  const draft = useNumericDraft(value ?? undefined, { maximumFractionDigits: integer ? 0 : 2 });
   const commit = () => {
     const next = draft.commit();
-    if (next.status === "valid" && next.value >= 0) onChange(next.value);
+    if (next.status === "valid" && next.value >= 0)
+      onChange(integer ? Math.round(next.value) : next.value);
     else if (next.status === "empty" && allowEmpty) onChange(null);
   };
   return (
@@ -296,7 +304,7 @@ function NumberField({
       <div className="relative">
         <Input
           id={id}
-          inputMode="decimal"
+          inputMode={integer ? "numeric" : "decimal"}
           className={cn("h-8 text-sm tabular-nums", suffix && "pe-10")}
           aria-invalid={draft.result.status === "invalid"}
           {...draft.inputProps}

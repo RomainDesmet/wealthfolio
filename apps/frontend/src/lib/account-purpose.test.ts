@@ -17,9 +17,6 @@ describe("account purpose policy", () => {
     expect(accountSupportsPurpose(AccountType.CREDIT_CARD, AccountPurpose.GOAL_FUNDING)).toBe(
       false,
     );
-    expect(
-      accountSupportsPurpose(AccountType.CREDIT_CARD, AccountPurpose.CONTRIBUTION_LIMITS),
-    ).toBe(false);
     expect(isReportAccountType(AccountType.CREDIT_CARD)).toBe(false);
 
     expect(accountCapabilities(AccountType.CREDIT_CARD)).toMatchObject({
@@ -28,7 +25,6 @@ describe("account purpose policy", () => {
       holdings: false,
       income: false,
       goalFunding: false,
-      contributionLimits: false,
       netWorth: true,
       liability: true,
     });
@@ -44,7 +40,6 @@ describe("account purpose policy", () => {
       expect(accountSupportsPurpose(accountType, AccountPurpose.HOLDINGS)).toBe(true);
       expect(accountSupportsPurpose(accountType, AccountPurpose.INCOME)).toBe(true);
       expect(accountSupportsPurpose(accountType, AccountPurpose.GOAL_FUNDING)).toBe(true);
-      expect(accountSupportsPurpose(accountType, AccountPurpose.CONTRIBUTION_LIMITS)).toBe(true);
       expect(accountSupportsPurpose(accountType, AccountPurpose.NET_WORTH)).toBe(true);
       expect(isReportAccountType(accountType)).toBe(true);
     }

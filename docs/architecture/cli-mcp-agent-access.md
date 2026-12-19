@@ -452,7 +452,8 @@ list_asset_taxonomies
 get_asset_taxonomy_assignments
 get_portfolios
 get_net_worth
-get_contribution_limits
+get_account_envelopes
+get_envelope_tax_and_fees
 ```
 
 `get_health_status` reads the Health Center's cached status. With
@@ -657,18 +658,39 @@ get_alerts                         -- the Health Center's alerts, as the Santé 
 ```
 
 The alerts read figures other screens already compute: the Treasury forecast (an
-account under zero, or the everyday accounts under a threshold, within the
-horizon), the spending report (a category's last complete month far above its
-median month), the account's own debits (a recent debit far above its usual
-large debits), the savings goals' insights (status Compromised; retirement goals
-are left out so the page never starts their simulation), the contribution limits
-of the year, the look-through holdings (one line above a share of the
-portfolio), and the accounts' update rhythm. They are computed on demand and
-kept for a few minutes; `refresh: true` computes them again, and dismissed
-alerts are left out unless `includeDismissed` is true. Nothing is scheduled and
-nothing is sent anywhere. Because an alert can name an account, a category, a
-goal, a limit or a holding, the tool needs `health:read`, `holdings:read`,
+account already under zero or going under it, or the everyday accounts under a
+threshold, today or within the horizon), the spending report (a category's last
+complete month far above its median month), the spending accounts' debits as the
+report counts them (a recent debit far above its account's usual large debits,
+in the account's currency), the savings goals' insights (status Compromised;
+retirement goals are left out so the page never starts their simulation), the
+envelopes' versements ceilings (PEA, PEA-PME with the shared PEA + PEA-PME
+ceiling, PEL; balance ceilings such as a Livret A never alert), the stocks and
+crypto-assets held directly (one above a share of the portfolio; funds and ETFs
+never count as one line), and the accounts' update rhythm. They are computed on
+demand and kept a few minutes, or until the data they read changes;
+`refresh: true` computes them again, and dismissed alerts are left out unless
+`includeDismissed` is true. Nothing is scheduled and nothing is sent anywhere.
+Because an alert can name an account, a category, a goal, an envelope or a
+holding, the tool needs `health:read`, `accounts:read`, `holdings:read`,
 `spending:read` and `financial-planning:read` together.
+
+### MCP-only Financial Profile
+
+```text
+get_financial_profile              -- the Overview's profile and the Liabilities tab's debt ratio
+```
+
+One line per figure, across all accounts: asset classes (crypto apart), the
+volatility and maximum drawdown the Performance tab measures over the last
+twelve months, the Treasury reserve in months of spending, the debt ratio
+(monthly loan payments over the median monthly income the Spending report counts
+over the last twelve complete months, without the income categories the user
+leaves out, beside the 35 % HCSF reference) with each loan, and the Overview's
+concentration score. The ratio is null, never 0 %, while liabilities are open
+but none has a known payment. A section whose source fails is null; the others
+stay. Informative only. It needs `holdings:read`, `performance:read` and
+`spending:read`, since it reads all three.
 
 ### MCP-only Asset and Market Data Reads
 
@@ -922,6 +944,8 @@ Rules:
 ```text
 prepare_account_change             -- preview creating or updating one account
 commit_account_change              -- save it
+prepare_account_envelope_change    -- preview setting, editing or removing an account's envelope
+commit_account_envelope_change     -- save it
 get_holdings_snapshots             -- list an account's snapshot dates, or read one
 prepare_holdings_snapshot          -- preview one date's positions and cash
 commit_holdings_snapshot           -- save it
@@ -960,6 +984,27 @@ update sends back the stored `is_default` and provider fields and leaves the
 account's meta (cost basis settings) as stored; an update that changes nothing
 writes nothing. Both tools need `accounts:read` and `accounts:write`; the in-app
 assistant does not get them.
+
+`get_account_envelopes` (`accounts:read`, also in the assistant) reads each
+account's envelope (PEA, assurance-vie, livret...): opening date, seniority and
+the next milestone, entered envelope fees and how full the ceiling of the year's
+rules is, or the guess still to be confirmed. Its wording is informative only.
+`prepare_account_envelope_change` takes an account and the envelope facts to
+change (fields left out keep their stored values, null clears, `remove: true`
+drops the envelope) and returns the stored and proposed facts, the changed
+fields, warnings and blocking errors (a future date, a first payment before the
+opening, a rate above 100 %). `commit_account_envelope_change` saves the
+proposal only if the stored envelope still equals the reviewed one. Both need
+`accounts:read` and `accounts:write` and are MCP-only.
+
+`get_envelope_tax_and_fees` (`accounts:read` and `holdings:read`, also in the
+assistant) estimates each active account's latent tax, the tax due if it were
+emptied today, from its gain and the dated tax rules (PEA, assurance-vie with
+the household's allowance, compte-titres and crypto on unrealised gains, livrets
+exempt, CEL, PEL and compte à terme taxed every year, PER explained but not
+computed), its value after that tax, what the next seniority milestone would
+change, and what its fees cost per year and over 10, 20 and 30 years at an
+assumed gross return. Estimates only, out of any personal situation.
 
 The snapshot tools set up a HOLDINGS-mode account, whose holdings come from
 dated snapshots instead of activities. `get_holdings_snapshots`
@@ -1061,19 +1106,23 @@ worth. `get_portfolios` is under `accounts:read`, not a portfolio scope.
 Read scopes:
 
 ```text
-accounts:read            get_accounts, get_cash_balances, get_portfolios
+accounts:read            get_accounts, get_cash_balances, get_portfolios,
+                         get_account_envelopes,
+                         get_envelope_tax_and_fees (with holdings:read)
 holdings:read            get_holdings, get_asset_allocation,
                          get_valuation_history, get_income,
                          get_income_forecast, get_net_worth,
                          get_asset, get_quote_history,
                          get_market_data_providers, get_holdings_snapshots,
                          get_exchange_rates
-performance:read         get_performance
+performance:read         get_performance, get_financial_profile (also
+                         holdings:read and spending:read)
 activities:read          search_activities, get_import_mapping,
                          find_transfer_matches
-financial-planning:read  get_goals, get_contribution_limits
-health:read              get_health_status, get_alerts (with holdings:read,
-                         spending:read and financial-planning:read)
+financial-planning:read  get_goals
+health:read              get_health_status, get_alerts (with accounts:read,
+                         holdings:read, spending:read and
+                         financial-planning:read)
 classification:read      list_asset_taxonomies, get_asset_taxonomy_assignments
 spending:read            get_spending_context, search_spending_transactions,
                          list_transaction_categories, list_categorization_context,
@@ -1108,7 +1157,9 @@ market-data:write        prepare_quote_import, commit_quote_import,
                          refresh_market_data,
                          prepare_asset_update, commit_asset_update
                          (each also requires holdings:read)
-accounts:write           prepare_account_change, commit_account_change
+accounts:write           prepare_account_change, commit_account_change,
+                         prepare_account_envelope_change,
+                         commit_account_envelope_change
                          (each also requires accounts:read)
 holdings:write           prepare_holdings_snapshot, commit_holdings_snapshot,
                          prepare_alternative_asset, commit_alternative_asset

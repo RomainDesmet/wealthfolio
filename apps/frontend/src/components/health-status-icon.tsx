@@ -1,4 +1,4 @@
-import { useAlerts } from "@/features/alerts/hooks/use-alerts";
+import { useAlertsBadge } from "@/features/alerts/hooks/use-alerts";
 import { useHealthStatus } from "@/hooks/use-health";
 import { cn } from "@/lib/utils";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
@@ -25,7 +25,8 @@ const BADGE_CLASS =
 export function HealthStatusIndicator() {
   const { t } = useTranslation(["common", "alerts"]);
   const { data: status, isLoading } = useHealthStatus();
-  const { data: alerts } = useAlerts();
+  // What the server computed: opening a dashboard never starts the computation itself.
+  const { data: alerts } = useAlertsBadge();
 
   const counts = {
     critical: status?.issueCounts.CRITICAL ?? 0,

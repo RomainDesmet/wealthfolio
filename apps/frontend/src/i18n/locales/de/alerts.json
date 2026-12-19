@@ -20,7 +20,7 @@
     "unusual_spending": "Ausgaben",
     "large_debit": "Große Belastung",
     "goal_compromised": "Ziel",
-    "envelope_nearly_full": "Einzahlungsgrenze",
+    "envelope_nearly_full": "Obergrenze",
     "concentration": "Konzentration",
     "stale_account": "Kontoaktualisierung"
   },
@@ -29,7 +29,7 @@
     "spending": "Ausgabenbericht öffnen",
     "activity": "Buchung öffnen",
     "goal": "Ziel öffnen",
-    "envelope": "Einzahlungsgrenze öffnen",
+    "envelope": "Hüllen öffnen",
     "holding": "Position öffnen",
     "account": "Konto öffnen"
   },
@@ -39,7 +39,7 @@
   },
   "dismissed": {
     "toggle": "Gesehene Hinweise: {{n}}",
-    "hint": "Ausgeblendet, bis sich ihr Wert deutlich ändert."
+    "hint": "Ausgeblendet, bis sich ihr Wert deutlich verschlechtert."
   },
   "toast": {
     "dismissed": "Hinweis als gesehen markiert",
@@ -66,6 +66,12 @@
       "possibly_below": {
         "title": "Ihre Alltagskonten könnten um den {{date}} unter {{floor}} fallen",
         "detail": "Unteres Ende der Prognosespanne: {{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} liegt bereits unter {{floor}}",
+        "everyday_title": "Ihre Alltagskonten liegen bereits unter {{floor}}",
+        "account_detail": "Saldo heute: {{amount}}",
+        "everyday_detail": "Saldo heute: {{amount}} · {{subject}}"
       }
     },
     "unusual_spending": {
@@ -83,13 +89,15 @@
       "pace": "Im aktuellen Tempo wird das Ziel zum Zieldatum nicht erreicht"
     },
     "envelope": {
-      "nearly_full_title": "Grenze „{{subject}}“ zu {{percent}} genutzt",
-      "full_title": "Grenze „{{subject}}“ erreicht ({{percent}})",
-      "detail": "{{used}} von {{limit}} eingezahlt in {{year}}"
+      "nearly_full_title": "{{subject}}: Einzahlungsobergrenze zu {{percent}} genutzt",
+      "full_title": "{{subject}}: Einzahlungsobergrenze erreicht",
+      "detail": "{{used}} von {{limit}} eingezahlt · {{remaining}} übrig",
+      "shared_nearly_full_title": "{{subject}}: gemeinsame Obergrenze PEA + PEA-PME zu {{percent}} genutzt",
+      "shared_full_title": "{{subject}}: gemeinsame Obergrenze PEA + PEA-PME erreicht"
     },
     "concentration": {
       "title": "{{subject}} macht {{percent}} Ihrer Anlagen aus",
-      "detail": "Über der Schwelle von {{threshold}}, inklusive Fondsinhalte"
+      "detail": "Über der Schwelle von {{threshold}} · direkt gehalten, ohne Fonds"
     },
     "stale_account": {
       "title": "{{subject}} wurde seit {{days}} Tagen nicht aktualisiert",
@@ -108,7 +116,7 @@
     },
     "low_balance": {
       "title": "Niedriger Saldo",
-      "description": "Die Liquiditätsprognose fällt unter null oder unter eine Schwelle.",
+      "description": "Ein Konto bereits unter null, oder die Liquiditätsprognose fällt unter null oder unter eine Schwelle.",
       "horizon": "Horizont",
       "threshold": "Schwelle der Alltagskonten",
       "threshold_hint": "Leer: die Schwelle aus dem Liquiditäts-Tab."
@@ -132,13 +140,13 @@
       "description": "Ein Sparziel, dessen Status auf Gefährdet wechselt. Ruhestandsziele sind nicht enthalten."
     },
     "envelope_nearly_full": {
-      "title": "Einzahlungsgrenzen",
-      "description": "Eine Grenze des laufenden Jahres, die fast ausgeschöpft ist.",
+      "title": "Obergrenzen der Hüllen",
+      "description": "Eine Hülle, deren Einzahlungsobergrenze (PEA, PEA-PME, PEL) fast erreicht ist. Sparbücher mit einer Obergrenze auf den Saldo sind nicht enthalten.",
       "percent": "Ab"
     },
     "concentration": {
       "title": "Konzentration",
-      "description": "Eine Position mit großem Gewicht in Ihren Anlagen.",
+      "description": "Eine direkt gehaltene Aktie oder Kryptowährung mit großem Gewicht in Ihren Anlagen. Fonds zählen nicht.",
       "percent": "Über"
     },
     "stale_account": {

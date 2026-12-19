@@ -525,7 +525,6 @@ mod tests {
         ActivityUpdate, ActivityUpsert, BulkUpsertResult, ImportMapping, ImportTemplate,
         IncomeData, NewActivity, Sort,
     };
-    use wealthfolio_core::limits::ContributionActivity;
 
     struct MockRulesRepo {
         rules: Mutex<Vec<CategorizationRule>>,
@@ -1017,14 +1016,6 @@ mod tests {
             unimplemented!()
         }
         fn get_income_activities(&self) -> wealthfolio_core::Result<Vec<Activity>> {
-            unimplemented!()
-        }
-        fn get_contribution_activities(
-            &self,
-            _: &[String],
-            _: DateTime<Utc>,
-            _: DateTime<Utc>,
-        ) -> wealthfolio_core::Result<Vec<ContributionActivity>> {
             unimplemented!()
         }
         fn search_activities(

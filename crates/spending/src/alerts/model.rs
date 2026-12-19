@@ -35,9 +35,10 @@ pub enum AlertKind {
     LargeDebit,
     /// A savings goal whose status is Compromised.
     GoalCompromised,
-    /// A contribution limit (envelope ceiling) of the year nearly used up.
+    /// An envelope whose versements ceiling (PEA, PEA-PME, PEL…) is nearly used up.
     EnvelopeNearlyFull,
-    /// One line weighs more than the threshold in the invested portfolio.
+    /// One stock or crypto-asset held directly weighs more than the threshold in the
+    /// invested portfolio; funds are left out.
     Concentration,
     /// An account that used to be updated every month and has not been for weeks.
     StaleAccount,
@@ -64,6 +65,12 @@ impl AlertKind {
             Self::Concentration => "concentration",
             Self::StaleAccount => "stale_account",
         }
+    }
+
+    /// The kind an alert id starts with (`kind:subject[:period]`).
+    pub fn of_id(id: &str) -> Option<AlertKind> {
+        let prefix = id.split(':').next()?;
+        Self::ALL.into_iter().find(|kind| kind.as_str() == prefix)
     }
 }
 
@@ -155,16 +162,26 @@ pub struct AlertsReport {
     pub dismissed: Vec<Alert>,
     /// Counts of `alerts`.
     pub counts: AlertCounts,
-    /// Checks that could not run this time (their data failed to load).
+    /// Checks that could not run this time (their data failed to load); they run again
+    /// on the next call.
     pub unavailable: Vec<AlertKind>,
+    /// Nothing computed yet: a computation runs in the background (the badge's read).
+    #[serde(default)]
+    pub pending: bool,
 }
 
-/// A dismissed alert: the value it had when the user saw it.
+/// A dismissed alert: what it said when the user saw it. It shows again when its figure
+/// gets materially worse, its severity rises or its wording changes.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AlertDismissal {
     pub watch_value: f64,
+    pub severity: AlertSeverity,
+    pub code: String,
     pub dismissed_at: DateTime<Utc>,
+    /// The last computation that found the alert; a dismissal is forgotten only after
+    /// a long absence.
+    pub seen_at: DateTime<Utc>,
 }
 
 pub type AlertDismissals = BTreeMap<String, AlertDismissal>;

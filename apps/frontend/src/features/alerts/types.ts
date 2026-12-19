@@ -57,6 +57,8 @@ export interface AlertsReport {
   counts: AlertCounts;
   /** Checks whose data failed to load this time. */
   unavailable: AlertKind[];
+  /** Nothing computed yet: the server computes in the background (the badge's read). */
+  pending: boolean;
 }
 
 export interface AlertSettings {

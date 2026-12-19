@@ -76,6 +76,8 @@
         "get_performance_summaries",
         "get_income_summary",
         "get_income_forecast",
+        "get_debt_ratio",
+        "get_financial_profile",
         "get_goals",
         "get_goal",
         "create_goal",
@@ -206,7 +208,9 @@
         "cloud_backup_action",
         "device_sync_trigger_cycle",
         "migrate_legacy_classifications",
-        "reset_team_sync"
+        "reset_team_sync",
+        "get_envelope_fiscal_overview",
+        "read_provider_ongoing_charges"
       ],
       "paths": [
         "/holdings",
@@ -250,6 +254,8 @@
         "/spending/insight",
         "/spending/insight/*",
         "/spending/treasury",
+        "/financial-profile",
+        "/financial-profile/*",
         "/spending/rules/rerun",
         "/spending/rules/rerun/*",
         "/utilities/export",
@@ -258,7 +264,9 @@
         "/cloud-backups/action",
         "/connect/device/trigger-cycle",
         "/taxonomies/migration/run",
-        "/sync/team/reset"
+        "/sync/team/reset",
+        "/envelopes/fiscal",
+        "/envelopes/provider-ongoing-charges"
       ]
     }
   ],

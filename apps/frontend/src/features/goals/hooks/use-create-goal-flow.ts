@@ -35,6 +35,7 @@ export function useCreateGoalFlow() {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.GOALS] });
       queryClient.invalidateQueries({ queryKey: QueryKeys.goal(goal.id) });
       queryClient.invalidateQueries({ queryKey: QueryKeys.goalPlan(goal.id) });
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.ALERTS] });
       toast.success(t("goals:goal_saved"));
     },
     onError: (error) => {

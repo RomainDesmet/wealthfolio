@@ -20,7 +20,7 @@
     "unusual_spending": "支出",
     "large_debit": "大额扣款",
     "goal_compromised": "目标",
-    "envelope_nearly_full": "供款上限",
+    "envelope_nearly_full": "上限",
     "concentration": "集中度",
     "stale_account": "账户更新"
   },
@@ -29,7 +29,7 @@
     "spending": "查看支出报告",
     "activity": "查看交易",
     "goal": "查看目标",
-    "envelope": "查看供款上限",
+    "envelope": "打开账户类型",
     "holding": "查看持仓",
     "account": "查看账户"
   },
@@ -39,7 +39,7 @@
   },
   "dismissed": {
     "toggle": "已读提醒：{{n}}",
-    "hint": "在其数值明显变化前隐藏。"
+    "hint": "在数值明显变差之前保持隐藏。"
   },
   "toast": {
     "dismissed": "提醒已标记为已读",
@@ -66,6 +66,12 @@
       "possibly_below": {
         "title": "您的日常账户可能约在 {{date}} 低于 {{floor}}",
         "detail": "预测区间下限：{{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} 已低于 {{floor}}",
+        "everyday_title": "您的日常账户已低于 {{floor}}",
+        "account_detail": "今日余额：{{amount}}",
+        "everyday_detail": "今日余额：{{amount}} · {{subject}}"
       }
     },
     "unusual_spending": {
@@ -83,13 +89,15 @@
       "pace": "按当前进度，到期无法达成目标"
     },
     "envelope": {
-      "nearly_full_title": "「{{subject}}」上限已使用 {{percent}}",
-      "full_title": "「{{subject}}」上限已用满（{{percent}}）",
-      "detail": "{{year}} 年已供款 {{used}}，上限 {{limit}}"
+      "nearly_full_title": "{{subject}}：存入上限已用 {{percent}}",
+      "full_title": "{{subject}}：已达存入上限",
+      "detail": "已存入 {{used}}，上限 {{limit}} · 剩余 {{remaining}}",
+      "shared_nearly_full_title": "{{subject}}：PEA + PEA-PME 共同上限已用 {{percent}}",
+      "shared_full_title": "{{subject}}：已达 PEA + PEA-PME 共同上限"
     },
     "concentration": {
       "title": "{{subject}} 占您投资的 {{percent}}",
-      "detail": "超过 {{threshold}} 阈值，已计入基金持仓"
+      "detail": "超过 {{threshold}} 的阈值 · 直接持有，不含基金"
     },
     "stale_account": {
       "title": "{{subject}} 已 {{days}} 天未更新",
@@ -108,7 +116,7 @@
     },
     "low_balance": {
       "title": "余额偏低",
-      "description": "现金预测低于零或低于某个阈值。",
+      "description": "账户已低于零，或资金预测将低于零或低于阈值。",
       "horizon": "预测范围",
       "threshold": "日常账户阈值",
       "threshold_hint": "留空：使用现金标签页中的阈值。"
@@ -132,13 +140,13 @@
       "description": "状态变为有风险的储蓄目标。不包括退休目标。"
     },
     "envelope_nearly_full": {
-      "title": "供款上限",
-      "description": "本年度几乎用完的上限。",
+      "title": "账户类型上限",
+      "description": "存入上限（PEA、PEA-PME、PEL）即将用完的账户类型。按余额设上限的储蓄账户不包括在内。",
       "percent": "起始于"
     },
     "concentration": {
       "title": "集中度",
-      "description": "在您的投资中占比很高的单一持仓。",
+      "description": "直接持有的某只股票或加密资产在您的投资中占比很高。基金不计入。",
       "percent": "高于"
     },
     "stale_account": {

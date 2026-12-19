@@ -20,7 +20,6 @@ use crate::constants::DECIMAL_PRECISION;
 use crate::errors::{DatabaseError, Error, Result};
 use crate::fx::currency::{get_normalization_rule, normalize_currency_code};
 use crate::fx::{ExchangeRate, FxRepositoryTrait};
-use crate::limits::ContributionActivity;
 use crate::lots::{AssetLotView, LotDisposal, LotRecord, LotRepositoryTrait};
 use crate::portfolio::snapshot::{
     AccountStateSnapshot, Position, SnapshotRepositoryTrait, SnapshotSource,
@@ -360,15 +359,6 @@ impl ActivityRepositoryTrait for InMemoryActivityRepository {
                 )
             })
             .collect())
-    }
-
-    fn get_contribution_activities(
-        &self,
-        _account_ids: &[String],
-        _start_utc: DateTime<Utc>,
-        _end_exclusive_utc: DateTime<Utc>,
-    ) -> Result<Vec<ContributionActivity>> {
-        not_needed!("ActivityRepositoryTrait::get_contribution_activities")
     }
 
     #[allow(clippy::too_many_arguments)]

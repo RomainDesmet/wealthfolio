@@ -29,7 +29,7 @@
     "spending": "Voir le rapport des dépenses",
     "activity": "Voir l'opération",
     "goal": "Voir l'objectif",
-    "envelope": "Voir le plafond",
+    "envelope": "Voir les enveloppes",
     "holding": "Voir la position",
     "account": "Voir le compte"
   },
@@ -39,7 +39,7 @@
   },
   "dismissed": {
     "toggle": "Alertes vues : {{n}}",
-    "hint": "Masquées tant que leur chiffre ne change pas sensiblement."
+    "hint": "Masquées tant que leur chiffre ne s'aggrave pas sensiblement."
   },
   "toast": {
     "dismissed": "Alerte marquée comme vue",
@@ -66,6 +66,12 @@
       "possibly_below": {
         "title": "Vos comptes du quotidien pourraient passer sous {{floor}} vers le {{date}}",
         "detail": "Bas de la fourchette prévue : {{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "Le compte {{subject}} est déjà sous {{floor}}",
+        "everyday_title": "Vos comptes du quotidien sont déjà sous {{floor}}",
+        "account_detail": "Solde aujourd'hui : {{amount}}",
+        "everyday_detail": "Solde aujourd'hui : {{amount}} · {{subject}}"
       }
     },
     "unusual_spending": {
@@ -83,13 +89,15 @@
       "pace": "Au rythme actuel, la cible n'est pas atteinte à sa date"
     },
     "envelope": {
-      "nearly_full_title": "Plafond « {{subject}} » utilisé à {{percent}}",
-      "full_title": "Plafond « {{subject}} » atteint ({{percent}})",
-      "detail": "{{used}} versés sur {{limit}} en {{year}}"
+      "nearly_full_title": "{{subject}} : plafond de versements utilisé à {{percent}}",
+      "full_title": "{{subject}} : plafond de versements atteint",
+      "detail": "{{used}} versés sur {{limit}} · reste {{remaining}}",
+      "shared_nearly_full_title": "{{subject}} : plafond commun PEA + PEA-PME utilisé à {{percent}}",
+      "shared_full_title": "{{subject}} : plafond commun PEA + PEA-PME atteint"
     },
     "concentration": {
       "title": "{{subject}} représente {{percent}} de vos placements",
-      "detail": "Au-delà du seuil de {{threshold}}, en comptant le contenu des fonds"
+      "detail": "Au-delà du seuil de {{threshold}} · détenue en direct, hors fonds"
     },
     "stale_account": {
       "title": "Le compte {{subject}} n'est plus mis à jour depuis {{days}} jours",
@@ -108,7 +116,7 @@
     },
     "low_balance": {
       "title": "Solde bas",
-      "description": "La prévision de trésorerie passe sous zéro ou sous un seuil.",
+      "description": "Un compte déjà sous zéro, ou la prévision de trésorerie qui passe sous zéro ou sous un seuil.",
       "horizon": "Horizon",
       "threshold": "Seuil des comptes du quotidien",
       "threshold_hint": "Vide : le seuil de l'onglet Trésorerie."
@@ -132,13 +140,13 @@
       "description": "Un objectif d'épargne dont le statut passe à Compromis. Les objectifs de retraite ne sont pas inclus."
     },
     "envelope_nearly_full": {
-      "title": "Plafonds de versement",
-      "description": "Un plafond de l'année en cours presque utilisé.",
+      "title": "Plafonds des enveloppes",
+      "description": "Une enveloppe dont le plafond de versements (PEA, PEA-PME, PEL) est presque atteint. Les livrets, plafonnés sur leur solde, ne sont pas inclus.",
       "percent": "À partir de"
     },
     "concentration": {
       "title": "Concentration",
-      "description": "Une position qui pèse lourd dans vos placements.",
+      "description": "Une action ou une crypto détenue en direct qui pèse lourd dans vos placements. Les fonds ne sont pas comptés.",
       "percent": "Au-delà de"
     },
     "stale_account": {

@@ -125,9 +125,7 @@ impl AgentEnvironment for StubEnv {
     ) -> Arc<dyn wealthfolio_core::portfolio::net_worth::NetWorthServiceTrait> {
         unimplemented!("StubEnv")
     }
-    fn contribution_limit_service(
-        &self,
-    ) -> Arc<dyn wealthfolio_core::limits::ContributionLimitServiceTrait> {
+    fn envelope_service(&self) -> Arc<dyn wealthfolio_core::envelopes::EnvelopeServiceTrait> {
         unimplemented!("StubEnv")
     }
     fn cash_activity_service(

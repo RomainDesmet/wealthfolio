@@ -20,7 +20,7 @@
     "unusual_spending": "支出",
     "large_debit": "大額扣款",
     "goal_compromised": "目標",
-    "envelope_nearly_full": "投入上限",
+    "envelope_nearly_full": "上限",
     "concentration": "集中度",
     "stale_account": "帳戶更新"
   },
@@ -29,7 +29,7 @@
     "spending": "查看支出報告",
     "activity": "查看交易",
     "goal": "查看目標",
-    "envelope": "查看投入上限",
+    "envelope": "開啟帳戶類型",
     "holding": "查看持倉",
     "account": "查看帳戶"
   },
@@ -39,7 +39,7 @@
   },
   "dismissed": {
     "toggle": "已讀提醒：{{n}}",
-    "hint": "在其數值明顯變化前隱藏。"
+    "hint": "在數值明顯變差之前保持隱藏。"
   },
   "toast": {
     "dismissed": "提醒已標記為已讀",
@@ -66,6 +66,12 @@
       "possibly_below": {
         "title": "您的日常帳戶可能約在 {{date}} 低於 {{floor}}",
         "detail": "預測區間下限：{{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} 已低於 {{floor}}",
+        "everyday_title": "您的日常帳戶已低於 {{floor}}",
+        "account_detail": "今日餘額：{{amount}}",
+        "everyday_detail": "今日餘額：{{amount}} · {{subject}}"
       }
     },
     "unusual_spending": {
@@ -83,13 +89,15 @@
       "pace": "依目前進度，到期無法達成目標"
     },
     "envelope": {
-      "nearly_full_title": "「{{subject}}」上限已使用 {{percent}}",
-      "full_title": "「{{subject}}」上限已用滿（{{percent}}）",
-      "detail": "{{year}} 年已提撥 {{used}}，上限 {{limit}}"
+      "nearly_full_title": "{{subject}}：存入上限已用 {{percent}}",
+      "full_title": "{{subject}}：已達存入上限",
+      "detail": "已存入 {{used}}，上限 {{limit}} · 剩餘 {{remaining}}",
+      "shared_nearly_full_title": "{{subject}}：PEA + PEA-PME 共同上限已用 {{percent}}",
+      "shared_full_title": "{{subject}}：已達 PEA + PEA-PME 共同上限"
     },
     "concentration": {
       "title": "{{subject}} 佔您投資的 {{percent}}",
-      "detail": "超過 {{threshold}} 門檻，已計入基金持倉"
+      "detail": "超過 {{threshold}} 的門檻 · 直接持有，不含基金"
     },
     "stale_account": {
       "title": "{{subject}} 已 {{days}} 天未更新",
@@ -108,7 +116,7 @@
     },
     "low_balance": {
       "title": "餘額偏低",
-      "description": "現金預測低於零或低於某個門檻。",
+      "description": "帳戶已低於零，或資金預測將低於零或低於門檻。",
       "horizon": "預測範圍",
       "threshold": "日常帳戶門檻",
       "threshold_hint": "留空：使用現金分頁中的門檻。"
@@ -132,13 +140,13 @@
       "description": "狀態變為有風險的儲蓄目標。不包括退休目標。"
     },
     "envelope_nearly_full": {
-      "title": "投入上限",
-      "description": "本年度幾乎用完的上限。",
+      "title": "帳戶類型上限",
+      "description": "存入上限（PEA、PEA-PME、PEL）即將用完的帳戶類型。依餘額設上限的儲蓄帳戶不包括在內。",
       "percent": "起始於"
     },
     "concentration": {
       "title": "集中度",
-      "description": "在您的投資中佔比很高的單一持倉。",
+      "description": "直接持有的某檔股票或加密資產在您的投資中占比很高。基金不計入。",
       "percent": "高於"
     },
     "stale_account": {

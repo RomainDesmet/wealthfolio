@@ -20,7 +20,7 @@
     "unusual_spending": "Despesas",
     "large_debit": "Débito elevado",
     "goal_compromised": "Objetivo",
-    "envelope_nearly_full": "Limite de aporte",
+    "envelope_nearly_full": "Limite",
     "concentration": "Concentração",
     "stale_account": "Atualização"
   },
@@ -29,7 +29,7 @@
     "spending": "Ver o relatório de despesas",
     "activity": "Ver a operação",
     "goal": "Ver o objetivo",
-    "envelope": "Ver o limite",
+    "envelope": "Ver os envelopes",
     "holding": "Ver a posição",
     "account": "Ver a conta"
   },
@@ -39,7 +39,7 @@
   },
   "dismissed": {
     "toggle": "Alertas vistos: {{n}}",
-    "hint": "Ocultos enquanto o valor não mudar de forma significativa."
+    "hint": "Ocultos enquanto o valor não piorar de forma significativa."
   },
   "toast": {
     "dismissed": "Alerta marcado como visto",
@@ -66,6 +66,12 @@
       "possibly_below": {
         "title": "As suas contas do dia a dia poderiam descer abaixo de {{floor}} por volta de {{date}}",
         "detail": "Parte baixa do intervalo previsto: {{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} já está abaixo de {{floor}}",
+        "everyday_title": "As suas contas do dia a dia já estão abaixo de {{floor}}",
+        "account_detail": "Saldo hoje: {{amount}}",
+        "everyday_detail": "Saldo hoje: {{amount}} · {{subject}}"
       }
     },
     "unusual_spending": {
@@ -83,13 +89,15 @@
       "pace": "Ao ritmo atual, o alvo não é atingido na sua data"
     },
     "envelope": {
-      "nearly_full_title": "Limite «{{subject}}» usado a {{percent}}",
-      "full_title": "Limite «{{subject}}» atingido ({{percent}})",
-      "detail": "{{used}} aportados de {{limit}} em {{year}}"
+      "nearly_full_title": "{{subject}}: limite de entregas usado a {{percent}}",
+      "full_title": "{{subject}}: limite de entregas atingido",
+      "detail": "{{used}} entregues de {{limit}} · faltam {{remaining}}",
+      "shared_nearly_full_title": "{{subject}}: limite conjunto PEA + PEA-PME usado a {{percent}}",
+      "shared_full_title": "{{subject}}: limite conjunto PEA + PEA-PME atingido"
     },
     "concentration": {
       "title": "{{subject}} representa {{percent}} dos seus investimentos",
-      "detail": "Acima do limiar de {{threshold}}, contando o conteúdo dos fundos"
+      "detail": "Acima do limiar de {{threshold}} · detida diretamente, sem contar fundos"
     },
     "stale_account": {
       "title": "{{subject}} não é atualizada há {{days}} dias",
@@ -108,7 +116,7 @@
     },
     "low_balance": {
       "title": "Saldo baixo",
-      "description": "A previsão de tesouraria desce abaixo de zero ou de um limiar.",
+      "description": "Uma conta já abaixo de zero, ou a previsão de tesouraria a descer abaixo de zero ou de um limiar.",
       "horizon": "Horizonte",
       "threshold": "Limiar das contas do dia a dia",
       "threshold_hint": "Vazio: o limiar do separador Tesouraria."
@@ -132,13 +140,13 @@
       "description": "Um objetivo de poupança cujo estado passa a Comprometido. Os objetivos de reforma não estão incluídos."
     },
     "envelope_nearly_full": {
-      "title": "Limites de aporte",
-      "description": "Um limite do ano em curso quase esgotado.",
+      "title": "Limites dos envelopes",
+      "description": "Um envelope cujo limite de entregas (PEA, PEA-PME, PEL) está quase atingido. As contas de poupança limitadas pelo saldo não são incluídas.",
       "percent": "A partir de"
     },
     "concentration": {
       "title": "Concentração",
-      "description": "Uma posição com muito peso nos seus investimentos.",
+      "description": "Uma ação ou criptomoeda detida diretamente com muito peso nos seus investimentos. Os fundos não contam.",
       "percent": "Acima de"
     },
     "stale_account": {

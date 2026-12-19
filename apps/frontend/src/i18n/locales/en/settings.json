@@ -95,58 +95,6 @@
   "accounts_form_type_securities": "Securities",
   "accounts_form_type_cash": "Cash",
   "accounts_form_type_crypto": "Crypto",
-  "limits_description": "Manage your contribution limits.",
-  "limits_add_button": "Add limit",
-  "limits_add_aria": "Add contribution limit",
-  "limits_current_year": "Current year ({{year}})",
-  "limits_future_years": "Upcoming years",
-  "limits_previous_years": "Previous years",
-  "limits_show_previous": "Show",
-  "limits_projected_badge": "Projected",
-  "limits_projected_description": "Auto-generated from your recurring {{year}} limit. Add it to customize this year's amount.",
-  "limits_projected_add_button": "Add this year",
-  "limits_projected_add_aria": "Add {{group}} for {{year}} ({{accounts}})",
-  "limits_no_accounts_selected": "No accounts selected",
-  "limits_choose_accounts": "Choose accounts",
-  "limits_accounts_more": "+{{number}} more",
-  "limits_empty_title": "No contribution limits for {{year}}!",
-  "limits_empty_description": "You don't have any contribution limits for the current year. Start adding your contribution limits.",
-  "limits_add_first": "Add a contribution limit",
-  "limits_completed": "completed",
-  "limits_over_limit": "+{{amount}} over limit",
-  "limits_remaining": "{{amount}} remaining",
-  "limits_days_left": "{{days}} days left",
-  "limits_operations_open": "Open",
-  "limits_operations_edit": "Edit",
-  "limits_delete_title": "Are you sure you want to delete this contribution limit?",
-  "limits_delete_description": "This action cannot be undone.",
-  "limits_form_update_title": "Update contribution limit",
-  "limits_form_add_title": "Add contribution limit",
-  "limits_form_add_description": "Add a new contribution limit.",
-  "limits_form_group_name_label": "Group name",
-  "limits_form_group_name_placeholder": "e.g., TFSA, 401(k), RRSP",
-  "limits_form_group_name_required": "Group name is required",
-  "limits_form_limit_amount_label": "Limit amount",
-  "limits_form_limit_amount_placeholder": "e.g., 6,000.00",
-  "limits_form_limit_amount_number": "Limit amount must be a positive number.",
-  "limits_form_limit_amount_non_negative": "Limit amount must be non-negative.",
-  "limits_form_year_label": "Year",
-  "limits_form_year_placeholder": "e.g., 2024",
-  "limits_form_year_invalid": "Invalid year",
-  "limits_form_start_date_label": "Start date",
-  "limits_form_end_date_label": "End date",
-  "limits_form_date_description": "Dates default to January 1st through December 31st of the selected year",
-  "limits_form_recurring_label": "Repeats every year",
-  "limits_form_recurring_description": "Automatically show a projected limit for future years with the same amount, until you add or edit that year.",
-  "limits_form_accounts_label": "Accounts that count",
-  "limits_form_accounts_description": "Contributions to these accounts count toward this limit.",
-  "limits_form_accounts_selected": "{{selected}} of {{total}} selected",
-  "limits_form_accounts_search": "Search accounts",
-  "limits_form_accounts_no_match": "No accounts match your search.",
-  "limits_form_accounts_empty": "No accounts can hold contributions yet.",
-  "limits_form_updating": "Updating...",
-  "limits_form_saving": "Saving...",
-  "limits_form_update_button": "Update",
   "addons_info_title": "🔌 Add-ons & extensions",
   "addons_info_description": "Add-ons let you extend Wealthfolio with new features, custom analytics, and additional functionality to enhance your financial management experience.",
   "addons_security_notice": "Security notice:",
@@ -287,9 +235,9 @@
         "name": "Goals",
         "description": "Plan settings, linked accounts and progress"
       },
-      "contribution-limits": {
-        "name": "Contribution limits",
-        "description": "Limits and the accounts they cover"
+      "envelopes": {
+        "name": "Envelopes",
+        "description": "Each account's envelope, fees and ceiling fill"
       },
       "portfolios": {
         "name": "Portfolios",
@@ -419,7 +367,7 @@
       "appearance": "Appearance",
       "accounts": "Accounts",
       "portfolios": "Portfolios",
-      "contribution_limits": "Contribution limits",
+      "envelopes": "Envelopes",
       "spending": "Spending tracker",
       "securities": "Securities",
       "classifications": "Classifications",
@@ -437,7 +385,7 @@
       "appearance": "Theme, font, and menu bar",
       "accounts": "Investment and savings accounts",
       "portfolios": "Named reporting scopes",
-      "contribution_limits": "Limits by year and account",
+      "envelopes": "PEA, assurance-vie, livrets and their ceilings",
       "spending": "Enable + pick spending accounts",
       "securities": "Manage security definitions",
       "classifications": "Asset classification hierarchies",
@@ -452,7 +400,7 @@
     }
   },
   "timezone_title": "Timezone",
-  "timezone_description": "Choose the timezone used for dates, daily buckets, and yearly contribution boundaries.",
+  "timezone_description": "Choose the timezone used for dates, daily buckets, and envelope seniority.",
   "about_db_path": "Database path",
   "about_copy_db_path": "Copy database path",
   "about_copy_logs_dir": "Copy logs directory",
@@ -530,9 +478,6 @@
     "mode_switch_keep_holdings": "Keep Holdings",
     "mode_switch_confirm": "Switch to Transactions"
   },
-  "limits": {
-    "day_left": "{{days}}d left"
-  },
   "portfolios": {
     "description": "Create named reporting scopes across accounts.",
     "add_aria": "Add portfolio",
@@ -562,7 +507,6 @@
     "saving": "Saving…"
   },
   "accounts_form_type_credit_card": "Credit card",
-  "limits_limit_reached": "Limit reached",
   "ai_providers_description": "Configure AI providers for portfolio insights.",
   "ai_providers_load_error": "Failed to load AI providers",
   "connect_description": "Connect your broker accounts through our cloud service.",
@@ -1393,7 +1337,7 @@
       },
       "financial_planning_read": {
         "label": "Financial planning (read)",
-        "description": "Read goals, contribution limits, and planning data."
+        "description": "Read goals and planning data."
       },
       "health_read": {
         "label": "Health (read)",
@@ -1716,14 +1660,6 @@
       "updatingFailed": "Failed to update this account.",
       "deletingFailed": "Failed to delete this account."
     },
-    "contribution": {
-      "added": "Contribution limit added successfully.",
-      "updated": "Contribution limit updated successfully.",
-      "deleted": "Contribution limit deleted successfully.",
-      "addFailed": "Failed to add this contribution limit.",
-      "updateFailed": "Failed to update this contribution limit.",
-      "deleteFailed": "Failed to delete this contribution limit."
-    },
     "exchange": {
       "updatingFailed": "There was a problem updating the exchange rate: {{error}}",
       "addingFailed": "There was a problem adding the exchange rate: {{error}}",
@@ -1814,10 +1750,6 @@
       "spending_saveRule": "Create or update auto-categorization rules",
       "spending_deleteRule": "Delete auto-categorization rules",
       "spending_rerunRules": "Re-apply categorization rules to your transactions",
-      "contributionLimits_getAll": "View contribution limits",
-      "contributionLimits_create": "Set contribution limits",
-      "contributionLimits_update": "Modify contribution limits",
-      "contributionLimits_calculateDeposits": "Calculate required deposits",
       "financial-planning_getAll": "View financial goals",
       "financial-planning_create": "Create new goals",
       "financial-planning_update": "Modify goals",
@@ -1903,10 +1835,6 @@
         "name": "Financial Planning",
         "description": "Access to financial goals and allocations"
       },
-      "contribution-limits": {
-        "name": "Contribution Limits",
-        "description": "Access to contribution limits and deposit calculations"
-      },
       "settings": {
         "name": "Application Settings",
         "description": "Access to application settings and configuration"
@@ -1933,32 +1861,321 @@
       }
     }
   },
-  "limits_detail": {
-    "back": "Contribution limits",
-    "counted": "Counted contributions",
-    "annual_limit": "Limit amount",
-    "remaining": "Remaining room",
-    "used_percent": "{{percent}} used",
-    "period_ends": "Period ends",
-    "over": "Over limit",
-    "activities": "Contribution activity",
-    "group_counted": "Contributions",
-    "group_not_counted": "Not counted automatically",
-    "group_not_counted_hint": "Internal transfers never count. If money came from outside your accounts, edit the activity and mark it as external.",
-    "edit_activity": "Edit activity",
-    "edit_activity_aria": "Edit {{activity}}",
-    "edit_activity_error": "Couldn't open this activity. Try again.",
-    "count_activity": "Count {{activity}} in this limit",
-    "activity_unchanged": "Only this limit's usage changes. Account activity stays unchanged.",
-    "save_success": "Contribution treatment saved.",
-    "save_error": "Could not save contribution treatment.",
-    "load_error": "Could not load this contribution limit.",
-    "no_activities": "No contribution activity in this period.",
-    "treatments": {
-      "counted": "Counted",
-      "excludedByUser": "Excluded by you",
-      "internalTransfer": "Internal transfer",
-      "notExternal": "Not marked external"
+  "envelopes": {
+    "description": "Each account's envelope: opening date, seniority, fees and how full its ceiling is.",
+    "informative": "Informative figures computed from your activities and valuations with the rules of the year. They are not tax or investment advice.",
+    "load_failed": "The envelopes could not be loaded.",
+    "empty_title": "No account yet",
+    "empty_description": "Add an account in Accounts to give it an envelope.",
+    "opened_on": "Opened {{date}}",
+    "first_deposit_on": "first payment {{date}}",
+    "opening_unknown": "Opening date not set",
+    "operations": "Actions for {{account}}",
+    "types": {
+      "PEA": "PEA",
+      "PEA_PME": "PEA-PME",
+      "ASSURANCE_VIE": "Assurance-vie",
+      "PER": "PER",
+      "CTO": "CTO (securities account)",
+      "LIVRET_A": "Livret A",
+      "LDDS": "LDDS",
+      "LEP": "LEP",
+      "LIVRET_JEUNE": "Livret Jeune",
+      "CEL": "CEL",
+      "PEL": "PEL",
+      "COMPTE_COURANT": "Current account",
+      "COMPTE_A_TERME": "Term account",
+      "CRYPTO_WALLET": "Crypto wallet",
+      "CRYPTO_PLATFORM": "Crypto platform",
+      "OTHER": "Other"
+    },
+    "to_confirm": {
+      "title": "To confirm",
+      "description": "Guessed from each account's name or type. Nothing is saved until you confirm."
+    },
+    "suggestion": {
+      "from_name": "Guessed from its name: {{type}}",
+      "from_type": "Guessed from its account type: {{type}}",
+      "none": "No envelope guessed",
+      "confirm": "Review and confirm",
+      "choose": "Set the envelope"
+    },
+    "seniority": {
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "years_and_months": "{{years}} and {{months}}",
+      "under_a_month": "less than a month",
+      "milestone_upcoming_one": "{{count}} year on {{date}}",
+      "milestone_upcoming_other": "{{count}} years on {{date}}",
+      "milestone_reached_one": "{{count}} year since {{date}}",
+      "milestone_reached_other": "{{count}} years since {{date}}"
+    },
+    "fees": {
+      "none": "No fees entered",
+      "managementFeePct": "Management {{value}}/yr",
+      "depositFeePct": "On payments {{value}}",
+      "custodyFeePct": "Custody {{value}}/yr",
+      "custodyFeeAmount": "Custody {{value}}/yr",
+      "arbitrationFeePct": "Switching {{value}}",
+      "arbitrationFeeAmount": "Switching {{value}} each"
+    },
+    "fill": {
+      "label_deposits": "Payments towards the ceiling",
+      "label_balance": "Balance towards the ceiling",
+      "label_combined": "PEA and PEA-PME payments, combined ceiling",
+      "percent": "Ceiling reached at {{percent}}",
+      "unknown": "Not measurable yet",
+      "used_of": "<used></used> of {{ceiling}}",
+      "ceiling_only": "Ceiling {{ceiling}}",
+      "remaining": "<amount></amount> left",
+      "above": "<amount></amount> above the ceiling",
+      "baseline": "Includes <amount></amount> declared before the recorded history",
+      "shared_ceiling": "PEA and PEA-PME combined ceiling: <used></used> of {{ceiling}}",
+      "valued_on": "Balance on {{date}}",
+      "rule_of": "Rule in force since {{date}}",
+      "source": "source"
+    },
+    "notes": {
+      "OPENING_DATE_UNKNOWN": "Opening date not set: every recorded payment counts.",
+      "NO_DEPOSITS_RECORDED": "No payment recorded yet.",
+      "HOLDINGS_TRACKED": "This account tracks holdings only, so its payments are not recorded. A payments baseline makes the ceiling measurable.",
+      "NO_VALUATION": "No valuation yet.",
+      "INTEREST_CAN_EXCEED": "Interest can take the balance above the ceiling; payments cannot.",
+      "CONVERSION_MISSING": "Some amounts could not be converted to euros and are left out.",
+      "SHARED_CEILING_LIMITS": "The PEA and PEA-PME combined ceiling leaves less room than the PEA's own: what is left is that smaller room.",
+      "SHARED_CEILING_UNMEASURED": "The other account under the PEA and PEA-PME combined ceiling cannot be measured, so the combined room is unknown.",
+      "HOLDER_NEEDED": "Several PEA or PEA-PME accounts could share this ceiling: enter each account's holder to count them together."
+    },
+    "dialog": {
+      "title_new": "Set the envelope",
+      "title_edit": "Edit the envelope",
+      "type": "Envelope",
+      "opening_date": "Opening date",
+      "opening_date_hint": "Seniority counts from it (5 years for a PEA, 8 for an assurance-vie).",
+      "first_deposit_date": "First payment",
+      "first_deposit_date_hint": "Only if it differs from the opening date: the 8 years then count from it.",
+      "holder": "Holder",
+      "holder_hint": "Optional. A PEA and a PEA-PME of the same holder share the combined ceiling.",
+      "fees_title": "Envelope fees (optional)",
+      "managementFeePct": "Management fees (% per year)",
+      "depositFeePct": "Fees on payments (%)",
+      "custodyFeePct": "Custody fees (% per year)",
+      "custodyFeeAmount": "Custody fees ({{currency}} per year)",
+      "arbitrationFeePct": "Switching fees (%)",
+      "arbitrationFeeAmount": "Switching fees ({{currency}} each)",
+      "baseline_title": "Payments before the recorded history (optional)",
+      "baseline_hint": "For a plan transferred from another bank or history imported late: the total paid in up to a date. Payments recorded after that date are added to it.",
+      "baseline_amount": "Total paid in (EUR)",
+      "baseline_as_of": "Up to",
+      "baseline_both": "Enter both the total and its date.",
+      "baseline_before_opening": "This date is before the opening date.",
+      "clear_date": "Clear {{field}}",
+      "future_date": "This date is in the future.",
+      "first_before_opening": "The first payment cannot come before the opening.",
+      "invalid_number": "Enter a number, 0 or more.",
+      "invalid_rate": "Enter a percentage from 0 to 100.",
+      "confirm": "Confirm",
+      "saving": "Saving…",
+      "saved": "Envelope saved.",
+      "save_failed": "The envelope could not be saved."
+    },
+    "remove": {
+      "action": "Remove the envelope",
+      "title": "Remove the envelope of {{account}}?",
+      "description": "The account and its activities stay as they are. You can set the envelope again later.",
+      "confirm": "Remove",
+      "done": "Envelope removed.",
+      "failed": "The envelope could not be removed."
+    },
+    "rules": {
+      "open": "Rules of the year",
+      "title": "Rules of the year",
+      "description": "Ceilings, seniority milestones and tax rates, by date. Each date applies from that day until the next one.",
+      "effective_from": "In force from",
+      "in_force": "In force",
+      "new_date": "New date",
+      "new_date_hint": "Starts from the rules shown: change what differs, then save.",
+      "kinds": {
+        "DEPOSIT_CEILING": "Payments ceiling",
+        "COMBINED_DEPOSIT_CEILING": "Combined PEA + PEA-PME ceiling",
+        "BALANCE_CEILING": "Balance ceiling",
+        "MILESTONE_YEARS": "Seniority milestone",
+        "INCOME_TAX_PCT": "Income tax rate",
+        "SOCIAL_CHARGES_PCT": "Social charges rate",
+        "INCOME_TAX_AFTER_MILESTONE_PCT": "Income tax rate after the milestone",
+        "YEARLY_ALLOWANCE_SINGLE": "Yearly allowance, single person",
+        "YEARLY_ALLOWANCE_COUPLE": "Yearly allowance, couple",
+        "REDUCED_RATE_PREMIUMS_CEILING": "Premiums at the reduced rate, up to",
+        "YEARLY_SALES_EXEMPTION": "Sales exempt each year, up to"
+      },
+      "value": "Value",
+      "years_unit": "years",
+      "source": "Source link",
+      "source_placeholder": "https://…",
+      "remove_rule": "Remove this rule",
+      "add_type": "Envelope",
+      "add_kind": "Rule",
+      "add_rule": "Add",
+      "invalid_value": "Enter a value above 0.",
+      "invalid_years": "Enter whole years, up to 99.",
+      "invalid_url": "The link must start with http:// or https://.",
+      "saved": "Rules saved.",
+      "save_failed": "The rules could not be saved.",
+      "delete_date": "Delete this date",
+      "deleted": "Rules of this date deleted.",
+      "delete_failed": "The rules of this date could not be deleted.",
+      "invalid_rate": "Enter a rate between 0 and 100."
+    },
+    "card": {
+      "title": "Envelope",
+      "none": "No envelope",
+      "edit": "Edit the envelope",
+      "open_settings": "Open the Envelopes settings"
+    },
+    "ongoing_charges": {
+      "title": "Ongoing charges (TER)",
+      "per_year": "{{rate}} per year",
+      "unknown": "Not known",
+      "source": {
+        "USER": "entered",
+        "PROVIDER": "provider"
+      },
+      "edit": "Edit the ongoing charges",
+      "unit": "% per year",
+      "invalid": "Enter a rate between 0 and 20 %.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "use_provider": "Use the provider's {{rate}}",
+      "clear": "Clear",
+      "save_failed": "Could not save the ongoing charges.",
+      "cost_on_position": "On your position, about this much a year:",
+      "provider_says": "The provider gives {{rate}}.",
+      "hint": "Taken out of the fund's value each year. Used by Insights › Envelopes."
+    },
+    "fiscal": {
+      "load_failed": "Could not load the tax and fee estimates.",
+      "empty_title": "No envelope yet",
+      "empty_description": "Set each account's envelope (PEA, life insurance, livret…) to see its latent tax and what its fees cost.",
+      "open_settings": "Open the Envelopes settings",
+      "summary": {
+        "latent_tax": "Latent tax",
+        "latent_tax_hint": "If everything were withdrawn today",
+        "net_after_tax": "Net after tax",
+        "net_after_tax_hint": "Out of <value></value>",
+        "yearly_fees": "Fees per year",
+        "yearly_fees_hint": "{{rate}} of the value",
+        "fee_cost": "What fees cost over {{years}} years",
+        "fee_cost_hint": "At an assumed gross return of {{rate}} a year, compared with no fees"
+      },
+      "controls": {
+        "assumed_return": "Assumed gross return",
+        "per_year_assumption": "% a year (an assumption, not a forecast)",
+        "horizon": "Over",
+        "years": "{{years}} years",
+        "household": "Household",
+        "household_hint": "The life-insurance allowance after 8 years depends on it (single person or couple filing jointly). It is shared by all the household's contracts.",
+        "single": "Single",
+        "couple": "Couple"
+      },
+      "no_envelope": "Without envelope",
+      "group_totals": "<value></value> · latent tax <tax></tax> · fees <fees></fees>/yr",
+      "columns": {
+        "account": "Account",
+        "value": "Value",
+        "gain": "Gain",
+        "latent_tax": "Latent tax",
+        "net_after_tax": "Net after tax",
+        "yearly_fees": "Fees/yr",
+        "fee_cost": "Fees over {{years}} yrs"
+      },
+      "breakdown": {
+        "gain": "Taxable gain",
+        "allowance": "Allowance",
+        "income_tax": "Income tax {{rate}}",
+        "social_charges": "Social charges {{rate}}"
+      },
+      "fees": {
+        "fund_charges": "Funds' ongoing charges",
+        "management": "Management fees",
+        "custody": "Custody fees",
+        "deposit_last_year": "Fees on last year's payments",
+        "cost_over": "Cost over {{years}} years"
+      },
+      "milestone": {
+        "decrease": "In {{duration}}, the latent tax would fall by <amount></amount>",
+        "no_change": "Next milestone in {{duration}}: no change to the latent tax"
+      },
+      "at_exit": "At exit",
+      "tax_notes": {
+        "SENIORITY_UNKNOWN": "Opening date unknown: counted as before the milestone.",
+        "CLOSURE_BEFORE_MILESTONE": "Before the milestone, a withdrawal closes the plan and the gain bears income tax.",
+        "ALLOWANCE_SHARED": "The household's yearly allowance is shared among the life-insurance contracts past 8 years.",
+        "PREMIUMS_ABOVE_REDUCED_CEILING": "Premiums above the reduced-rate ceiling: part of the gain takes the full rate.",
+        "FONDS_EUROS_CHARGED_YEARLY": "Social charges on the euro fund were taken every year: its share of the gain, estimated from its share of the contract, is left out of them.",
+        "BASIS_UNKNOWN": "Payments unknown: the gain cannot be computed.",
+        "TAXED_EACH_YEAR": "Interest is taxed every year: nothing more is due on withdrawal.",
+        "EXEMPT": "Exempt from income tax and social charges.",
+        "AT_EXIT_NOT_COMPUTED": "PER: taxed at exit depending on choices (deducted payments, annuity or lump sum); not estimated here.",
+        "WITHIN_SALES_EXEMPTION": "Crypto sales stay within the yearly exempt amount.",
+        "GLOBAL_PORTFOLIO_GAIN": "Crypto: the gain is the whole portfolio's, value minus total purchase price.",
+        "ONLY_UNREALIZED_LEFT": "Only the unrealised gain: dividends and past sales were taxed in their year.",
+        "NO_GAIN": "No gain: nothing to tax.",
+        "RULES_MISSING": "No tax rule for this envelope at this date.",
+        "HOLDER_UNKNOWN": "Holder to set: in a couple, this contract counts as its own insured person for the 150,000 € of premiums.",
+        "LOSSES_OFFSET": "Losses on your other accounts of the same kind offset this gain: the tax is on the net gain, shared between the accounts in gain."
+      },
+      "fee_notes": {
+        "CHARGES_UNKNOWN_FOR_SOME": "Some funds' ongoing charges are unknown: they count as 0. Enter them on the asset page.",
+        "NO_ENVELOPE_FEES": "No envelope fees entered.",
+        "DEPOSIT_FEES_NOT_PROJECTED": "Fees on payments depend on future payments: not projected.",
+        "ARBITRATION_NOT_COUNTED": "Switching fees are not counted."
+      },
+      "account_notes": {
+        "NO_VALUATION": "No valuation yet.",
+        "CONVERSION_MISSING": "No exchange rate to euros: not counted.",
+        "HOLDINGS_TRACKED": "Holdings-tracked account: payments unknown.",
+        "POSITIONS_UNAVAILABLE": "Positions unavailable: fund charges not counted.",
+        "BASIS_UNCERTAIN": "Uncertain basis: the value at a withdrawal is unknown, so the gain counts all the net versements and may be overstated.",
+        "BASIS_PARTLY_UNKNOWN": "Purchase price of some positions unknown: the gain cannot be computed.",
+        "CONVERTED_AT_TODAYS_RATE": "Account in another currency: the purchase price is converted at today's rate, not at each purchase's as the tax counts it."
+      },
+      "compare": {
+        "title": "Fees by account",
+        "description": "Yearly fees as a share of each account's value.",
+        "none": "No fees entered or known yet.",
+        "row": "{{rate}} · <amount></amount>/yr"
+      },
+      "lines": {
+        "title": "Costliest lines",
+        "description": "Funds whose ongoing charges cost the most each year, then those still unknown.",
+        "none": "No fund lines.",
+        "per_year": "/yr",
+        "unknown": "Charges unknown: enter them"
+      },
+      "disclaimer": "Estimate, outside any personal situation.",
+      "method": {
+        "gain": "Latent tax: what would be due if each account were emptied today. Gain = current value minus net payments; for a securities account or crypto, the positions' unrealised gain.",
+        "fees": "Fees: funds' ongoing charges plus the envelope's management and custody fees, on today's value. The projection compounds the assumed gross return, with and without these fees."
+      },
+      "rules_of": "Rules in force from {{date}}.",
+      "open_rules": "See or edit the rules",
+      "sources": "Official sources ({{total}})",
+      "card": {
+        "title": "Tax and fees",
+        "open_tab": "Details",
+        "fees": "Fees",
+        "fee_cost": "over {{years}} years:"
+      },
+      "net_worth": {
+        "before": "Before tax",
+        "after": "After latent tax",
+        "label": "Net worth before or after latent tax",
+        "minus": "Latent tax deducted:",
+        "what": "Latent tax?",
+        "tooltip": "The tax that would be due if every account were emptied today, on current values only. Estimate, outside any personal situation; details in Insights › Envelopes. Only this figure changes: the chart and the change over the period stay before tax, past dates' tax being unknown."
+      }
     }
   },
   "fund_exposure": {

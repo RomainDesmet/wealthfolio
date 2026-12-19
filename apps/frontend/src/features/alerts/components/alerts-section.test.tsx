@@ -100,6 +100,7 @@ function report(overrides: Partial<AlertsReport> = {}): AlertsReport {
       info: alerts.filter((a) => a.severity === "INFO").length,
     },
     unavailable: [],
+    pending: false,
     ...overrides,
   };
 }

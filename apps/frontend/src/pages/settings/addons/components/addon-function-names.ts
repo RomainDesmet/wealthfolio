@@ -98,12 +98,6 @@ export const FUNCTION_DISPLAY_NAMES: Record<string, string> = {
   "spending.deleteRule": "Delete auto-categorization rules",
   "spending.rerunRules": "Re-apply categorization rules to your transactions",
 
-  // ContributionLimitsAPI functions
-  "contributionLimits.getAll": "View contribution limits",
-  "contributionLimits.create": "Set contribution limits",
-  "contributionLimits.update": "Modify contribution limits",
-  "contributionLimits.calculateDeposits": "Calculate required deposits",
-
   // GoalsAPI functions
   "financial-planning.getAll": "View financial goals",
   "financial-planning.create": "Create new goals",
@@ -165,12 +159,7 @@ export function getFunctionDisplayName(
   functionName: string,
   t?: TFunction,
 ): string {
-  const displayCategory =
-    category === "market-data"
-      ? "market"
-      : category === "contribution-limits"
-        ? "contributionLimits"
-        : category;
+  const displayCategory = category === "market-data" ? "market" : category;
   const key = `${displayCategory}.${functionName}`;
   const label = FUNCTION_DISPLAY_NAMES[key];
   return label && t

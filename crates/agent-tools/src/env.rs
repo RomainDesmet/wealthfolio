@@ -12,10 +12,10 @@ use wealthfolio_core::{
     accounts::AccountServiceTrait,
     activities::ActivityServiceTrait,
     assets::{AlternativeAssetServiceTrait, AssetServiceTrait},
+    envelopes::EnvelopeServiceTrait,
     fx::FxServiceTrait,
     goals::GoalServiceTrait,
     health::{HealthServiceTrait, HealthStatus},
-    limits::ContributionLimitServiceTrait,
     portfolio::{
         allocation::AllocationServiceTrait, holdings::HoldingsServiceTrait,
         income::IncomeServiceTrait, net_worth::NetWorthServiceTrait,
@@ -81,8 +81,9 @@ pub trait AgentEnvironment: Send + Sync {
     /// Get the net-worth service for assets-minus-liabilities reads.
     fn net_worth_service(&self) -> Arc<dyn NetWorthServiceTrait>;
 
-    /// Get the contribution-limit service for contribution-room reads.
-    fn contribution_limit_service(&self) -> Arc<dyn ContributionLimitServiceTrait>;
+    /// Get the envelope service: each account's envelope, seniority, fees and
+    /// ceiling fill.
+    fn envelope_service(&self) -> Arc<dyn EnvelopeServiceTrait>;
 
     /// Get the cash-activity service for spending reads and category assignments.
     fn cash_activity_service(&self) -> Arc<dyn CashActivityServiceTrait>;
@@ -145,6 +146,14 @@ pub trait AgentEnvironment: Send + Sync {
 
     /// The Health Center's alerts. `None` where the host has none.
     fn alerts_service(&self) -> Option<Arc<wealthfolio_spending::alerts::AlertsService>> {
+        None
+    }
+
+    /// Get the debt ratio and financial profile, as the Liabilities tab and the Overview
+    /// show them. `None` where the host has none.
+    fn financial_profile_service(
+        &self,
+    ) -> Option<Arc<wealthfolio_spending::financial_profile::FinancialProfileService>> {
         None
     }
 

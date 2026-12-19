@@ -575,7 +575,7 @@
   "providerSettings": {
     "dataAccess": {
       "accountsLabel": "Conti",
-      "accountsDescription": "Dettagli dei conti, portafogli e saldi disponibili",
+      "accountsDescription": "Dettagli dei conti, involucri, portafogli e saldi disponibili",
       "holdingsLabel": "Posizioni",
       "holdingsDescription": "Posizioni, i loro valori e il patrimonio netto",
       "transactionsLabel": "Transazioni",
@@ -587,7 +587,7 @@
       "incomeLabel": "Reddito",
       "incomeDescription": "Riepilogo e dettaglio dei redditi",
       "goalsLabel": "Obiettivi",
-      "goalsDescription": "Obiettivi di investimento, progressi e limiti di contributo",
+      "goalsDescription": "Obiettivi di investimento e progressi",
       "allocationLabel": "Allocazione",
       "allocationDescription": "Dettaglio dell'allocazione del portafoglio",
       "classificationsLabel": "Classificazioni",

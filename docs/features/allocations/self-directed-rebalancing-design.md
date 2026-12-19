@@ -340,8 +340,8 @@ entered"). See §7.
   still decides eligibility: cash accounts take no security change, a crypto
   account takes an increase only in crypto or in what it already holds, and
   increase constraints exclude the accounts they name.
-  `crates/agent-tools/src/tools/contribution_limits.rs` must not be wired into
-  this.
+  `crates/agent-tools/src/tools/envelopes.rs` (envelopes and their ceilings)
+  must not be wired into this.
 
 This is the stricter reading of decision 2, and it costs a single-account user
 nothing.

@@ -95,19 +95,61 @@ describe("alertText in French", () => {
     expect(plain(text.detail)).toBe("Projection à 64 % de la cible à sa date");
   });
 
-  it("tells a nearly full limit from a full one", () => {
+  it("words an envelope's ceiling since opening, never a year", () => {
     const base = {
       kind: "envelope_nearly_full" as const,
+      severity: "INFO" as const,
       subject: "PEA",
-      reference: 1000,
-      detail: "2026",
+      reference: 150000,
     };
-    expect(
-      plain(alertText(t(), alert({ ...base, code: "nearly_full", figure: 920 }), FR).title),
-    ).toBe("Plafond « PEA » utilisé à 92 %");
-    expect(plain(alertText(t(), alert({ ...base, code: "full", figure: 1000 }), FR).title)).toBe(
-      "Plafond « PEA » atteint (100 %)",
+    const nearly = alertText(t(), alert({ ...base, code: "nearly_full", figure: 138000 }), FR);
+    expect(plain(nearly.title)).toBe("PEA : plafond de versements utilisé à 92 %");
+    expect(plain(nearly.detail)).toBe("138 000,00 € versés sur 150 000,00 € · reste 12 000,00 €");
+    expect(nearly.detail).not.toMatch(/20\d\d/);
+    expect(plain(alertText(t(), alert({ ...base, code: "full", figure: 150000 }), FR).title)).toBe(
+      "PEA : plafond de versements atteint",
     );
+    const shared = alertText(
+      t(),
+      alert({ ...base, code: "shared_nearly_full", figure: 210000, reference: 225000 }),
+      FR,
+    );
+    expect(plain(shared.title)).toBe("PEA : plafond commun PEA + PEA-PME utilisé à 93 %");
+  });
+
+  it("words an account already under zero and the everyday accounts under the threshold", () => {
+    const account = alertText(
+      t(),
+      alert({ code: "already_below", subjectId: "acc", figure: -80, reference: 0 }),
+      FR,
+    );
+    expect(plain(account.title)).toBe("Le compte Compte courant est déjà sous 0 €");
+    expect(plain(account.detail)).toBe("Solde aujourd'hui : -80,00 €");
+    const everyday = alertText(
+      t(),
+      alert({ code: "already_below", subject: "Courant, Joint", figure: 400, reference: 1000 }),
+      FR,
+    );
+    expect(plain(everyday.title)).toBe("Vos comptes du quotidien sont déjà sous 1 000 €");
+    expect(plain(everyday.detail)).toBe("Solde aujourd'hui : 400,00 € · Courant, Joint");
+  });
+
+  it("says a concentrated line is held directly, funds left out", () => {
+    const text = alertText(
+      t(),
+      alert({
+        kind: "concentration",
+        severity: "INFO",
+        code: "above_share",
+        subject: "Une action",
+        figure: 25,
+        unit: "percent",
+        reference: 20,
+      }),
+      FR,
+    );
+    expect(plain(text.detail)).toBe("Au-delà du seuil de 20 % · détenue en direct, hors fonds");
+    expect(text.detail).not.toMatch(/contenu des fonds/);
   });
 
   it("keeps the masked amounts masked", () => {

@@ -508,22 +508,34 @@ pub async fn compute_goals_insights<S: GoalServiceTrait + ?Sized>(
     service: &S,
     as_of: NaiveDate,
 ) -> Result<GoalsInsights> {
-    compute_insights(service, as_of, true).await
+    let defaults = compute_goal_defaults(service).await;
+    compute_insights(service, as_of, true, defaults).await
 }
 
 /// The same insights without the retirement goals, which are left out: their status comes
 /// from the plan's simulations, too heavy for a read such as the Health Center's alerts.
+/// `spending` sizes the emergency funds: the caller reads it once, from a Treasury report
+/// it already has, and only when there is an emergency fund; no report is read here.
 pub async fn compute_savings_goals_insights<S: GoalServiceTrait + ?Sized>(
     service: &S,
     as_of: NaiveDate,
+    spending: Option<MonthlySpendingReference>,
 ) -> Result<GoalsInsights> {
-    compute_insights(service, as_of, false).await
+    let defaults = GoalDefaults {
+        monthly_spending: spending,
+        annual_returns: DEFAULT_ANNUAL_RETURNS
+            .iter()
+            .map(|(kind, rate)| (kind.to_string(), *rate))
+            .collect(),
+    };
+    compute_insights(service, as_of, false, defaults).await
 }
 
 async fn compute_insights<S: GoalServiceTrait + ?Sized>(
     service: &S,
     as_of: NaiveDate,
     with_retirement: bool,
+    defaults: GoalDefaults,
 ) -> Result<GoalsInsights> {
     let goals: Vec<Goal> = service
         .get_goals()?
@@ -531,7 +543,6 @@ async fn compute_insights<S: GoalServiceTrait + ?Sized>(
         .filter(|goal| goal.status_lifecycle != "archived")
         .filter(|goal| with_retirement || goal.goal_type != GOAL_TYPE_RETIREMENT)
         .collect();
-    let defaults = compute_goal_defaults(service).await;
     if goals.is_empty() {
         return Ok(GoalsInsights {
             defaults,

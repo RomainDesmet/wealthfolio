@@ -30,11 +30,11 @@ use wealthfolio_core::{
         AssetClassificationService, AssetLogoService, AssetLogoServiceTrait, AssetService,
         AssetServiceTrait,
     },
+    envelopes::{EnvelopeFiscalSources, EnvelopeService, EnvelopeServiceTrait},
     events::DomainEventSink,
     fx::{FxService, FxServiceTrait},
     goals::{GoalService, GoalServiceTrait},
     health::{HealthService, HealthServiceTrait},
-    limits::{ContributionLimitService, ContributionLimitServiceTrait},
     portfolio::allocation::{AllocationService, AllocationServiceTrait},
     portfolio::income::{IncomeService, IncomeServiceTrait},
     portfolio::{
@@ -61,10 +61,10 @@ use wealthfolio_storage_sqlite::{
     ai_chat::AiChatRepository,
     assets::{AlternativeAssetRepository, AssetLogoRepository, AssetRepository},
     db::{self, write_actor},
+    envelopes::EnvelopeRepository,
     fx::FxRepository,
     goals::GoalRepository,
     health::HealthDismissalRepository,
-    limits::ContributionLimitRepository,
     market_data::{MarketDataRepository, QuoteSyncStateRepository},
     portfolio::{snapshot::SnapshotRepository, valuation::ValuationRepository},
     portfolios::PortfolioRepository,
@@ -112,7 +112,7 @@ pub struct AppState {
         Arc<dyn wealthfolio_core::portfolio::performance::PerformanceServiceTrait + Send + Sync>,
     pub income_service: Arc<dyn IncomeServiceTrait + Send + Sync>,
     pub goal_service: Arc<dyn GoalServiceTrait + Send + Sync>,
-    pub limits_service: Arc<dyn ContributionLimitServiceTrait + Send + Sync>,
+    pub envelope_service: Arc<dyn EnvelopeServiceTrait + Send + Sync>,
     pub fx_service: Arc<dyn FxServiceTrait + Send + Sync>,
     pub activity_service: Arc<dyn ActivityServiceTrait + Send + Sync>,
     pub asset_service: Arc<dyn AssetServiceTrait + Send + Sync>,
@@ -153,6 +153,8 @@ pub struct AppState {
     pub spending_treasury_service: Arc<wealthfolio_spending::treasury::TreasuryService>,
     pub passive_income_service: Arc<wealthfolio_spending::passive_income::PassiveIncomeService>,
     pub alerts_service: Arc<wealthfolio_spending::alerts::AlertsService>,
+    pub financial_profile_service:
+        Arc<wealthfolio_spending::financial_profile::FinancialProfileService>,
     pub data_export_service: Arc<wealthfolio_core::exports::DataExportService>,
     pub allocation_target_service: Arc<
         dyn wealthfolio_core::portfolio::allocation_targets::AllocationTargetServiceTrait
@@ -503,7 +505,15 @@ async fn initialize_profile_state(
     let result: anyhow::Result<Arc<AppState>> = async {
     // Domain event sink - two-phase initialization to handle circular dependencies
     // Phase 1: Create the sink (can receive events immediately, buffers until worker starts)
-    let domain_event_sink = Arc::new(WebDomainEventSink::new());
+    let web_event_sink = Arc::new(WebDomainEventSink::new());
+    // The alerts' cache ends with every change their data takes, events included.
+    let alerts_freshness = wealthfolio_spending::alerts::AlertsFreshness::new();
+    let domain_event_sink: Arc<dyn DomainEventSink> = Arc::new(
+        wealthfolio_spending::alerts::AlertsInvalidatingSink::new(
+            web_event_sink.clone(),
+            alerts_freshness.clone(),
+        ),
+    );
 
     let fx_repo = Arc::new(FxRepository::new(pool.clone(), writer.clone()));
     let fx_service =
@@ -817,17 +827,23 @@ async fn initialize_profile_state(
             )),
     );
 
-    let limits_repository = Arc::new(ContributionLimitRepository::new(
-        pool.clone(),
-        writer.clone(),
-    ));
-    let limits_service: Arc<dyn ContributionLimitServiceTrait + Send + Sync> =
-        Arc::new(ContributionLimitService::new_with_timezone(
-            fx_service.clone(),
-            limits_repository.clone(),
+    let envelope_service: Arc<dyn EnvelopeServiceTrait + Send + Sync> =
+        Arc::new(EnvelopeService::new(
+            Arc::new(EnvelopeRepository::new(pool.clone(), writer.clone())),
+            account_service.clone(),
             activity_repository.clone(),
+            valuation_service.clone(),
+            fx_service.clone(),
             timezone.clone(),
-        ));
+        )
+        .with_fiscal_sources(EnvelopeFiscalSources {
+            repository: Arc::new(EnvelopeRepository::new(pool.clone(), writer.clone())),
+            holdings: holdings_service.clone(),
+            assets: asset_service.clone(),
+            quotes: quote_service.clone(),
+            asset_store: asset_repository.clone(),
+            base_currency: base_currency.clone(),
+        }));
 
     // Import run repository for tracking CSV imports
     let import_run_repository: Arc<dyn ImportRunRepositoryTrait> =
@@ -990,9 +1006,10 @@ async fn initialize_profile_state(
             account_repo: account_repo.clone(),
             snapshot_repo: snapshot_repository.clone(),
             goal_service: goal_service.clone(),
-            limits_service: limits_service.clone(),
+            envelope_service: envelope_service.clone(),
             portfolio_service: portfolio_service.clone(),
             allocation_service: allocation_service.clone(),
+            freshness: alerts_freshness.clone(),
         },
     ));
 
@@ -1026,6 +1043,19 @@ async fn initialize_profile_state(
         .with_timezone(timezone.clone())
         .with_event_sink(domain_event_sink.clone())
         .with_fx_registration(fx_service.clone(), base_currency.clone()),
+    );
+
+    // Debt ratio and financial profile, read from the services behind their screens.
+    let financial_profile_service = Arc::new(
+        wealthfolio_spending::financial_profile::FinancialProfileService::new(
+            alternative_asset_service.clone(),
+            allocation_service.clone(),
+            holdings_service.clone(),
+            performance_service.clone(),
+            portfolio_service.clone(),
+            fx_service.clone(),
+            spending_treasury_service.clone(),
+        ),
     );
 
     // Custom asset logo overrides
@@ -1102,7 +1132,7 @@ async fn initialize_profile_state(
         taxonomy_service.clone(),
         portfolio_service.clone(),
         net_worth_service.clone(),
-        limits_service.clone(),
+        envelope_service.clone(),
         cash_activity_service.clone(),
         activity_taxonomy_assignment_service.clone(),
         categorization_rules_service.clone(),
@@ -1113,6 +1143,7 @@ async fn initialize_profile_state(
         spending_settings_service.clone(),
         passive_income_service.clone(),
         alerts_service.clone(),
+        financial_profile_service.clone(),
         snapshot_service.clone(),
         lots_repository.clone(),
         custom_provider_service.clone(),
@@ -1189,7 +1220,7 @@ async fn initialize_profile_state(
     }
 
     // Domain event sink - Phase 2: Start the worker now that all services are ready
-    workers.push(domain_event_sink.start_worker(
+    workers.push(web_event_sink.start_worker(
         settings_service.clone(),
         asset_service.clone(),
         connect_sync_service.clone(),
@@ -1220,7 +1251,7 @@ async fn initialize_profile_state(
             net_worth: net_worth_service.clone(),
             portfolios: portfolio_service.clone(),
             goals: goal_service.clone(),
-            limits: limits_service.clone(),
+            envelopes: envelope_service.clone(),
             taxonomies: taxonomy_service.clone(),
             income: income_service.clone(),
             spending: Arc::new(
@@ -1271,7 +1302,7 @@ async fn initialize_profile_state(
         performance_service,
         income_service,
         goal_service,
-        limits_service,
+        envelope_service,
         fx_service: fx_service.clone(),
         activity_service,
         asset_service,
@@ -1311,6 +1342,7 @@ async fn initialize_profile_state(
         spending_treasury_service,
         passive_income_service,
         alerts_service,
+        financial_profile_service,
         data_export_service,
         allocation_target_service,
         drift_service,

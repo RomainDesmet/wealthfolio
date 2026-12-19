@@ -111,6 +111,29 @@ pub struct AssetProfile {
     /// ISIN (International Securities Identification Number)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub isin: Option<String>,
+
+    /// A fund's expense ratio (frais courants), as a fraction per year
+    /// (`0.0022` is 0,22 %).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expense_ratio: Option<f64>,
+
+    /// How the expense ratio read went: a failed request is not « no ratio ».
+    #[serde(default, skip_serializing)]
+    pub expense_ratio_read: ExpenseRatioRead,
+}
+
+/// The outcome of reading a fund's expense ratio with its profile.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+pub enum ExpenseRatioRead {
+    /// Not asked: the provider does not read it, or the asset is no fund.
+    #[default]
+    NotAsked,
+    /// The provider answered with a ratio.
+    Found,
+    /// The provider answered, without a ratio.
+    NotFound,
+    /// The request failed (network, rate limit, non-2xx, unreadable answer).
+    Failed,
 }
 
 impl AssetProfile {

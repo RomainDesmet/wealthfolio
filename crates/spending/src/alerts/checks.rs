@@ -3,11 +3,12 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use chrono::{Datelike, Duration, NaiveDate};
+use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc};
 
 use super::model::{
-    Alert, AlertDismissals, AlertKind, AlertSeverity, AlertUnit, ConcentrationSettings,
-    EnvelopeSettings, LargeDebitSettings, StaleAccountSettings, UnusualSpendingSettings,
+    Alert, AlertDismissals, AlertKind, AlertSettings, AlertSeverity, AlertUnit,
+    ConcentrationSettings, EnvelopeSettings, LargeDebitSettings, StaleAccountSettings,
+    UnusualSpendingSettings,
 };
 use crate::treasury::{LiquidityLevel, TreasuryReport};
 
@@ -26,6 +27,10 @@ const SPENDING_HISTORY_MONTHS: u32 = 12;
 const MATERIAL_AMOUNT_SHARE: f64 = 0.10;
 const MATERIAL_AMOUNT_FLOOR: f64 = 10.0;
 const MATERIAL_PERCENT_POINTS: f64 = 2.0;
+/// An account silent for longer is most likely closed: it no longer alerts.
+pub(crate) const STALE_CLOSED_DAYS: i64 = 365;
+/// A dismissal whose alert has not been found for this long is forgotten.
+pub(crate) const DISMISSAL_FORGET_DAYS: i64 = 90;
 
 fn round2(value: f64) -> f64 {
     (value * 100.0).round() / 100.0
@@ -98,12 +103,44 @@ pub(crate) fn low_balance_alerts(
         .collect();
     let mut alerts = Vec::new();
     let mut accounts_below_zero: HashSet<&str> = HashSet::new();
+    let today = forecast.dates[0].as_str();
 
     for path in &forecast.accounts {
         let Some((name, level)) = accounts.get(path.account_id.as_str()) else {
             continue;
         };
         if *level == LiquidityLevel::Card {
+            continue;
+        }
+        // Already under zero today: the forecast has no crossing day to give.
+        if let Some(balance) = path
+            .expected
+            .first()
+            .copied()
+            .filter(|balance| balance.is_finite() && *balance < 0.0)
+        {
+            accounts_below_zero.insert(path.account_id.as_str());
+            alerts.push(Alert {
+                id: format!("{}:{}", AlertKind::LowBalance.as_str(), path.account_id),
+                kind: AlertKind::LowBalance,
+                severity: AlertSeverity::Error,
+                code: "already_below".into(),
+                subject: name.to_string(),
+                subject_id: Some(path.account_id.clone()),
+                figure: round2(balance),
+                unit: AlertUnit::Amount,
+                reference: Some(0.0),
+                currency: Some(currency.to_string()),
+                date: Some(today.to_string()),
+                month: None,
+                detail: None,
+                link: "/?tab=treasury".into(),
+                message: format!(
+                    "The account {name} is already below zero: {} today.",
+                    money(balance, currency)
+                ),
+                watch_value: round2(balance),
+            });
             continue;
         }
         // The Treasury's own crossing day, kept when it falls within the horizon.
@@ -190,6 +227,31 @@ pub(crate) fn low_balance_alerts(
             message,
             watch_value: round2(lowest),
         };
+    let floor = threshold.max(0.0);
+    let an_account_is_already_flagged = everyday
+        .account_ids
+        .iter()
+        .any(|id| accounts_below_zero.contains(id.as_str()));
+    // Already under the floor today. Under zero only, an account already flagged says it.
+    if start.is_finite() && start < floor && (threshold > 0.0 || !an_account_is_already_flagged) {
+        let message = format!(
+            "The everyday accounts ({subject}) are already below {}: {} today.",
+            money(floor, currency),
+            money(start, currency)
+        );
+        let mut alert = everyday_alert(
+            AlertSeverity::Error,
+            "already_below",
+            today.to_string(),
+            start,
+            floor,
+            message,
+        );
+        alert.figure = round2(start);
+        alert.watch_value = round2(start);
+        alerts.push(alert);
+        return alerts;
+    }
     if threshold > 0.0 && start >= threshold {
         if let Some((day, lowest)) = crossing(&everyday.expected, threshold) {
             let message = format!(
@@ -209,11 +271,6 @@ pub(crate) fn low_balance_alerts(
         }
     }
     // The expected path stays above: the range's low side may not.
-    let floor = threshold.max(0.0);
-    let an_account_is_already_flagged = everyday
-        .account_ids
-        .iter()
-        .any(|id| accounts_below_zero.contains(id.as_str()));
     if everyday.ranged && start >= floor && !an_account_is_already_flagged {
         if let Some((day, lowest)) = crossing(&everyday.low, floor) {
             let message = format!(
@@ -465,84 +522,106 @@ pub(crate) fn goal_alerts(goals: &[GoalState]) -> Vec<Alert> {
 }
 
 // ----------------------------------------------------------------------------------------
-// Envelope ceilings: the contribution limits of the year
+// Envelope ceilings: the versements ceilings of the envelopes page
 // ----------------------------------------------------------------------------------------
 
-/// One contribution limit of the year and what was deposited against it, in the base
-/// currency.
+/// One envelope's versements ceiling, as the envelopes page measures it. Amounts in
+/// `currency` (euros). Balance ceilings (livrets) never come here: a full livret is normal.
 #[derive(Debug, Clone)]
 pub(crate) struct EnvelopeUse {
-    pub limit_id: String,
+    pub account_id: String,
     pub name: String,
-    pub year: i32,
-    pub limit: f64,
+    pub ceiling: f64,
+    /// Cumulative versements counted against the ceiling.
     pub used: f64,
+    /// Room left; for a PEA, the smaller room of its own and of the PEA + PEA-PME ceiling.
+    pub remaining: f64,
+    /// A PEA whose room the shared PEA + PEA-PME ceiling limits: that ceiling and the
+    /// versements counted against it.
+    pub shared: Option<(f64, f64)>,
+    pub currency: String,
 }
 
+/// The envelopes whose versements reach `settings.percent` of their ceiling (the shared
+/// PEA + PEA-PME ceiling when it is the one that limits). Information only, full or not:
+/// a full envelope is a fact, not a problem.
 pub(crate) fn envelope_alerts(
     envelopes: &[EnvelopeUse],
     settings: &EnvelopeSettings,
-    currency: &str,
 ) -> Vec<Alert> {
     envelopes
         .iter()
-        .filter(|envelope| envelope.limit > 0.0 && envelope.used.is_finite())
         .filter_map(|envelope| {
-            let percent = envelope.used / envelope.limit * 100.0;
+            let (ceiling, used, shared) = match envelope.shared {
+                Some((ceiling, used)) => (ceiling, used, true),
+                None => (envelope.ceiling, envelope.used, false),
+            };
+            if !(ceiling > 0.0 && used.is_finite() && envelope.remaining.is_finite()) {
+                return None;
+            }
+            // Measured on the room left, which already takes the limiting ceiling.
+            let percent = ((ceiling - envelope.remaining) / ceiling * 100.0).clamp(0.0, 100.0);
             if percent < settings.percent {
                 return None;
             }
-            let full = percent >= 100.0;
+            let full = envelope.remaining <= 0.0;
+            let code = match (shared, full) {
+                (false, false) => "nearly_full",
+                (false, true) => "full",
+                (true, false) => "shared_nearly_full",
+                (true, true) => "shared_full",
+            };
+            let currency = envelope.currency.as_str();
             Some(Alert {
                 id: format!(
                     "{}:{}",
                     AlertKind::EnvelopeNearlyFull.as_str(),
-                    envelope.limit_id
+                    envelope.account_id
                 ),
                 kind: AlertKind::EnvelopeNearlyFull,
-                severity: if full {
-                    AlertSeverity::Warning
-                } else {
-                    AlertSeverity::Info
-                },
-                code: if full { "full" } else { "nearly_full" }.into(),
+                severity: AlertSeverity::Info,
+                code: code.into(),
                 subject: envelope.name.clone(),
-                subject_id: Some(envelope.limit_id.clone()),
-                figure: round2(envelope.used),
+                subject_id: Some(envelope.account_id.clone()),
+                figure: round2(used),
                 unit: AlertUnit::Amount,
-                reference: Some(round2(envelope.limit)),
+                reference: Some(round2(ceiling)),
                 currency: Some(currency.to_string()),
                 date: None,
                 month: None,
-                detail: Some(envelope.year.to_string()),
-                link: format!("/settings/contribution-limits/{}", envelope.limit_id),
+                detail: None,
+                link: "/settings/envelopes".into(),
                 message: format!(
-                    "{}: {percent:.0}% of the {} ceiling is used ({} of {}).",
+                    "{}: {percent:.0}% of the {}versements ceiling is used ({} of {}; {} left).",
                     envelope.name,
-                    envelope.year,
-                    money(envelope.used, currency),
-                    money(envelope.limit, currency)
+                    if shared { "shared PEA + PEA-PME " } else { "" },
+                    money(used, currency),
+                    money(ceiling, currency),
+                    money(envelope.remaining.max(0.0), currency)
                 ),
-                watch_value: round2(envelope.used),
+                watch_value: round2(used),
             })
         })
         .collect()
 }
 
 // ----------------------------------------------------------------------------------------
-// Concentration: the look-through exposure's lines
+// Concentration: the stocks and crypto-assets held directly
 // ----------------------------------------------------------------------------------------
 
-/// One invested line of the look-through exposure, in the base currency.
+/// One invested line of the portfolio, in the base currency.
 #[derive(Debug, Clone)]
 pub(crate) struct Line {
     pub asset_id: String,
     pub symbol: String,
     pub name: String,
     pub value: f64,
+    /// A stock or crypto-asset held directly. A fund or an ETF spreads over its content:
+    /// it never counts as one concentrated line.
+    pub direct: bool,
 }
 
-/// The lines whose share of the invested value is above the threshold.
+/// The lines held directly whose share of the invested value is above the threshold.
 pub(crate) fn concentration_alerts(
     lines: &[Line],
     total: f64,
@@ -553,7 +632,7 @@ pub(crate) fn concentration_alerts(
     }
     lines
         .iter()
-        .filter(|line| line.value.is_finite() && line.value > 0.0)
+        .filter(|line| line.direct && line.value.is_finite() && line.value > 0.0)
         .filter_map(|line| {
             let percent = line.value / total * 100.0;
             if percent <= settings.percent {
@@ -615,7 +694,8 @@ pub(crate) fn stale_account_alerts(
             continue;
         };
         let gap = (today - last).num_days();
-        if gap <= settings.days as i64 {
+        // Silent for more than a year: most likely closed, not forgotten.
+        if gap <= settings.days as i64 || gap > STALE_CLOSED_DAYS {
             continue;
         }
         let year_before = last - Duration::days(365);
@@ -668,33 +748,85 @@ pub(crate) fn sort_alerts(alerts: &mut [Alert]) {
     });
 }
 
-/// Whether the alert's figure moved enough since it was dismissed at `previous` to show
-/// it again.
+/// Whether the alert's figure got materially worse since it was dismissed at `previous`.
+/// A figure that improves, or moves a little, leaves the alert dismissed.
 pub fn material_change(alert: &Alert, previous: f64) -> bool {
     let current = alert.watch_value;
-    let change = (current - previous).abs();
     if alert.kind == AlertKind::StaleAccount {
-        return change >= 0.5;
+        // The last update it watches: a newer one is a new silence.
+        return (current - previous).abs() >= 0.5;
     }
+    let worse = match alert.kind {
+        // A balance or a projected share: lower is worse.
+        AlertKind::LowBalance | AlertKind::GoalCompromised => previous - current,
+        // An amount spent or used, a weight: higher is worse.
+        _ => current - previous,
+    };
     match alert.unit {
         AlertUnit::Amount => {
-            change > (previous.abs() * MATERIAL_AMOUNT_SHARE).max(MATERIAL_AMOUNT_FLOOR)
+            worse > (previous.abs() * MATERIAL_AMOUNT_SHARE).max(MATERIAL_AMOUNT_FLOOR)
         }
-        AlertUnit::Percent => change >= MATERIAL_PERCENT_POINTS,
-        AlertUnit::Days => change >= 1.0,
+        AlertUnit::Percent => worse >= MATERIAL_PERCENT_POINTS,
+        AlertUnit::Days => worse >= 1.0,
     }
 }
 
-/// The alerts to show and the ones dismissed, whose figure has not moved materially.
+/// The alerts to show and the ones dismissed. A dismissed alert shows again when its
+/// severity rises, its wording changes at the same severity (an envelope now full, a goal
+/// now past due), or its figure gets materially worse.
 pub fn split_dismissed(
     alerts: Vec<Alert>,
     dismissals: &AlertDismissals,
 ) -> (Vec<Alert>, Vec<Alert>) {
     alerts.into_iter().partition(|alert| {
-        dismissals
-            .get(&alert.id)
-            .is_none_or(|dismissal| material_change(alert, dismissal.watch_value))
+        dismissals.get(&alert.id).is_none_or(|dismissal| {
+            alert.severity > dismissal.severity
+                || (alert.severity == dismissal.severity && alert.code != dismissal.code)
+                || material_change(alert, dismissal.watch_value)
+        })
     })
+}
+
+/// Forgets the dismissals of alerts not found for [`DISMISSAL_FORGET_DAYS`]. The
+/// dismissals of a check turned off or that could not run wait, whatever their age.
+pub(crate) fn prune_dismissals(
+    dismissals: &mut AlertDismissals,
+    alerts: &[Alert],
+    settings: &AlertSettings,
+    unavailable: &[AlertKind],
+    now: DateTime<Utc>,
+) {
+    dismissals.retain(|id, dismissal| {
+        if alerts.iter().any(|alert| &alert.id == id) {
+            return true;
+        }
+        match AlertKind::of_id(id) {
+            Some(kind) if settings.is_enabled(kind) && !unavailable.contains(&kind) => {
+                now - dismissal.seen_at < Duration::days(DISMISSAL_FORGET_DAYS)
+            }
+            Some(_) => true,
+            None => false,
+        }
+    });
+}
+
+/// Marks the dismissed alerts found by a computation as seen; at most once a day each, so
+/// the settings are not written at every computation. Whether anything changed.
+pub(crate) fn touch_seen(
+    dismissals: &mut AlertDismissals,
+    alerts: &[Alert],
+    now: DateTime<Utc>,
+) -> bool {
+    let mut changed = false;
+    for alert in alerts {
+        if let Some(dismissal) = dismissals.get_mut(&alert.id) {
+            if now - dismissal.seen_at >= Duration::days(1) {
+                dismissal.seen_at = now;
+                changed = true;
+            }
+        }
+    }
+    changed
 }
 
 #[cfg(test)]
@@ -1080,23 +1212,49 @@ mod tests {
         assert_eq!(alerts[0].link, "/goals/g1");
     }
 
-    #[test]
-    fn an_envelope_alerts_from_ninety_percent_and_warns_when_full() {
-        let settings = EnvelopeSettings::default();
-        let envelope = |used: f64| EnvelopeUse {
-            limit_id: "l".into(),
-            name: "Envelope".into(),
-            year: 2026,
-            limit: 1_000.0,
+    fn envelope(used: f64) -> EnvelopeUse {
+        EnvelopeUse {
+            account_id: "pea".into(),
+            name: "PEA".into(),
+            ceiling: 150_000.0,
             used,
-        };
-        assert!(envelope_alerts(&[envelope(899.0)], &settings, "EUR").is_empty());
-        let nearly = envelope_alerts(&[envelope(900.0)], &settings, "EUR");
+            remaining: (150_000.0 - used).max(0.0),
+            shared: None,
+            currency: "EUR".into(),
+        }
+    }
+
+    #[test]
+    fn an_envelope_informs_from_ninety_percent_full_or_not() {
+        let settings = EnvelopeSettings::default();
+        assert!(envelope_alerts(&[envelope(134_000.0)], &settings).is_empty());
+        let nearly = envelope_alerts(&[envelope(135_000.0)], &settings);
         assert_eq!(nearly[0].severity, AlertSeverity::Info);
         assert_eq!(nearly[0].code, "nearly_full");
-        let full = envelope_alerts(&[envelope(1_000.0)], &settings, "EUR");
-        assert_eq!(full[0].severity, AlertSeverity::Warning);
+        assert_eq!(nearly[0].id, "envelope_nearly_full:pea");
+        assert_eq!(nearly[0].link, "/settings/envelopes");
+        assert_eq!(nearly[0].reference, Some(150_000.0));
+        assert_eq!(nearly[0].currency.as_deref(), Some("EUR"));
+        // Full is information too: a full envelope is a fact, not a problem.
+        let full = envelope_alerts(&[envelope(150_000.0)], &settings);
+        assert_eq!(full[0].severity, AlertSeverity::Info);
         assert_eq!(full[0].code, "full");
+    }
+
+    #[test]
+    fn a_pea_limited_by_the_shared_ceiling_reads_that_ceiling() {
+        // 60 000 versed on the PEA, its own room is wide; but with the PEA-PME the
+        // shared 225 000 has 15 000 left.
+        let pea = EnvelopeUse {
+            remaining: 15_000.0,
+            shared: Some((225_000.0, 210_000.0)),
+            ..envelope(60_000.0)
+        };
+        let alerts = envelope_alerts(&[pea], &EnvelopeSettings::default());
+        assert_eq!(alerts.len(), 1);
+        assert_eq!(alerts[0].code, "shared_nearly_full");
+        assert_eq!(alerts[0].figure, 210_000.0);
+        assert_eq!(alerts[0].reference, Some(225_000.0));
     }
 
     #[test]
@@ -1104,8 +1262,9 @@ mod tests {
         let line = |id: &str, value: f64| Line {
             asset_id: id.into(),
             symbol: id.to_uppercase(),
-            name: format!("Fund {id}"),
+            name: format!("Stock {id}"),
             value,
+            direct: true,
         };
         let lines = vec![line("a", 250.0), line("b", 200.0), line("c", 550.0)];
         let alerts = concentration_alerts(&lines, 1_000.0, &ConcentrationSettings::default());
@@ -1113,6 +1272,36 @@ mod tests {
         assert_eq!(ids, vec!["concentration:a", "concentration:c"]);
         assert_eq!(alerts[0].figure, 25.0);
         assert!(concentration_alerts(&lines, 0.0, &ConcentrationSettings::default()).is_empty());
+    }
+
+    #[test]
+    fn a_fund_is_never_a_concentrated_line() {
+        // A single world ETF is the whole portfolio: no alert, it spreads over its content.
+        let etf = Line {
+            asset_id: "etf".into(),
+            symbol: "CW8".into(),
+            name: "World ETF".into(),
+            value: 10_000.0,
+            direct: false,
+        };
+        assert!(concentration_alerts(
+            std::slice::from_ref(&etf),
+            10_000.0,
+            &ConcentrationSettings::default()
+        )
+        .is_empty());
+        // Beside it, a stock held directly at 25 % still shows.
+        let stock = Line {
+            asset_id: "s".into(),
+            symbol: "S".into(),
+            name: "Stock".into(),
+            value: 2_500.0,
+            direct: true,
+        };
+        let alerts =
+            concentration_alerts(&[etf, stock], 10_000.0, &ConcentrationSettings::default());
+        assert_eq!(alerts.len(), 1);
+        assert_eq!(alerts[0].id, "concentration:s");
     }
 
     // ------------------------------- stale accounts -------------------------------
@@ -1155,16 +1344,40 @@ mod tests {
         );
     }
 
+    #[test]
+    fn an_account_silent_for_more_than_a_year_is_left_out() {
+        let monthly: Vec<NaiveDate> = (0..12)
+            .map(|m| month_start(day(2024, 1, 15), m) + Duration::days(14))
+            .collect();
+        // Last update 2024-12-15: 365 days on 2025-12-15, 366 the day after.
+        let account = AccountUpdates {
+            account_id: "closed".into(),
+            name: "Old savings".into(),
+            days: monthly,
+        };
+        let settings = StaleAccountSettings::default();
+        assert_eq!(
+            stale_account_alerts(std::slice::from_ref(&account), day(2025, 12, 15), &settings)
+                .len(),
+            1
+        );
+        assert!(stale_account_alerts(&[account], day(2025, 12, 16), &settings).is_empty());
+    }
+
     // ------------------------------- dismissals -------------------------------
 
-    fn dismissed(id: &str, watch_value: f64) -> AlertDismissals {
-        BTreeMap::from([(
-            id.to_string(),
-            AlertDismissal {
-                watch_value,
-                dismissed_at: Utc::now(),
-            },
-        )])
+    fn dismissal(alert: &Alert, watch_value: f64) -> AlertDismissal {
+        AlertDismissal {
+            watch_value,
+            severity: alert.severity,
+            code: alert.code.clone(),
+            dismissed_at: Utc::now(),
+            seen_at: Utc::now(),
+        }
+    }
+
+    fn dismissed(alert: &Alert, watch_value: f64) -> AlertDismissals {
+        BTreeMap::from([(alert.id.clone(), dismissal(alert, watch_value))])
     }
 
     #[test]
@@ -1181,19 +1394,19 @@ mod tests {
         // Seen at 700: an activity recategorized later moves it to 730, under 10 %.
         let mut moved = alert.clone();
         moved.watch_value = 730.0;
-        let (shown, hidden) = split_dismissed(vec![moved], &dismissed(&alert.id, 700.0));
+        let (shown, hidden) = split_dismissed(vec![moved], &dismissed(&alert, 700.0));
         assert!(shown.is_empty());
         assert_eq!(hidden.len(), 1);
         // At 800 it moved materially: shown again.
         let mut moved = alert.clone();
         moved.watch_value = 800.0;
-        let (shown, hidden) = split_dismissed(vec![moved], &dismissed(&alert.id, 700.0));
+        let (shown, hidden) = split_dismissed(vec![moved], &dismissed(&alert, 700.0));
         assert_eq!(shown.len(), 1);
         assert!(hidden.is_empty());
         // Another alert is not hidden by this dismissal.
         let mut other = alert.clone();
         other.id = "unusual_spending:food:2026-02".into();
-        let (shown, _) = split_dismissed(vec![other], &dismissed(&alert.id, 700.0));
+        let (shown, _) = split_dismissed(vec![other], &dismissed(&alert, 700.0));
         assert_eq!(shown.len(), 1);
     }
 
@@ -1205,13 +1418,15 @@ mod tests {
                 symbol: "A".into(),
                 name: "A".into(),
                 value: 30.0,
+                direct: true,
             }],
             100.0,
             &ConcentrationSettings::default(),
         )
         .remove(0);
-        assert!(!material_change(&alert, 31.0));
-        assert!(material_change(&alert, 32.0));
+        // Seen at 29 or 28, now 30: one point is not material, two are.
+        assert!(!material_change(&alert, 29.0));
+        assert!(material_change(&alert, 28.0));
         alert.kind = AlertKind::StaleAccount;
         alert.unit = AlertUnit::Days;
         alert.watch_value = 739_000.0;
@@ -1235,6 +1450,7 @@ mod tests {
                 symbol: "A".into(),
                 name: "A".into(),
                 value: 90.0,
+                direct: true,
             }],
             100.0,
             &ConcentrationSettings::default(),
@@ -1244,5 +1460,169 @@ mod tests {
         assert_eq!(alerts[0].kind, AlertKind::GoalCompromised);
         assert_eq!(alerts[0].code, "past_due");
         assert_eq!(alerts[1].kind, AlertKind::Concentration);
+    }
+
+    // ------------------------------- review fixes -------------------------------
+
+    #[test]
+    fn an_account_already_under_zero_alerts_as_an_error() {
+        // Under zero from today on: the Treasury gives no crossing day.
+        let expected = falling(-200.0, 5.0, 61);
+        let report = report(
+            vec![account("a", LiquidityLevel::Immediate)],
+            vec![TreasuryAccountForecast {
+                account_id: "a".into(),
+                first_below_zero: None,
+                expected,
+            }],
+            TreasuryForecastPath::default(),
+            61,
+        );
+        let alerts = low_balance_alerts(&report, 0.0, 60);
+        assert_eq!(alerts.len(), 1);
+        assert_eq!(alerts[0].severity, AlertSeverity::Error);
+        assert_eq!(alerts[0].code, "already_below");
+        assert_eq!(alerts[0].figure, -200.0);
+        assert_eq!(alerts[0].date.as_deref(), Some("2026-03-01"));
+    }
+
+    #[test]
+    fn the_everyday_accounts_already_under_the_threshold_alert_as_an_error() {
+        let expected = vec![400.0; 61];
+        let report = report(
+            vec![account("a", LiquidityLevel::Immediate)],
+            vec![],
+            TreasuryForecastPath {
+                account_ids: vec!["a".into()],
+                expected: expected.clone(),
+                low: expected.clone(),
+                high: expected,
+                ranged: false,
+                possibly_below_zero: None,
+            },
+            61,
+        );
+        let alerts = low_balance_alerts(&report, 1_000.0, 60);
+        assert_eq!(alerts.len(), 1);
+        assert_eq!(alerts[0].severity, AlertSeverity::Error);
+        assert_eq!(alerts[0].code, "already_below");
+        assert_eq!(alerts[0].id, "low_balance:everyday");
+        assert_eq!(alerts[0].figure, 400.0);
+        assert_eq!(alerts[0].reference, Some(1_000.0));
+        // Above a lower threshold: nothing.
+        assert!(low_balance_alerts(&report, 300.0, 60).is_empty());
+    }
+
+    #[test]
+    fn a_dismissed_alert_comes_back_when_its_severity_rises_or_its_wording_changes() {
+        let possibly = Alert {
+            severity: AlertSeverity::Info,
+            code: "possibly_below".into(),
+            ..envelope_alerts(&[envelope(140_000.0)], &EnvelopeSettings::default()).remove(0)
+        };
+        let dismissals = dismissed(&possibly, possibly.watch_value);
+        // Same figure, now a warning: shown again.
+        let warning = Alert {
+            severity: AlertSeverity::Warning,
+            code: "below_threshold".into(),
+            ..possibly.clone()
+        };
+        let (shown, _) = split_dismissed(vec![warning], &dismissals);
+        assert_eq!(shown.len(), 1);
+        // Same severity and figure, other wording: shown again.
+        let nearly =
+            envelope_alerts(&[envelope(149_000.0)], &EnvelopeSettings::default()).remove(0);
+        let full = Alert {
+            code: "full".into(),
+            ..nearly.clone()
+        };
+        let (shown, _) = split_dismissed(vec![full], &dismissed(&nearly, nearly.watch_value));
+        assert_eq!(shown.len(), 1);
+        // Nothing changed: still dismissed.
+        let (shown, hidden) = split_dismissed(
+            vec![nearly.clone()],
+            &dismissed(&nearly, nearly.watch_value),
+        );
+        assert!(shown.is_empty());
+        assert_eq!(hidden.len(), 1);
+    }
+
+    #[test]
+    fn only_a_figure_getting_worse_shows_a_dismissed_alert_again() {
+        let expected = falling(1_000.0, 25.0, 61);
+        let report = report(
+            vec![account("a", LiquidityLevel::Immediate)],
+            vec![TreasuryAccountForecast {
+                account_id: "a".into(),
+                first_below_zero: first_under(&expected, 0.0),
+                expected,
+            }],
+            TreasuryForecastPath::default(),
+            61,
+        );
+        let alert = low_balance_alerts(&report, 0.0, 60).remove(0);
+        assert_eq!(alert.watch_value, -500.0);
+        // The lowest balance slides a little each day: still dismissed.
+        assert!(!material_change(&alert, -480.0));
+        // It improves a lot: still dismissed.
+        assert!(!material_change(&alert, -900.0));
+        // It got worse by more than the threshold (10 %, at least 10): shown again.
+        assert!(material_change(&alert, -440.0));
+        // A spending amount: higher is worse, lower is not.
+        let data = with(usual_year("food", 400.0), &[("2026-01", "food", 700.0)]);
+        let spent = unusual_spending_alerts(
+            &data,
+            &names(),
+            day(2026, 2, 10),
+            &UnusualSpendingSettings::default(),
+            "EUR",
+        )
+        .remove(0);
+        assert!(material_change(&spent, 600.0));
+        assert!(!material_change(&spent, 800.0));
+    }
+
+    #[test]
+    fn dismissals_of_turned_off_unrun_or_briefly_absent_alerts_are_kept() {
+        let now = Utc::now();
+        let entry = |seen_days_ago: i64| AlertDismissal {
+            watch_value: 1.0,
+            severity: AlertSeverity::Info,
+            code: "x".into(),
+            dismissed_at: now - Duration::days(200),
+            seen_at: now - Duration::days(seen_days_ago),
+        };
+        let mut dismissals = BTreeMap::from([
+            ("concentration:recent".to_string(), entry(10)),
+            ("concentration:gone".to_string(), entry(91)),
+            ("stale_account:off".to_string(), entry(400)),
+            ("large_debit:unrun".to_string(), entry(400)),
+            ("unknown".to_string(), entry(1)),
+        ]);
+        let mut settings = AlertSettings::default();
+        settings.stale_accounts.enabled = false;
+        prune_dismissals(
+            &mut dismissals,
+            &[],
+            &settings,
+            &[AlertKind::LargeDebit],
+            now,
+        );
+        let ids: Vec<&str> = dismissals.keys().map(String::as_str).collect();
+        assert_eq!(
+            ids,
+            [
+                "concentration:recent",
+                "large_debit:unrun",
+                "stale_account:off"
+            ]
+        );
+        // A computation that finds an alert renews it, once a day at most.
+        let mut alert = envelope(140_000.0);
+        alert.account_id = "x".into();
+        let found = envelope_alerts(&[alert], &EnvelopeSettings::default());
+        let mut dismissals = BTreeMap::from([(found[0].id.clone(), entry(5))]);
+        assert!(touch_seen(&mut dismissals, &found, now));
+        assert!(!touch_seen(&mut dismissals, &found, now));
     }
 }

@@ -945,7 +945,7 @@ dependencies:
 - Trading activities and transaction history
 - Spending categories, rules, and budgets
 - Account information and settings
-- Goals and contribution limits
+- Goals, and envelopes with their dated ceilings
 
 The database can be encrypted with SQLCipher, and profiles can be locked with a
 password. See

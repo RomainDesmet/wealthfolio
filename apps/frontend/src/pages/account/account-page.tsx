@@ -1,7 +1,7 @@
 import { isValuationComplete } from "@/lib/valuation";
 import { parseLocalDate } from "@/lib/utils";
 import { formatZonedDateKey } from "@/features/spending/lib/timezone";
-import { getContributionLimit, getSnapshots, searchActivities } from "@/adapters";
+import { getSnapshots, searchActivities } from "@/adapters";
 import { HistoryChart } from "@/components/history-chart";
 import type { HistoryChartMarkerTone } from "@/components/history-chart-marker";
 import { activityMarkerLabel, activityMarkerTone } from "@/pages/asset/asset-history-markers";
@@ -55,14 +55,7 @@ import {
 import { getPerformanceDateRangeForRequest } from "@/lib/performance-date-range";
 import { QueryKeys } from "@/lib/query-keys";
 import { useSettingsContext } from "@/lib/settings-provider";
-import {
-  Account,
-  AccountValuation,
-  ContributionLimit,
-  SnapshotInfo,
-  TimePeriod,
-  TrackedItem,
-} from "@/lib/types";
+import { Account, AccountValuation, SnapshotInfo, TimePeriod, TrackedItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ActivityDateSheet } from "@/pages/activity/components/activity-date-sheet";
 import { ActivityDeleteModal } from "@/pages/activity/components/activity-delete-modal";
@@ -103,8 +96,7 @@ import {
 import { format } from "date-fns";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useBackNavigation } from "@/pages/layouts/mobile-stack/use-mobile-stack";
-import { isContributionLimitCurrent } from "@/pages/settings/contribution-limits/contribution-limit-dates";
-import { AccountContributionLimit } from "./account-contribution-limit";
+import { AccountEnvelopeCard } from "./account-envelope-card";
 import { AccountHeaderDetails } from "./account-header-details";
 import AccountHoldings from "./account-holdings";
 import AccountMetrics from "./account-metrics";
@@ -228,30 +220,8 @@ const AccountPage = () => {
   const isLiabilityAccount = isLiabilityAccountType(account?.accountType);
   const isCashOnlyAccount = account?.accountType === AccountType.CASH || isLiabilityAccount;
   const supportsPerformance = accountSupportsPurpose(account, AccountPurpose.PERFORMANCE);
-  const supportsContributionLimits = accountSupportsPurpose(
-    account,
-    AccountPurpose.CONTRIBUTION_LIMITS,
-  );
-
-  const { data: contributionLimits, isLoading: isContributionLimitsLoading } = useQuery<
-    ContributionLimit[],
-    Error
-  >({
-    queryKey: [QueryKeys.CONTRIBUTION_LIMITS],
-    queryFn: getContributionLimit,
-    enabled: supportsContributionLimits,
-  });
-
-  // Match the deposit service's UTC fallback when the setting is unset.
-  const contributionTimezone = appTimezone ?? "UTC";
-  const contributionToday = formatZonedDateKey(new Date(), contributionTimezone);
-  const currentContributionLimit = contributionLimits?.find(
-    (limit) =>
-      limit.accountIds?.includes(id) &&
-      isContributionLimitCurrent(limit, contributionToday, contributionTimezone),
-  );
-  const showContributionLimitCard =
-    supportsContributionLimits && (isContributionLimitsLoading || !!currentContributionLimit);
+  // Every account but a credit card or an archived one can hold an envelope.
+  const showEnvelopeCard = !!account && !isLiabilityAccount && !account.isArchived;
 
   // Check if this account is in HOLDINGS tracking mode
   const isHoldingsMode = useMemo(() => {
@@ -1198,7 +1168,7 @@ const AccountPage = () => {
                   performance={accountPerformance}
                   cashCurrencySplit={liveCurrentValuation?.summary.cashCurrencySplit}
                   className="min-h-0 grow"
-                  compact={showContributionLimitCard}
+                  compact={showEnvelopeCard}
                   isLoading={isLoading}
                   isPerformanceLoading={isPerformanceHistoryLoading}
                   performanceError={hasPerformanceError ? performanceErrorMessages[0] : undefined}
@@ -1224,7 +1194,7 @@ const AccountPage = () => {
                       : undefined
                   }
                 />
-                {showContributionLimitCard && <AccountContributionLimit accountId={id} />}
+                {showEnvelopeCard && <AccountEnvelopeCard accountId={id} today={todayISO} />}
               </div>
             </div>
 

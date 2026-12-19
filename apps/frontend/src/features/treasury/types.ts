@@ -150,6 +150,8 @@ export interface TreasurySettings {
   lowBalanceThreshold: number | null;
   /** Recurring operations found wrongly, left out of the forecast. */
   dismissedRecurrences: string[];
+  /** Income categories left out of the debt ratio's income; `__uncategorized__` included. */
+  debtRatioExcludedIncome: string[];
 }
 
 export interface TreasurySettingsUpdate {
@@ -160,6 +162,8 @@ export interface TreasurySettingsUpdate {
   dismissRecurrences?: string[];
   /** Recurring operations to take back into the forecast. */
   restoreRecurrences?: string[];
+  /** Replaces the income categories left out of the debt ratio's income. */
+  debtRatioExcludedIncome?: string[];
 }
 
 export type RecurrenceCadence = "weekly" | "monthly" | "quarterly" | "semiAnnual" | "yearly";

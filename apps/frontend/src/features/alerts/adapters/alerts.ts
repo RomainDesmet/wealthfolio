@@ -12,7 +12,18 @@ export const getAlerts = async (refresh = false): Promise<AlertsReport> => {
   }
 };
 
-/** Hides an alert until its figure moves materially; returns the alerts after it. */
+/** The badge's read: only what was computed, never a computation. With nothing computed
+ * yet the report is `pending` and a computation starts in the background. */
+export const getCachedAlerts = async (): Promise<AlertsReport> => {
+  try {
+    return await invoke<AlertsReport>("get_alerts", { cached: true });
+  } catch (error) {
+    logger.error("Error fetching alerts.");
+    throw error;
+  }
+};
+
+/** Hides an alert until its figure gets materially worse; returns the alerts after it. */
 export const dismissAlert = async (alertId: string): Promise<AlertsReport> =>
   invoke<AlertsReport>("dismiss_alert", { alertId });
 

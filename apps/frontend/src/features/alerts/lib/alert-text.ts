@@ -48,6 +48,13 @@ export const KIND_LABEL_KEYS: Record<AlertKind, string> = {
   stale_account: "alerts:kind.stale_account",
 };
 
+const ENVELOPE_TITLE_KEYS: Record<string, string> = {
+  nearly_full: "alerts:text.envelope.nearly_full_title",
+  full: "alerts:text.envelope.full_title",
+  shared_nearly_full: "alerts:text.envelope.shared_nearly_full_title",
+  shared_full: "alerts:text.envelope.shared_full_title",
+};
+
 /** The alert in the user's words: informative, never advice. */
 export function alertText(t: TFunction, alert: Alert, f: AlertFormatters): AlertText {
   const currency = alert.currency ?? "";
@@ -57,6 +64,22 @@ export function alertText(t: TFunction, alert: Alert, f: AlertFormatters): Alert
   switch (alert.kind) {
     case "low_balance": {
       const date = alert.date ? f.date(alert.date) : "";
+      if (alert.code === "already_below") {
+        // An account by itself, or the everyday accounts together.
+        const floor = f.roundAmount(reference, currency);
+        return alert.subjectId
+          ? {
+              title: t("alerts:text.low_balance.already_below.account_title", { subject, floor }),
+              detail: t("alerts:text.low_balance.already_below.account_detail", { amount }),
+            }
+          : {
+              title: t("alerts:text.low_balance.already_below.everyday_title", { floor }),
+              detail: t("alerts:text.low_balance.already_below.everyday_detail", {
+                amount,
+                subject,
+              }),
+            };
+      }
       if (alert.code === "below_zero") {
         return {
           title: t("alerts:text.low_balance.below_zero.title", {
@@ -121,18 +144,16 @@ export function alertText(t: TFunction, alert: Alert, f: AlertFormatters): Alert
               : t("alerts:text.goal_compromised.pace"),
       };
     case "envelope_nearly_full": {
-      const percent = f.percent(reference > 0 ? alert.figure / reference : 0);
+      // Versements since opening against the ceiling (the shared PEA + PEA-PME one when it
+      // is the one that limits): never a yearly figure.
+      const percent = f.percent(reference > 0 ? Math.min(alert.figure / reference, 1) : 0);
+      const titleKey = ENVELOPE_TITLE_KEYS[alert.code] ?? ENVELOPE_TITLE_KEYS.nearly_full;
       return {
-        title: t(
-          alert.code === "full"
-            ? "alerts:text.envelope.full_title"
-            : "alerts:text.envelope.nearly_full_title",
-          { subject, percent },
-        ),
+        title: t(titleKey, { subject, percent }),
         detail: t("alerts:text.envelope.detail", {
           used: amount,
           limit: f.amount(reference, currency),
-          year: alert.detail ?? "",
+          remaining: f.amount(Math.max(reference - alert.figure, 0), currency),
         }),
       };
     }

@@ -63,6 +63,21 @@ describe("AlertSettingsSheet", () => {
     expect((mocks.update.mock.calls[0][0] as AlertSettings).lowBalance.threshold).toBeNull();
   });
 
+  it("keeps days and months whole numbers", () => {
+    render(<AlertSettingsSheet open onOpenChange={vi.fn()} />);
+    const horizon = screen.getByLabelText("Horizon");
+    fireEvent.change(horizon, { target: { value: "45.6" } });
+    fireEvent.blur(horizon);
+    expect(horizon).toHaveValue("46");
+    const months = screen.getByLabelText("Months of history needed");
+    fireEvent.change(months, { target: { value: "7.4" } });
+    fireEvent.blur(months);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    const sent = mocks.update.mock.calls[0][0] as AlertSettings;
+    expect(sent.lowBalance.horizonDays).toBe(46);
+    expect(sent.unusualSpending.minHistoryMonths).toBe(7);
+  });
+
   it("puts the default values back", () => {
     render(<AlertSettingsSheet open onOpenChange={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Default values" }));

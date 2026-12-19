@@ -71,6 +71,7 @@ export const NAMESPACES = [
   "spending",
   "treasury",
   "alerts",
+  "profile",
   "ui",
   "ai",
   "allocation",

@@ -20,7 +20,7 @@
     "unusual_spending": "지출",
     "large_debit": "큰 출금",
     "goal_compromised": "목표",
-    "envelope_nearly_full": "납입 한도",
+    "envelope_nearly_full": "한도",
     "concentration": "집중도",
     "stale_account": "계좌 업데이트"
   },
@@ -29,7 +29,7 @@
     "spending": "지출 보고서 열기",
     "activity": "거래 열기",
     "goal": "목표 열기",
-    "envelope": "납입 한도 열기",
+    "envelope": "계좌 유형 열기",
     "holding": "보유 종목 열기",
     "account": "계좌 열기"
   },
@@ -39,7 +39,7 @@
   },
   "dismissed": {
     "toggle": "확인한 알림: {{n}}",
-    "hint": "수치가 크게 바뀔 때까지 숨겨집니다."
+    "hint": "수치가 크게 나빠질 때까지 숨겨집니다."
   },
   "toast": {
     "dismissed": "알림을 확인함으로 표시했습니다",
@@ -66,6 +66,12 @@
       "possibly_below": {
         "title": "생활비 계좌가 {{date}}경 {{floor}} 아래로 내려갈 수 있습니다",
         "detail": "예측 범위 하단: {{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} 잔액이 이미 {{floor}} 미만입니다",
+        "everyday_title": "일상 계좌 잔액이 이미 {{floor}} 미만입니다",
+        "account_detail": "오늘 잔액: {{amount}}",
+        "everyday_detail": "오늘 잔액: {{amount}} · {{subject}}"
       }
     },
     "unusual_spending": {
@@ -83,13 +89,15 @@
       "pace": "현재 속도로는 목표일까지 목표에 도달하지 않습니다"
     },
     "envelope": {
-      "nearly_full_title": "'{{subject}}' 한도 {{percent}} 사용",
-      "full_title": "'{{subject}}' 한도 도달({{percent}})",
-      "detail": "{{year}}년 납입 {{used}} / 한도 {{limit}}"
+      "nearly_full_title": "{{subject}}: 납입 한도 {{percent}} 사용",
+      "full_title": "{{subject}}: 납입 한도 도달",
+      "detail": "{{limit}} 중 {{used}} 납입 · {{remaining}} 남음",
+      "shared_nearly_full_title": "{{subject}}: PEA + PEA-PME 공동 한도 {{percent}} 사용",
+      "shared_full_title": "{{subject}}: PEA + PEA-PME 공동 한도 도달"
     },
     "concentration": {
       "title": "{{subject}}이(가) 투자의 {{percent}}를 차지합니다",
-      "detail": "기준 {{threshold}} 초과, 펀드 구성 포함"
+      "detail": "{{threshold}} 기준 초과 · 직접 보유, 펀드 제외"
     },
     "stale_account": {
       "title": "{{subject}} 계좌가 {{days}}일 동안 업데이트되지 않았습니다",
@@ -108,7 +116,7 @@
     },
     "low_balance": {
       "title": "낮은 잔액",
-      "description": "현금 흐름 예측이 0 또는 기준값 아래로 내려감.",
+      "description": "이미 0 미만인 계좌, 또는 자금 예측이 0이나 기준 아래로 내려가는 경우.",
       "horizon": "예측 기간",
       "threshold": "생활비 계좌 기준값",
       "threshold_hint": "비워 두면 현금 흐름 탭의 기준값을 사용합니다."
@@ -132,13 +140,13 @@
       "description": "상태가 위태로움으로 바뀐 저축 목표. 은퇴 목표는 포함되지 않습니다."
     },
     "envelope_nearly_full": {
-      "title": "납입 한도",
-      "description": "올해 한도를 거의 다 사용함.",
+      "title": "계좌 유형 한도",
+      "description": "납입 한도(PEA, PEA-PME, PEL)에 거의 도달한 계좌 유형. 잔액 기준 한도가 있는 저축 계좌는 포함되지 않습니다.",
       "percent": "기준"
     },
     "concentration": {
       "title": "집중도",
-      "description": "투자에서 비중이 큰 단일 종목.",
+      "description": "직접 보유한 주식이나 암호자산이 투자에서 큰 비중을 차지하는 경우. 펀드는 포함되지 않습니다.",
       "percent": "초과 기준"
     },
     "stale_account": {

@@ -20,7 +20,7 @@
     "unusual_spending": "المصروفات",
     "large_debit": "خصم كبير",
     "goal_compromised": "الهدف",
-    "envelope_nearly_full": "حد المساهمة",
+    "envelope_nearly_full": "السقف",
     "concentration": "التركّز",
     "stale_account": "تحديث الحساب"
   },
@@ -29,7 +29,7 @@
     "spending": "فتح تقرير المصروفات",
     "activity": "فتح العملية",
     "goal": "فتح الهدف",
-    "envelope": "فتح حد المساهمة",
+    "envelope": "فتح الأغلفة",
     "holding": "فتح المركز",
     "account": "فتح الحساب"
   },
@@ -39,7 +39,7 @@
   },
   "dismissed": {
     "toggle": "التنبيهات المشاهَدة: {{n}}",
-    "hint": "مخفية حتى يتغير رقمها بشكل ملحوظ."
+    "hint": "مخفية ما لم يسُؤ رقمها بشكل ملحوظ."
   },
   "toast": {
     "dismissed": "وُضعت علامة «تمت المشاهدة» على التنبيه",
@@ -66,6 +66,12 @@
       "possibly_below": {
         "title": "قد تنخفض حساباتك اليومية إلى ما دون {{floor}} نحو {{date}}",
         "detail": "الحد الأدنى لنطاق التوقع: {{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} أصبح بالفعل دون {{floor}}",
+        "everyday_title": "حساباتك اليومية أصبحت بالفعل دون {{floor}}",
+        "account_detail": "الرصيد اليوم: {{amount}}",
+        "everyday_detail": "الرصيد اليوم: {{amount}} · {{subject}}"
       }
     },
     "unusual_spending": {
@@ -83,13 +89,15 @@
       "pace": "بالوتيرة الحالية لا يُبلغ الهدف في تاريخه"
     },
     "envelope": {
-      "nearly_full_title": "استُخدم {{percent}} من حد «{{subject}}»",
-      "full_title": "بُلغ حد «{{subject}}» ({{percent}})",
-      "detail": "{{used}} من أصل {{limit}} في {{year}}"
+      "nearly_full_title": "{{subject}}: استُخدم {{percent}} من سقف الدفعات",
+      "full_title": "{{subject}}: بلغ سقف الدفعات",
+      "detail": "دُفع {{used}} من {{limit}} · يتبقى {{remaining}}",
+      "shared_nearly_full_title": "{{subject}}: استُخدم {{percent}} من السقف المشترك PEA + PEA-PME",
+      "shared_full_title": "{{subject}}: بلغ السقف المشترك PEA + PEA-PME"
     },
     "concentration": {
       "title": "يمثل {{subject}} نسبة {{percent}} من استثماراتك",
-      "detail": "فوق عتبة {{threshold}}، مع احتساب محتوى الصناديق"
+      "detail": "فوق عتبة {{threshold}} · محتفظ به مباشرة، دون احتساب الصناديق"
     },
     "stale_account": {
       "title": "لم يُحدَّث {{subject}} منذ {{days}} يومًا",
@@ -108,7 +116,7 @@
     },
     "low_balance": {
       "title": "رصيد منخفض",
-      "description": "انخفاض توقعات السيولة إلى ما دون الصفر أو دون عتبة.",
+      "description": "حساب أصبح بالفعل دون الصفر، أو توقعات الخزينة التي تنزل دون الصفر أو دون عتبة.",
       "horizon": "الأفق",
       "threshold": "عتبة الحسابات اليومية",
       "threshold_hint": "فارغ: العتبة المحددة في تبويب السيولة."
@@ -132,13 +140,13 @@
       "description": "هدف ادخار تتحول حالته إلى مهدد. أهداف التقاعد غير مشمولة."
     },
     "envelope_nearly_full": {
-      "title": "حدود المساهمة",
-      "description": "حد للسنة الجارية يكاد يُستنفد.",
+      "title": "سقوف الأغلفة",
+      "description": "غلاف اقترب سقف دفعاته (PEA، PEA-PME، PEL) من الامتلاء. لا تُحتسب حسابات الادخار المسقوفة على رصيدها.",
       "percent": "ابتداءً من"
     },
     "concentration": {
       "title": "التركّز",
-      "description": "مركز واحد يشكّل ثقلًا كبيرًا في استثماراتك.",
+      "description": "سهم أو أصل مشفر محتفظ به مباشرة ويشكل وزنًا كبيرًا في استثماراتك. لا تُحتسب الصناديق.",
       "percent": "فوق"
     },
     "stale_account": {

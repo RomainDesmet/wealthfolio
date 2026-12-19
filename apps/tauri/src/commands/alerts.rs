@@ -4,22 +4,25 @@
 use crate::profiles::ProfileAccess;
 use wealthfolio_spending::alerts::{AlertSettings, AlertsReport};
 
-/// The alerts of the moment; `refresh` computes them again.
+/// The alerts of the moment; `refresh` computes them again; `cached` (the badge) reads
+/// only what was computed.
 #[tauri::command]
 pub async fn get_alerts(
     refresh: Option<bool>,
+    cached: Option<bool>,
     state: ProfileAccess,
 ) -> Result<AlertsReport, String> {
     let context = state.context()?;
-    context
-        .alerts_service()
-        .report(
-            &context.get_timezone(),
-            &context.get_base_currency(),
-            refresh.unwrap_or(false),
-        )
-        .await
-        .map_err(|e| format!("Failed to compute the alerts: {e}"))
+    let service = context.alerts_service();
+    let (timezone, base_currency) = (context.get_timezone(), context.get_base_currency());
+    if cached.unwrap_or(false) {
+        service.cached_report(&timezone, &base_currency).await
+    } else {
+        service
+            .report(&timezone, &base_currency, refresh.unwrap_or(false))
+            .await
+    }
+    .map_err(|e| format!("Failed to compute the alerts: {e}"))
 }
 
 #[tauri::command]

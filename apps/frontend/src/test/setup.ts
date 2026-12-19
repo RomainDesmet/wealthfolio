@@ -22,6 +22,7 @@ import enAsset from "@/i18n/locales/en/asset.json";
 import enSpending from "@/i18n/locales/en/spending.json";
 import enTreasury from "@/i18n/locales/en/treasury.json";
 import enAlerts from "@/i18n/locales/en/alerts.json";
+import enProfile from "@/i18n/locales/en/profile.json";
 import enUi from "@/i18n/locales/en/ui.json";
 import enAi from "@/i18n/locales/en/ai.json";
 import enAllocation from "@/i18n/locales/en/allocation.json";
@@ -54,6 +55,7 @@ if (!i18n.isInitialized) {
       "spending",
       "treasury",
       "alerts",
+      "profile",
       "ui",
       "ai",
       "allocation",
@@ -81,6 +83,7 @@ if (!i18n.isInitialized) {
         spending: enSpending,
         treasury: enTreasury,
         alerts: enAlerts,
+        profile: enProfile,
         ui: enUi,
         ai: enAi,
         allocation: enAllocation,

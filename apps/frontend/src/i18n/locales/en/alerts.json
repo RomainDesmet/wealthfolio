@@ -20,7 +20,7 @@
     "unusual_spending": "Spending",
     "large_debit": "Large debit",
     "goal_compromised": "Goal",
-    "envelope_nearly_full": "Contribution limit",
+    "envelope_nearly_full": "Envelope ceiling",
     "concentration": "Concentration",
     "stale_account": "Account update"
   },
@@ -29,7 +29,7 @@
     "spending": "Open the spending report",
     "activity": "Open the transaction",
     "goal": "Open the goal",
-    "envelope": "Open the contribution limit",
+    "envelope": "Open the envelopes",
     "holding": "Open the holding",
     "account": "Open the account"
   },
@@ -39,7 +39,7 @@
   },
   "dismissed": {
     "toggle": "Seen alerts: {{n}}",
-    "hint": "Hidden until their figure changes significantly."
+    "hint": "Hidden until their figure gets significantly worse."
   },
   "toast": {
     "dismissed": "Alert marked as seen",
@@ -66,6 +66,12 @@
       "possibly_below": {
         "title": "Your everyday accounts could go below {{floor}} around {{date}}",
         "detail": "Low end of the forecast range: {{amount}} · {{subject}}"
+      },
+      "already_below": {
+        "account_title": "{{subject}} is already below {{floor}}",
+        "everyday_title": "Your everyday accounts are already below {{floor}}",
+        "account_detail": "Balance today: {{amount}}",
+        "everyday_detail": "Balance today: {{amount}} · {{subject}}"
       }
     },
     "unusual_spending": {
@@ -83,13 +89,15 @@
       "pace": "The current pace does not reach the target by its date"
     },
     "envelope": {
-      "nearly_full_title": "{{subject}} limit {{percent}} used",
-      "full_title": "{{subject}} limit reached ({{percent}})",
-      "detail": "{{used}} of {{limit}} contributed in {{year}}"
+      "nearly_full_title": "{{subject}}: payments ceiling {{percent}} used",
+      "full_title": "{{subject}}: payments ceiling reached",
+      "detail": "{{used}} paid in of {{limit}} · {{remaining}} left",
+      "shared_nearly_full_title": "{{subject}}: combined PEA + PEA-PME ceiling {{percent}} used",
+      "shared_full_title": "{{subject}}: combined PEA + PEA-PME ceiling reached"
     },
     "concentration": {
       "title": "{{subject}} is {{percent}} of your investments",
-      "detail": "Above the {{threshold}} threshold, counting what funds hold"
+      "detail": "Above the {{threshold}} threshold · held directly, funds not counted"
     },
     "stale_account": {
       "title": "{{subject}} has not been updated for {{days}} days",
@@ -108,7 +116,7 @@
     },
     "low_balance": {
       "title": "Low balance",
-      "description": "The Treasury forecast going below zero or below a threshold.",
+      "description": "An account already below zero, or the Treasury forecast going below zero or below a threshold.",
       "horizon": "Horizon",
       "threshold": "Threshold for everyday accounts",
       "threshold_hint": "Empty: the threshold set in the Treasury tab."
@@ -132,13 +140,13 @@
       "description": "A savings goal whose status turns to Off track. Retirement goals are not included."
     },
     "envelope_nearly_full": {
-      "title": "Contribution limits",
-      "description": "A limit of the current year nearly used.",
+      "title": "Envelope ceilings",
+      "description": "An envelope whose payments ceiling (PEA, PEA-PME, PEL) is nearly used. Savings accounts capped on their balance are not included.",
       "percent": "From"
     },
     "concentration": {
       "title": "Concentration",
-      "description": "One holding weighing heavily in your investments.",
+      "description": "A stock or crypto-asset held directly weighing heavily in your investments. Funds are not counted.",
       "percent": "Above"
     },
     "stale_account": {

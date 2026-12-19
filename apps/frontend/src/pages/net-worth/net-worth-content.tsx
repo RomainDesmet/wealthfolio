@@ -10,6 +10,8 @@ import { AllocationDetailSheet } from "@/pages/holdings/components/allocation-de
 import { DashboardCard } from "@/components/dashboard-card";
 import { HealthStatusIndicator } from "@/components/health-status-icon";
 import { PrivacyToggle } from "@/components/privacy-toggle";
+import { NetWorthTaxToggle } from "@/features/envelopes/net-worth-tax-toggle";
+import { useNetWorthTaxView } from "@/features/envelopes/use-envelope-fiscal";
 import {
   GainAmount,
   GainPercent,
@@ -198,6 +200,9 @@ export function NetWorthContent() {
     parsedHistory[parsedHistory.length - 1].netWorth >= 0;
 
   const currency = netWorthData?.currency || settings?.baseCurrency || "USD";
+  const taxView = useNetWorthTaxView(currency);
+  const shownNetWorth =
+    (parsedData?.netWorth ?? 0) - (taxView.view === "AFTER" ? (taxView.latentTax ?? 0) : 0);
   const periodLabel = periodCode ?? period.label;
   const localizedPeriodLabel = period.label;
 
@@ -261,7 +266,7 @@ export function NetWorthContent() {
                 isUnavailable={
                   !!netWorthData?.valueStatus && netWorthData.valueStatus !== "complete"
                 }
-                targetValue={parsedData?.netWorth ?? 0}
+                targetValue={shownNetWorth}
                 currency={currency}
                 displayCurrency={true}
                 displayDecimal={false}
@@ -321,6 +326,14 @@ export function NetWorthContent() {
                 </span>
               )}
             </div>
+            {taxView.latentTax != null && (
+              <NetWorthTaxToggle
+                view={taxView.view}
+                onChange={taxView.setView}
+                latentTax={taxView.latentTax}
+                currency={currency}
+              />
+            )}
           </div>
         </div>
       </div>
