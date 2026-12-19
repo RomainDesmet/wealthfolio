@@ -1,0 +1,211 @@
+{
+  "title": "Bilan patrimonial",
+  "document_title": "Bilan patrimonial {{year}}",
+  "page_footer": "Bilan patrimonial {{year}}",
+  "loading": "Préparation du bilan… {{done}} sections lues sur {{total}}",
+  "snapshot": "Situation au {{date}}",
+  "toolbar": {
+    "back": "Retour",
+    "year": "Année du bilan",
+    "year_current": "{{year}} (en cours, au {{date}})",
+    "print": "Imprimer ou enregistrer en PDF"
+  },
+  "privacy": {
+    "notice": "Le mode discret est activé : les montants sont masqués à l'écran. À l'impression, vous pourrez choisir de les afficher.",
+    "dialog_title": "Imprimer avec les montants ?",
+    "dialog_body": "Le mode discret masque les montants à l'écran. Le document imprimé ou enregistré en PDF peut les afficher, ou les garder masqués. Votre réglage du mode discret ne change pas.",
+    "cancel": "Annuler",
+    "print_hidden": "Garder masqués",
+    "print_revealed": "Afficher les montants"
+  },
+  "missing": {
+    "title": "Absent de ce bilan",
+    "reason": {
+      "empty": "pas de données pour cette année",
+      "error": "lecture impossible",
+      "off": "le module Dépenses est désactivé",
+      "loading": "encore en chargement"
+    }
+  },
+  "sections": {
+    "netWorth": "Patrimoine net",
+    "performance": "Performance des placements",
+    "spending": "Dépenses et revenus",
+    "treasury": "Réserve de trésorerie",
+    "income": "Revenus passifs",
+    "envelopes": "Enveloppes : impôt latent et frais",
+    "exposure": "Exposition par pays et par secteur",
+    "goals": "Objectifs",
+    "debt": "Endettement"
+  },
+  "chapters": {
+    "wealth": "Patrimoine",
+    "flows": "Les flux de l'année",
+    "structure": "Structure",
+    "projects": "Objectifs et dettes"
+  },
+  "cover": {
+    "net_worth": "Patrimoine net au {{date}}",
+    "performance": "Performance des placements (TWR)",
+    "savings_rate": "Taux d'épargne",
+    "spent": "{{amount}} dépensés",
+    "passive_income": "Revenus passifs reçus",
+    "reserve": "Réserve de trésorerie",
+    "in_progress": "Année en cours, chiffres arrêtés au {{date}}",
+    "edited_on": "Édité le {{date}}",
+    "currency": "Devise de référence : {{currency}}",
+    "key_figures": "L'année en bref",
+    "contents": "Sommaire",
+    "empty": "Pas encore de données pour cette année."
+  },
+  "net_worth": {
+    "at": "Au {{date}}",
+    "change": "Variation sur l'année",
+    "assets_liabilities": "Actifs",
+    "liabilities_sub": "Passifs : {{amount}}",
+    "curve": "Patrimoine net en fin de mois",
+    "by_category": "Par catégorie d'actifs",
+    "col_category": "Catégorie",
+    "col_change": "Variation",
+    "liabilities": "Passifs",
+    "total": "Patrimoine net",
+    "origin": "D'où vient la variation",
+    "origins": {
+      "contributions": "Apports nets",
+      "market": "Gains des placements",
+      "other_assets": "Autres actifs",
+      "debt_repaid": "Dettes remboursées"
+    },
+    "missing_fx": "Taux de change manquant : {{pairs}}.",
+    "incomplete_one": "Valorisation incomplète sur {{count}} jour : il est laissé de côté.",
+    "incomplete_many": "Valorisation incomplète sur {{count}} de jours : ils sont laissés de côté.",
+    "incomplete_other": "Valorisation incomplète sur {{count}} jours : ils sont laissés de côté."
+  },
+  "performance": {
+    "whole_portfolio": "Tout le portefeuille",
+    "twr": "Rendement pondéré par le temps",
+    "twr_hint": "hors effet des versements et retraits",
+    "mwr": "Rendement pondéré par les flux",
+    "mwr_hint": "tient compte de la date des versements",
+    "gain": "Gain de l'année",
+    "risk": "Volatilité",
+    "drawdown": "plus forte baisse : {{value}}",
+    "by_account": "Par compte",
+    "col_account": "Compte",
+    "col_twr": "TWR",
+    "col_mwr": "MWR",
+    "col_gain": "Gain"
+  },
+  "spending": {
+    "spent": "Dépenses",
+    "income": "Revenus",
+    "savings_rate": "Taux d'épargne",
+    "savings_rate_hint": "part des revenus non dépensée",
+    "saved": "Mis de côté en épargne",
+    "top_categories": "Principales catégories",
+    "other": "Autres catégories",
+    "monthly": "Dépenses et revenus par mois"
+  },
+  "treasury": {
+    "reserve": "Réserve au {{date}}",
+    "reserve_value": "{{months}} mois",
+    "no_average": "Pas assez de dépenses pour la mesurer",
+    "cash": "Liquidités au {{date}}",
+    "average": "Dépense mensuelle moyenne",
+    "average_span": "de {{from}} à {{to}}",
+    "balance_change": "Évolution du solde",
+    "balance_span": "de {{from}} à {{to}}"
+  },
+  "income": {
+    "received": "Reçus en {{year}}",
+    "received_short": "Reçus",
+    "dividends": "Dividendes",
+    "interest": "Intérêts",
+    "forecast": "Prévus sur les 12 prochains mois",
+    "forecast_sub": "dont {{confirmed}} confirmés, du {{from}} au {{to}}",
+    "monthly": "Revenus passifs reçus par mois",
+    "unconverted": "Non comptés, faute de taux de change : {{currencies}}",
+    "unconverted_history": "Des revenus en {{currencies}} n'ont pas de taux de change : une part peut manquer à cette année."
+  },
+  "envelopes": {
+    "col_envelope": "Enveloppe",
+    "col_value": "Valeur",
+    "col_tax": "Impôt latent",
+    "col_fees": "Frais annuels",
+    "accounts_one": "{{count}} compte",
+    "accounts_many": "{{count}} de comptes",
+    "accounts_other": "{{count}} comptes",
+    "total": "Total",
+    "tax_at_exit": "Imposé à la sortie, non calculé (PER).",
+    "milestones": "Jalons d'ancienneté",
+    "milestone_state": {
+      "reachedInYear": "Atteint en {{year}}",
+      "reachedSince": "Atteint après {{year}}",
+      "upcoming": "À venir"
+    },
+    "milestone": "{{account}} ({{envelope}}) : {{years}} ans le {{date}}"
+  },
+  "exposure": {
+    "invested": "Montant investi",
+    "effective_countries": "Pays, en équivalent",
+    "effective_sectors": "Secteurs, en équivalent",
+    "largest": "premier : {{name}}, {{share}} de la part connue",
+    "covered": "composition connue pour {{share}} du montant",
+    "top_countries": "Principaux pays",
+    "top_sectors": "Principaux secteurs"
+  },
+  "goals": {
+    "col_goal": "Objectif",
+    "col_status": "Statut",
+    "col_progress": "Progression",
+    "col_amount": "Épargné / cible",
+    "col_deadline": "Échéance",
+    "no_deadline": "Sans échéance",
+    "status": {
+      "achieved": "Atteint",
+      "on_track": "En bonne voie",
+      "at_risk": "À risque",
+      "off_track": "Hors trajectoire",
+      "not_applicable": "Non suivi"
+    }
+  },
+  "debt": {
+    "ratio": "Taux d'endettement",
+    "reference": "repère : {{value}}",
+    "state": {
+      "paidOff": "Tous les emprunts sont remboursés.",
+      "noPayment": "Aucune mensualité connue : non mesuré.",
+      "noIncome": "Pas de revenus connus pour le mesurer.",
+      "zeroIncome": "Aucun revenu sur la période : non mesuré."
+    },
+    "monthly_payments": "Mensualités",
+    "remaining": "Capital restant dû",
+    "col_loan": "Emprunt",
+    "col_remaining": "Restant dû",
+    "col_rate": "Taux",
+    "col_end": "Fin"
+  },
+  "notes": {
+    "title": "Sources et hypothèses",
+    "general": "Chiffres tirés de Wealthfolio, convertis dans la devise de référence. Ce sont des estimations, hors situation personnelle : ni un conseil, ni une déclaration fiscale.",
+    "net_worth": "Patrimoine net : du 31 décembre de l'année précédente au dernier jour de l'année, pour que la clôture d'une année soit l'ouverture de la suivante ; les jours mal valorisés sont laissés de côté. La variation par catégorie compare les deux mêmes dates.",
+    "performance": "Le rendement pondéré par le temps (TWR) écarte l'effet des versements et retraits ; le rendement pondéré par les flux (MWR) tient compte de leur date. Les deux couvrent l'année seule, sans annualisation.",
+    "spending": "Dépenses et revenus : tous les comptes suivis dans Dépenses, sans filtre de vue. Taux d'épargne = (revenus − dépenses) ÷ revenus.",
+    "treasury": "Réserve : les liquidités des comptes suivis divisées par la dépense mensuelle moyenne des 12 derniers mois complets au plus.",
+    "forecast": "Revenus passifs prévus : dividendes annoncés ou extrapolés des versements passés, et intérêts réguliers. Une estimation, mesurée à partir d'aujourd'hui.",
+    "envelopes": "Impôt latent : ce que coûterait un retrait total aujourd'hui selon les règles fiscales enregistrées. Frais : une estimation d'une année de frais des fonds et des enveloppes.",
+    "exposure": "Exposition : les placements vus à travers les fonds qui publient leur répartition ; l'équivalent est le nombre de poids égaux auquel revient la répartition.",
+    "snapshot": "Les sections marquées « Situation au … » n'ont pas d'historique : elles décrivent le jour de l'édition, pas la fin de l'année.",
+    "gain_gap": "« Gains des placements » (patrimoine net) et « Gain de l'année » (performance) viennent de deux calculs : le premier lit l'écart des valorisations jour après jour, le second les gains de chaque compte ; un petit écart entre les deux est normal."
+  },
+  "entry": {
+    "button": "Bilan de l'année",
+    "button_hint": "Votre bilan patrimonial de la dernière année complète, à imprimer ou enregistrer en PDF",
+    "card_title": "Bilan patrimonial annuel",
+    "card_subtitle": "Un document à imprimer ou à enregistrer en PDF : patrimoine, performance, dépenses, revenus, enveloppes, objectifs et dettes.",
+    "card_hint": "Le bilan s'ouvre dans sa propre page ; utilisez-y « Imprimer ou enregistrer en PDF ».",
+    "open": "Ouvrir le bilan",
+    "year": "Année"
+  },
+  "loading_pending": "En cours : {{sections}}"
+}

@@ -18,6 +18,7 @@ import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
 import { Suspense, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NetWorthContent } from "../net-worth/net-worth-content";
+import { AnnualReportButton } from "@/features/annual-report/annual-report-entry";
 import { DashboardActions } from "./dashboard-actions";
 import { DashboardPortfolioSelector } from "./dashboard-portfolio-selector";
 import { useDashboardPortfolio } from "./use-dashboard-portfolio";
@@ -124,6 +125,7 @@ export default function PortfolioPage() {
   const netWorthActions = (
     <>
       {commonActions}
+      <AnnualReportButton />
       <DashboardActions
         spendingEnabled={spendingEnabled}
         view="net-worth"

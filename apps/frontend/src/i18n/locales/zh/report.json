@@ -1,0 +1,209 @@
+{
+  "title": "年度财富报告",
+  "document_title": "{{year}} 年度财富报告",
+  "page_footer": "{{year}} 年度财富报告",
+  "loading": "正在准备报告… 已读取 {{done}}/{{total}} 个部分",
+  "snapshot": "截至 {{date}}",
+  "toolbar": {
+    "back": "返回",
+    "year": "报告年份",
+    "year_current": "{{year}}（进行中，截至 {{date}}）",
+    "print": "打印或保存为 PDF"
+  },
+  "privacy": {
+    "notice": "隐私模式已开启：屏幕上的金额已隐藏。打印时您可以选择显示它们。",
+    "dialog_title": "打印时显示金额？",
+    "dialog_body": "隐私模式会在屏幕上隐藏金额。打印页面或 PDF 可以显示它们，也可以保持隐藏。您的设置不会改变。",
+    "cancel": "取消",
+    "print_hidden": "保持隐藏",
+    "print_revealed": "显示金额"
+  },
+  "missing": {
+    "title": "本报告未包含",
+    "reason": {
+      "empty": "本年度无数据",
+      "error": "无法读取",
+      "off": "支出功能已关闭",
+      "loading": "仍在加载"
+    }
+  },
+  "sections": {
+    "netWorth": "净资产",
+    "performance": "投资表现",
+    "spending": "支出与收入",
+    "treasury": "现金储备",
+    "income": "被动收入",
+    "envelopes": "税务账户：潜在税负与费用",
+    "exposure": "按国家和行业的敞口",
+    "goals": "目标",
+    "debt": "负债"
+  },
+  "chapters": {
+    "wealth": "财富",
+    "flows": "本年度资金流动",
+    "structure": "结构",
+    "projects": "目标与负债"
+  },
+  "cover": {
+    "net_worth": "{{date}} 的净资产",
+    "performance": "投资回报（TWR）",
+    "savings_rate": "储蓄率",
+    "spent": "支出 {{amount}}",
+    "passive_income": "已收到的被动收入",
+    "reserve": "现金储备",
+    "in_progress": "年度进行中，数据截至 {{date}}",
+    "edited_on": "生成于 {{date}}",
+    "currency": "基准货币：{{currency}}",
+    "key_figures": "年度概览",
+    "contents": "目录",
+    "empty": "本年度暂无数据。"
+  },
+  "net_worth": {
+    "at": "{{date}}",
+    "change": "年度变化",
+    "assets_liabilities": "资产",
+    "liabilities_sub": "负债：{{amount}}",
+    "curve": "每月末净资产",
+    "by_category": "按资产类别",
+    "col_category": "类别",
+    "col_change": "变化",
+    "liabilities": "负债",
+    "total": "净资产",
+    "origin": "变化来源",
+    "origins": {
+      "contributions": "净投入",
+      "market": "投资收益",
+      "other_assets": "其他资产",
+      "debt_repaid": "已偿还债务"
+    },
+    "missing_fx": "缺少汇率：{{pairs}}。",
+    "incomplete_one": "{{count}} 天估值不完整：已不计入。",
+    "incomplete_other": "{{count}} 天估值不完整：已不计入。"
+  },
+  "performance": {
+    "whole_portfolio": "整个投资组合",
+    "twr": "时间加权回报率",
+    "twr_hint": "剔除存取款影响",
+    "mwr": "资金加权回报率",
+    "mwr_hint": "考虑资金投入时间",
+    "gain": "年度收益",
+    "risk": "波动率",
+    "drawdown": "最大回撤：{{value}}",
+    "by_account": "按账户",
+    "col_account": "账户",
+    "col_twr": "TWR",
+    "col_mwr": "MWR",
+    "col_gain": "收益"
+  },
+  "spending": {
+    "spent": "支出",
+    "income": "收入",
+    "savings_rate": "储蓄率",
+    "savings_rate_hint": "未花费的收入占比",
+    "saved": "存入储蓄",
+    "top_categories": "主要类别",
+    "other": "其他类别",
+    "monthly": "每月支出与收入"
+  },
+  "treasury": {
+    "reserve": "{{date}} 的储备",
+    "reserve_value": "{{months}} 个月",
+    "no_average": "支出不足，无法衡量",
+    "cash": "{{date}} 的现金",
+    "average": "月均支出",
+    "average_span": "{{from}} 至 {{to}}",
+    "balance_change": "余额变化",
+    "balance_span": "从 {{from}} 到 {{to}}"
+  },
+  "income": {
+    "received": "{{year}} 年已收到",
+    "received_short": "已收到",
+    "dividends": "股息",
+    "interest": "利息",
+    "forecast": "未来 12 个月预计",
+    "forecast_sub": "其中 {{confirmed}} 已确认，{{from}} 至 {{to}}",
+    "monthly": "每月已收被动收入",
+    "unconverted": "未计入，缺少汇率：{{currencies}}",
+    "unconverted_history": "部分以 {{currencies}} 计的收入没有汇率：本年度可能缺少其中一部分。"
+  },
+  "envelopes": {
+    "col_envelope": "账户类型",
+    "col_value": "价值",
+    "col_tax": "潜在税负",
+    "col_fees": "年度费用",
+    "accounts_one": "{{count}} 个账户",
+    "accounts_other": "{{count}} 个账户",
+    "total": "合计",
+    "tax_at_exit": "取出时征税，未计算（养老储蓄计划）。",
+    "milestones": "持有年限里程碑",
+    "milestone_state": {
+      "reachedInYear": "{{year}} 年达到",
+      "reachedSince": "{{year}} 年之后达成",
+      "upcoming": "即将到来"
+    },
+    "milestone": "{{account}}（{{envelope}}）：{{date}} 满 {{years}} 年"
+  },
+  "exposure": {
+    "invested": "投资金额",
+    "effective_countries": "国家，等效数量",
+    "effective_sectors": "行业，等效数量",
+    "largest": "最大：{{name}}，占已知部分的 {{share}}",
+    "covered": "已知构成的金额占 {{share}}",
+    "top_countries": "主要国家",
+    "top_sectors": "主要行业"
+  },
+  "goals": {
+    "col_goal": "目标",
+    "col_status": "状态",
+    "col_progress": "进度",
+    "col_amount": "已存 / 目标",
+    "col_deadline": "期限",
+    "no_deadline": "无期限",
+    "status": {
+      "achieved": "已达成",
+      "on_track": "进展顺利",
+      "at_risk": "有风险",
+      "off_track": "偏离轨道",
+      "not_applicable": "未跟踪"
+    }
+  },
+  "debt": {
+    "ratio": "负债收入比",
+    "reference": "参考值：{{value}}",
+    "state": {
+      "paidOff": "所有贷款均已还清。",
+      "noPayment": "没有已知还款：未衡量。",
+      "noIncome": "没有已知收入可供衡量。",
+      "zeroIncome": "期间无收入：未衡量。"
+    },
+    "monthly_payments": "月供",
+    "remaining": "剩余本金",
+    "col_loan": "贷款",
+    "col_remaining": "剩余",
+    "col_rate": "利率",
+    "col_end": "到期"
+  },
+  "notes": {
+    "title": "来源与假设",
+    "general": "数据来自 Wealthfolio，已换算为基准货币。这些是不考虑您个人情况的估算：既非投资建议，也非纳税申报。",
+    "net_worth": "净资产：从上一年 12 月 31 日到本年最后一天，使一年的期末即下一年的期初；估值不完整的日子不计入。按类别的变化比较同样的两个日期。",
+    "performance": "时间加权回报率（TWR）剔除存取款；资金加权回报率（MWR）考虑其日期。两者仅涵盖本年度，未年化。",
+    "spending": "支出与收入：支出中跟踪的所有账户，不使用视图筛选。储蓄率 =（收入 − 支出）÷ 收入。",
+    "treasury": "储备：所跟踪账户的现金除以最多最近 12 个完整月份的月均支出。",
+    "forecast": "预计被动收入：已公告或根据以往派息推算的股息，以及定期利息。从今天起估算。",
+    "envelopes": "潜在税负：按已记录的税务规则，今天全部取出所需的成本。费用：一年基金和账户费用的估算。",
+    "exposure": "敞口：穿透公布其分布的基金看到的投资；等效数量是该分布相当于多少个等权重。",
+    "snapshot": "标有“截至 …”的部分没有历史记录：它们描述的是生成报告当天，而非年末。",
+    "gain_gap": "“投资收益”（净资产）与“年度收益”（业绩）来自两种计算：前者逐日读取估值变化，后者读取每个账户的收益；两者略有差异属正常。"
+  },
+  "entry": {
+    "button": "年度报告",
+    "button_hint": "您最近一个完整年度的财富报告，可打印或保存为 PDF",
+    "card_title": "年度财富报告",
+    "card_subtitle": "一份可打印或保存为 PDF 的文档：财富、表现、支出、收入、税务账户、目标和负债。",
+    "card_hint": "报告会在单独页面中打开；请在那里使用“打印或保存为 PDF”。",
+    "open": "打开报告",
+    "year": "年份"
+  },
+  "loading_pending": "仍在读取：{{sections}}"
+}
